@@ -1,5 +1,5 @@
-name: app_template
-description: "A new Flutter project."
+name: project_tracker
+description: "Tracks the Claude Code harness of many projects and the rules propagated to them."
 
 publish_to: 'none'
 
@@ -32,12 +32,16 @@ dependencies:
     path: packages/app_design_system
 
   cupertino_icons: ^1.0.8
-  dio: ^5.4.1
   google_fonts: ^8.0.2
   get_it: ^9.2.1
+  path: ^1.9.0
+  xterm: ^4.0.0
+  flutter_pty: ^0.4.2
 
 dev_dependencies:
   flutter_test:
+    sdk: flutter
+  integration_test:
     sdk: flutter
   flutter_lints: ^6.0.0
   mocktail: ^1.0.5

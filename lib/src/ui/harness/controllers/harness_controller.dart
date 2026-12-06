@@ -1,0 +1,120 @@
+import '../../../domain/dto/entities/harness_tree_entity.dart';
+import '../../../domain/dto/params/create_group_params_entity.dart';
+import '../../../domain/dto/params/create_setup_params_entity.dart';
+import '../../../domain/repositories/desktop_repository.dart';
+import '../../../domain/repositories/harness_layer_repository.dart';
+import '../../terminal/controllers/terminal_controller.dart';
+import 'harness_store.dart';
+import 'layer_form_store.dart';
+
+class HarnessController {
+  final HarnessLayerRepository repository;
+  final DesktopRepository desktopRepository;
+  final HarnessStore store;
+  final LayerFormStore formStore;
+  final TerminalController terminalController;
+
+  const HarnessController(
+    this.repository,
+    this.desktopRepository, {
+    required this.store,
+    required this.formStore,
+    required this.terminalController,
+  });
+
+  Future<void> init() async {
+    if (store.state is HarnessStoreInitialState) {
+      store.state = HarnessStoreState.loading();
+      await refresh();
+    }
+  }
+
+  Future<void> retry() async {
+    store.state = HarnessStoreState.loading();
+    await refresh();
+  }
+
+  Future<void> refresh() async {
+    final result = await repository.getTree();
+
+    if (result.isFailure) {
+      store.state = HarnessStoreState.failure(result.failure);
+      result.failure.throwError();
+    }
+
+    store.state = HarnessStoreState.success(result.success);
+  }
+
+  void startForm() {
+    formStore.state = LayerFormStoreState.idle();
+  }
+
+  Future<void> createSetup(String templateDirectory) async {
+    formStore.state = LayerFormStoreState.loading();
+
+    final result = await repository.createSetup(
+      CreateSetupParamsEntity(templateDirectory: templateDirectory),
+    );
+
+    if (result.isFailure) {
+      formStore.state = LayerFormStoreState.failure(result.failure);
+      result.failure.throwError();
+    }
+
+    formStore.state = LayerFormStoreState.success();
+    await refresh();
+  }
+
+  Future<void> createGroup({
+    required String name,
+    required String setupId,
+  }) async {
+    formStore.state = LayerFormStoreState.loading();
+
+    final result = await repository.createGroup(
+      CreateGroupParamsEntity(name: name, setupId: setupId),
+    );
+
+    if (result.isFailure) {
+      formStore.state = LayerFormStoreState.failure(result.failure);
+      result.failure.throwError();
+    }
+
+    formStore.state = LayerFormStoreState.success();
+    await refresh();
+  }
+
+  Future<void> openFile(String path) async {
+    final result = await desktopRepository.openFile(path);
+
+    if (result.isFailure) {
+      result.failure.throwError();
+    }
+  }
+
+  Future<void> openInAndroidStudio(String folder) async {
+    final result = await desktopRepository.openInAndroidStudio(folder);
+
+    if (result.isFailure) {
+      result.failure.throwError();
+    }
+  }
+
+  Future<void> askClaudeInSetup(SetupNodeEntity node, {required String title}) {
+    return terminalController.openClaude(
+      title: '${node.setup.name} · $title',
+      workingDirectory: node.setup.templateDirectory,
+    );
+  }
+
+  Future<void> askClaudeWithGroup(
+    GroupNodeEntity node, {
+    required String title,
+  }) {
+    return terminalController.openClaude(
+      title: '${node.group.name} · $title',
+      workingDirectory: node.group.directory,
+      addDirectories: [for (final project in node.projects) project.path],
+    );
+  }
+}

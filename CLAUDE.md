@@ -1,0 +1,164 @@
+# CLAUDE.md
+
+Rules for this repository. Architecture and setup: `README.md`.
+
+## Two jobs in this repository
+
+This repo is the **harness steward** for the user's other projects, which share one Claude Code harness (CLAUDE.md, `.claude/`, lints) cloned from `app_template`. You do one of two things here; tell which from the request:
+
+1. **Propagate a rule to the tracked projects.** The user states a convention in plain words ("when using enums, I want the file name to always end with _enum", "drop the enum rule", "sync gamerpg", "are the harnesses still in line?"). Use the `harness-rule` skill (new, refined or retracted rules) or `harness-sync` (pending rules, new projects, drift). You decide, per project and from its own context, how its harness should change, and you only *point out* code refactors. Everything is recorded in `tracker/` (format: `tracker/README.md`).
+2. **Change this app** (the Flutter dashboard that monitors `tracker/` and the projects' harness files). Then the rules below apply.
+
+A convention stated about "my projects", "always", "from now on" or "everywhere" is job 1. If it could be either, ask.
+
+**Harness layers** (at most three): *setup* (a template project such as `app_template`; its `CLAUDE.md` is the main harness and new projects are copied from it) → *group* (`tracker/groups/<id>/`, a layer shared by related projects, e.g. `music`) → *project*. Format: `tracker/README.md`.
+
+**Group sessions.** If you were started inside `tracker/groups/<id>/` with member projects attached (`--add-dir`), you are in a group session, not working on this app: the user wants cross-project work (e.g. extracting a feature into a shared package). Follow that folder's `CLAUDE.md` and each member's own CLAUDE.md inside that member; the two jobs above apply only if the user asks for them.
+
+## Project
+
+**Project Tracker** is a Linux desktop app, for one developer, that shows the tracked projects and their harness files (what exists, when it changed, what is uncommitted), the rules the user has stated, and each rule's outcome per project (applied, already covered, not applicable, failed, pending; refactor needed). It only reads and writes `tracker/`; Claude in the terminal does the actual harness work. The app polls `tracker/` and the harness files and refreshes on its own.
+
+It follows the template: Clean Architecture (`domain` / `external` / `ui`) plus a Dart workspace in `packages/`.
+
+Domain vocabulary is **English**: *tracked project*, *harness* (the files that steer Claude: `CLAUDE.md`, `AGENTS.md`, `.claude/**`, `analysis_options.yaml`, `packages/*/CLAUDE.md`), *rule* (`HarnessRuleEntity`, `tracker/rules/<id>/rule.json`), *report* (`RuleReportEntity`, one per rule and project or layer; layer reports are named `@setup.<id>` / `@group.<id>`), *setup* (`HarnessSetupEntity`), *group* (`ProjectGroupEntity`), *lineage* (`ProjectLineageEntity`: a project's setup and group, and whether it is *outdated*), *pending* (tracked project in a rule's scope without a report for it), *refactor need* (`RefactorNeedEntity`), *tracker* (the `tracker/` ledger). Name new identifiers in the language of their neighbours.
+
+## Existing code is the standard, read with context
+
+The hand-written base (`ui/app`, `ui/shell`, `ui/projects`, `ui/project_detail`, `ui/rules`, `ui/rule_detail`, `ui/splash`, `domain`, `external`, and `packages/`) is the reference.
+- Known deviations, deliberate: pages that watch `tracker/` hold the `StreamSubscription` from `controller.watchChanges()` in their `State` (framework plumbing, like an animation controller); dialogs (`AddProjectDialog`, `NewProjectDialog`, `NewGroupDialog`) own their `TextEditingController`, form key and dropdown selection.
+- Terminals (`ui/terminal`) are app-wide, not a screen: `TerminalDockComponent` wraps the router output in `MaterialApp.builder` (outside the navigator, hence its own `Overlay.wrap`), so sessions survive navigation. `TerminalStore` is built once in `main.dart` and its `TerminalController` hangs off `AppController`; routes pass it on as a child controller (`AppDependencies.get<AppController>().terminalController`). Each `TerminalSession` owns its xterm `Terminal` and the output subscription to its process, and is disposed by `TerminalController.closeSession`. Import xterm with `show` (it exports its own `TerminalController`).
+- When a pattern conflicts with these rules or doesn't fit the need, point it out instead of quietly repeating or diverging from it.
+- **Making later refactoring easy is the goal.** When it's unclear how something will scale, build it to come apart easily: small pieces, constructor-injected dependencies, nothing tangled with other features.
+- Don't start unrequested refactors. Suggest them and let the user decide.
+
+## Commands
+
+```bash
+flutter pub get
+flutter analyze                   # clean
+flutter test                      # all pass
+flutter test integration_test -d linux   # real PTY (native lib only loads in a Linux build)
+flutter test --update-goldens
+flutter run -d linux --dart-define-from-file=.env
+cd packages/app_l10n && flutter gen-l10n
+cd packages/app_assets && dart run scripts/generate_sources.dart
+```
+
+Verify with `flutter analyze` and the tests; say when a change isn't exercised by tests.
+
+## Layer rules (non-negotiable)
+
+- `ui` imports only `domain` and workspace packages, never `external/`. Sole exception: `ui/app/app_dependencies.dart` (composition root).
+- `domain` never imports `external/` or `ui/`.
+- `external` implements domain contracts and is the only layer touching SDKs and I/O (file system, `git` processes, platform channels…). Static/singleton SDK calls go behind a class.
+- Constructor parameters are interface types, never `*Impl`.
+
+## Platform
+
+**Linux desktop** only: the app reads local folders and runs `git`. The template's `android/`, `ios/` and `icons/` are unused leftovers.
+- `dart:io` and platform-specific code are allowed **only inside `external/` datasources**; platform checks and `dart:io` types never leak into `domain` or `ui`.
+
+## Workspace packages (`packages/`)
+
+Each package is built to be **exported to another project as is**.
+
+| Package | Holds | Depends on |
+| --- | --- | --- |
+| `error_handler_with_result` | `Result<T>`, `Failure` hierarchy | — |
+| `custom_go_router` | Typed routes over `go_router` | — |
+| `app_l10n` | Strings (`.arb`) and `context.l10n` | — |
+| `app_assets` | Images, fonts and other assets | — |
+| `app_design_system` | Design-system widgets | `app_assets` |
+
+- A package never imports the app (`package:app_template/...`, renamed per project) or another package's `lib/src`. Edges only along the table; keep the graph shallow and acyclic and justify new edges.
+- Each package is complete: own `pubspec.yaml` (`resolution: workspace`), `README.md`, `CHANGELOG.md`, barrel file `lib/<package>.dart`, and code generation run from inside it. Only `error_handler_with_result` has a `CHANGELOG.md` so far; add one when touching the others.
+- Reusable-outside-the-app things (strings, assets, generic widgets, infrastructure) belong in packages; app business logic stays in `lib/`.
+- Use the packages: UI text goes in **both** `packages/app_l10n/lib/src/l10n/intl_en.arb` and `intl_pt.arb` via `context.l10n.<key>` (no hard-coded strings); assets go in `app_assets`, not the app `pubspec.yaml`; prefer design-system components and theme values over inline ones.
+- **Strings (l10n):**
+  - Name each key after its English text, written out literally in snake_case (`url_cannot_be_empty`, `sent_url_is_invalid`). "Could not load saved items" → `could_not_load_saved_items`, not `library_load_error`. Prefixed keys (`home_*`, `*_label`, `delete_item_title`) are legacy style; never copy them.
+  - Use `x`, `y`, `z`, `w` for variables, in that order, both in the key and in the placeholder: "Page {x}" → `page_x`; "{x} of {y} items" → `x_of_y_items`.
+  - For long texts, keep the key literal but shorten it: keep the words that identify the text and drop filler. Add a suffix such as `_title` or `_message` only when the same text needs two keys.
+  - **Automate it:** the agent may move any hard-coded UI string in its own diff into both `.arb` files and run `flutter gen-l10n` without asking.
+- Don't extract new packages unasked. Suggest it when it clearly fits.
+
+## Required patterns
+
+### Repository chain
+```
+domain/repositories/x_repository.dart       abstract interface class XRepository { Future<Result<T>> ... }
+external/datasources/x_datasource.dart      class XDatasource { Future<T> ... }   // throws
+external/repositories/x_repository_impl.dart  try { return Result.success(await datasource.m()); } catch (e, s) { return Result.failureFromCatch(e, s); }
+```
+- Entities and params live in `domain/dto/entities` and `domain/dto/params`; JSON parsing lives in `external/dto/models` (`XModel` → `XEntity`).
+- **Datasources are the backend:** all I/O (HTTP, files, local storage, SDKs) happens there and nowhere else.
+- **Repositories own business logic and composition** and may combine many datasources into one object.
+- When a controller combines several repositories to build one thing, weigh (case by case) a single repository returning the finished object.
+- New failures extend `Failure` and set `isFatal`: domain ones in `domain/failures/` (`tracker_failures.dart`).
+- Datasources here: `TrackerDatasource` (the `tracker/` JSON ledger), `HarnessDatasource` (scans a project's harness files and their git state), `TemplateDatasource` (copies a setup's template into a new project, renaming its package name in contents and paths, then `git init`), `DesktopDatasource` (Android Studio, `xdg-open`) and `TerminalDatasource` (PTY). Repositories compose them into finished objects (`ProjectOverviewEntity`, `ProjectDetailEntity`, `RuleOverviewEntity`, `HarnessTreeEntity`); `HarnessTreeBuilder` is the single place that nests setups, groups and projects and decides *outdated*.
+- `tracker/` is a contract shared with the skills in `.claude/skills/`: when you change its shape, update `tracker/README.md`, the models in `external/dto/models` and both skills together.
+
+### UI feature
+Layout per feature: `ui/<feature>/<feature>_route.dart`, `controllers/`, `pages/`, `components/` (reference: `ui/rule_detail`, `ui/project_detail`; `ui/projects` and `ui/rules` are tabs built by the shell route, so they have no route of their own).
+- `XStore extends ChangeNotifier implements ValueListenable<XStoreState>`, with a **sealed** `XStoreState` and a factory constructor per state (`ProjectsStore`, `RuleDetailStore`).
+- **The store holds all state** that affects what's shown (tabs, form values, toggles, expanded items, data). `StatefulWidget`s hold only framework plumbing (animation/scroll/text controllers, focus nodes) driven from store values, so any widget can be shown in any state by injecting a store.
+- **Controllers are `const`, stateless plain classes** (`ProjectsController`): only `final` injected dependencies (repositories positional, stores as `required` named, child controllers). No mutable fields, `late`, caches, flags, timers or subscriptions. They set `store.state` and nothing else UI-related.
+- On failure: `store.state = XStoreState.failure(result.failure); result.failure.throwError();`. Never swallow errors; the global handler reports them.
+- `XPage` is a `StatefulWidget` that calls `controller.init()` in a post-frame callback, then switches exhaustively over the state (`ValueListenableBuilder` / `ListenableBuilder`), one component per state (`projects_<state>_component.dart`).
+- Widgets for one feature go in its `components/`; design-system ones in `packages/app_design_system`.
+- Naming: `XComponent` is a page section owned by that page (`RuleHeaderComponent`); `XWidget` is a small reusable piece. Role suffixes `_dialog`, `_tile`, `_modal`, `_builder` stay.
+
+### Routing
+Every screen must open from a URL alone, like a web app.
+- Inputs are primitives in path/query params. Never feed a screen objects via `extra`, constructors or globals. Detail screens take an **id** and load in their controller.
+- `getRouteFromParams` rebuilds the full route from params only. Params are nullable and parsed leniently (`int.tryParse(params['id'] ?? '')`).
+- **Expect missing or invalid params.** `hasValidParams` is never called by the router, so every screen that takes params must cope: the controller sets a failure state and throws, or (better, when it fits) a dedicated invalid-params state.
+- Each feature has `XRouteConfig extends AppRouteConfig` (static `basePath`, `hasValidParams`, `getRouteFromParams`) and `XRoute extends AppRoute` (`toPath`, `toScreen`), registered in `ui/app/app_routes.dart`. The route builds the stores and controllers (`ShellRoute`, `RuleDetailRoute`). Ids here are the rule id and the project name (`/rule?id=0001-enum-file-suffix`, `/project?name=music_lib`, `/shell?tab=rules`).
+- Navigate with typed routes (`context.goToRoute(XRoute(...))`, `context.pushRoute(...)`), never raw paths.
+
+### Dependency injection
+- Register datasources and repositories in `AppDependencies._init` as `registerFactory<Interface>(() => Impl(i.get(), ...))`, grouped with `// --` separators. Never controllers or stores (except app-wide `AppStore`); routes build those.
+- Debug/mock variants are chosen at registration by an `Environment` flag, never `if (mock)` inside production classes.
+- **Scoped containers:** a route group can own a `GetIt.asNewInstance()` container (`ui/shell/shell_dependencies.dart`) for things shared only within it. New contexts with shared state get `<context>_dependencies.dart` next to their routes file.
+- **Locator-resolved dependencies are positional, interface-typed params** in every layer: `ProjectRepositoryImpl(i.get(), i.get())`, `RuleDetailController(AppDependencies.get(), AppDependencies.get(), id: id, store: store)`. Everything the caller builds or chooses (stores, child controllers, `appController`, route params) is `required` named.
+- **Only routes use a service locator.** Exceptions: the containers' own registration and bootstrap in `main.dart`. Deeper dependencies are passed through constructors from the route.
+
+### Configuration
+- Compile-time only, via `Environment` (`lib/src/domain/environment.dart`, `String/bool.fromEnvironment`) fed by `--dart-define-from-file=.env`. New keys go in `.env` and `example.env`.
+- Keys: `TRACKER_DIRECTORY` (absolute path of `tracker/`; defaults to `tracker`, relative to the working directory), `PROJECTS_DIRECTORY` (where new projects are created; defaults to the folder holding this repo), `ANDROID_STUDIO_COMMAND` (default `android-studio`), `IS_PRODUCTION`.
+
+### Tests
+- Mirror `lib/` under `test/src/`. Name tests `given ... when ... then ...`.
+- Widget tests inject fake repositories and stores (`mocktail`); no real backend.
+- Visual checks may render scratch goldens outside the repo; don't commit new goldens unasked.
+
+## Code style
+
+- Follow `analysis_options.yaml` (relative imports, single quotes, trailing commas, `prefer_final_locals`, `unawaited_futures`, no `print`).
+- **No `///` doc comments or explanatory comments**, except for something truly non-obvious (a quirk, a measured threshold, a workaround).
+- Small single-purpose classes; split rather than grow. Prefer `const` constructors and immutable state.
+
+## Coupling and duplication
+
+A guide, not a rule: don't duplicate or extract by reflex. Validated code (a page, a datasource, a feature folder) should be liftable and copyable with little untangling.
+- **Duplicate rather than tie together.** When two segments need the same few lines, copying is often better than a shared helper both now depend on.
+- **Extract only with a real purpose:** a meaningful named operation, hidden complexity, or a true single point of change.
+- **No webs of calls:** no features reaching into each other's controllers, stores or components. Dependencies flow one way, through constructors. Navigating to another feature's route is fine. Example of copying on purpose: `RuleReportStatusChip` and `ProjectRuleStatusChip` are twins, each owned by its feature; the shared part is `StatusChipWidget` in `app_design_system`.
+- **Share what must have one source of truth** (domain contracts, `Result`/`Failure`, routing, design system, API formats) in a domain contract or a package, never via a helper borrowed from another feature.
+
+## Domain-specific rules
+
+- The app never edits a tracked project's files; only Claude does, through the skills, and never commits there.
+- Reports and rules are written by Claude and read leniently: unknown `status` values read as `failed`, missing fields as empty, so a half-written file never crashes the app.
+
+## Don't touch without asking
+
+- `.env` and any secrets or signing files (`key.properties`, `*.jks`).
+- Version in `pubspec.yaml`.
+- `tracker/` content outside the skills' procedures (don't clean up, renumber or delete rules and reports unless asked).
+- Other projects' code: only their harness files change, via the skills.
+
+## Git
+
+- The history still carries the template's commits; start fresh (`rm -rf .git && git init`) only if the user asks.
+- **Commit only when the current request asks for it.**

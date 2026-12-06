@@ -1,0 +1,57 @@
+import 'package:app_design_system/app_design_system.dart';
+import 'package:app_l10n/app_l10n.dart';
+import 'package:flutter/material.dart';
+
+import '../../../domain/dto/entities/project_detail_entity.dart';
+
+class ProjectHeaderComponent extends StatelessWidget {
+  const ProjectHeaderComponent({
+    super.key,
+    required this.detail,
+  });
+
+  final ProjectDetailEntity detail;
+
+  @override
+  Widget build(BuildContext context) {
+    final harness = detail.harness;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 8,
+      children: [
+        Text(
+          detail.project.name,
+          style: Theme.of(context).textTheme.headlineSmall,
+        ),
+        SelectableText(
+          detail.project.path,
+          style: const TextStyle(fontFamily: 'monospace'),
+        ),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            if (!harness.folderExists)
+              StatusChipWidget(
+                label: context.l10n.folder_not_found,
+                tone: StatusTone.negative,
+              )
+            else ...[
+              if (!harness.isGitRepository)
+                StatusChipWidget(
+                  label: context.l10n.not_a_git_repository,
+                  tone: StatusTone.warning,
+                ),
+              if (!harness.hasClaudeMd)
+                StatusChipWidget(
+                  label: context.l10n.no_claude_md,
+                  tone: StatusTone.warning,
+                ),
+            ],
+          ],
+        ),
+      ],
+    );
+  }
+}

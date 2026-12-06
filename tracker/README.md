@@ -1,0 +1,102 @@
+# tracker/
+
+The ledger shared by Claude (who writes it) and the Project Tracker app (which reads it and refreshes live).
+Hand-editing is fine; keep the shapes below.
+
+```
+tracker/
+  projects.json                       tracked projects (layer 3)
+  setups/<id>/setup.json              a setup: a template project whose CLAUDE.md is the main harness (layer 1)
+  groups/<id>/group.json              a group of projects that follows one setup (layer 2)
+  groups/<id>/CLAUDE.md               the group's harness layer, on top of its setup
+  rules/<id>/rule.json                one rule the user stated
+  rules/<id>/reports/<target>.json    what happened to that rule in one project or layer
+```
+
+## Harness layers (at most three)
+
+```
+setup  (template project: its CLAUDE.md and .claude/ are the main harness; new projects are copied from it)
+ └─ group  (tracker/groups/<id>/CLAUDE.md: only what the group adds)
+     └─ project
+ └─ project  (a project may also follow a setup directly)
+```
+
+A project's harness = its setup's harness + its group's layer + what is specific to the project, merged by Claude (never a blind overwrite; see `.claude/skills/harness-sync`). Never nest deeper than this.
+
+## setups/<id>/setup.json
+
+```json
+{ "id": "app_template", "name": "app_template", "template": "/home/me/StudioProjects/app_template", "createdAt": "..." }
+```
+
+`id` is the template's folder name. The setup's harness lives in the template itself: `<template>/CLAUDE.md` and `<template>/.claude/`.
+
+## groups/<id>/group.json
+
+```json
+{ "id": "music", "name": "music", "setup": "app_template", "createdAt": "..." }
+```
+
+Claude started in `groups/<id>/` with `--add-dir` for every member is a **group session** (the app's "Ask Claude with the whole group").
+
+## projects.json
+
+```json
+{
+  "projects": [
+    { "name": "music_lib", "path": "/home/me/StudioProjects/music_lib", "addedAt": "...", "group": "music", "harnessSyncedAt": "2026-12-05T10:00:00.000" },
+    { "name": "gamerpg", "path": "/home/me/StudioProjects/gamerpg", "addedAt": "...", "setup": "app_template" }
+  ]
+}
+```
+
+- `name` is the folder name and is unique; reports are keyed by it.
+- `group` or `setup` (one of them, or neither): the layer the project follows. With `group`, the setup is the group's.
+- `harnessSyncedAt`: when the project's harness was last brought in line with its layers. The app shows **Outdated** when it is missing or older than the setup's or group's `CLAUDE.md`. Claude sets it after syncing; the app clears it when the parent changes.
+
+## rules/<id>/rule.json
+
+`<id>` is `NNNN-kebab-slug`, numbered after the highest existing one (`0001-enum-file-suffix`).
+
+```json
+{
+  "id": "0001-enum-file-suffix",
+  "title": "Enum files end with _enum",
+  "statement": "when using enums, I want the file name to always end with _enum",
+  "interpretation": "Every Dart file that declares an enum is named <name>_enum.dart ...",
+  "createdAt": "2026-12-05T10:00:00.000",
+  "scope": { "kind": "group", "id": "music" }
+}
+```
+
+`scope` is optional: `{ "kind": "all" }` (default), `{ "kind": "setup", "id": "app_template" }` (that setup's harness, its groups and every project under it) or `{ "kind": "group", "id": "music" }` (that group's layer and its projects). Only projects in scope are pending.
+
+`statement` is the user's words, verbatim (append later refinements on new lines, prefixed with the date).
+
+## rules/<id>/reports/<target>.json
+
+`<target>` is a project name, or a layer: `@setup.<id>` (the setup's template CLAUDE.md) or `@group.<id>` (the group's CLAUDE.md). Same shape for both.
+
+```json
+{
+  "project": "music_lib",
+  "status": "applied",
+  "summary": "One line on what was done, or why not.",
+  "changes": [
+    { "file": "CLAUDE.md", "description": "Added the naming rule under Code style." }
+  ],
+  "refactor": {
+    "needed": true,
+    "summary": "4 enums live in files without the suffix.",
+    "affectedFiles": 4,
+    "examples": ["lib/src/domain/instrument.dart"],
+    "suggestion": "Rename the files and fix imports; mechanical, low risk."
+  },
+  "updatedAt": "2026-12-05T10:05:00.000"
+}
+```
+
+- `status`: `applied` (harness changed), `already_covered` (harness already said it), `not_applicable` (the rule's subject can't occur in this project), `failed` (couldn't finish; `summary` says why).
+- `refactor`: omit it, or set `"needed": false`, when existing code already complies.
+- A tracked project with no report for a rule shows as **pending**.

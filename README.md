@@ -1,77 +1,68 @@
-# App Template
+# Project Tracker
 
-A Flutter starter project with a layered architecture (domain / external / ui), a
-Dart pub workspace of local packages, dependency injection, routing, localization
-and unit + golden tests already wired up.
+Keeps one Claude Code harness consistent across many projects.
 
-It ships with a small **URL shortener** feature as a working example of every layer.
-Replace or delete it once your own features are in place.
+You tell Claude a rule in plain words, in a terminal opened here; Claude visits every tracked project, decides from that project's own context how its harness (CLAUDE.md, `.claude/`, lints) should change, applies it, and points out code that would need a refactor. This Flutter desktop app shows the result live.
 
-## Project structure
-
-```
-lib/
-  main.dart
-  src/
-    domain/      # entities, params, repository contracts, Environment
-    external/    # datasources, models, repository implementations, interceptors
-    ui/          # app shell, routes, pages, controllers/stores, components
-packages/
-  app_assets/                # images and other assets + generated accessors
-  app_design_system/         # shared widgets (atoms)
-  app_l10n/                  # ARB files + generated localizations
-  custom_go_router/          # go_router wrapper
-  error_handler_with_result/ # Result / Failure types
-test/                        # unit and golden tests mirroring lib/src
-icons/                       # launcher icons for Android / iOS / Web
-```
-
-## Getting started
+## How to use it
 
 ```bash
+cd ~/StudioProjects/project_tracker
+claude
+> when using enums, I want the file name to always end with _enum
+```
+
+Claude (via `.claude/skills/harness-rule`):
+
+1. writes the rule to `tracker/rules/0001-enum-file-suffix/rule.json`;
+2. for each project in `tracker/projects.json`, reads its harness, changes it where it fits (or reports it's already covered / not applicable), counts existing violations without touching code, and writes `tracker/rules/<id>/reports/<project>.json`;
+3. ends with a table and the refactors worth doing.
+
+Other things you can say: "track ~/StudioProjects/gamerpg" (then it applies all existing rules to it), "sync pending rules", "check the harnesses for drift", "actually, also for sealed classes", "drop the enum rule", "refactor the enums in music_lib". Nothing is committed in the other projects; review their diffs yourself.
+
+Ledger format: [`tracker/README.md`](tracker/README.md).
+
+## Harness layers
+
+Up to three levels: **setup → group → project**.
+
+- A **setup** is a template project (`app_template`, `super_app_template`). Its `CLAUDE.md` and `.claude/` are the main harness, and **New project** copies it (renamed, without build output or `.env`, with a fresh git repo).
+- A **group** (e.g. `music`: violin_app, vaibe_piano, music_transcriber, music_lib) follows a setup and adds its own `CLAUDE.md` layer. **Ask Claude with the whole group** opens Claude in the group's folder with every member attached, for cross-project work such as extracting a feature into `music_lib`.
+- A **project** follows a group or a setup (set it on the project's page). It shows **Outdated** when a layer above changed after its last sync. Say "sync violin_app" (or "sync the music group") and Claude merges the layers into its CLAUDE.md, keeping what is specific to the project.
+
+Rules can be scoped: "for the music projects, …" goes to the music layer and its projects only.
+
+## The app
+
+```bash
+cp example.env .env   # set TRACKER_DIRECTORY to this repo's tracker/ folder
 flutter pub get
-flutter run
+flutter run -d linux --dart-define-from-file=.env
 ```
 
-Runtime configuration is read with `String.fromEnvironment` in
-`lib/src/domain/environment.dart` (for example `--dart-define=BASE_URL=...`).
-`example.env` lists the expected keys.
+- **Projects**: each tracked project, what it's based on, whether it's outdated, its harness files (click to open in your editor), uncommitted harness changes, and how many rules are applied, pending, failed or need a refactor. **New project** creates one from a setup or group; **Add existing project** tracks a folder. A project's page also opens it in Android Studio, a terminal or Claude.
+- **Harness**: the setup → group → project tree. Open each layer's CLAUDE.md, ask Claude in a setup or with a whole group, create setups and groups.
+- **Rules**: every rule with what you said, how Claude read it, and each project's report.
 
-### Tests
+It polls `tracker/` and the harness files every 2 seconds, so you can watch Claude work.
 
-```bash
-flutter test                    # all tests
-flutter test --update-goldens   # regenerate golden images
+- **Terminals**: a panel docked on the right (Ctrl+` or the terminal icon at the bottom of the rail), with tabs. **Ask Claude** opens `claude -r --model claude-opus-5-5` (pick a conversation to resume, or start a new one) in this repo, to state rules. On a project's page, **Ask Claude here** and **Open terminal here** open one in that project's folder (for the refactors Claude pointed out). Sessions keep running while you navigate or hide the panel; drag its left edge to resize. Copy/paste with Ctrl+Shift+C / Ctrl+Shift+V.
+
+## Structure
+
+```
+lib/src/
+  domain/     entities, repository contracts, failures, Environment
+  external/   TrackerDatasource (tracker/ JSON), HarnessDatasource (harness files + git), repositories
+  ui/         shell (rail), projects, project_detail, rules, rule_detail, splash
+packages/     app_assets, app_design_system, app_l10n, custom_go_router, error_handler_with_result
+tracker/      the ledger Claude writes
+.claude/      harness-rule and harness-sync skills
 ```
 
-### Localization
-
-Edit the ARB files in `packages/app_l10n/lib/src/l10n/`, then run:
-
 ```bash
+flutter analyze
+flutter test
+flutter test integration_test -d linux
 cd packages/app_l10n && flutter gen-l10n
 ```
-
-### Assets
-
-Put files in `packages/app_assets/assets/<folder>/`, then regenerate the accessors:
-
-```bash
-cd packages/app_assets && dart run scripts/generate_sources.dart
-```
-
-## Starting a new project from this template
-
-1. Clone the repo into a new folder and reset the git history if you want:
-   `rm -rf .git && git init`.
-2. Rename the app. Replace these placeholders with your own values:
-   | Placeholder | Where |
-   |---|---|
-   | `app_template` (Dart package name) | `pubspec.yaml` and every `package:app_template/` import |
-   | `com.example.app_template` | `android/app/build.gradle.kts` (`namespace`, `applicationId`) and the Kotlin package folder `android/app/src/main/kotlin/com/example/app_template/` |
-   | `com.example.appTemplate` | `PRODUCT_BUNDLE_IDENTIFIER` in `ios/Runner.xcodeproj/project.pbxproj` |
-   | `App Template` | Display name in `ios/Runner/Info.plist`, the app title in `lib/src/ui/app/app_widget.dart` and `app_title` in the ARB files |
-   | `app_template` (label) | `android:label` in `android/app/src/main/AndroidManifest.xml` |
-3. Replace the launcher icons in `icons/` and the platform folders.
-4. Remove or replace the example URL shortener feature (`lib/src/**/shorten*`,
-   `lib/src/ui/home`, `lib/src/ui/history` and their tests).

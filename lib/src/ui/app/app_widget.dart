@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:app_design_system/app_design_system.dart';
 import 'package:app_l10n/app_l10n.dart';
 
+import '../terminal/components/terminal_dock_component.dart';
 import 'app_dependencies.dart';
 import 'controllers/app_controller.dart';
 import 'material_theme.dart';
@@ -48,7 +49,7 @@ class _AppWidgetState extends State<AppWidget> {
       valueListenable: widget.controller.store,
       builder: (context, value, child) {
         return MaterialApp.router(
-          title: 'App Template',
+          title: 'Project Tracker',
           locale: value.locale,
           theme: lightTheme,
           darkTheme: darkTheme,
@@ -59,7 +60,10 @@ class _AppWidgetState extends State<AppWidget> {
           builder: (context, child) => ThemeRegistry(
             lightTheme: lightTheme,
             darkTheme: darkTheme,
-            child: child ?? const Offstage(),
+            child: TerminalDockComponent(
+              controller: widget.controller.terminalController,
+              child: child ?? const Offstage(),
+            ),
           ),
         );
       },

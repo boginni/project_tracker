@@ -1,29 +1,45 @@
-import 'package:flutter/material.dart';
+import 'package:error_handler_with_result/error_handler_with_result.dart';
 
-import '../../app/controllers/app_controller.dart';
-import '../../home/controllers/home_controller.dart';
+import '../../../domain/repositories/tracker_watch_repository.dart';
+import '../../harness/controllers/harness_controller.dart';
+import '../../projects/controllers/projects_controller.dart';
+import '../../rules/controllers/rules_controller.dart';
+import '../../terminal/controllers/terminal_controller.dart';
 import 'shell_store.dart';
+import 'shell_tab_enum.dart';
 
 class ShellController {
+  final TrackerWatchRepository watchRepository;
   final ShellStore store;
-  final AppController appController;
-  final HomeController homeController;
+  final ProjectsController projectsController;
+  final HarnessController harnessController;
+  final RulesController rulesController;
+  final TerminalController terminalController;
 
-  const ShellController({
+  const ShellController(
+    this.watchRepository, {
     required this.store,
-    required this.appController,
-    required this.homeController,
+    required this.projectsController,
+    required this.harnessController,
+    required this.rulesController,
+    required this.terminalController,
   });
 
-  Future<void> setThemeMode(ThemeMode? themeMode) async {
-    await appController.setThemeMode(themeMode);
+  void selectTab(ShellTab tab) {
+    store.tab = tab;
   }
 
-  Future<void> setLocale(Locale locale) async {
-    await appController.setLocale(locale);
+  void toggleTerminals() {
+    terminalController.togglePanel();
+  }
 
+  Stream<Result<void>> watchChanges() => watchRepository.watchChanges();
+
+  Future<void> refresh() async {
     await Future.wait([
-      homeController.init(),
+      projectsController.refresh(),
+      harnessController.refresh(),
+      rulesController.refresh(),
     ]);
   }
 }

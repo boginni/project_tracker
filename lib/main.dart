@@ -4,6 +4,8 @@ import 'src/ui/app/app_dependencies.dart';
 import 'src/ui/app/app_routes.dart';
 import 'src/ui/app/app_widget.dart';
 import 'src/ui/app/controllers/app_controller.dart';
+import 'src/ui/terminal/controllers/terminal_controller.dart';
+import 'src/ui/terminal/controllers/terminal_store.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -15,6 +17,10 @@ void main() {
       controller: AppController(
         AppDependencies.get(),
         appRoutes: AppRoutes(),
+        terminalController: TerminalController(
+          AppDependencies.get(),
+          store: TerminalStore(),
+        ),
       ),
     ),
   );

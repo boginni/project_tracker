@@ -1,0 +1,86 @@
+import '../../../domain/dto/params/start_terminal_params_entity.dart';
+import '../../../domain/repositories/terminal_repository.dart';
+import 'terminal_session.dart';
+import 'terminal_store.dart';
+
+class TerminalController {
+  final TerminalRepository repository;
+  final TerminalStore store;
+
+  const TerminalController(
+    this.repository, {
+    required this.store,
+  });
+
+  static const claudeCommand = 'claude -r --model claude-opus-5-5';
+
+  Future<void> openClaude({
+    required String title,
+    String? workingDirectory,
+    List<String> addDirectories = const [],
+  }) {
+    final command = addDirectories.isEmpty
+        ? claudeCommand
+        : [
+            'CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1',
+            claudeCommand,
+            for (final directory in addDirectories)
+              "--add-dir '${directory.replaceAll("'", r"'\''")}'",
+          ].join(' ');
+
+    return openSession(
+      title: title,
+      workingDirectory: workingDirectory,
+      initialCommand: command,
+    );
+  }
+
+  Future<void> openSession({
+    required String title,
+    String? workingDirectory,
+    String? initialCommand,
+  }) async {
+    final result = await repository.start(
+      StartTerminalParamsEntity(
+        workingDirectory: workingDirectory,
+        initialCommand: initialCommand,
+      ),
+    );
+
+    if (result.isFailure) {
+      store.isOpen = true;
+      store.failure = result.failure;
+      result.failure.throwError();
+    }
+
+    final id = DateTime.now().microsecondsSinceEpoch.toString();
+
+    store.addSession(
+      TerminalSession(
+        id: id,
+        title: title,
+        process: result.success,
+        onExit: (exitCode) => store.markExited(id, exitCode),
+      ),
+    );
+  }
+
+  Future<void> closeSession(String sessionId) async {
+    final session = store.sessions.where((s) => s.id == sessionId).firstOrNull;
+
+    store.removeSession(sessionId);
+    await session?.dispose();
+  }
+
+  void selectSession(String sessionId) {
+    store.activeSessionId = sessionId;
+  }
+
+  void togglePanel() {
+    store.isOpen = !store.isOpen;
+  }
+
+  void resizePanel(double delta) {
+    store.panelWidth = store.panelWidth + delta;
+  }
+}

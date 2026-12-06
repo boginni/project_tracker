@@ -1,14 +1,24 @@
-import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
+import 'package:path/path.dart' as p;
 
-import '../../domain/repositories/device_runtime_repository.dart';
-import '../../domain/repositories/shorten_url_repository.dart';
-import '../../external/datasources/device_runtime_datasource.dart';
-import '../../external/datasources/shorten_url_datasource.dart';
-import '../../external/interceptors/dio_failure_handling_interceptor.dart';
-import '../../external/provider/shorten_url_history_provider.dart';
-import '../../external/repositories/device_runtime_repository_impl.dart';
-import '../../external/repositories/shorten_url_repository_impl.dart';
+import '../../domain/environment.dart';
+import '../../domain/repositories/desktop_repository.dart';
+import '../../domain/repositories/harness_layer_repository.dart';
+import '../../domain/repositories/project_repository.dart';
+import '../../domain/repositories/rule_repository.dart';
+import '../../domain/repositories/terminal_repository.dart';
+import '../../domain/repositories/tracker_watch_repository.dart';
+import '../../external/datasources/desktop_datasource.dart';
+import '../../external/datasources/harness_datasource.dart';
+import '../../external/datasources/template_datasource.dart';
+import '../../external/datasources/terminal_datasource.dart';
+import '../../external/datasources/tracker_datasource.dart';
+import '../../external/repositories/desktop_repository_impl.dart';
+import '../../external/repositories/harness_layer_repository_impl.dart';
+import '../../external/repositories/project_repository_impl.dart';
+import '../../external/repositories/rule_repository_impl.dart';
+import '../../external/repositories/terminal_repository_impl.dart';
+import '../../external/repositories/tracker_watch_repository_impl.dart';
 import 'controllers/app_store.dart';
 
 class AppDependencies {
@@ -19,37 +29,59 @@ class AppDependencies {
   }
 
   static void _init(GetIt i) {
-    final dio = Dio();
-
-    dio.interceptors.add(DioFailureHandlingInterceptor());
-
-    i.registerSingleton(dio);
     i.registerSingleton(AppStore());
 
-    i.registerFactory(ShortenUrlHistoryProvider.new);
+    // --
 
     i.registerFactory(
-      () => ShortenUrlDatasource(
-        dio,
-        i.get(),
+      () => const TrackerDatasource(Environment.trackerDirectory),
+    );
+
+    i.registerFactory(
+      () => const HarnessDatasource(),
+    );
+
+    i.registerFactory(
+      () => const TerminalDatasource(Environment.trackerDirectory),
+    );
+
+    i.registerFactory(
+      () => TemplateDatasource(
+        Environment.projectsDirectory.isNotEmpty
+            ? Environment.projectsDirectory
+            : p.dirname(p.dirname(p.absolute(Environment.trackerDirectory))),
       ),
     );
 
     i.registerFactory(
-      () => const DeviceRuntimeDatasource(),
-    );
-
-    i.registerFactory<DeviceRuntimeRepository>(
-      () => DeviceRuntimeRepositoryImpl(
-        i.get(),
-      ),
-    );
-
-    i.registerFactory<ShortenUrlRepository>(
-      () => ShortenUrlRepositoryImpl(i.get()),
+      () => const DesktopDatasource(Environment.androidStudioCommand),
     );
 
     // --
+
+    i.registerFactory<ProjectRepository>(
+      () => ProjectRepositoryImpl(i.get(), i.get(), i.get()),
+    );
+
+    i.registerFactory<RuleRepository>(
+      () => RuleRepositoryImpl(i.get()),
+    );
+
+    i.registerFactory<TrackerWatchRepository>(
+      () => TrackerWatchRepositoryImpl(i.get(), i.get()),
+    );
+
+    i.registerFactory<HarnessLayerRepository>(
+      () => HarnessLayerRepositoryImpl(i.get(), i.get()),
+    );
+
+    i.registerFactory<DesktopRepository>(
+      () => DesktopRepositoryImpl(i.get()),
+    );
+
+    i.registerFactory<TerminalRepository>(
+      () => TerminalRepositoryImpl(i.get()),
+    );
   }
 
   static void restart() {

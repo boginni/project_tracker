@@ -1,0 +1,52 @@
+{
+  "projects": [
+    {
+      "name": "music_lib",
+      "path": "/home/bfranca/StudioProjects/music_lib",
+      "addedAt": "2026-12-05T00:00:00.000",
+      "group": "music"
+    },
+    {
+      "name": "music_transcriber",
+      "path": "/home/bfranca/StudioProjects/music_transcriber",
+      "addedAt": "2026-12-05T00:00:00.000",
+      "group": "music"
+    },
+    {
+      "name": "vaibe_http_client",
+      "path": "/home/bfranca/StudioProjects/vaibe_http_client",
+      "addedAt": "2026-12-05T00:00:00.000",
+      "setup": "app_template"
+    },
+    {
+      "name": "vaibe_piano",
+      "path": "/home/bfranca/StudioProjects/vaibe_piano",
+      "addedAt": "2026-12-05T00:00:00.000",
+      "group": "music"
+    },
+    {
+      "name": "vaibe_roles",
+      "path": "/home/bfranca/StudioProjects/vaibe_roles",
+      "addedAt": "2026-12-05T00:00:00.000",
+      "setup": "app_template"
+    },
+    {
+      "name": "violin_app",
+      "path": "/home/bfranca/StudioProjects/violin_app",
+      "addedAt": "2026-12-05T00:00:00.000",
+      "group": "music"
+    },
+    {
+      "name": "project_tracker",
+      "path": "/home/bfranca/StudioProjects/project_tracker",
+      "addedAt": "2026-12-05T19:27:02.265550",
+      "setup": "app_template"
+    },
+    {
+      "name": "smartpad",
+      "path": "/home/bfranca/Desktop/app_data/android_studio/fapp/projects/smartpad",
+      "addedAt": "2026-12-05T20:04:15.906785",
+      "group": "smartpad"
+    }
+  ]
+}

@@ -2,11 +2,19 @@ import 'package:custom_go_router/custom_go_router.dart';
 import 'package:flutter/material.dart';
 
 import '../app/app_dependencies.dart';
-import '../home/controllers/home_controller.dart';
-import '../home/controllers/home_store.dart';
-import '../home/controllers/shorten_history_store.dart';
+import '../app/controllers/app_controller.dart';
+import '../harness/controllers/harness_controller.dart';
+import '../harness/controllers/harness_store.dart';
+import '../harness/controllers/layer_form_store.dart';
+import '../projects/controllers/add_project_store.dart';
+import '../projects/controllers/new_project_store.dart';
+import '../projects/controllers/projects_controller.dart';
+import '../projects/controllers/projects_store.dart';
+import '../rules/controllers/rules_controller.dart';
+import '../rules/controllers/rules_store.dart';
 import 'controller/shell_controller.dart';
 import 'controller/shell_store.dart';
+import 'controller/shell_tab_enum.dart';
 import 'shell_page.dart';
 
 class ShellRouteConfig extends AppRouteConfig {
@@ -22,31 +30,59 @@ class ShellRouteConfig extends AppRouteConfig {
 
   @override
   AppRoute getRouteFromParams(Map<String, String> params) {
-    return ShellRoute();
+    return ShellRoute(
+      tab: ShellTab.values.asNameMap()[params['tab'] ?? ''],
+    );
   }
 }
 
 class ShellRoute extends AppRoute {
-  ShellRoute();
+  ShellRoute({
+    this.tab,
+  });
 
-  late final store = ShellStore();
-  late final homeStore = HomeStore();
-  late final shortenHistoryStore = ShortenHistoryStore();
+  final ShellTab? tab;
+
+  late final store = ShellStore(initialTab: tab ?? ShellTab.projects);
+  late final projectsStore = ProjectsStore();
+  late final addProjectStore = AddProjectStore();
+  late final newProjectStore = NewProjectStore();
+  late final harnessStore = HarnessStore();
+  late final layerFormStore = LayerFormStore();
+  late final terminalController =
+      AppDependencies.get<AppController>().terminalController;
+  late final rulesStore = RulesStore();
 
   late final shellController = ShellController(
-    appController: AppDependencies.get(),
+    AppDependencies.get(),
     store: store,
-    homeController: HomeController(
+    projectsController: ProjectsController(
       AppDependencies.get(),
       AppDependencies.get(),
-      store: homeStore,
-      shortenHistoryStore: shortenHistoryStore,
+      store: projectsStore,
+      addProjectStore: addProjectStore,
+      newProjectStore: newProjectStore,
     ),
+    harnessController: HarnessController(
+      AppDependencies.get(),
+      AppDependencies.get(),
+      store: harnessStore,
+      formStore: layerFormStore,
+      terminalController: terminalController,
+    ),
+    rulesController: RulesController(
+      AppDependencies.get(),
+      store: rulesStore,
+    ),
+    terminalController: terminalController,
   );
 
   @override
   String toPath() => Uri(
     path: '/${ShellRouteConfig.basePath}',
+    queryParameters: {
+      if (tab case final tab?) 'tab': tab.name,
+    },
   ).toString();
 
   @override
