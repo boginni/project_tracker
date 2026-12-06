@@ -1,0 +1,7 @@
+{
+  "project": "music_transcriber",
+  "mode": "refactor",
+  "status": "done",
+  "summary": "CLAUDE.md UI feature section now states the 0002 rules: a state is a screen paired with its component, data lives only in its state, stores with states start in initial, plain fields sit next to states (single-screen stores are fields only; nothing to keep means no store), and constructors run no logic. Code: six page stores plus ServerProcessStore start in initial and their controllers set loading; HomeStore success -> initial; ServerStatusStore is a plain status field; SplashStore and the unused ShellStore removed; listeners moved out of InstrumentsStore and NewExperimentStore constructors; SheetStoreReadyState constructor no longer computes defaults. flutter analyze clean; 140 tests pass, only the 3 known template golden failures remain. Left (docs/harness/pending-fixes.md): PlayerStore empty/loaded and SheetViewStore's single-state wrapper should become plain fields (large playback refactor); HomeStore's three states build one component; ServerProcessStore starting/stopping could merge; inline Offstage vs initial component files; music_lib fixed in its own project.",
+  "updatedAt": "2026-12-06T18:08:05-03:00"
+}

@@ -1,0 +1,7 @@
+{
+  "project": "smartpad",
+  "mode": "harness",
+  "status": "done",
+  "summary": "Harness updated: CLAUDE.md, CLAUDE_EXTENDED.md (Presenter feature + Code style) and README.md (State management) now say a state is a screen with its own x_page_<state>_state.dart (two states building one widget are one state), stores with states start in initial and only the controller (load()) moves them on, loaded data lives only in its state, plain store fields for what exists regardless, single-screen pages use fields only, and constructors run no logic in any class. No code changed. Left in docs/harness/pending-fixes.md (0002 section): SplashStore/ShellStore/SignInStore don't start in initial; variant states sharing a widget (SignIn loading/success, Auth checkingServer/success, Shell error/success, PdvFotosDropdownsStore); initial rendered with the loading widget in ~19 pages and the generator template; unused ListagemPdv empty state; late/nullable inicioExecucao/startAt fields in PdvVisita, PdvVisitaCancelada, PdvFotos and PdvPesquisaModalidade stores. Constructors already comply.",
+  "updatedAt": "2026-12-06T18:04:40-03:00"
+}

@@ -41,7 +41,9 @@ class ProposalsController {
 
   void startAdding() {
     addProposalStore.pathController.clear();
-    addProposalStore.state = AddProposalStoreState.idle();
+    addProposalStore.isSubmitting = false;
+    addProposalStore.failure = null;
+    addProposalStore.addedProposalId = null;
   }
 
   Future<void> addProposal() async {
@@ -49,7 +51,8 @@ class ProposalsController {
       return;
     }
 
-    addProposalStore.state = AddProposalStoreState.submitting();
+    addProposalStore.isSubmitting = true;
+    addProposalStore.failure = null;
 
     final result = await repository.addProposal(
       AddProposalParamsEntity(
@@ -58,11 +61,13 @@ class ProposalsController {
     );
 
     if (result.isFailure) {
-      addProposalStore.state = AddProposalStoreState.failure(result.failure);
+      addProposalStore.isSubmitting = false;
+      addProposalStore.failure = result.failure;
       result.failure.throwError();
     }
 
-    addProposalStore.state = AddProposalStoreState.added(result.success.id);
+    addProposalStore.isSubmitting = false;
+    addProposalStore.addedProposalId = result.success.id;
     await refresh();
   }
 }

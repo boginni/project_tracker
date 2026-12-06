@@ -1,51 +1,30 @@
 import 'package:error_handler_with_result/error_handler_with_result.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-class CommitStore extends ChangeNotifier
-    implements ValueListenable<CommitStoreState> {
+class CommitStore extends ChangeNotifier {
   final messageController = TextEditingController();
   final formKey = GlobalKey<FormState>();
 
-  CommitStoreState _state = CommitStoreState.idle();
+  bool _isCommitting = false;
+  Failure? _failure;
 
-  CommitStoreState get state => _state;
+  bool get isCommitting => _isCommitting;
 
-  set state(CommitStoreState value) {
-    _state = value;
+  Failure? get failure => _failure;
+
+  set isCommitting(bool value) {
+    _isCommitting = value;
     notifyListeners();
   }
 
-  @override
-  CommitStoreState get value => _state;
+  set failure(Failure? value) {
+    _failure = value;
+    notifyListeners();
+  }
 
   @override
   void dispose() {
     messageController.dispose();
     super.dispose();
   }
-}
-
-sealed class CommitStoreState {
-  const CommitStoreState();
-
-  factory CommitStoreState.idle() = CommitStoreIdleState;
-
-  factory CommitStoreState.committing() = CommitStoreCommittingState;
-
-  factory CommitStoreState.failure(Failure failure) = CommitStoreFailureState;
-}
-
-class CommitStoreIdleState extends CommitStoreState {
-  const CommitStoreIdleState();
-}
-
-class CommitStoreCommittingState extends CommitStoreState {
-  const CommitStoreCommittingState();
-}
-
-class CommitStoreFailureState extends CommitStoreState {
-  const CommitStoreFailureState(this.failure);
-
-  final Failure failure;
 }

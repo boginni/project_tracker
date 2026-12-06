@@ -51,7 +51,9 @@ class ProjectsController {
 
   void startAddingProject() {
     addProjectStore.pathController.clear();
-    addProjectStore.state = AddProjectStoreState.idle();
+    addProjectStore.isSubmitting = false;
+    addProjectStore.failure = null;
+    addProjectStore.isAdded = false;
   }
 
   Future<void> addProject() async {
@@ -59,18 +61,21 @@ class ProjectsController {
       return;
     }
 
-    addProjectStore.state = AddProjectStoreState.loading();
+    addProjectStore.isSubmitting = true;
+    addProjectStore.failure = null;
 
     final result = await repository.addProject(
       AddProjectParamsEntity(path: addProjectStore.pathController.text),
     );
 
     if (result.isFailure) {
-      addProjectStore.state = AddProjectStoreState.failure(result.failure);
+      addProjectStore.isSubmitting = false;
+      addProjectStore.failure = result.failure;
       result.failure.throwError();
     }
 
-    addProjectStore.state = AddProjectStoreState.success();
+    addProjectStore.isSubmitting = false;
+    addProjectStore.isAdded = true;
     await refresh();
   }
 
@@ -82,10 +87,11 @@ class ProjectsController {
     final result = await layerRepository.getTree();
 
     if (result.isFailure) {
+      newProjectStore.state = NewProjectStoreState.failure(result.failure);
       result.failure.throwError();
     }
 
-    newProjectStore.state = NewProjectStoreState.ready(result.success);
+    newProjectStore.state = NewProjectStoreState.success(result.success);
   }
 
   void selectParent(String? parent) {
@@ -96,7 +102,8 @@ class ProjectsController {
     final state = newProjectStore.state;
     final parent = newProjectStore.parent;
 
-    if (state is! NewProjectStoreReadyState ||
+    if (state is! NewProjectStoreSuccessState ||
+        state.isSubmitting ||
         !(newProjectStore.formKey.currentState?.validate() ?? false) ||
         parent == null) {
       return;
@@ -104,7 +111,10 @@ class ProjectsController {
 
     final [kind, id] = parent.split(':');
 
-    newProjectStore.state = NewProjectStoreState.submitting(state.tree);
+    newProjectStore.state = NewProjectStoreState.success(
+      state.tree,
+      isSubmitting: true,
+    );
 
     final result = await repository.createProject(
       CreateProjectParamsEntity(
@@ -115,14 +125,17 @@ class ProjectsController {
     );
 
     if (result.isFailure) {
-      newProjectStore.state = NewProjectStoreState.ready(
+      newProjectStore.state = NewProjectStoreState.success(
         state.tree,
-        failure: result.failure,
+        submitFailure: result.failure,
       );
       result.failure.throwError();
     }
 
-    newProjectStore.state = NewProjectStoreState.created(result.success.name);
+    newProjectStore.state = NewProjectStoreState.success(
+      state.tree,
+      createdProjectName: result.success.name,
+    );
     await refresh();
   }
 }

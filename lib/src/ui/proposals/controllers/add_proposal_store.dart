@@ -1,60 +1,38 @@
 import 'package:error_handler_with_result/error_handler_with_result.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-class AddProposalStore extends ChangeNotifier
-    implements ValueListenable<AddProposalStoreState> {
+class AddProposalStore extends ChangeNotifier {
   final pathController = TextEditingController();
   final formKey = GlobalKey<FormState>();
 
-  AddProposalStoreState _state = AddProposalStoreState.idle();
+  bool _isSubmitting = false;
+  Failure? _failure;
+  String? _addedProposalId;
 
-  AddProposalStoreState get state => _state;
+  bool get isSubmitting => _isSubmitting;
 
-  set state(AddProposalStoreState value) {
-    _state = value;
+  Failure? get failure => _failure;
+
+  String? get addedProposalId => _addedProposalId;
+
+  set isSubmitting(bool value) {
+    _isSubmitting = value;
     notifyListeners();
   }
 
-  @override
-  AddProposalStoreState get value => _state;
+  set failure(Failure? value) {
+    _failure = value;
+    notifyListeners();
+  }
+
+  set addedProposalId(String? value) {
+    _addedProposalId = value;
+    notifyListeners();
+  }
 
   @override
   void dispose() {
     pathController.dispose();
     super.dispose();
   }
-}
-
-sealed class AddProposalStoreState {
-  const AddProposalStoreState();
-
-  factory AddProposalStoreState.idle() = AddProposalStoreIdleState;
-
-  factory AddProposalStoreState.submitting() = AddProposalStoreSubmittingState;
-
-  factory AddProposalStoreState.failure(Failure failure) =
-      AddProposalStoreFailureState;
-
-  factory AddProposalStoreState.added(String id) = AddProposalStoreAddedState;
-}
-
-class AddProposalStoreIdleState extends AddProposalStoreState {
-  const AddProposalStoreIdleState();
-}
-
-class AddProposalStoreSubmittingState extends AddProposalStoreState {
-  const AddProposalStoreSubmittingState();
-}
-
-class AddProposalStoreFailureState extends AddProposalStoreState {
-  const AddProposalStoreFailureState(this.failure);
-
-  final Failure failure;
-}
-
-class AddProposalStoreAddedState extends AddProposalStoreState {
-  const AddProposalStoreAddedState(this.id);
-
-  final String id;
 }

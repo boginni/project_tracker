@@ -47,7 +47,7 @@ class HarnessController {
 
   void startSetupForm() {
     formStore.pathController.clear();
-    formStore.state = LayerFormStoreState.idle();
+    resetForm();
   }
 
   void startGroupForm() {
@@ -57,7 +57,13 @@ class HarnessController {
     formStore.setupId = state is HarnessStoreSuccessState
         ? state.tree.setups.firstOrNull?.setup.id
         : null;
-    formStore.state = LayerFormStoreState.idle();
+    resetForm();
+  }
+
+  void resetForm() {
+    formStore.isSubmitting = false;
+    formStore.failure = null;
+    formStore.isCreated = false;
   }
 
   void selectSetup(String? setupId) {
@@ -69,7 +75,8 @@ class HarnessController {
       return;
     }
 
-    formStore.state = LayerFormStoreState.loading();
+    formStore.isSubmitting = true;
+    formStore.failure = null;
 
     final result = await repository.createSetup(
       CreateSetupParamsEntity(
@@ -78,11 +85,13 @@ class HarnessController {
     );
 
     if (result.isFailure) {
-      formStore.state = LayerFormStoreState.failure(result.failure);
+      formStore.isSubmitting = false;
+      formStore.failure = result.failure;
       result.failure.throwError();
     }
 
-    formStore.state = LayerFormStoreState.success();
+    formStore.isSubmitting = false;
+    formStore.isCreated = true;
     await refresh();
   }
 
@@ -94,7 +103,8 @@ class HarnessController {
       return;
     }
 
-    formStore.state = LayerFormStoreState.loading();
+    formStore.isSubmitting = true;
+    formStore.failure = null;
 
     final result = await repository.createGroup(
       CreateGroupParamsEntity(
@@ -104,11 +114,13 @@ class HarnessController {
     );
 
     if (result.isFailure) {
-      formStore.state = LayerFormStoreState.failure(result.failure);
+      formStore.isSubmitting = false;
+      formStore.failure = result.failure;
       result.failure.throwError();
     }
 
-    formStore.state = LayerFormStoreState.success();
+    formStore.isSubmitting = false;
+    formStore.isCreated = true;
     await refresh();
   }
 

@@ -1,0 +1,7 @@
+{
+  "project": "project_tracker",
+  "mode": "refactor",
+  "status": "done",
+  "summary": "CLAUDE.md UI feature updated (state = screen, stores start in initial, plain fields next to/instead of states, constructors run no logic, one component per state). Refactored: AddProjectStore, LayerFormStore, AddProposalStore, CommitStore to field-only stores; NewProjectStore to initial/loading/failure/success(isSubmitting, submitFailure, createdProjectName); SplashStore removed; TerminalSession wiring moved to start(); ClaudeDatasource branching moved to a getter. analyze clean, 53 tests pass. Left (docs/harness/pending-fixes.md): fromJson/fromEntity factory constructors with parsing logic, ProjectDetail removed state sharing Offstage with initial, inline initial/loading widgets, missing tests for NewProjectDialog and TerminalSession.start.",
+  "updatedAt": "2026-12-06T18:06:07-03:00"
+}

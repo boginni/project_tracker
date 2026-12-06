@@ -10,12 +10,13 @@ import '../dto/models/claude_session_model.dart';
 import '../dto/models/usage_record_model.dart';
 
 class ClaudeDatasource {
-  ClaudeDatasource(String claudeDirectory)
-    : claudeDirectory = claudeDirectory.isNotEmpty
-          ? claudeDirectory
-          : p.join(Platform.environment['HOME'] ?? '', '.claude');
+  ClaudeDatasource(this.configuredDirectory);
 
-  final String claudeDirectory;
+  final String configuredDirectory;
+
+  String get claudeDirectory => configuredDirectory.isNotEmpty
+      ? configuredDirectory
+      : p.join(Platform.environment['HOME'] ?? '', '.claude');
 
   final Map<String, int> _offsets = {};
   final Map<String, UsageRecordEntity> _recordsByRequest = {};

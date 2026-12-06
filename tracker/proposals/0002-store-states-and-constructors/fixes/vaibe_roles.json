@@ -1,0 +1,7 @@
+{
+  "project": "vaibe_roles",
+  "mode": "refactor",
+  "status": "done",
+  "summary": "CLAUDE.md UI feature rules updated (state = screen, start in initial, plain fields beside states / fields-only single-screen stores, constructors run no logic). Refactored: AddJobStore, SignInStore, ShellStore to fields-only stores; SplashStore removed (SplashController.init added); TrackedJobsStore.tab and JobsStore.filters moved to plain fields; initial states render a blank frame; FirestoreClient/FirebaseAuthClient constructor branching moved to getters; RainbowThemeBuilder starts its animation in initState. flutter analyze clean; app, job_radar_cloud (unit + emulator), app_design_system and collector tests pass. Left (docs/harness/pending-fixes.md): per-state component files not extracted (_buildSuccess methods), RadarStatus initial/failure share an empty render, constructor defaults (clock ??, iconUrl ??) kept, splash/shell/tracked pages untested.",
+  "updatedAt": "2026-12-06T18:07:01-03:00"
+}

@@ -15,18 +15,18 @@ class AddProposalDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder(
-      valueListenable: store,
-      builder: (context, state, child) {
-        if (state is AddProposalStoreAddedState) {
+    return ListenableBuilder(
+      listenable: store,
+      builder: (context, child) {
+        if (store.addedProposalId case final id?) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (context.mounted) {
-              Navigator.of(context).pop(state.id);
+              Navigator.of(context).pop(id);
             }
           });
         }
 
-        final isSubmitting = state is AddProposalStoreSubmittingState;
+        final isSubmitting = store.isSubmitting;
 
         return AlertDialog(
           title: Text(context.l10n.add_proposal),
@@ -45,11 +45,7 @@ class AddProposalDialog extends StatelessWidget {
                 decoration: InputDecoration(
                   labelText: context.l10n.markdown_file_path,
                   hintText: '/home/me/StudioProjects/app/proposal.md',
-                  errorText: switch (state) {
-                    AddProposalStoreFailureState(:final failure) =>
-                      failure.toString(),
-                    _ => null,
-                  },
+                  errorText: store.failure?.toString(),
                 ),
               ),
             ),

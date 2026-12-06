@@ -26,10 +26,10 @@ class AddProjectDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder(
-      valueListenable: store,
-      builder: (context, state, child) {
-        if (state is AddProjectStoreSuccessState) {
+    return ListenableBuilder(
+      listenable: store,
+      builder: (context, child) {
+        if (store.isAdded) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (context.mounted && (ModalRoute.isCurrentOf(context) ?? false)) {
               Navigator.of(context).pop();
@@ -37,7 +37,7 @@ class AddProjectDialog extends StatelessWidget {
           });
         }
 
-        final isLoading = state is AddProjectStoreLoadingState;
+        final isLoading = store.isSubmitting;
 
         return AlertDialog(
           title: Text(context.l10n.add_project),
@@ -56,10 +56,9 @@ class AddProjectDialog extends StatelessWidget {
                 decoration: InputDecoration(
                   labelText: context.l10n.project_folder_path,
                   hintText: '~/StudioProjects/my_app',
-                  errorText: switch (state) {
-                    AddProjectStoreFailureState(:final failure) =>
-                      failureToString(context, failure),
-                    _ => null,
+                  errorText: switch (store.failure) {
+                    final failure? => failureToString(context, failure),
+                    null => null,
                   },
                 ),
               ),

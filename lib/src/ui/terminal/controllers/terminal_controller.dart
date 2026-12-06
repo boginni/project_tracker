@@ -59,14 +59,14 @@ class TerminalController {
 
     final id = DateTime.now().microsecondsSinceEpoch.toString();
 
-    store.addSession(
-      TerminalSession(
-        id: id,
-        title: title,
-        process: result.success,
-        onExit: (exitCode) => store.markExited(id, exitCode),
-      ),
+    final session = TerminalSession(
+      id: id,
+      title: title,
+      process: result.success,
     );
+
+    store.addSession(session);
+    session.start(onExit: (exitCode) => store.markExited(id, exitCode));
   }
 
   Future<void> closeSession(String sessionId) async {

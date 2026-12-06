@@ -24,9 +24,7 @@ class NewGroupDialog extends StatelessWidget {
     return ListenableBuilder(
       listenable: store,
       builder: (context, child) {
-        final state = store.state;
-
-        if (state is LayerFormStoreSuccessState) {
+        if (store.isCreated) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (context.mounted && (ModalRoute.isCurrentOf(context) ?? false)) {
               Navigator.of(context).pop();
@@ -34,7 +32,7 @@ class NewGroupDialog extends StatelessWidget {
           });
         }
 
-        final isLoading = state is LayerFormStoreLoadingState;
+        final isLoading = store.isSubmitting;
 
         return AlertDialog(
           title: Text(context.l10n.new_group),
@@ -56,10 +54,9 @@ class NewGroupDialog extends StatelessWidget {
                     decoration: InputDecoration(
                       labelText: context.l10n.group_name,
                       hintText: 'music',
-                      errorText: switch (state) {
-                        LayerFormStoreFailureState(:final failure) =>
-                          layerFailureText(context, failure),
-                        _ => null,
+                      errorText: switch (store.failure) {
+                        final failure? => layerFailureText(context, failure),
+                        null => null,
                       },
                     ),
                   ),

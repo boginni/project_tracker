@@ -62,7 +62,8 @@ void main() {
       await tester.pump();
 
       verifyNever(() => repository.addProject(any()));
-      expect(store.state, isA<AddProjectStoreIdleState>());
+      expect(store.isSubmitting, isFalse);
+      expect(store.isAdded, isFalse);
     },
   );
 
@@ -103,7 +104,7 @@ void main() {
           verify(() => repository.addProject(captureAny())).captured.single
               as AddProjectParamsEntity;
       expect(params.path, '/p/app');
-      expect(store.state, isA<AddProjectStoreSuccessState>());
+      expect(store.isAdded, isTrue);
     },
   );
 }

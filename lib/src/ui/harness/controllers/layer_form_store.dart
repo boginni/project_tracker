@@ -1,9 +1,7 @@
 import 'package:error_handler_with_result/error_handler_with_result.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-class LayerFormStore extends ChangeNotifier
-    implements ValueListenable<LayerFormStoreState> {
+class LayerFormStore extends ChangeNotifier {
   final pathController = TextEditingController();
   final nameController = TextEditingController();
   final formKey = GlobalKey<FormState>();
@@ -17,17 +15,30 @@ class LayerFormStore extends ChangeNotifier
     notifyListeners();
   }
 
-  LayerFormStoreState _state = LayerFormStoreState.idle();
+  bool _isSubmitting = false;
+  Failure? _failure;
+  bool _isCreated = false;
 
-  LayerFormStoreState get state => _state;
+  bool get isSubmitting => _isSubmitting;
 
-  set state(LayerFormStoreState value) {
-    _state = value;
+  Failure? get failure => _failure;
+
+  bool get isCreated => _isCreated;
+
+  set isSubmitting(bool value) {
+    _isSubmitting = value;
     notifyListeners();
   }
 
-  @override
-  LayerFormStoreState get value => _state;
+  set failure(Failure? value) {
+    _failure = value;
+    notifyListeners();
+  }
+
+  set isCreated(bool value) {
+    _isCreated = value;
+    notifyListeners();
+  }
 
   @override
   void dispose() {
@@ -35,35 +46,4 @@ class LayerFormStore extends ChangeNotifier
     nameController.dispose();
     super.dispose();
   }
-}
-
-sealed class LayerFormStoreState {
-  const LayerFormStoreState();
-
-  factory LayerFormStoreState.idle() = LayerFormStoreIdleState;
-
-  factory LayerFormStoreState.loading() = LayerFormStoreLoadingState;
-
-  factory LayerFormStoreState.failure(Failure failure) =
-      LayerFormStoreFailureState;
-
-  factory LayerFormStoreState.success() = LayerFormStoreSuccessState;
-}
-
-class LayerFormStoreIdleState extends LayerFormStoreState {
-  const LayerFormStoreIdleState();
-}
-
-class LayerFormStoreLoadingState extends LayerFormStoreState {
-  const LayerFormStoreLoadingState();
-}
-
-class LayerFormStoreFailureState extends LayerFormStoreState {
-  const LayerFormStoreFailureState(this.failure);
-
-  final Failure failure;
-}
-
-class LayerFormStoreSuccessState extends LayerFormStoreState {
-  const LayerFormStoreSuccessState();
 }

@@ -49,10 +49,10 @@ class PendingChangesComponent extends StatelessWidget {
                   isExpanded: expandedPaths.contains(diff.path),
                   onToggle: () => onToggleFile(diff.path),
                 ),
-              ValueListenableBuilder(
-                valueListenable: commitStore,
-                builder: (context, state, child) {
-                  final isCommitting = state is CommitStoreCommittingState;
+              ListenableBuilder(
+                listenable: commitStore,
+                builder: (context, child) {
+                  final isCommitting = commitStore.isCommitting;
 
                   return Form(
                     key: commitStore.formKey,
@@ -71,11 +71,7 @@ class PendingChangesComponent extends StatelessWidget {
                                 : null,
                             decoration: InputDecoration(
                               labelText: context.l10n.version_message,
-                              errorText: switch (state) {
-                                CommitStoreFailureState(:final failure) =>
-                                  failure.toString(),
-                                _ => null,
-                              },
+                              errorText: commitStore.failure?.toString(),
                             ),
                           ),
                         ),

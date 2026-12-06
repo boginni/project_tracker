@@ -1,0 +1,7 @@
+{
+  "project": "music_lib",
+  "mode": "refactor",
+  "status": "done",
+  "summary": "CLAUDE.md now says what a state is (a screen, one component per state), that a store with states starts in initial, plain fields sit beside states (single-screen stores have fields only), and constructors run no logic (static methods instead of computing factories); sheet_music README matches, and analysis_options turns off prefer_constructors_over_static_methods. Refactor: ScoreViewStore is a ValueListenable<ScoreViewStoreState> (initial, allHidden, line, lines; layout/transition/collapses live only in line/lines), ScoreView switches exhaustively over it, ScoreLayout.compute and ScoreColors.of are static methods. Breaking API named in CHANGELOG; sheet_music analyze clean, 34 tests pass; music_transcriber analyzes clean. Left (docs/harness/pending-fixes.md): score/timing remain nullable plain fields; vaibe_piano fails to analyze for unrelated pre-existing reasons.",
+  "updatedAt": "2026-12-06T18:08:22-03:00"
+}

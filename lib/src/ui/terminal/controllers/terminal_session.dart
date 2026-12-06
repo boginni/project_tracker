@@ -9,8 +9,16 @@ class TerminalSession {
     required this.id,
     required this.title,
     required this.process,
-    required void Function(int exitCode) onExit,
-  }) : terminal = Terminal(maxLines: 10000) {
+  });
+
+  final String id;
+  final String title;
+  final TerminalProcessEntity process;
+  final terminal = Terminal(maxLines: 10000);
+
+  StreamSubscription<String>? _outputSubscription;
+
+  void start({required void Function(int exitCode) onExit}) {
     terminal.onOutput = process.write;
     terminal.onResize = (width, height, pixelWidth, pixelHeight) {
       process.resize(columns: width, rows: height);
@@ -19,15 +27,8 @@ class TerminalSession {
     unawaited(process.exitCode.then(onExit));
   }
 
-  final String id;
-  final String title;
-  final TerminalProcessEntity process;
-  final Terminal terminal;
-
-  late final StreamSubscription<String> _outputSubscription;
-
   Future<void> dispose() async {
     process.kill();
-    await _outputSubscription.cancel();
+    await _outputSubscription?.cancel();
   }
 }

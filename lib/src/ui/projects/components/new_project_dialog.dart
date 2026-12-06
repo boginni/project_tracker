@@ -61,6 +61,44 @@ class NewProjectDialog extends StatelessWidget {
     ];
   }
 
+  Widget buildForm(BuildContext context, NewProjectStoreSuccessState state) {
+    final submitFailure = state.submitFailure;
+
+    return Form(
+      key: store.formKey,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 16,
+        children: [
+          TextFormField(
+            controller: store.nameController,
+            autofocus: true,
+            enabled: !state.isSubmitting,
+            validator: (value) => nameValidator(context, value),
+            decoration: InputDecoration(
+              labelText: context.l10n.project_name,
+              hintText: 'my_app',
+              errorText: submitFailure == null
+                  ? null
+                  : failureToString(context, submitFailure),
+            ),
+          ),
+          DropdownButtonFormField<String>(
+            initialValue: store.parent,
+            decoration: InputDecoration(
+              labelText: context.l10n.based_on,
+            ),
+            validator: (value) =>
+                value == null ? context.l10n.choose_a_setup_or_group : null,
+            items: parentItems(state.tree),
+            onChanged: state.isSubmitting ? null : onParentChanged,
+          ),
+          if (state.isSubmitting) const LinearProgressIndicator(),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -68,79 +106,48 @@ class NewProjectDialog extends StatelessWidget {
       builder: (context, child) {
         final state = store.state;
 
-        if (state case NewProjectStoreCreatedState(:final projectName)) {
+        if (state case NewProjectStoreSuccessState(
+          :final createdProjectName?,
+        )) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (context.mounted && (ModalRoute.isCurrentOf(context) ?? false)) {
-              Navigator.of(context).pop(projectName);
+              Navigator.of(context).pop(createdProjectName);
             }
           });
         }
 
-        final tree = switch (state) {
-          NewProjectStoreReadyState(:final tree) => tree,
-          NewProjectStoreSubmittingState(:final tree) => tree,
-          _ => null,
+        final isSubmitting = switch (state) {
+          NewProjectStoreSuccessState(:final isSubmitting) => isSubmitting,
+          _ => false,
         };
-        final isBusy = tree == null || state is NewProjectStoreSubmittingState;
-        final failure = switch (state) {
-          NewProjectStoreReadyState(:final failure?) => failure,
-          _ => null,
-        };
+        final canSubmit = state is NewProjectStoreSuccessState && !isSubmitting;
 
         return AlertDialog(
           title: Text(context.l10n.new_project),
           content: SizedBox(
             width: 480,
-            child: tree == null
-                ? const SizedBox(
-                    height: 120,
-                    child: Center(child: CircularProgressIndicator()),
-                  )
-                : Form(
-                    key: store.formKey,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      spacing: 16,
-                      children: [
-                        TextFormField(
-                          controller: store.nameController,
-                          autofocus: true,
-                          enabled: !isBusy,
-                          validator: (value) => nameValidator(context, value),
-                          decoration: InputDecoration(
-                            labelText: context.l10n.project_name,
-                            hintText: 'my_app',
-                            errorText: failure == null
-                                ? null
-                                : failureToString(context, failure),
-                          ),
-                        ),
-                        DropdownButtonFormField<String>(
-                          initialValue: store.parent,
-                          decoration: InputDecoration(
-                            labelText: context.l10n.based_on,
-                          ),
-                          validator: (value) => value == null
-                              ? context.l10n.choose_a_setup_or_group
-                              : null,
-                          items: parentItems(tree),
-                          onChanged: isBusy ? null : onParentChanged,
-                        ),
-                        if (state is NewProjectStoreSubmittingState)
-                          const LinearProgressIndicator(),
-                      ],
-                    ),
-                  ),
+            child: switch (state) {
+              NewProjectStoreInitialState() => const SizedBox(height: 120),
+              NewProjectStoreLoadingState() => const SizedBox(
+                height: 120,
+                child: Center(child: CircularProgressIndicator()),
+              ),
+              NewProjectStoreFailureState(:final failure) => SizedBox(
+                height: 120,
+                child: Center(child: Text(failureToString(context, failure))),
+              ),
+              NewProjectStoreSuccessState() => buildForm(context, state),
+            },
           ),
           actions: [
             TextButton(
-              onPressed: state is NewProjectStoreSubmittingState
+              onPressed: isSubmitting
                   ? null
                   : () => Navigator.of(context).pop(),
               child: Text(context.l10n.cancel),
             ),
             FilledButton(
-              onPressed: isBusy ? null : onSubmit,
+              onPressed: canSubmit ? onSubmit : null,
               child: Text(context.l10n.create),
             ),
           ],

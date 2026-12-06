@@ -18,7 +18,7 @@ class NewProjectStore extends ChangeNotifier
     notifyListeners();
   }
 
-  NewProjectStoreState _state = NewProjectStoreState.loading();
+  NewProjectStoreState _state = NewProjectStoreState.initial();
 
   NewProjectStoreState get state => _state;
 
@@ -40,39 +40,45 @@ class NewProjectStore extends ChangeNotifier
 sealed class NewProjectStoreState {
   const NewProjectStoreState();
 
+  factory NewProjectStoreState.initial() = NewProjectStoreInitialState;
+
   factory NewProjectStoreState.loading() = NewProjectStoreLoadingState;
 
-  factory NewProjectStoreState.ready(
+  factory NewProjectStoreState.failure(Failure failure) =
+      NewProjectStoreFailureState;
+
+  factory NewProjectStoreState.success(
     HarnessTreeEntity tree, {
-    Failure? failure,
-  }) = NewProjectStoreReadyState;
+    bool isSubmitting,
+    Failure? submitFailure,
+    String? createdProjectName,
+  }) = NewProjectStoreSuccessState;
+}
 
-  factory NewProjectStoreState.submitting(HarnessTreeEntity tree) =
-      NewProjectStoreSubmittingState;
-
-  factory NewProjectStoreState.created(String projectName) =
-      NewProjectStoreCreatedState;
+class NewProjectStoreInitialState extends NewProjectStoreState {
+  const NewProjectStoreInitialState();
 }
 
 class NewProjectStoreLoadingState extends NewProjectStoreState {
   const NewProjectStoreLoadingState();
 }
 
-class NewProjectStoreReadyState extends NewProjectStoreState {
-  const NewProjectStoreReadyState(this.tree, {this.failure});
+class NewProjectStoreFailureState extends NewProjectStoreState {
+  const NewProjectStoreFailureState(this.failure);
 
-  final HarnessTreeEntity tree;
-  final Failure? failure;
+  final Failure failure;
 }
 
-class NewProjectStoreSubmittingState extends NewProjectStoreState {
-  const NewProjectStoreSubmittingState(this.tree);
+class NewProjectStoreSuccessState extends NewProjectStoreState {
+  const NewProjectStoreSuccessState(
+    this.tree, {
+    this.isSubmitting = false,
+    this.submitFailure,
+    this.createdProjectName,
+  });
 
   final HarnessTreeEntity tree;
-}
-
-class NewProjectStoreCreatedState extends NewProjectStoreState {
-  const NewProjectStoreCreatedState(this.projectName);
-
-  final String projectName;
+  final bool isSubmitting;
+  final Failure? submitFailure;
+  final String? createdProjectName;
 }

@@ -16,10 +16,10 @@ class NewSetupDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder(
-      valueListenable: store,
-      builder: (context, state, child) {
-        if (state is LayerFormStoreSuccessState) {
+    return ListenableBuilder(
+      listenable: store,
+      builder: (context, child) {
+        if (store.isCreated) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (context.mounted && (ModalRoute.isCurrentOf(context) ?? false)) {
               Navigator.of(context).pop();
@@ -27,7 +27,7 @@ class NewSetupDialog extends StatelessWidget {
           });
         }
 
-        final isLoading = state is LayerFormStoreLoadingState;
+        final isLoading = store.isSubmitting;
 
         return AlertDialog(
           title: Text(context.l10n.new_setup),
@@ -52,10 +52,9 @@ class NewSetupDialog extends StatelessWidget {
                     decoration: InputDecoration(
                       labelText: context.l10n.template_folder_path,
                       hintText: '~/StudioProjects/super_app_template',
-                      errorText: switch (state) {
-                        LayerFormStoreFailureState(:final failure) =>
-                          layerFailureText(context, failure),
-                        _ => null,
+                      errorText: switch (store.failure) {
+                        final failure? => layerFailureText(context, failure),
+                        null => null,
                       },
                     ),
                   ),

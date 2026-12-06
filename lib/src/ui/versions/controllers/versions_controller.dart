@@ -51,19 +51,21 @@ class VersionsController {
       return;
     }
 
-    commitStore.state = CommitStoreState.committing();
+    commitStore.isCommitting = true;
+    commitStore.failure = null;
 
     final result = await repository.commit(
       commitStore.messageController.text,
     );
 
     if (result.isFailure) {
-      commitStore.state = CommitStoreState.failure(result.failure);
+      commitStore.isCommitting = false;
+      commitStore.failure = result.failure;
       result.failure.throwError();
     }
 
     commitStore.messageController.clear();
-    commitStore.state = CommitStoreState.idle();
+    commitStore.isCommitting = false;
     store.expandedPaths = {};
     await refresh();
   }

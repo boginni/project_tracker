@@ -1,0 +1,11 @@
+{
+  "id": "0002-store-states-and-constructors",
+  "title": "Change proposal: store states and constructors",
+  "status": "applied",
+  "createdAt": "2026-12-06T00:00:00.000",
+  "scope": {
+    "kind": "setup",
+    "id": "app_template"
+  },
+  "version": "aa823cab6ea6ca20b02f81c4e88bd258dd156f10"
+}

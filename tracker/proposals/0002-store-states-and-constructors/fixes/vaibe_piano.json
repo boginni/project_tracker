@@ -1,0 +1,7 @@
+{
+  "project": "vaibe_piano",
+  "mode": "refactor",
+  "status": "done",
+  "summary": "CLAUDE.md now states the proposal's After with this project's stores as examples (state = screen, start in initial, fields beside or instead of states, constructors run no logic, one component per state and vice versa). Refactored: MidiInputStore, AudioOutputStore and MetronomeStore became stores of fields (their states all built one component); PlayAlongStore starts in initial (was closed); PianoStore's initial is a blank frame; constructor logic removed from MidiShortcutsStoreState.byNote (late final), _KeyLayout.whiteWidth (getter) and MidiDatasource.forThisPlatform (static method). Left (docs/harness/pending-fixes.md): DTO parsing factories kept because prefer_constructors_over_static_methods conflicts; Result.failureFromCatch in the copied package; defaults in PlayAlongStepEntity/PianoStoreState.ready; inline state widgets in PianoPage; naming of the non-sealed *StoreState values. Analyzer clean apart from the pre-existing music_lib hiddenStaves errors; 97 tests pass, the 3 test files covering this change still can't compile because of that music_lib gap.",
+  "updatedAt": "2026-12-06T18:09:02-03:00"
+}

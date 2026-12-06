@@ -1,0 +1,7 @@
+{
+  "project": "violin_app",
+  "mode": "refactor",
+  "status": "done",
+  "summary": "Harness: CLAUDE.md UI feature now states a state is a screen (one component per state, data only where it exists), stores with states start in initial, plain fields for state-independent values and for single-screen pages, constructors run no logic; page rule says one component per state, one state per component. docs/ARCHITECTURE.md (store example now SpectrumStore), docs/CONVENTIONS.md and the new-feature skill aligned; refactor map item 7 added. Code: SpectrumStore's two sealed types merged into one SpectrumStoreState (initial/loading/failure/idle(program)/listening(program, spectrum)) starting in initial; failure+permissionFailure merged (message from PermissionFailure); listening failure no longer throws UnimplementedError; SpectrumController.loadPage -> init(), called post-frame; Reload string moved to l10n. SplashStore and ShellStore (single-screen, unused states) removed; SplashController.init() added. flutter analyze: only the 2 known warnings; violin_design_system tests pass; app code has no tests. Left (docs/harness/pending-fixes.md, 0002): HomeStore starts in success with 3 states for one component (home feature slated for removal); nullable listening spectrum kept as data, to confirm; SpectrumController subscription already on refactor map item 2.",
+  "updatedAt": "2026-12-06T18:06:19-03:00"
+}
