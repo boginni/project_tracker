@@ -5,3 +5,5 @@ export 'src/atoms/place_holder_image.dart';
 export 'src/atoms/favicon_widget.dart';
 export 'src/atoms/status_chip_widget.dart';
 export 'src/atoms/status_tone_enum.dart';
+export 'src/atoms/code_diff_line_type_enum.dart';
+export 'src/atoms/code_diff_widget.dart';

@@ -5,6 +5,7 @@ import 'package:error_handler_with_result/error_handler_with_result.dart';
 import 'package:flutter/material.dart';
 
 import '../harness/pages/harness_page.dart';
+import '../versions/pages/versions_page.dart';
 import '../projects/pages/projects_page.dart';
 import '../rules/pages/rules_page.dart';
 import 'controller/shell_controller.dart';
@@ -98,6 +99,11 @@ class _ShellPageState extends State<ShellPage> {
                     selectedIcon: const Icon(Icons.rule),
                     label: Text(context.l10n.rules),
                   ),
+                  NavigationRailDestination(
+                    icon: const Icon(Icons.history_outlined),
+                    selectedIcon: const Icon(Icons.history),
+                    label: Text(context.l10n.versions),
+                  ),
                 ],
               ),
               const VerticalDivider(width: 1),
@@ -113,6 +119,9 @@ class _ShellPageState extends State<ShellPage> {
                     ),
                     RulesPage(
                       controller: controller.rulesController,
+                    ),
+                    VersionsPage(
+                      controller: controller.versionsController,
                     ),
                   ],
                 ),

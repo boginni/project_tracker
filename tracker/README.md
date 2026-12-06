@@ -45,7 +45,7 @@ Claude started in `groups/<id>/` with `--add-dir` for every member is a **group 
 ```json
 {
   "projects": [
-    { "name": "music_lib", "path": "/home/me/StudioProjects/music_lib", "addedAt": "...", "group": "music", "harnessSyncedAt": "2026-12-05T10:00:00.000" },
+    { "name": "music_lib", "path": "/home/me/StudioProjects/music_lib", "addedAt": "...", "group": "music", "harnessVersion": "05c0ff5da605406e27fb392856835513c05ed4b9" },
     { "name": "gamerpg", "path": "/home/me/StudioProjects/gamerpg", "addedAt": "...", "setup": "app_template" }
   ]
 }
@@ -53,7 +53,11 @@ Claude started in `groups/<id>/` with `--add-dir` for every member is a **group 
 
 - `name` is the folder name and is unique; reports are keyed by it.
 - `group` or `setup` (one of them, or neither): the layer the project follows. With `group`, the setup is the group's.
-- `harnessSyncedAt`: when the project's harness was last brought in line with its layers. The app shows **Outdated** when it is missing or older than the setup's or group's `CLAUDE.md`. Claude sets it after syncing; the app clears it when the parent changes.
+- `harnessVersion`: the harness version (a commit hash in `harness_history/`) the project was last brought in line with. The app shows **N versions behind** when later versions changed its setup or group, and **Never synced** when it is missing or unknown. Set it only with `dart run tool/harness_history.dart mark-synced <project>`; the app clears it when the parent changes.
+
+## Harness history (`../harness_history/`)
+
+A git repository next to `tracker/`, ignored by this repo. Every setup's template harness files, every group's `CLAUDE.md` and every project's harness files are mirrored into `setups/<id>/`, `groups/<id>/` and `projects/<name>/`; edits show as pending changes until committed as a version, from the app's **Versions** tab or `dart run tool/harness_history.dart commit "<message>"`. The first snapshot is committed automatically.
 
 ## rules/<id>/rule.json
 

@@ -107,7 +107,9 @@ class ProjectLineageComponent extends StatelessWidget {
             spacing: 8,
             children: [
               StatusChipWidget(
-                label: context.l10n.outdated,
+                label: lineage.neverSynced
+                    ? context.l10n.never_synced
+                    : context.l10n.x_versions_behind(lineage.versionsBehind),
                 tone: StatusTone.warning,
                 icon: Icons.sync_problem,
               ),

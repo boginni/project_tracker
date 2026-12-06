@@ -5,6 +5,7 @@ import '../../harness/controllers/harness_controller.dart';
 import '../../projects/controllers/projects_controller.dart';
 import '../../rules/controllers/rules_controller.dart';
 import '../../terminal/controllers/terminal_controller.dart';
+import '../../versions/controllers/versions_controller.dart';
 import 'shell_store.dart';
 import 'shell_tab_enum.dart';
 
@@ -14,6 +15,7 @@ class ShellController {
   final ProjectsController projectsController;
   final HarnessController harnessController;
   final RulesController rulesController;
+  final VersionsController versionsController;
   final TerminalController terminalController;
 
   const ShellController(
@@ -22,6 +24,7 @@ class ShellController {
     required this.projectsController,
     required this.harnessController,
     required this.rulesController,
+    required this.versionsController,
     required this.terminalController,
   });
 
@@ -40,6 +43,7 @@ class ShellController {
       projectsController.refresh(),
       harnessController.refresh(),
       rulesController.refresh(),
+      if (store.tab == ShellTab.versions) versionsController.refresh(),
     ]);
   }
 }

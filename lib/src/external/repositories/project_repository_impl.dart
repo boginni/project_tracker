@@ -13,6 +13,7 @@ import '../../domain/dto/params/set_project_parent_params_entity.dart';
 import '../../domain/failures/tracker_failures.dart';
 import '../../domain/repositories/project_repository.dart';
 import '../datasources/harness_datasource.dart';
+import '../datasources/harness_history_datasource.dart';
 import '../datasources/template_datasource.dart';
 import '../datasources/tracker_datasource.dart';
 import 'harness_tree_builder.dart';
@@ -21,15 +22,20 @@ class ProjectRepositoryImpl implements ProjectRepository {
   final TrackerDatasource trackerDatasource;
   final HarnessDatasource harnessDatasource;
   final TemplateDatasource templateDatasource;
+  final HarnessHistoryDatasource historyDatasource;
 
   const ProjectRepositoryImpl(
     this.trackerDatasource,
     this.harnessDatasource,
     this.templateDatasource,
+    this.historyDatasource,
   );
 
-  HarnessTreeBuilder get _treeBuilder =>
-      HarnessTreeBuilder(trackerDatasource, harnessDatasource);
+  HarnessTreeBuilder get _treeBuilder => HarnessTreeBuilder(
+    trackerDatasource,
+    harnessDatasource,
+    historyDatasource,
+  );
 
   static final _projectName = RegExp(r'^[a-z][a-z0-9_]*$');
 
@@ -48,7 +54,7 @@ class ProjectRepositoryImpl implements ProjectRepository {
         for (final project in projects)
           await _toOverview(
             project,
-            _treeBuilder.lineageOf(project, tree),
+            await _treeBuilder.lineageOf(project, tree),
             rules,
             reports,
           ),
@@ -72,7 +78,7 @@ class ProjectRepositoryImpl implements ProjectRepository {
 
       final project = matches.first;
       final tree = await _treeBuilder.build(projects);
-      final lineage = _treeBuilder.lineageOf(project, tree);
+      final lineage = await _treeBuilder.lineageOf(project, tree);
       final rules = await trackerDatasource.getRules();
       final statuses = <ProjectRuleStatusEntity>[];
 
@@ -186,14 +192,13 @@ class ProjectRepositoryImpl implements ProjectRepository {
         extraClaudeMdPath: group?.claudeMdPath,
       );
 
-      final now = DateTime.now();
       final project = TrackedProjectEntity(
         name: name,
         path: path,
-        addedAt: now,
+        addedAt: DateTime.now(),
         setupId: group == null ? setup.id : null,
         groupId: group?.id,
-        harnessSyncedAt: now,
+        harnessVersion: await historyDatasource.head(),
       );
 
       await trackerDatasource.saveProjects([...projects, project]);

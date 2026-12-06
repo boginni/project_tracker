@@ -33,6 +33,18 @@ class HarnessDatasource {
 
   String projectName(String folder) => p.basename(folder);
 
+  Map<String, String> harnessFilesByRelativePath(String projectPath) {
+    if (!Directory(projectPath).existsSync()) {
+      return {};
+    }
+
+    return {
+      for (final file in _listHarnessFiles(projectPath))
+        if (p.basename(file.path) != 'settings.local.json')
+          p.relative(file.path, from: projectPath): file.path,
+    };
+  }
+
   DateTime? modifiedAt(String path) {
     final file = File(path);
 

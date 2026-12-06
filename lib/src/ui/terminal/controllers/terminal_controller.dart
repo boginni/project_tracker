@@ -13,20 +13,23 @@ class TerminalController {
   });
 
   static const claudeCommand = 'claude -r --model claude-opus-5-5';
+  static const claudeTaskCommand = 'claude --model claude-opus-5-5';
 
   Future<void> openClaude({
     required String title,
     String? workingDirectory,
     List<String> addDirectories = const [],
+    String? prompt,
   }) {
-    final command = addDirectories.isEmpty
-        ? claudeCommand
-        : [
-            'CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1',
-            claudeCommand,
-            for (final directory in addDirectories)
-              "--add-dir '${directory.replaceAll("'", r"'\''")}'",
-          ].join(' ');
+    String quote(String value) => "'${value.replaceAll("'", r"'\''")}'";
+
+    final command = [
+      if (addDirectories.isNotEmpty)
+        'CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1',
+      if (prompt == null) claudeCommand else claudeTaskCommand,
+      for (final directory in addDirectories) '--add-dir ${quote(directory)}',
+      if (prompt != null) quote(prompt.replaceAll(RegExp(r'\s+'), ' ').trim()),
+    ].join(' ');
 
     return openSession(
       title: title,

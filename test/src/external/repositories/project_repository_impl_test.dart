@@ -13,6 +13,7 @@ import 'package:project_tracker/src/domain/dto/enums/rule_scope_kind_enum.dart';
 import 'package:project_tracker/src/domain/dto/params/create_project_params_entity.dart';
 import 'package:project_tracker/src/domain/dto/params/set_project_parent_params_entity.dart';
 import 'package:project_tracker/src/external/datasources/harness_datasource.dart';
+import 'package:project_tracker/src/external/datasources/harness_history_datasource.dart';
 import 'package:project_tracker/src/external/datasources/template_datasource.dart';
 import 'package:project_tracker/src/external/datasources/tracker_datasource.dart';
 import 'package:project_tracker/src/external/repositories/project_repository_impl.dart';
@@ -21,12 +22,16 @@ class MockTrackerDatasource extends Mock implements TrackerDatasource {}
 
 class MockHarnessDatasource extends Mock implements HarnessDatasource {}
 
+class MockHarnessHistoryDatasource extends Mock
+    implements HarnessHistoryDatasource {}
+
 class MockTemplateDatasource extends Mock implements TemplateDatasource {}
 
 void main() {
   late MockTrackerDatasource tracker;
   late MockHarnessDatasource harness;
   late MockTemplateDatasource template;
+  late MockHarnessHistoryDatasource history;
   late ProjectRepositoryImpl repository;
 
   const musicLib = TrackedProjectEntity(
@@ -63,7 +68,10 @@ void main() {
     tracker = MockTrackerDatasource();
     harness = MockHarnessDatasource();
     template = MockTemplateDatasource();
-    repository = ProjectRepositoryImpl(tracker, harness, template);
+    history = MockHarnessHistoryDatasource();
+    repository = ProjectRepositoryImpl(tracker, harness, template, history);
+    when(() => history.head()).thenAnswer((_) async => 'head');
+    when(() => history.versionsSince(any(), any())).thenAnswer((_) async => 0);
 
     when(() => tracker.getSetups()).thenAnswer((_) async => [setup]);
     when(() => tracker.getGroups()).thenAnswer((_) async => [music]);
@@ -213,7 +221,7 @@ void main() {
       ).called(1);
       expect(result.success.groupId, 'music');
       expect(result.success.setupId, isNull);
-      expect(result.success.harnessSyncedAt, isNotNull);
+      expect(result.success.harnessVersion, 'head');
     },
   );
 
@@ -286,7 +294,7 @@ void main() {
           verify(() => tracker.saveProjects(captureAny())).captured.single
               as List<TrackedProjectEntity>;
       expect(saved.first.groupId, 'music');
-      expect(saved.first.harnessSyncedAt, isNull);
+      expect(saved.first.harnessVersion, isNull);
     },
   );
 }

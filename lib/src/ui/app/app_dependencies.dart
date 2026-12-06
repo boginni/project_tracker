@@ -3,6 +3,7 @@ import 'package:path/path.dart' as p;
 
 import '../../domain/environment.dart';
 import '../../domain/repositories/desktop_repository.dart';
+import '../../domain/repositories/harness_history_repository.dart';
 import '../../domain/repositories/harness_layer_repository.dart';
 import '../../domain/repositories/project_repository.dart';
 import '../../domain/repositories/rule_repository.dart';
@@ -10,10 +11,12 @@ import '../../domain/repositories/terminal_repository.dart';
 import '../../domain/repositories/tracker_watch_repository.dart';
 import '../../external/datasources/desktop_datasource.dart';
 import '../../external/datasources/harness_datasource.dart';
+import '../../external/datasources/harness_history_datasource.dart';
 import '../../external/datasources/template_datasource.dart';
 import '../../external/datasources/terminal_datasource.dart';
 import '../../external/datasources/tracker_datasource.dart';
 import '../../external/repositories/desktop_repository_impl.dart';
+import '../../external/repositories/harness_history_repository_impl.dart';
 import '../../external/repositories/harness_layer_repository_impl.dart';
 import '../../external/repositories/project_repository_impl.dart';
 import '../../external/repositories/rule_repository_impl.dart';
@@ -57,10 +60,21 @@ class AppDependencies {
       () => const DesktopDatasource(Environment.androidStudioCommand),
     );
 
+    i.registerFactory(
+      () => HarnessHistoryDatasource(
+        Environment.harnessHistoryDirectory.isNotEmpty
+            ? Environment.harnessHistoryDirectory
+            : p.join(
+                p.dirname(p.absolute(Environment.trackerDirectory)),
+                'harness_history',
+              ),
+      ),
+    );
+
     // --
 
     i.registerFactory<ProjectRepository>(
-      () => ProjectRepositoryImpl(i.get(), i.get(), i.get()),
+      () => ProjectRepositoryImpl(i.get(), i.get(), i.get(), i.get()),
     );
 
     i.registerFactory<RuleRepository>(
@@ -72,7 +86,11 @@ class AppDependencies {
     );
 
     i.registerFactory<HarnessLayerRepository>(
-      () => HarnessLayerRepositoryImpl(i.get(), i.get()),
+      () => HarnessLayerRepositoryImpl(i.get(), i.get(), i.get()),
+    );
+
+    i.registerFactory<HarnessHistoryRepository>(
+      () => HarnessHistoryRepositoryImpl(i.get(), i.get(), i.get()),
     );
 
     i.registerFactory<DesktopRepository>(

@@ -26,7 +26,7 @@ Projects inherit from their layers, so the rule goes **up** the tree before it g
 
 Same care as for a project (section 2, steps 1–4; templates keep their `TEMPLATE:` placeholders intact). Write a report per layer: `reports/@setup.<id>.json` / `reports/@group.<id>.json`. A rule that only fits one group never goes into a setup.
 
-Note each in-scope project's `harnessSyncedAt` **before** touching any layer: a project that was in sync then (its `harnessSyncedAt` newer than its layers' `CLAUDE.md`) gets `harnessSyncedAt` set to now in `tracker/projects.json` once you finish it in section 2, so editing a layer doesn't flag it Outdated. Leave out-of-sync projects' `harnessSyncedAt` alone; that's harness-sync's job.
+Before touching any layer, run `dart run tool/harness_history.dart status` and note which in-scope projects show **Outdated** in the app (their `harnessVersion` is behind their layers). After the layers are edited, commit them as a version: `dart run tool/harness_history.dart commit "<rule id>: <title>"`. When section 2 is done, commit again (`"<rule id>: applied to projects"`) and run `dart run tool/harness_history.dart mark-synced <project>...` for the projects that were in sync before, so the layer edit doesn't flag them Outdated. Leave out-of-sync projects alone; that's harness-sync's job.
 
 ## 2. Visit each project in scope (`tracker/projects.json`)
 

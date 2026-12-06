@@ -7,7 +7,7 @@ class TrackedProjectModel extends TrackedProjectEntity {
     super.addedAt,
     super.setupId,
     super.groupId,
-    super.harnessSyncedAt,
+    super.harnessVersion,
   });
 
   factory TrackedProjectModel.fromJson(Map<String, dynamic> json) {
@@ -17,9 +17,7 @@ class TrackedProjectModel extends TrackedProjectEntity {
       addedAt: DateTime.tryParse(json['addedAt'] as String? ?? ''),
       setupId: json['setup'] as String?,
       groupId: json['group'] as String?,
-      harnessSyncedAt: DateTime.tryParse(
-        json['harnessSyncedAt'] as String? ?? '',
-      ),
+      harnessVersion: json['harnessVersion'] as String?,
     );
   }
 
@@ -30,7 +28,7 @@ class TrackedProjectModel extends TrackedProjectEntity {
       addedAt: entity.addedAt,
       setupId: entity.setupId,
       groupId: entity.groupId,
-      harnessSyncedAt: entity.harnessSyncedAt,
+      harnessVersion: entity.harnessVersion,
     );
   }
 
@@ -41,8 +39,7 @@ class TrackedProjectModel extends TrackedProjectEntity {
       if (addedAt case final addedAt?) 'addedAt': addedAt.toIso8601String(),
       'setup': ?setupId,
       'group': ?groupId,
-      if (harnessSyncedAt case final syncedAt?)
-        'harnessSyncedAt': syncedAt.toIso8601String(),
+      'harnessVersion': ?harnessVersion,
     };
   }
 }

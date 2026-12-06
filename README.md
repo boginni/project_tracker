@@ -28,7 +28,7 @@ Up to three levels: **setup → group → project**.
 
 - A **setup** is a template project (`app_template`, `super_app_template`). Its `CLAUDE.md` and `.claude/` are the main harness, and **New project** copies it (renamed, without build output or `.env`, with a fresh git repo).
 - A **group** (e.g. `music`: violin_app, vaibe_piano, music_transcriber, music_lib) follows a setup and adds its own `CLAUDE.md` layer. **Ask Claude with the whole group** opens Claude in the group's folder with every member attached, for cross-project work such as extracting a feature into `music_lib`.
-- A **project** follows a group or a setup (set it on the project's page). It shows **Outdated** when a layer above changed after its last sync. Say "sync violin_app" (or "sync the music group") and Claude merges the layers into its CLAUDE.md, keeping what is specific to the project.
+- A **project** follows a group or a setup (set it on the project's page). It shows **N versions behind** when a version changed a layer above after its last sync. Say "sync violin_app" (or "sync the music group") and Claude merges the layers into its CLAUDE.md, keeping what is specific to the project.
 
 Rules can be scoped: "for the music projects, …" goes to the music layer and its projects only.
 
@@ -43,6 +43,7 @@ flutter run -d linux --dart-define-from-file=.env
 - **Projects**: each tracked project, what it's based on, whether it's outdated, its harness files (click to open in your editor), uncommitted harness changes, and how many rules are applied, pending, failed or need a refactor. **New project** creates one from a setup or group; **Add existing project** tracks a folder. A project's page also opens it in Android Studio, a terminal or Claude.
 - **Harness**: the setup → group → project tree. Open each layer's CLAUDE.md, ask Claude in a setup or with a whole group, create setups and groups.
 - **Rules**: every rule with what you said, how Claude read it, and each project's report.
+- **Versions**: git for harnesses. Every edit to a harness file (setup, group or project) shows as a pending diff until you commit it as a version; each version shows its diff, the projects it affects and which are behind. **Apply to N projects behind** opens Claude to sync them; **Ask Claude to refactor** opens Claude in a project to list and fix the code the change breaks. History lives in `harness_history/` (`dart run tool/harness_history.dart` for the command line).
 
 It polls `tracker/` and the harness files every 2 seconds, so you can watch Claude work.
 

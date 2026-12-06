@@ -4,7 +4,7 @@ class TrackedProjectEntity {
   final DateTime? addedAt;
   final String? setupId;
   final String? groupId;
-  final DateTime? harnessSyncedAt;
+  final String? harnessVersion;
 
   const TrackedProjectEntity({
     required this.name,
@@ -12,7 +12,7 @@ class TrackedProjectEntity {
     this.addedAt,
     this.setupId,
     this.groupId,
-    this.harnessSyncedAt,
+    this.harnessVersion,
   });
 
   TrackedProjectEntity withParent({String? setupId, String? groupId}) {

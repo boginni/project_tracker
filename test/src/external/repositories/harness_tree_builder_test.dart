@@ -4,6 +4,7 @@ import 'package:project_tracker/src/domain/dto/entities/harness_setup_entity.dar
 import 'package:project_tracker/src/domain/dto/entities/project_group_entity.dart';
 import 'package:project_tracker/src/domain/dto/entities/tracked_project_entity.dart';
 import 'package:project_tracker/src/external/datasources/harness_datasource.dart';
+import 'package:project_tracker/src/external/datasources/harness_history_datasource.dart';
 import 'package:project_tracker/src/external/datasources/tracker_datasource.dart';
 import 'package:project_tracker/src/external/repositories/harness_tree_builder.dart';
 
@@ -11,9 +12,13 @@ class MockTrackerDatasource extends Mock implements TrackerDatasource {}
 
 class MockHarnessDatasource extends Mock implements HarnessDatasource {}
 
+class MockHarnessHistoryDatasource extends Mock
+    implements HarnessHistoryDatasource {}
+
 void main() {
   late MockTrackerDatasource tracker;
   late MockHarnessDatasource harness;
+  late MockHarnessHistoryDatasource history;
   late HarnessTreeBuilder builder;
 
   final setupChanged = DateTime(2026, 12, 1);
@@ -22,7 +27,8 @@ void main() {
   setUp(() {
     tracker = MockTrackerDatasource();
     harness = MockHarnessDatasource();
-    builder = HarnessTreeBuilder(tracker, harness);
+    history = MockHarnessHistoryDatasource();
+    builder = HarnessTreeBuilder(tracker, harness, history);
 
     when(() => tracker.getSetups()).thenAnswer(
       (_) async => const [
@@ -81,33 +87,50 @@ void main() {
   );
 
   test(
-    'given sync times when computing lineage then a newer layer makes it outdated',
+    'given synced versions when computing lineage then versions of its layers since then make it outdated',
     () async {
       when(() => tracker.getProjects()).thenAnswer((_) async => []);
+      when(
+        () => history.versionsSince('old', [
+          'setups/app_template',
+          'groups/music',
+        ]),
+      ).thenAnswer((_) async => 2);
+      when(
+        () => history.versionsSince('head', [
+          'setups/app_template',
+          'groups/music',
+        ]),
+      ).thenAnswer((_) async => 0);
+      when(
+        () => history.versionsSince('gone', any()),
+      ).thenAnswer((_) async => null);
       final tree = await builder.build();
 
-      TrackedProjectEntity member(DateTime? syncedAt) => TrackedProjectEntity(
+      TrackedProjectEntity member(String? version) => TrackedProjectEntity(
         name: 'violin_app',
         path: '/p/v',
         groupId: 'music',
-        harnessSyncedAt: syncedAt,
+        harnessVersion: version,
       );
 
-      expect(builder.lineageOf(member(null), tree).isOutdated, isTrue);
-      expect(
-        builder.lineageOf(member(DateTime(2026, 12, 2)), tree).isOutdated,
-        isTrue,
+      final never = await builder.lineageOf(member(null), tree);
+      final behind = await builder.lineageOf(member('old'), tree);
+      final current = await builder.lineageOf(member('head'), tree);
+      final unknown = await builder.lineageOf(member('gone'), tree);
+      final untracked = await builder.lineageOf(
+        const TrackedProjectEntity(name: 'x', path: '/x'),
+        tree,
       );
-      expect(
-        builder.lineageOf(member(DateTime(2026, 12, 4)), tree).isOutdated,
-        isFalse,
-      );
-      expect(
-        builder
-            .lineageOf(const TrackedProjectEntity(name: 'x', path: '/x'), tree)
-            .setup,
-        isNull,
-      );
+
+      expect(never.neverSynced, isTrue);
+      expect(never.isOutdated, isTrue);
+      expect(behind.versionsBehind, 2);
+      expect(behind.isOutdated, isTrue);
+      expect(current.isOutdated, isFalse);
+      expect(unknown.neverSynced, isTrue);
+      expect(untracked.setup, isNull);
+      expect(untracked.isOutdated, isFalse);
     },
   );
 }

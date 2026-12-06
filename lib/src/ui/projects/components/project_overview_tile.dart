@@ -54,7 +54,11 @@ class ProjectOverviewTile extends StatelessWidget {
                 ),
               if (overview.lineage.setup != null && overview.lineage.isOutdated)
                 StatusChipWidget(
-                  label: context.l10n.outdated,
+                  label: overview.lineage.neverSynced
+                      ? context.l10n.never_synced
+                      : context.l10n.x_versions_behind(
+                          overview.lineage.versionsBehind,
+                        ),
                   tone: StatusTone.warning,
                   icon: Icons.sync_problem,
                 ),

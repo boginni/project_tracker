@@ -10,6 +10,10 @@ final class Environment {
     'PROJECTS_DIRECTORY',
   );
 
+  static const String harnessHistoryDirectory = String.fromEnvironment(
+    'HARNESS_HISTORY_DIRECTORY',
+  );
+
   static const String androidStudioCommand = String.fromEnvironment(
     'ANDROID_STUDIO_COMMAND',
     defaultValue: 'android-studio',

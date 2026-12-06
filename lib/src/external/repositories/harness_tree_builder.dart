@@ -4,13 +4,25 @@ import '../../domain/dto/entities/project_group_entity.dart';
 import '../../domain/dto/entities/project_lineage_entity.dart';
 import '../../domain/dto/entities/tracked_project_entity.dart';
 import '../datasources/harness_datasource.dart';
+import '../datasources/harness_history_datasource.dart';
 import '../datasources/tracker_datasource.dart';
 
 class HarnessTreeBuilder {
   final TrackerDatasource trackerDatasource;
   final HarnessDatasource harnessDatasource;
+  final HarnessHistoryDatasource historyDatasource;
 
-  const HarnessTreeBuilder(this.trackerDatasource, this.harnessDatasource);
+  const HarnessTreeBuilder(
+    this.trackerDatasource,
+    this.harnessDatasource,
+    this.historyDatasource,
+  );
+
+  static String setupLayer(String id) => 'setups/$id';
+
+  static String groupLayer(String id) => 'groups/$id';
+
+  static String projectLayer(String name) => 'projects/$name';
 
   Future<HarnessTreeEntity> build([
     List<TrackedProjectEntity>? knownProjects,
@@ -57,10 +69,10 @@ class HarnessTreeBuilder {
     );
   }
 
-  ProjectLineageEntity lineageOf(
+  Future<ProjectLineageEntity> lineageOf(
     TrackedProjectEntity project,
     HarnessTreeEntity tree,
-  ) {
+  ) async {
     final groupNode = tree.groupNodeById(project.groupId);
     final ProjectGroupEntity? group = groupNode?.group;
     final HarnessSetupEntity? setup = tree.setupById(
@@ -71,20 +83,19 @@ class HarnessTreeBuilder {
       return ProjectLineageEntity.none;
     }
 
-    final setupNode = tree.setups.firstWhere((node) => node.setup == setup);
-    final layerTimes = [
-      setupNode.claudeMdModifiedAt,
-      groupNode?.claudeMdModifiedAt,
-    ].nonNulls;
-
-    final syncedAt = project.harnessSyncedAt;
-    final isOutdated =
-        syncedAt == null || layerTimes.any((time) => time.isAfter(syncedAt));
+    final version = project.harnessVersion;
+    final behind = version == null
+        ? null
+        : await historyDatasource.versionsSince(version, [
+            setupLayer(setup.id),
+            if (group != null) groupLayer(group.id),
+          ]);
 
     return ProjectLineageEntity(
       setup: setup,
       group: group,
-      isOutdated: isOutdated,
+      versionsBehind: behind ?? 0,
+      neverSynced: behind == null,
     );
   }
 }

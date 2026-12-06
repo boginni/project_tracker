@@ -6,6 +6,7 @@ import '../project_detail/project_detail_route.dart';
 import '../rule_detail/rule_detail_route.dart';
 import '../shell/shell_routes.dart';
 import '../splash/splash_route.dart';
+import '../version_detail/version_detail_route.dart';
 
 class AppRoutes {
   AppRoutes();
@@ -30,6 +31,9 @@ class AppRoutes {
         ),
         CustomGoRoute(
           config: RuleDetailRouteConfig(),
+        ),
+        CustomGoRoute(
+          config: VersionDetailRouteConfig(),
         ),
       ],
     );

@@ -12,6 +12,9 @@ import '../projects/controllers/projects_controller.dart';
 import '../projects/controllers/projects_store.dart';
 import '../rules/controllers/rules_controller.dart';
 import '../rules/controllers/rules_store.dart';
+import '../versions/controllers/commit_store.dart';
+import '../versions/controllers/versions_controller.dart';
+import '../versions/controllers/versions_store.dart';
 import 'controller/shell_controller.dart';
 import 'controller/shell_store.dart';
 import 'controller/shell_tab_enum.dart';
@@ -52,6 +55,8 @@ class ShellRoute extends AppRoute {
   late final terminalController =
       AppDependencies.get<AppController>().terminalController;
   late final rulesStore = RulesStore();
+  late final versionsStore = VersionsStore();
+  late final commitStore = CommitStore();
 
   late final shellController = ShellController(
     AppDependencies.get(),
@@ -73,6 +78,11 @@ class ShellRoute extends AppRoute {
     rulesController: RulesController(
       AppDependencies.get(),
       store: rulesStore,
+    ),
+    versionsController: VersionsController(
+      AppDependencies.get(),
+      store: versionsStore,
+      commitStore: commitStore,
     ),
     terminalController: terminalController,
   );

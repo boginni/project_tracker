@@ -70,3 +70,6 @@ env.json
 #env
 # Golden test failure output
 **/failures/
+
+# Harness history is its own git repository
+/harness_history/
