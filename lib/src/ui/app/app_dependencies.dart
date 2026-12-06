@@ -3,21 +3,26 @@ import 'package:path/path.dart' as p;
 
 import '../../domain/environment.dart';
 import '../../domain/repositories/desktop_repository.dart';
+import '../../domain/repositories/agent_repository.dart';
 import '../../domain/repositories/harness_history_repository.dart';
 import '../../domain/repositories/harness_layer_repository.dart';
+import '../../domain/repositories/proposal_repository.dart';
 import '../../domain/repositories/project_repository.dart';
 import '../../domain/repositories/rule_repository.dart';
 import '../../domain/repositories/terminal_repository.dart';
 import '../../domain/repositories/tracker_watch_repository.dart';
 import '../../external/datasources/desktop_datasource.dart';
+import '../../external/datasources/claude_datasource.dart';
 import '../../external/datasources/harness_datasource.dart';
 import '../../external/datasources/harness_history_datasource.dart';
 import '../../external/datasources/template_datasource.dart';
 import '../../external/datasources/terminal_datasource.dart';
 import '../../external/datasources/tracker_datasource.dart';
 import '../../external/repositories/desktop_repository_impl.dart';
+import '../../external/repositories/agent_repository_impl.dart';
 import '../../external/repositories/harness_history_repository_impl.dart';
 import '../../external/repositories/harness_layer_repository_impl.dart';
+import '../../external/repositories/proposal_repository_impl.dart';
 import '../../external/repositories/project_repository_impl.dart';
 import '../../external/repositories/rule_repository_impl.dart';
 import '../../external/repositories/terminal_repository_impl.dart';
@@ -60,6 +65,11 @@ class AppDependencies {
       () => const DesktopDatasource(Environment.androidStudioCommand),
     );
 
+    // A singleton keeps the transcript read offsets between polls.
+    i.registerLazySingleton(
+      () => ClaudeDatasource(Environment.claudeDirectory),
+    );
+
     i.registerFactory(
       () => HarnessHistoryDatasource(
         Environment.harnessHistoryDirectory.isNotEmpty
@@ -91,6 +101,14 @@ class AppDependencies {
 
     i.registerFactory<HarnessHistoryRepository>(
       () => HarnessHistoryRepositoryImpl(i.get(), i.get(), i.get()),
+    );
+
+    i.registerFactory<ProposalRepository>(
+      () => ProposalRepositoryImpl(i.get()),
+    );
+
+    i.registerFactory<AgentRepository>(
+      () => AgentRepositoryImpl(i.get()),
     );
 
     i.registerFactory<DesktopRepository>(

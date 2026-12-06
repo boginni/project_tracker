@@ -1,0 +1,7 @@
+{
+  "project": "smartpad",
+  "mode": "harness",
+  "status": "done",
+  "summary": "Replaced the type-based 'StatefulWidgets hold only framework plumbing' rule with the proposal's effect-based rule (store holds values and controllers needed to restore the widget, creates and disposes them; pages/components keep no variables; small-widget animation exception; nested per-item stores; when unsure, ask) in CLAUDE.md, CLAUDE_EXTENDED.md and README.md, using smartpad examples (SignInStore, PdvMaterialPopItemStore, PdvPesquisaGrupoStore, roteiro shimmer). No code changed. Left in docs/harness/pending-fixes.md: stores never dispose their controllers (and no one disposes stores; ownership to decide), selected tab kept in DefaultTabController in pdv_fotos/sync_status/pdv_pesquisa, TermsDialog local 'accepted' state, TextEditingControllers created in build in read-only states, and pages reading/validating input instead of controllers.",
+  "updatedAt": "2026-12-06T13:56:18-03:00"
+}

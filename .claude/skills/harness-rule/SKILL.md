@@ -9,6 +9,12 @@ The user talks naturally. Your job is to turn what they said into the right harn
 
 "Harness" means what steers Claude in a project: `CLAUDE.md` (root, and `packages/*/CLAUDE.md`), `AGENTS.md`, `.claude/` (skills, commands, agents, `settings.json` hooks) and `analysis_options.yaml`.
 
+## 0. Change proposals
+
+When the user brings a **change proposal** (a document with before, after and why, e.g. a pasted `.md`) and asks to store it, copy it verbatim to `tracker/proposals/<id>/proposal.md` and write `proposal.json` with its scope (format: `tracker/README.md`), status `open`. Don't apply it unless asked.
+
+Applying a proposal **to its layer** = section 1b with the proposal's *After* as the new text and its *Why* as the guide to wording and to what to remove (lists that read as licences, contradicting gap notes). Then commit a harness version, set `status` to `applied` and `version` to that hash. Projects get it **per project** from the app (one agent per project, writing `fixes/<project>.json`); visit them yourself only if the user asks you to.
+
 ## 1. Pin the rule down
 
 - Restate it in one or two sentences: what it covers, what it doesn't, examples of compliant and non-compliant code. If two readings would lead to different harness changes, ask the user **one** question before touching anything.

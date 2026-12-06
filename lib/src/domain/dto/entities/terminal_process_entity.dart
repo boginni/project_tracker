@@ -1,4 +1,6 @@
 abstract interface class TerminalProcessEntity {
+  int get pid;
+
   Stream<String> get output;
 
   Future<int> get exitCode;

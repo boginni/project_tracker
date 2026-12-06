@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:error_handler_with_result/error_handler_with_result.dart';
 import 'package:flutter/foundation.dart';
 
@@ -5,6 +7,8 @@ import '../../../domain/dto/entities/project_detail_entity.dart';
 
 class ProjectDetailStore extends ChangeNotifier
     implements ValueListenable<ProjectDetailStoreState> {
+  StreamSubscription<Result<void>>? changesSubscription;
+
   ProjectDetailStoreState _state = ProjectDetailStoreState.initial();
 
   ProjectDetailStoreState get state => _state;
@@ -16,6 +20,12 @@ class ProjectDetailStore extends ChangeNotifier
 
   @override
   ProjectDetailStoreState get value => _state;
+
+  @override
+  void dispose() {
+    unawaited(changesSubscription?.cancel());
+    super.dispose();
+  }
 }
 
 sealed class ProjectDetailStoreState {

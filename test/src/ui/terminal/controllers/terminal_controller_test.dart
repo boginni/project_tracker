@@ -41,7 +41,10 @@ void main() {
           verify(() => repository.start(captureAny())).captured.single
               as StartTerminalParamsEntity;
       expect(params.workingDirectory, '/p/music_lib');
-      expect(params.initialCommand, 'claude -r --model claude-opus-5-5');
+      expect(
+        params.initialCommand,
+        "claude -r --model claude-opus-5-5 --name 'music_lib · Claude'",
+      );
       expect(store.isOpen, isTrue);
       expect(store.activeSession?.title, 'music_lib · Claude');
     },
@@ -137,6 +140,7 @@ void main() {
       expect(
         params.initialCommand,
         'CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1 claude -r --model claude-opus-5-5 '
+        "--name 'music · Claude' "
         r"--add-dir '/p/violin_app' --add-dir '/p/it'\''s'",
       );
       expect(params.workingDirectory, '/t/groups/music');

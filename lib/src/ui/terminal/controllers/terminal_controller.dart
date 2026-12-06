@@ -27,6 +27,7 @@ class TerminalController {
       if (addDirectories.isNotEmpty)
         'CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1',
       if (prompt == null) claudeCommand else claudeTaskCommand,
+      '--name ${quote(title)}',
       for (final directory in addDirectories) '--add-dir ${quote(directory)}',
       if (prompt != null) quote(prompt.replaceAll(RegExp(r'\s+'), ' ').trim()),
     ].join(' ');
@@ -77,6 +78,11 @@ class TerminalController {
 
   void selectSession(String sessionId) {
     store.activeSessionId = sessionId;
+  }
+
+  void showSession(String sessionId) {
+    store.activeSessionId = sessionId;
+    store.isOpen = true;
   }
 
   void togglePanel() {

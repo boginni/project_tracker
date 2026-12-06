@@ -45,15 +45,36 @@ class HarnessController {
     store.state = HarnessStoreState.success(result.success);
   }
 
-  void startForm() {
+  void startSetupForm() {
+    formStore.pathController.clear();
     formStore.state = LayerFormStoreState.idle();
   }
 
-  Future<void> createSetup(String templateDirectory) async {
+  void startGroupForm() {
+    final state = store.state;
+
+    formStore.nameController.clear();
+    formStore.setupId = state is HarnessStoreSuccessState
+        ? state.tree.setups.firstOrNull?.setup.id
+        : null;
+    formStore.state = LayerFormStoreState.idle();
+  }
+
+  void selectSetup(String? setupId) {
+    formStore.setupId = setupId;
+  }
+
+  Future<void> createSetup() async {
+    if (!(formStore.formKey.currentState?.validate() ?? false)) {
+      return;
+    }
+
     formStore.state = LayerFormStoreState.loading();
 
     final result = await repository.createSetup(
-      CreateSetupParamsEntity(templateDirectory: templateDirectory),
+      CreateSetupParamsEntity(
+        templateDirectory: formStore.pathController.text,
+      ),
     );
 
     if (result.isFailure) {
@@ -65,14 +86,21 @@ class HarnessController {
     await refresh();
   }
 
-  Future<void> createGroup({
-    required String name,
-    required String setupId,
-  }) async {
+  Future<void> createGroup() async {
+    final setupId = formStore.setupId;
+
+    if (!(formStore.formKey.currentState?.validate() ?? false) ||
+        setupId == null) {
+      return;
+    }
+
     formStore.state = LayerFormStoreState.loading();
 
     final result = await repository.createGroup(
-      CreateGroupParamsEntity(name: name, setupId: setupId),
+      CreateGroupParamsEntity(
+        name: formStore.nameController.text,
+        setupId: setupId,
+      ),
     );
 
     if (result.isFailure) {

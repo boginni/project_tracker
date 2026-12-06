@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:error_handler_with_result/error_handler_with_result.dart';
 import 'package:flutter/foundation.dart';
 
@@ -5,6 +7,8 @@ import '../../../domain/dto/entities/rule_overview_entity.dart';
 
 class RuleDetailStore extends ChangeNotifier
     implements ValueListenable<RuleDetailStoreState> {
+  StreamSubscription<Result<void>>? changesSubscription;
+
   RuleDetailStoreState _state = RuleDetailStoreState.initial();
 
   RuleDetailStoreState get state => _state;
@@ -16,6 +20,12 @@ class RuleDetailStore extends ChangeNotifier
 
   @override
   RuleDetailStoreState get value => _state;
+
+  @override
+  void dispose() {
+    unawaited(changesSubscription?.cancel());
+    super.dispose();
+  }
 }
 
 sealed class RuleDetailStoreState {

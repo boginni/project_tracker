@@ -1,0 +1,11 @@
+{
+  "id": "0001-state-and-widget-variables",
+  "title": "Change proposal: state and widget variables",
+  "status": "applied",
+  "createdAt": "2026-12-06T00:00:00.000",
+  "scope": {
+    "kind": "setup",
+    "id": "app_template"
+  },
+  "version": "15f54249065e6f986355736904724392e110455f"
+}

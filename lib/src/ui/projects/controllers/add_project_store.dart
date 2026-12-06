@@ -1,8 +1,12 @@
 import 'package:error_handler_with_result/error_handler_with_result.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 
 class AddProjectStore extends ChangeNotifier
     implements ValueListenable<AddProjectStoreState> {
+  final pathController = TextEditingController();
+  final formKey = GlobalKey<FormState>();
+
   AddProjectStoreState _state = AddProjectStoreState.idle();
 
   AddProjectStoreState get state => _state;
@@ -14,6 +18,12 @@ class AddProjectStore extends ChangeNotifier
 
   @override
   AddProjectStoreState get value => _state;
+
+  @override
+  void dispose() {
+    pathController.dispose();
+    super.dispose();
+  }
 }
 
 sealed class AddProjectStoreState {

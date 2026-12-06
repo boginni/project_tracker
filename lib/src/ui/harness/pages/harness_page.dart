@@ -41,7 +41,7 @@ class _HarnessPageState extends State<HarnessPage> {
   }
 
   Future<void> onNewSetup() async {
-    controller.startForm();
+    controller.startSetupForm();
 
     await showDialog<void>(
       context: context,
@@ -59,17 +59,15 @@ class _HarnessPageState extends State<HarnessPage> {
       return;
     }
 
-    controller.startForm();
+    controller.startGroupForm();
 
     await showDialog<void>(
       context: context,
       builder: (context) => NewGroupDialog(
         store: controller.formStore,
         setups: [for (final node in state.tree.setups) node.setup],
-        onSubmit: (name, setupId) => controller.createGroup(
-          name: name,
-          setupId: setupId,
-        ),
+        onSetupChanged: controller.selectSetup,
+        onSubmit: controller.createGroup,
       ),
     );
   }

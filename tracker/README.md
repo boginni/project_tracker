@@ -11,6 +11,9 @@ tracker/
   groups/<id>/CLAUDE.md               the group's harness layer, on top of its setup
   rules/<id>/rule.json                one rule the user stated
   rules/<id>/reports/<target>.json    what happened to that rule in one project or layer
+  proposals/<id>/proposal.md          a change proposal: a document explaining a harness change (before, after, why)
+  proposals/<id>/proposal.json        its status, scope and links
+  proposals/<id>/fixes/<project>.json the fix requested from one project and its outcome
 ```
 
 ## Harness layers (at most three)
@@ -58,6 +61,37 @@ Claude started in `groups/<id>/` with `--add-dir` for every member is a **group 
 ## Harness history (`../harness_history/`)
 
 A git repository next to `tracker/`, ignored by this repo. Every setup's template harness files, every group's `CLAUDE.md` and every project's harness files are mirrored into `setups/<id>/`, `groups/<id>/` and `projects/<name>/`; edits show as pending changes until committed as a version, from the app's **Versions** tab or `dart run tool/harness_history.dart commit "<message>"`. The first snapshot is committed automatically.
+
+## proposals/<id>/
+
+A **change proposal** is a document the user (or Claude) wrote to explain a harness change: what the text said before, what it should say, and why the old text went wrong. It is the long-form record behind a change; a rule is the short form. `<id>` is `NNNN-kebab-slug`, numbered like rules. The app's **Add proposal** imports a `.md` file; when the user pastes or points to one and asks to store it, Claude copies it **verbatim** to `proposal.md` and writes `proposal.json`.
+
+```json
+{
+  "id": "0001-state-and-widget-variables",
+  "title": "Change proposal: state and widget variables",
+  "status": "open",
+  "createdAt": "2026-12-06T00:00:00.000",
+  "scope": { "kind": "setup", "id": "app_template" },
+  "rule": "0003-store-holds-controllers",
+  "version": "<harness_history commit hash>"
+}
+```
+
+- `status`: `open` (not applied yet), `applied` (its layer, i.e. the scope's setup template or group `CLAUDE.md`, now says it) or `rejected`. Unknown values read as `open`.
+- `scope`: the layer it targets, like a rule's. Projects in scope are listed first in the app, but any project can take the fix.
+- `rule`, `version` (optional): the rule it became, and the harness version that applied it to its layer. Only `proposal.md` is required: a missing `proposal.json` reads as an open proposal titled after the first `# ` heading.
+
+### fixes/<project>.json
+
+Projects take a proposal's fix one by one, from the app: the user ticks projects, picks a mode for each and starts one Claude agent per project, in that project's folder. The app writes the file as `requested`; the agent overwrites it when done.
+
+```json
+{ "project": "violin_app", "mode": "harness", "status": "done", "summary": "CLAUDE.md updated; 3 dialogs hold their controllers, noted in docs/harness/pending-fixes.md", "updatedAt": "..." }
+```
+
+- `mode`: `harness` (update the project's harness only, and record the code that would benefit from the fix in the project's `docs/harness/pending-fixes.md`) or `refactor` (update the harness, then refactor the code and verify with the analyzer and tests).
+- `status`: `requested`, `done` or `failed` (unknown values read as `failed`).
 
 ## rules/<id>/rule.json
 

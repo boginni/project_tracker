@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:error_handler_with_result/error_handler_with_result.dart';
 import 'package:flutter/foundation.dart';
 
 import 'shell_tab_enum.dart';
@@ -9,6 +12,8 @@ class ShellStore extends ChangeNotifier implements ValueListenable<ShellTab> {
 
   ShellTab _tab;
 
+  StreamSubscription<Result<void>>? changesSubscription;
+
   ShellTab get tab => _tab;
 
   set tab(ShellTab value) {
@@ -18,4 +23,10 @@ class ShellStore extends ChangeNotifier implements ValueListenable<ShellTab> {
 
   @override
   ShellTab get value => _tab;
+
+  @override
+  void dispose() {
+    unawaited(changesSubscription?.cancel());
+    super.dispose();
+  }
 }

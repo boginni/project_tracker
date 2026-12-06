@@ -2,6 +2,8 @@ import 'package:custom_go_router/custom_go_router.dart';
 import 'package:flutter/material.dart';
 
 import '../app/app_dependencies.dart';
+import '../agents/controllers/agents_controller.dart';
+import '../agents/controllers/agents_store.dart';
 import '../app/controllers/app_controller.dart';
 import '../harness/controllers/harness_controller.dart';
 import '../harness/controllers/harness_store.dart';
@@ -10,6 +12,9 @@ import '../projects/controllers/add_project_store.dart';
 import '../projects/controllers/new_project_store.dart';
 import '../projects/controllers/projects_controller.dart';
 import '../projects/controllers/projects_store.dart';
+import '../proposals/controllers/add_proposal_store.dart';
+import '../proposals/controllers/proposals_controller.dart';
+import '../proposals/controllers/proposals_store.dart';
 import '../rules/controllers/rules_controller.dart';
 import '../rules/controllers/rules_store.dart';
 import '../versions/controllers/commit_store.dart';
@@ -47,6 +52,7 @@ class ShellRoute extends AppRoute {
   final ShellTab? tab;
 
   late final store = ShellStore(initialTab: tab ?? ShellTab.projects);
+  late final agentsStore = AgentsStore();
   late final projectsStore = ProjectsStore();
   late final addProjectStore = AddProjectStore();
   late final newProjectStore = NewProjectStore();
@@ -55,12 +61,19 @@ class ShellRoute extends AppRoute {
   late final terminalController =
       AppDependencies.get<AppController>().terminalController;
   late final rulesStore = RulesStore();
+  late final proposalsStore = ProposalsStore();
+  late final addProposalStore = AddProposalStore();
   late final versionsStore = VersionsStore();
   late final commitStore = CommitStore();
 
   late final shellController = ShellController(
     AppDependencies.get(),
     store: store,
+    agentsController: AgentsController(
+      AppDependencies.get(),
+      store: agentsStore,
+      terminalController: terminalController,
+    ),
     projectsController: ProjectsController(
       AppDependencies.get(),
       AppDependencies.get(),
@@ -78,6 +91,11 @@ class ShellRoute extends AppRoute {
     rulesController: RulesController(
       AppDependencies.get(),
       store: rulesStore,
+    ),
+    proposalsController: ProposalsController(
+      AppDependencies.get(),
+      store: proposalsStore,
+      addProposalStore: addProposalStore,
     ),
     versionsController: VersionsController(
       AppDependencies.get(),

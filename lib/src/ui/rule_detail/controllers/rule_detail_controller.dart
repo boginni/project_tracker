@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:error_handler_with_result/error_handler_with_result.dart';
 
 import '../../../domain/failures/tracker_failures.dart';
@@ -30,7 +32,24 @@ class RuleDetailController {
     await refresh();
   }
 
-  Stream<Result<void>> watchChanges() => watchRepository.watchChanges();
+  void startWatchingChanges() {
+    store.changesSubscription ??= watchRepository.watchChanges().listen(
+      onChanges,
+    );
+  }
+
+  void stopWatchingChanges() {
+    unawaited(store.changesSubscription?.cancel());
+    store.changesSubscription = null;
+  }
+
+  void onChanges(Result<void> result) {
+    if (result.isFailure) {
+      result.failure.throwError();
+    }
+
+    unawaited(refresh());
+  }
 
   Future<void> refresh() async {
     final id = this.id;

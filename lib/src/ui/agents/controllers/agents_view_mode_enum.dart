@@ -1,0 +1,4 @@
+enum AgentsViewMode {
+  list,
+  grid,
+}

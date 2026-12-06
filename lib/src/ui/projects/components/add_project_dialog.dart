@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../domain/failures/tracker_failures.dart';
 import '../controllers/add_project_store.dart';
 
-class AddProjectDialog extends StatefulWidget {
+class AddProjectDialog extends StatelessWidget {
   const AddProjectDialog({
     super.key,
     required this.store,
@@ -13,50 +13,9 @@ class AddProjectDialog extends StatefulWidget {
   });
 
   final AddProjectStore store;
-  final ValueSetter<String> onSubmit;
+  final VoidCallback onSubmit;
 
-  @override
-  State<AddProjectDialog> createState() => _AddProjectDialogState();
-}
-
-class _AddProjectDialogState extends State<AddProjectDialog> {
-  final formKey = GlobalKey<FormState>();
-  final pathController = TextEditingController();
-
-  @override
-  void initState() {
-    super.initState();
-    widget.store.addListener(onStoreChanged);
-  }
-
-  @override
-  void dispose() {
-    widget.store.removeListener(onStoreChanged);
-    pathController.dispose();
-    super.dispose();
-  }
-
-  void onStoreChanged() {
-    if (widget.store.state is AddProjectStoreSuccessState && mounted) {
-      Navigator.of(context).pop();
-    }
-  }
-
-  void submit() {
-    if (formKey.currentState?.validate() ?? false) {
-      widget.onSubmit(pathController.text);
-    }
-  }
-
-  String? pathValidator(String? value) {
-    if (value?.trim().isEmpty ?? true) {
-      return context.l10n.path_cannot_be_empty;
-    }
-
-    return null;
-  }
-
-  String failureToString(Failure failure) {
+  String failureToString(BuildContext context, Failure failure) {
     return switch (failure) {
       ProjectFolderNotFoundFailure() => context.l10n.folder_not_found,
       ProjectAlreadyTrackedFailure(:final name) =>
@@ -68,8 +27,16 @@ class _AddProjectDialogState extends State<AddProjectDialog> {
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder(
-      valueListenable: widget.store,
+      valueListenable: store,
       builder: (context, state, child) {
+        if (state is AddProjectStoreSuccessState) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (context.mounted && (ModalRoute.isCurrentOf(context) ?? false)) {
+              Navigator.of(context).pop();
+            }
+          });
+        }
+
         final isLoading = state is AddProjectStoreLoadingState;
 
         return AlertDialog(
@@ -77,19 +44,21 @@ class _AddProjectDialogState extends State<AddProjectDialog> {
           content: SizedBox(
             width: 480,
             child: Form(
-              key: formKey,
+              key: store.formKey,
               child: TextFormField(
-                controller: pathController,
+                controller: store.pathController,
                 autofocus: true,
                 enabled: !isLoading,
-                validator: pathValidator,
-                onFieldSubmitted: (_) => submit(),
+                validator: (value) => (value?.trim().isEmpty ?? true)
+                    ? context.l10n.path_cannot_be_empty
+                    : null,
+                onFieldSubmitted: (_) => onSubmit(),
                 decoration: InputDecoration(
                   labelText: context.l10n.project_folder_path,
                   hintText: '~/StudioProjects/my_app',
                   errorText: switch (state) {
                     AddProjectStoreFailureState(:final failure) =>
-                      failureToString(failure),
+                      failureToString(context, failure),
                     _ => null,
                   },
                 ),
@@ -102,7 +71,7 @@ class _AddProjectDialogState extends State<AddProjectDialog> {
               child: Text(context.l10n.cancel),
             ),
             FilledButton(
-              onPressed: isLoading ? null : submit,
+              onPressed: isLoading ? null : onSubmit,
               child: Text(context.l10n.add),
             ),
           ],

@@ -3,14 +3,19 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
+import '../../domain/dto/entities/harness_proposal_entity.dart';
+import '../../domain/dto/enums/fix_mode_enum.dart';
 import '../../domain/dto/entities/harness_rule_entity.dart';
 import '../../domain/dto/entities/harness_setup_entity.dart';
 import '../../domain/dto/entities/project_group_entity.dart';
+import '../../domain/dto/entities/proposal_fix_entity.dart';
 import '../../domain/dto/entities/rule_report_entity.dart';
 import '../../domain/dto/entities/tracked_project_entity.dart';
+import '../dto/models/harness_proposal_model.dart';
 import '../dto/models/harness_rule_model.dart';
 import '../dto/models/harness_setup_model.dart';
 import '../dto/models/project_group_model.dart';
+import '../dto/models/proposal_fix_model.dart';
 import '../dto/models/rule_report_model.dart';
 import '../dto/models/tracked_project_model.dart';
 
@@ -153,6 +158,97 @@ class TrackerDatasource {
     }
   }
 
+  Future<List<HarnessProposalEntity>> getProposals() async {
+    return [
+      for (final directory in _subdirectories('proposals'))
+        ?_readProposal(directory),
+    ];
+  }
+
+  Future<HarnessProposalEntity?> getProposal(String id) async {
+    return _readProposal(Directory(p.join(trackerDirectory, 'proposals', id)));
+  }
+
+  Future<String?> readTextFile(String path) async {
+    var expanded = path.trim();
+
+    if (expanded == '~' || expanded.startsWith('~/')) {
+      expanded = (Platform.environment['HOME'] ?? '') + expanded.substring(1);
+    }
+
+    final file = File(expanded);
+
+    return file.existsSync() ? file.readAsStringSync() : null;
+  }
+
+  Future<void> saveNewProposal({
+    required String id,
+    required String title,
+    required String document,
+  }) async {
+    final directory = p.join(trackerDirectory, 'proposals', id);
+
+    File(p.join(directory, 'proposal.md'))
+      ..parent.createSync(recursive: true)
+      ..writeAsStringSync(document);
+    _writeJson(
+      p.join(directory, 'proposal.json'),
+      HarnessProposalModel.newJson(
+        id: id,
+        title: title,
+        createdAt: DateTime.now(),
+      ),
+    );
+  }
+
+  String fixFilePath(String proposalId, String project) {
+    return p.normalize(
+      p.absolute(
+        p.join(
+          trackerDirectory,
+          'proposals',
+          proposalId,
+          'fixes',
+          '$project.json',
+        ),
+      ),
+    );
+  }
+
+  Future<List<ProposalFixEntity>> getFixes(String proposalId) async {
+    final directory = Directory(
+      p.join(trackerDirectory, 'proposals', proposalId, 'fixes'),
+    );
+
+    if (!directory.existsSync()) {
+      return [];
+    }
+
+    return [
+      for (final file in directory.listSync().whereType<File>())
+        if (file.path.endsWith('.json'))
+          ProposalFixModel.fromJson(
+            _readJson(file.path) ?? const {},
+            fallbackProject: p.basenameWithoutExtension(file.path),
+          ),
+    ];
+  }
+
+  Future<void> saveFixRequest({
+    required String proposalId,
+    required String project,
+    required FixMode mode,
+  }) async {
+    _writeJson(
+      fixFilePath(proposalId, project),
+      ProposalFixModel.requestJson(
+        project: project,
+        mode: mode,
+        requestedAt: DateTime.now(),
+      ),
+    );
+  }
+
   Future<String> fingerprint() async {
     final directory = Directory(trackerDirectory);
 
@@ -203,6 +299,21 @@ class TrackerDatasource {
       ..writeAsStringSync(
         '${const JsonEncoder.withIndent('  ').convert(json)}\n',
       );
+  }
+
+  HarnessProposalEntity? _readProposal(Directory directory) {
+    final document = File(p.join(directory.path, 'proposal.md'));
+
+    if (!document.existsSync()) {
+      return null;
+    }
+
+    return HarnessProposalModel.fromJson(
+      _readJson(p.join(directory.path, 'proposal.json')) ?? const {},
+      fallbackId: p.basename(directory.path),
+      documentPath: p.normalize(p.absolute(document.path)),
+      document: document.readAsStringSync(),
+    );
   }
 
   HarnessRuleEntity? _readRule(Directory directory) {

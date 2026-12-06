@@ -1,0 +1,7 @@
+{
+  "project": "vaibe_http_client",
+  "mode": "refactor",
+  "status": "done",
+  "summary": "CLAUDE.md UI feature rules replaced with the proposal's After (store holds controllers needed to restore a widget, small-widget animation exception, nested per-item stores, when unsure ask), with project examples; XPage now disposes stores via controller.dispose(). Refactor: RequestEditorStore creates/disposes the URL and body TextEditingControllers and a KeyValueRowStore per query param/header row, syncing their text from its state; components take those controllers; SyncedTextField removed from app_design_system (CHANGELOG updated). Added store and widget tests; flutter analyze clean, 43 app tests + package tests pass. Left in docs/harness/pending-fixes.md: whether to restore scroll positions via store-owned ScrollControllers, and store disposal relying on the page since AppRoute has no dispose hook.",
+  "updatedAt": "2026-12-06T13:58:21-03:00"
+}

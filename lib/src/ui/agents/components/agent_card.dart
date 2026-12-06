@@ -1,0 +1,76 @@
+import 'package:app_l10n/app_l10n.dart';
+import 'package:flutter/material.dart';
+import 'package:path/path.dart' as p;
+import 'package:xterm/xterm.dart' show TerminalStyle, TerminalView;
+
+import '../../../domain/dto/entities/agent_entity.dart';
+import '../../terminal/controllers/terminal_session.dart';
+import 'agent_status_chip.dart';
+import 'token_count_text.dart';
+
+class AgentCard extends StatelessWidget {
+  const AgentCard({
+    super.key,
+    required this.agent,
+    required this.session,
+    required this.isShownInPanel,
+    required this.onOpen,
+  });
+
+  final AgentEntity agent;
+  final TerminalSession? session;
+  final bool isShownInPanel;
+  final VoidCallback? onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final session = this.session;
+    final theme = Theme.of(context);
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ListTile(
+            dense: true,
+            leading: AgentStatusChip(status: agent.session.status),
+            title: Text(agent.session.name, overflow: TextOverflow.ellipsis),
+            subtitle: Text(p.basename(agent.session.workingDirectory)),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 4,
+              children: [
+                TokenCountText(usage: agent.usage),
+                if (onOpen != null)
+                  IconButton(
+                    tooltip: context.l10n.open_in_panel,
+                    onPressed: onOpen,
+                    icon: const Icon(Icons.open_in_new),
+                  ),
+              ],
+            ),
+          ),
+          const Divider(height: 1),
+          Expanded(
+            child: session == null || isShownInPanel
+                ? Center(
+                    child: Text(
+                      session == null
+                          ? context.l10n.outside_the_app
+                          : context.l10n.shown_in_the_panel,
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  )
+                : TerminalView(
+                    session.terminal,
+                    key: ValueKey(session.id),
+                    padding: const EdgeInsets.all(4),
+                    textStyle: const TerminalStyle(fontSize: 11),
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+}

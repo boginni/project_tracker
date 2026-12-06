@@ -1,8 +1,5 @@
-import 'dart:async';
-
 import 'package:app_l10n/app_l10n.dart';
 import 'package:custom_go_router/custom_go_router.dart';
-import 'package:error_handler_with_result/error_handler_with_result.dart';
 import 'package:flutter/material.dart';
 
 import '../../../domain/dto/entities/project_rule_status_entity.dart';
@@ -31,8 +28,6 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> {
 
   ProjectDetailStore get store => controller.store;
 
-  StreamSubscription<Result<void>>? changesSubscription;
-
   @override
   void initState() {
     super.initState();
@@ -47,21 +42,13 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> {
   @override
   void dispose() {
     store.removeListener(onStoreChanged);
-    unawaited(changesSubscription?.cancel());
+    controller.stopWatchingChanges();
     super.dispose();
   }
 
   Future<void> init() async {
-    changesSubscription = controller.watchChanges().listen(onChanges);
+    controller.startWatchingChanges();
     await controller.init();
-  }
-
-  void onChanges(Result<void> result) {
-    if (result.isFailure) {
-      result.failure.throwError();
-    }
-
-    unawaited(controller.refresh());
   }
 
   void onStoreChanged() {

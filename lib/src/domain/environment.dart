@@ -14,6 +14,10 @@ final class Environment {
     'HARNESS_HISTORY_DIRECTORY',
   );
 
+  static const String claudeDirectory = String.fromEnvironment(
+    'CLAUDE_DIRECTORY',
+  );
+
   static const String androidStudioCommand = String.fromEnvironment(
     'ANDROID_STUDIO_COMMAND',
     defaultValue: 'android-studio',

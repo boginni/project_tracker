@@ -5,59 +5,35 @@ import '../../../domain/dto/entities/harness_setup_entity.dart';
 import '../controllers/layer_form_store.dart';
 import 'layer_failure_text.dart';
 
-class NewGroupDialog extends StatefulWidget {
+class NewGroupDialog extends StatelessWidget {
   const NewGroupDialog({
     super.key,
     required this.store,
     required this.setups,
+    required this.onSetupChanged,
     required this.onSubmit,
   });
 
   final LayerFormStore store;
   final List<HarnessSetupEntity> setups;
-  final void Function(String name, String setupId) onSubmit;
-
-  @override
-  State<NewGroupDialog> createState() => _NewGroupDialogState();
-}
-
-class _NewGroupDialogState extends State<NewGroupDialog> {
-  final formKey = GlobalKey<FormState>();
-  final nameController = TextEditingController();
-  late String? setupId = widget.setups.firstOrNull?.id;
-
-  @override
-  void initState() {
-    super.initState();
-    widget.store.addListener(onStoreChanged);
-  }
-
-  @override
-  void dispose() {
-    widget.store.removeListener(onStoreChanged);
-    nameController.dispose();
-    super.dispose();
-  }
-
-  void onStoreChanged() {
-    if (widget.store.state is LayerFormStoreSuccessState && mounted) {
-      Navigator.of(context).pop();
-    }
-  }
-
-  void submit() {
-    final setupId = this.setupId;
-
-    if ((formKey.currentState?.validate() ?? false) && setupId != null) {
-      widget.onSubmit(nameController.text, setupId);
-    }
-  }
+  final ValueChanged<String?> onSetupChanged;
+  final VoidCallback onSubmit;
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder(
-      valueListenable: widget.store,
-      builder: (context, state, child) {
+    return ListenableBuilder(
+      listenable: store,
+      builder: (context, child) {
+        final state = store.state;
+
+        if (state is LayerFormStoreSuccessState) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (context.mounted && (ModalRoute.isCurrentOf(context) ?? false)) {
+              Navigator.of(context).pop();
+            }
+          });
+        }
+
         final isLoading = state is LayerFormStoreLoadingState;
 
         return AlertDialog(
@@ -65,13 +41,13 @@ class _NewGroupDialogState extends State<NewGroupDialog> {
           content: SizedBox(
             width: 480,
             child: Form(
-              key: formKey,
+              key: store.formKey,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 spacing: 16,
                 children: [
                   TextFormField(
-                    controller: nameController,
+                    controller: store.nameController,
                     autofocus: true,
                     enabled: !isLoading,
                     validator: (value) => (value?.trim().isEmpty ?? true)
@@ -88,18 +64,16 @@ class _NewGroupDialogState extends State<NewGroupDialog> {
                     ),
                   ),
                   DropdownButtonFormField<String>(
-                    initialValue: setupId,
+                    initialValue: store.setupId,
                     decoration: InputDecoration(labelText: context.l10n.setup),
                     items: [
-                      for (final setup in widget.setups)
+                      for (final setup in setups)
                         DropdownMenuItem(
                           value: setup.id,
                           child: Text(setup.name),
                         ),
                     ],
-                    onChanged: isLoading
-                        ? null
-                        : (value) => setState(() => setupId = value),
+                    onChanged: isLoading ? null : onSetupChanged,
                   ),
                 ],
               ),
@@ -111,7 +85,7 @@ class _NewGroupDialogState extends State<NewGroupDialog> {
               child: Text(context.l10n.cancel),
             ),
             FilledButton(
-              onPressed: isLoading || setupId == null ? null : submit,
+              onPressed: isLoading || store.setupId == null ? null : onSubmit,
               child: Text(context.l10n.create),
             ),
           ],

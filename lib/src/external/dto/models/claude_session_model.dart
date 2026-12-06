@@ -1,0 +1,36 @@
+import '../../../domain/dto/entities/claude_session_entity.dart';
+import '../../../domain/dto/enums/claude_session_status_enum.dart';
+
+abstract final class ClaudeSessionModel {
+  static ClaudeSessionEntity? fromJson(
+    Map<String, dynamic> json, {
+    required int? parentPid,
+  }) {
+    final pid = json['pid'];
+    final sessionId = json['sessionId'];
+
+    if (pid is! int || sessionId is! String) {
+      return null;
+    }
+
+    final cwd = json['cwd'] as String? ?? '';
+    final startedAt = json['startedAt'];
+
+    return ClaudeSessionEntity(
+      pid: pid,
+      parentPid: parentPid,
+      sessionId: sessionId,
+      name: json['name'] as String? ?? sessionId,
+      workingDirectory: cwd,
+      status: switch (json['status']) {
+        'busy' || 'working' || 'thinking' => ClaudeSessionStatus.busy,
+        'waiting' || 'blocked' => ClaudeSessionStatus.waiting,
+        'idle' => ClaudeSessionStatus.idle,
+        _ => ClaudeSessionStatus.unknown,
+      },
+      startedAt: startedAt is int
+          ? DateTime.fromMillisecondsSinceEpoch(startedAt)
+          : null,
+    );
+  }
+}

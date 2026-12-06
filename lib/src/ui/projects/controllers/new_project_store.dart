@@ -1,10 +1,23 @@
 import 'package:error_handler_with_result/error_handler_with_result.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 
 import '../../../domain/dto/entities/harness_tree_entity.dart';
 
 class NewProjectStore extends ChangeNotifier
     implements ValueListenable<NewProjectStoreState> {
+  final nameController = TextEditingController();
+  final formKey = GlobalKey<FormState>();
+
+  String? _parent;
+
+  String? get parent => _parent;
+
+  set parent(String? value) {
+    _parent = value;
+    notifyListeners();
+  }
+
   NewProjectStoreState _state = NewProjectStoreState.loading();
 
   NewProjectStoreState get state => _state;
@@ -16,6 +29,12 @@ class NewProjectStore extends ChangeNotifier
 
   @override
   NewProjectStoreState get value => _state;
+
+  @override
+  void dispose() {
+    nameController.dispose();
+    super.dispose();
+  }
 }
 
 sealed class NewProjectStoreState {

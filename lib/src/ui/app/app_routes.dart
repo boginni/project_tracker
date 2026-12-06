@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../project_detail/project_detail_route.dart';
+import '../proposal_detail/proposal_detail_route.dart';
 import '../rule_detail/rule_detail_route.dart';
 import '../shell/shell_routes.dart';
 import '../splash/splash_route.dart';
@@ -34,6 +35,9 @@ class AppRoutes {
         ),
         CustomGoRoute(
           config: VersionDetailRouteConfig(),
+        ),
+        CustomGoRoute(
+          config: ProposalDetailRouteConfig(),
         ),
       ],
     );

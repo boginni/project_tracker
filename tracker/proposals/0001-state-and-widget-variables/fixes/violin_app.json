@@ -1,0 +1,7 @@
+{
+  "project": "violin_app",
+  "mode": "harness",
+  "status": "done",
+  "summary": "CLAUDE.md UI feature: replaced the type-based 'StatefulWidgets hold framework plumbing' line with the effect-based rule (store holds values and controllers needed to restore the widget, creates and disposes them; pages/components keep no variables), the small-widget animation exception (ShaderBuilder's Ticker), nested item stores (OpenStringStore example) and 'when unsure, ask'; reworded 'Stores hold only state' and XComponent naming to allow store-owned controllers; added refactor-map item 6. Aligned docs/ARCHITECTURE.md and the new-feature skill. Left: code fixes in docs/harness/pending-fixes.md: HomePage validation/input reading and HomeStore.urlController disposal (moot if the home feature is removed first); SpectrumStore.subscription already on the refactor map. No code changed, nothing committed.",
+  "updatedAt": "2026-12-06T13:58:24-03:00"
+}

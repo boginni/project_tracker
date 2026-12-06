@@ -3,69 +3,22 @@ import 'package:error_handler_with_result/error_handler_with_result.dart';
 import 'package:flutter/material.dart';
 
 import '../../../domain/dto/entities/harness_tree_entity.dart';
-import '../../../domain/dto/params/create_project_params_entity.dart';
 import '../../../domain/failures/tracker_failures.dart';
 import '../controllers/new_project_store.dart';
 
-class NewProjectDialog extends StatefulWidget {
+class NewProjectDialog extends StatelessWidget {
   const NewProjectDialog({
     super.key,
     required this.store,
+    required this.onParentChanged,
     required this.onSubmit,
   });
 
   final NewProjectStore store;
-  final ValueSetter<CreateProjectParamsEntity> onSubmit;
+  final ValueChanged<String?> onParentChanged;
+  final VoidCallback onSubmit;
 
-  @override
-  State<NewProjectDialog> createState() => _NewProjectDialogState();
-}
-
-class _NewProjectDialogState extends State<NewProjectDialog> {
-  final formKey = GlobalKey<FormState>();
-  final nameController = TextEditingController();
-  String? selectedParent;
-
-  @override
-  void initState() {
-    super.initState();
-    widget.store.addListener(onStoreChanged);
-  }
-
-  @override
-  void dispose() {
-    widget.store.removeListener(onStoreChanged);
-    nameController.dispose();
-    super.dispose();
-  }
-
-  void onStoreChanged() {
-    if (widget.store.state case NewProjectStoreCreatedState(
-      :final projectName,
-    ) when mounted) {
-      Navigator.of(context).pop(projectName);
-    }
-  }
-
-  void submit() {
-    final parent = selectedParent;
-
-    if (!(formKey.currentState?.validate() ?? false) || parent == null) {
-      return;
-    }
-
-    final [kind, id] = parent.split(':');
-
-    widget.onSubmit(
-      CreateProjectParamsEntity(
-        name: nameController.text,
-        setupId: kind == 'setup' ? id : null,
-        groupId: kind == 'group' ? id : null,
-      ),
-    );
-  }
-
-  String? nameValidator(String? value) {
+  String? nameValidator(BuildContext context, String? value) {
     final name = value?.trim() ?? '';
 
     if (name.isEmpty) {
@@ -79,7 +32,7 @@ class _NewProjectDialogState extends State<NewProjectDialog> {
     return null;
   }
 
-  String failureToString(Failure failure) {
+  String failureToString(BuildContext context, Failure failure) {
     return switch (failure) {
       ProjectAlreadyTrackedFailure(:final name) =>
         context.l10n.x_is_already_tracked(name),
@@ -110,9 +63,19 @@ class _NewProjectDialogState extends State<NewProjectDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder(
-      valueListenable: widget.store,
-      builder: (context, state, child) {
+    return ListenableBuilder(
+      listenable: store,
+      builder: (context, child) {
+        final state = store.state;
+
+        if (state case NewProjectStoreCreatedState(:final projectName)) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (context.mounted && (ModalRoute.isCurrentOf(context) ?? false)) {
+              Navigator.of(context).pop(projectName);
+            }
+          });
+        }
+
         final tree = switch (state) {
           NewProjectStoreReadyState(:final tree) => tree,
           NewProjectStoreSubmittingState(:final tree) => tree,
@@ -134,26 +97,26 @@ class _NewProjectDialogState extends State<NewProjectDialog> {
                     child: Center(child: CircularProgressIndicator()),
                   )
                 : Form(
-                    key: formKey,
+                    key: store.formKey,
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       spacing: 16,
                       children: [
                         TextFormField(
-                          controller: nameController,
+                          controller: store.nameController,
                           autofocus: true,
                           enabled: !isBusy,
-                          validator: nameValidator,
+                          validator: (value) => nameValidator(context, value),
                           decoration: InputDecoration(
                             labelText: context.l10n.project_name,
                             hintText: 'my_app',
                             errorText: failure == null
                                 ? null
-                                : failureToString(failure),
+                                : failureToString(context, failure),
                           ),
                         ),
                         DropdownButtonFormField<String>(
-                          initialValue: selectedParent,
+                          initialValue: store.parent,
                           decoration: InputDecoration(
                             labelText: context.l10n.based_on,
                           ),
@@ -161,10 +124,7 @@ class _NewProjectDialogState extends State<NewProjectDialog> {
                               ? context.l10n.choose_a_setup_or_group
                               : null,
                           items: parentItems(tree),
-                          onChanged: isBusy
-                              ? null
-                              : (value) =>
-                                    setState(() => selectedParent = value),
+                          onChanged: isBusy ? null : onParentChanged,
                         ),
                         if (state is NewProjectStoreSubmittingState)
                           const LinearProgressIndicator(),
@@ -180,7 +140,7 @@ class _NewProjectDialogState extends State<NewProjectDialog> {
               child: Text(context.l10n.cancel),
             ),
             FilledButton(
-              onPressed: isBusy ? null : submit,
+              onPressed: isBusy ? null : onSubmit,
               child: Text(context.l10n.create),
             ),
           ],

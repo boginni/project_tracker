@@ -1,0 +1,7 @@
+{
+  "project": "vaibe_roles",
+  "mode": "refactor",
+  "status": "done",
+  "summary": "CLAUDE.md UI-feature rules replaced with the proposal's After, adapted: stores hold form values, field errors and any controller needed to restore the widget, create and dispose them, the owning page disposes the store; validation and reading input move to controllers (no Form keys/validators); small-widget animation exception; nested per-item stores; 'when unsure, ask'. Refactored AddJob (store owns 4 text controllers + missing fields, AddJobController.validate/save), SignIn (store owns email/password controllers + field errors, controller validates and reads input) and Jobs (JobsStore owns the search controller; clearSearch/clearFilters in JobsController keep it in sync). flutter analyze clean, flutter test 29/29 passing (new tests: sign-in field errors, jobs clear search/filters). Left open in docs/harness/pending-fixes.md: scroll positions not in stores (IndexedStack keeps them), stores without controllers are never disposed, errors persist until next submit.",
+  "updatedAt": "2026-12-06T13:58:03-03:00"
+}

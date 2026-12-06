@@ -1,0 +1,7 @@
+{
+  "project": "vaibe_piano",
+  "mode": "refactor",
+  "status": "done",
+  "summary": "CLAUDE.md UI rules now say the After (store holds all state and any controller needed to restore a widget, creates and disposes it; small-widget exception tied to the store with this project's examples; nested item stores; when unsure, ask); the XPage/StatefulWidget plumbing line that contradicted it was rewritten. Refactor: the preset-name TextEditingController and blank-name check moved from SoundPresetsComponent to SoundPresetsStore.name and SoundPresetsController.startNaming/save, with 3 new controller tests. Left (docs/harness/pending-fixes.md): whether the sheet's scroll position should live in a store, stores never disposed by PianoRoute, Ticker and keyboard pointer map kept under the exception. Verification partly blocked by a pre-existing break: music_lib's sheet_music lacks ScoreViewOptionsEntity.hiddenStaves, so analyze shows 5 errors and 3 test files don't compile (same without this change); the other 97 tests pass.",
+  "updatedAt": "2026-12-06T13:59:35-03:00"
+}

@@ -11,6 +11,9 @@ class PtyTerminalProcess implements TerminalProcessEntity {
   final Pty pty;
 
   @override
+  int get pid => pty.pid;
+
+  @override
   late final Stream<String> output = pty.output
       .cast<List<int>>()
       .transform(const Utf8Decoder(allowMalformed: true))

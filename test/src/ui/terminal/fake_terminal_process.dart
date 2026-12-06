@@ -3,6 +3,9 @@ import 'dart:async';
 import 'package:project_tracker/src/domain/dto/entities/terminal_process_entity.dart';
 
 class FakeTerminalProcess implements TerminalProcessEntity {
+  @override
+  int get pid => 4242;
+
   final outputController = StreamController<String>.broadcast();
   final exitCompleter = Completer<int>();
   final written = <String>[];

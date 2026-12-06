@@ -1,0 +1,7 @@
+{
+  "project": "music_lib",
+  "mode": "refactor",
+  "status": "done",
+  "summary": "CLAUDE.md: the store holds all state including controllers and keys needed to restore the widget (it creates and disposes them); views/components keep no variables; small-widget exception for animation-only controllers (ScoreView's parts AnimationController, tied to the store's PartsTransitionEntity); nested per-item stores; 'when unsure, ask'. Replaced the old 'view holds plumbing (animation and scroll controllers, keys)' line; sheet_music README updated. Refactor: ScoreView's sideways ScrollController and line GlobalKeys moved into ScoreViewStore (sideways, lineKey, disposed in dispose); ScoreView rebuilt mid-transition now resumes from the store. CHANGELOG updated, new store and view tests; analyze clean, 32 tests pass; music_transcriber analyzes clean. Left (docs/harness/pending-fixes.md): sideways offset not restored after the view leaves the tree; apps don't dispose ScoreViewStore; pre-existing vaibe_piano hiddenStaves analyzer errors.",
+  "updatedAt": "2026-12-06T13:59:52-03:00"
+}

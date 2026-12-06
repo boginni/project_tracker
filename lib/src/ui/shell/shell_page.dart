@@ -1,10 +1,9 @@
-import 'dart:async';
-
 import 'package:app_l10n/app_l10n.dart';
-import 'package:error_handler_with_result/error_handler_with_result.dart';
 import 'package:flutter/material.dart';
 
+import '../agents/pages/agents_page.dart';
 import '../harness/pages/harness_page.dart';
+import '../proposals/pages/proposals_page.dart';
 import '../versions/pages/versions_page.dart';
 import '../projects/pages/projects_page.dart';
 import '../rules/pages/rules_page.dart';
@@ -26,8 +25,6 @@ class ShellPage extends StatefulWidget {
 class _ShellPageState extends State<ShellPage> {
   ShellController get controller => widget.controller;
 
-  StreamSubscription<Result<void>>? changesSubscription;
-
   @override
   void initState() {
     super.initState();
@@ -40,20 +37,12 @@ class _ShellPageState extends State<ShellPage> {
 
   @override
   void dispose() {
-    unawaited(changesSubscription?.cancel());
+    controller.stopWatchingChanges();
     super.dispose();
   }
 
   void init() {
-    changesSubscription = controller.watchChanges().listen(onChanges);
-  }
-
-  void onChanges(Result<void> result) {
-    if (result.isFailure) {
-      result.failure.throwError();
-    }
-
-    unawaited(controller.refresh());
+    controller.startWatchingChanges();
   }
 
   @override
@@ -100,9 +89,19 @@ class _ShellPageState extends State<ShellPage> {
                     label: Text(context.l10n.rules),
                   ),
                   NavigationRailDestination(
+                    icon: const Icon(Icons.description_outlined),
+                    selectedIcon: const Icon(Icons.description),
+                    label: Text(context.l10n.proposals),
+                  ),
+                  NavigationRailDestination(
                     icon: const Icon(Icons.history_outlined),
                     selectedIcon: const Icon(Icons.history),
                     label: Text(context.l10n.versions),
+                  ),
+                  NavigationRailDestination(
+                    icon: const Icon(Icons.smart_toy_outlined),
+                    selectedIcon: const Icon(Icons.smart_toy),
+                    label: Text(context.l10n.agents),
                   ),
                 ],
               ),
@@ -120,8 +119,15 @@ class _ShellPageState extends State<ShellPage> {
                     RulesPage(
                       controller: controller.rulesController,
                     ),
+                    ProposalsPage(
+                      controller: controller.proposalsController,
+                    ),
                     VersionsPage(
                       controller: controller.versionsController,
+                    ),
+                    AgentsPage(
+                      controller: controller.agentsController,
+                      isVisible: tab == ShellTab.agents,
                     ),
                   ],
                 ),

@@ -1,0 +1,7 @@
+{
+  "project": "project_tracker",
+  "mode": "refactor",
+  "status": "done",
+  "summary": "CLAUDE.md (UI feature) now says the proposal's After: store holds all state and any controller needed to restore the widget, judged by effect; pages/components keep no variables; small-widget animation exception tied to store state; per-item nested stores; submitting/validation in the controller; when unsure, ask. Known-gaps line updated. Refactored: AddProjectDialog, NewProjectDialog, NewSetupDialog, NewGroupDialog are stateless, with form keys, text controllers and selections in AddProjectStore/NewProjectStore/LayerFormStore and validation in ProjectsController/HarnessController; the tracker/ watch subscription moved from ShellPage/ProjectDetailPage/RuleDetailPage into their stores via startWatchingChanges/stopWatchingChanges. Added tests (AddProjectDialog, RuleDetailController watch). flutter analyze clean, 49 tests pass. Left (docs/harness/pending-fixes.md): stores are never disposed (no route dispose hook), scroll positions not in stores (open question), AddProposalDialog double-pop guard, no tests for the other three dialogs.",
+  "updatedAt": "2026-12-06T13:59:06-03:00"
+}

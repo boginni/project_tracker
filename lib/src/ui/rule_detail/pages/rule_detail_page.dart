@@ -1,7 +1,4 @@
-import 'dart:async';
-
 import 'package:app_l10n/app_l10n.dart';
-import 'package:error_handler_with_result/error_handler_with_result.dart';
 import 'package:flutter/material.dart';
 
 import '../components/rule_detail_failure_component.dart';
@@ -24,8 +21,6 @@ class RuleDetailPage extends StatefulWidget {
 class _RuleDetailPageState extends State<RuleDetailPage> {
   RuleDetailController get controller => widget.controller;
 
-  StreamSubscription<Result<void>>? changesSubscription;
-
   @override
   void initState() {
     super.initState();
@@ -38,21 +33,13 @@ class _RuleDetailPageState extends State<RuleDetailPage> {
 
   @override
   void dispose() {
-    unawaited(changesSubscription?.cancel());
+    controller.stopWatchingChanges();
     super.dispose();
   }
 
   Future<void> init() async {
-    changesSubscription = controller.watchChanges().listen(onChanges);
+    controller.startWatchingChanges();
     await controller.init();
-  }
-
-  void onChanges(Result<void> result) {
-    if (result.isFailure) {
-      result.failure.throwError();
-    }
-
-    unawaited(controller.refresh());
   }
 
   @override

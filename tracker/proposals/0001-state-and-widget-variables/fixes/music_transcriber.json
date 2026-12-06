@@ -1,0 +1,7 @@
+{
+  "project": "music_transcriber",
+  "mode": "refactor",
+  "status": "done",
+  "summary": "CLAUDE.md UI-feature rule rewritten per the proposal's After (store holds values and controllers needed to restore the widget, small-widget animation exception, nested per-item stores, when unsure ask). Refactored: instruments filter and own-part text controllers into InstrumentsStore; lab focus node, NewExperimentStore, add-descriptions controller and per-cut LabCutNotesStore into LabStore; sheet step-setting value into SheetStore; dialogs and components made stateless. flutter analyze clean; flutter test passes except the 3 known template golden failures. Left (docs/harness/pending-fixes.md): NameDialog's controller in app_design_system, RecordingClipComponent's drag anchor, HomePage form validation in the page, and a route-level dispose hook for stores.",
+  "updatedAt": "2026-12-06T13:59:39-03:00"
+}

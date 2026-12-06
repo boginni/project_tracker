@@ -64,6 +64,7 @@ class _ProjectsPageState extends State<ProjectsPage> {
       context: context,
       builder: (context) => NewProjectDialog(
         store: controller.newProjectStore,
+        onParentChanged: controller.selectParent,
         onSubmit: controller.createProject,
       ),
     );

@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import '../controllers/layer_form_store.dart';
 import 'layer_failure_text.dart';
 
-class NewSetupDialog extends StatefulWidget {
+class NewSetupDialog extends StatelessWidget {
   const NewSetupDialog({
     super.key,
     required this.store,
@@ -12,46 +12,21 @@ class NewSetupDialog extends StatefulWidget {
   });
 
   final LayerFormStore store;
-  final ValueSetter<String> onSubmit;
-
-  @override
-  State<NewSetupDialog> createState() => _NewSetupDialogState();
-}
-
-class _NewSetupDialogState extends State<NewSetupDialog> {
-  final formKey = GlobalKey<FormState>();
-  final pathController = TextEditingController();
-
-  @override
-  void initState() {
-    super.initState();
-    widget.store.addListener(onStoreChanged);
-  }
-
-  @override
-  void dispose() {
-    widget.store.removeListener(onStoreChanged);
-    pathController.dispose();
-    super.dispose();
-  }
-
-  void onStoreChanged() {
-    if (widget.store.state is LayerFormStoreSuccessState && mounted) {
-      Navigator.of(context).pop();
-    }
-  }
-
-  void submit() {
-    if (formKey.currentState?.validate() ?? false) {
-      widget.onSubmit(pathController.text);
-    }
-  }
+  final VoidCallback onSubmit;
 
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder(
-      valueListenable: widget.store,
+      valueListenable: store,
       builder: (context, state, child) {
+        if (state is LayerFormStoreSuccessState) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (context.mounted && (ModalRoute.isCurrentOf(context) ?? false)) {
+              Navigator.of(context).pop();
+            }
+          });
+        }
+
         final isLoading = state is LayerFormStoreLoadingState;
 
         return AlertDialog(
@@ -59,7 +34,7 @@ class _NewSetupDialogState extends State<NewSetupDialog> {
           content: SizedBox(
             width: 520,
             child: Form(
-              key: formKey,
+              key: store.formKey,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -67,10 +42,10 @@ class _NewSetupDialogState extends State<NewSetupDialog> {
                 children: [
                   Text(context.l10n.add_template_project_as_setup),
                   TextFormField(
-                    controller: pathController,
+                    controller: store.pathController,
                     autofocus: true,
                     enabled: !isLoading,
-                    onFieldSubmitted: (_) => submit(),
+                    onFieldSubmitted: (_) => onSubmit(),
                     validator: (value) => (value?.trim().isEmpty ?? true)
                         ? context.l10n.path_cannot_be_empty
                         : null,
@@ -94,7 +69,7 @@ class _NewSetupDialogState extends State<NewSetupDialog> {
               child: Text(context.l10n.cancel),
             ),
             FilledButton(
-              onPressed: isLoading ? null : submit,
+              onPressed: isLoading ? null : onSubmit,
               child: Text(context.l10n.create),
             ),
           ],

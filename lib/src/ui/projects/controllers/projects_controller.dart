@@ -50,14 +50,19 @@ class ProjectsController {
   }
 
   void startAddingProject() {
+    addProjectStore.pathController.clear();
     addProjectStore.state = AddProjectStoreState.idle();
   }
 
-  Future<void> addProject(String path) async {
+  Future<void> addProject() async {
+    if (!(addProjectStore.formKey.currentState?.validate() ?? false)) {
+      return;
+    }
+
     addProjectStore.state = AddProjectStoreState.loading();
 
     final result = await repository.addProject(
-      AddProjectParamsEntity(path: path),
+      AddProjectParamsEntity(path: addProjectStore.pathController.text),
     );
 
     if (result.isFailure) {
@@ -70,6 +75,8 @@ class ProjectsController {
   }
 
   Future<void> startCreatingProject() async {
+    newProjectStore.nameController.clear();
+    newProjectStore.parent = null;
     newProjectStore.state = NewProjectStoreState.loading();
 
     final result = await layerRepository.getTree();
@@ -81,16 +88,31 @@ class ProjectsController {
     newProjectStore.state = NewProjectStoreState.ready(result.success);
   }
 
-  Future<void> createProject(CreateProjectParamsEntity params) async {
-    final state = newProjectStore.state;
+  void selectParent(String? parent) {
+    newProjectStore.parent = parent;
+  }
 
-    if (state is! NewProjectStoreReadyState) {
+  Future<void> createProject() async {
+    final state = newProjectStore.state;
+    final parent = newProjectStore.parent;
+
+    if (state is! NewProjectStoreReadyState ||
+        !(newProjectStore.formKey.currentState?.validate() ?? false) ||
+        parent == null) {
       return;
     }
 
+    final [kind, id] = parent.split(':');
+
     newProjectStore.state = NewProjectStoreState.submitting(state.tree);
 
-    final result = await repository.createProject(params);
+    final result = await repository.createProject(
+      CreateProjectParamsEntity(
+        name: newProjectStore.nameController.text,
+        setupId: kind == 'setup' ? id : null,
+        groupId: kind == 'group' ? id : null,
+      ),
+    );
 
     if (result.isFailure) {
       newProjectStore.state = NewProjectStoreState.ready(
