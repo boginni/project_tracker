@@ -108,7 +108,7 @@ void main() {
           RuleReportEntity(
             ruleId: 'a',
             projectName: 'music_lib',
-            status: RuleReportStatus.applied,
+            status: RuleReportStatusEnum.applied,
             summary: '',
             changes: [],
           ),
@@ -264,7 +264,7 @@ void main() {
             title: 'A',
             statement: '',
             interpretation: '',
-            scopeKind: RuleScopeKind.group,
+            scopeKind: RuleScopeKindEnum.group,
             scopeId: 'music',
           ),
         ],

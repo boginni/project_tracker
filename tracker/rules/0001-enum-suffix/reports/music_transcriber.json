@@ -1,0 +1,12 @@
+{
+  "project": "music_transcriber",
+  "status": "applied",
+  "summary": "Added the enum suffix rule under Code style, next to the other naming lines.\nRefactor done: renamed all 20 enums to end in Enum (DrumVoiceEnum, TrackSourceEnum, SeparationModeEnum…), each in its own *_enum.dart with imports fixed; analyzer clean, tests pass except the 3 known template goldens.",
+  "changes": [
+    {
+      "file": "CLAUDE.md",
+      "description": "Code style: new line before 'Small single-purpose classes'."
+    }
+  ],
+  "updatedAt": "2026-12-06T22:00:43.546"
+}

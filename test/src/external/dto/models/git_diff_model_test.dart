@@ -31,15 +31,15 @@ index 0000000..3333333
         'setups/app/CLAUDE.md',
         'groups/music/CLAUDE.md',
       ]);
-      expect(diffs.first.kind, FileChangeKind.modified);
+      expect(diffs.first.kind, FileChangeKindEnum.modified);
       expect(diffs.first.lines.map((line) => line.kind), [
-        DiffLineKind.hunk,
-        DiffLineKind.context,
-        DiffLineKind.removed,
-        DiffLineKind.added,
+        DiffLineKindEnum.hunk,
+        DiffLineKindEnum.context,
+        DiffLineKindEnum.removed,
+        DiffLineKindEnum.added,
       ]);
       expect((diffs.first.addedLines, diffs.first.removedLines), (1, 1));
-      expect(diffs.last.kind, FileChangeKind.added);
+      expect(diffs.last.kind, FileChangeKindEnum.added);
       expect(diffs.last.lines.last.text, '--- not a header');
     },
   );

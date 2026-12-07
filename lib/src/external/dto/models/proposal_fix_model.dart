@@ -17,11 +17,11 @@ class ProposalFixModel extends ProposalFixEntity {
   }) {
     return ProposalFixModel(
       project: json['project'] as String? ?? fallbackProject,
-      mode: json['mode'] == 'refactor' ? FixMode.refactor : FixMode.harness,
+      mode: json['mode'] == 'refactor' ? FixModeEnum.refactor : FixModeEnum.harness,
       status: switch (json['status']) {
-        'requested' => FixStatus.requested,
-        'done' => FixStatus.done,
-        _ => FixStatus.failed,
+        'requested' => FixStatusEnum.requested,
+        'done' => FixStatusEnum.done,
+        _ => FixStatusEnum.failed,
       },
       summary: json['summary'] as String? ?? '',
       updatedAt: DateTime.tryParse(json['updatedAt'] as String? ?? ''),
@@ -30,13 +30,13 @@ class ProposalFixModel extends ProposalFixEntity {
 
   static Map<String, dynamic> requestJson({
     required String project,
-    required FixMode mode,
+    required FixModeEnum mode,
     required DateTime requestedAt,
   }) {
     return {
       'project': project,
       'mode': mode.name,
-      'status': FixStatus.requested.name,
+      'status': FixStatusEnum.requested.name,
       'summary': '',
       'updatedAt': requestedAt.toIso8601String(),
     };

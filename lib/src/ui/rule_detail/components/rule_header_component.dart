@@ -29,11 +29,11 @@ class RuleHeaderComponent extends StatelessWidget {
             Text(rule.id, style: textTheme.labelMedium),
             StatusChipWidget(
               label: switch (rule.scopeKind) {
-                RuleScopeKind.all => context.l10n.all_projects,
-                RuleScopeKind.setup => context.l10n.setup_x(rule.scopeId ?? ''),
-                RuleScopeKind.group => context.l10n.group_x(rule.scopeId ?? ''),
+                RuleScopeKindEnum.all => context.l10n.all_projects,
+                RuleScopeKindEnum.setup => context.l10n.setup_x(rule.scopeId ?? ''),
+                RuleScopeKindEnum.group => context.l10n.group_x(rule.scopeId ?? ''),
               },
-              tone: StatusTone.neutral,
+              tone: StatusToneEnum.neutral,
               icon: Icons.account_tree_outlined,
             ),
           ],

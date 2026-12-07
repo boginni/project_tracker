@@ -10,20 +10,20 @@ class ProposalStatusChip extends StatelessWidget {
     required this.status,
   });
 
-  final ProposalStatus status;
+  final ProposalStatusEnum status;
 
   @override
   Widget build(BuildContext context) {
     return StatusChipWidget(
       label: switch (status) {
-        ProposalStatus.open => context.l10n.open,
-        ProposalStatus.applied => context.l10n.applied,
-        ProposalStatus.rejected => context.l10n.rejected,
+        ProposalStatusEnum.open => context.l10n.open,
+        ProposalStatusEnum.applied => context.l10n.applied,
+        ProposalStatusEnum.rejected => context.l10n.rejected,
       },
       tone: switch (status) {
-        ProposalStatus.open => StatusTone.warning,
-        ProposalStatus.applied => StatusTone.positive,
-        ProposalStatus.rejected => StatusTone.neutral,
+        ProposalStatusEnum.open => StatusToneEnum.warning,
+        ProposalStatusEnum.applied => StatusToneEnum.positive,
+        ProposalStatusEnum.rejected => StatusToneEnum.neutral,
       },
     );
   }

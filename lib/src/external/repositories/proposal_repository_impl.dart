@@ -114,10 +114,10 @@ class ProposalRepositoryImpl implements ProposalRepository {
     final group = groups.where((g) => g.id == project.groupId).firstOrNull;
 
     return switch (proposal.scopeKind) {
-      RuleScopeKind.all => true,
-      RuleScopeKind.setup =>
+      RuleScopeKindEnum.all => true,
+      RuleScopeKindEnum.setup =>
         (group?.setupId ?? project.setupId) == proposal.scopeId,
-      RuleScopeKind.group => project.groupId == proposal.scopeId,
+      RuleScopeKindEnum.group => project.groupId == proposal.scopeId,
     };
   }
 

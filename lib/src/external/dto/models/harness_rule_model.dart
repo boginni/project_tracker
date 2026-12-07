@@ -27,9 +27,9 @@ class HarnessRuleModel extends HarnessRuleEntity {
       interpretation: json['interpretation'] as String? ?? '',
       createdAt: DateTime.tryParse(json['createdAt'] as String? ?? ''),
       scopeKind: switch (scopeMap['kind']) {
-        'setup' => RuleScopeKind.setup,
-        'group' => RuleScopeKind.group,
-        _ => RuleScopeKind.all,
+        'setup' => RuleScopeKindEnum.setup,
+        'group' => RuleScopeKindEnum.group,
+        _ => RuleScopeKindEnum.all,
       },
       scopeId: scopeMap['id'] as String?,
     );

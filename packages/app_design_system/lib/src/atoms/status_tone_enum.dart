@@ -1,4 +1,4 @@
-enum StatusTone {
+enum StatusToneEnum {
   positive,
   neutral,
   warning,

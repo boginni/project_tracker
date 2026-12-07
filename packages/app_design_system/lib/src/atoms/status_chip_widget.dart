@@ -11,7 +11,7 @@ class StatusChipWidget extends StatelessWidget {
   });
 
   final String label;
-  final StatusTone tone;
+  final StatusToneEnum tone;
   final IconData? icon;
 
   @override
@@ -19,19 +19,19 @@ class StatusChipWidget extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
 
     final (background, foreground) = switch (tone) {
-      StatusTone.positive => (
+      StatusToneEnum.positive => (
         colorScheme.primaryContainer,
         colorScheme.onPrimaryContainer,
       ),
-      StatusTone.neutral => (
+      StatusToneEnum.neutral => (
         colorScheme.surfaceContainerHighest,
         colorScheme.onSurfaceVariant,
       ),
-      StatusTone.warning => (
+      StatusToneEnum.warning => (
         colorScheme.tertiaryContainer,
         colorScheme.onTertiaryContainer,
       ),
-      StatusTone.negative => (
+      StatusToneEnum.negative => (
         colorScheme.errorContainer,
         colorScheme.onErrorContainer,
       ),

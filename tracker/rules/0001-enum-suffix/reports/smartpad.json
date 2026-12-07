@@ -1,0 +1,25 @@
+{
+  "project": "smartpad",
+  "status": "applied",
+  "summary": "Added the enum suffix rule under Code style, next to the other naming lines.",
+  "changes": [
+    {
+      "file": "CLAUDE.md",
+      "description": "Code style: new line before 'Small single-purpose classes'."
+    }
+  ],
+  "updatedAt": "2026-12-06T00:00:00.000",
+  "refactor": {
+    "needed": true,
+    "summary": "7 enums lack the suffix and 3 suffixed ones live in other files (one of the 7 is in testProjects/).",
+    "affectedFiles": 10,
+    "examples": [
+      "lib/src/domain/errors/geolocation_failure.dart (GeolocationFailureType)",
+      "lib/src/domain/enums/geolocation_permission_status_enum.dart (GeolocationPermissionStatus)",
+      "lib/src/domain/enums/app_permission_enum.dart (AppPermission)",
+      "lib/src/data/datasource/pdv_draft_datasource_impl.dart (_DraftModules)",
+      "lib/src/presenter/core/components/responsive_builder.dart (file)"
+    ],
+    "suggestion": "Rename and move; check Drift tables or persisted names before renaming."
+  }
+}

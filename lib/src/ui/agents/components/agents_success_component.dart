@@ -21,7 +21,7 @@ class AgentsSuccessComponent extends StatelessWidget {
   });
 
   final AgentsOverviewEntity overview;
-  final AgentsViewMode viewMode;
+  final AgentsViewModeEnum viewMode;
   final bool showLiveTerminals;
   final TerminalSession? Function(AgentEntity agent) terminalSessionOf;
   final bool Function(TerminalSession session) isShownInPanel;
@@ -51,7 +51,7 @@ class AgentsSuccessComponent extends StatelessWidget {
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
             sliver: switch (viewMode) {
-              AgentsViewMode.list => SliverList.list(
+              AgentsViewModeEnum.list => SliverList.list(
                 children: [
                   for (final agent in agents)
                     if (terminalSessionOf(agent) case final session)
@@ -62,7 +62,7 @@ class AgentsSuccessComponent extends StatelessWidget {
                       ),
                 ],
               ),
-              AgentsViewMode.grid => SliverGrid.extent(
+              AgentsViewModeEnum.grid => SliverGrid.extent(
                 maxCrossAxisExtent: 720,
                 childAspectRatio: 1.5,
                 mainAxisSpacing: 8,

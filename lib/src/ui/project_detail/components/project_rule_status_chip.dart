@@ -10,22 +10,22 @@ class ProjectRuleStatusChip extends StatelessWidget {
     required this.status,
   });
 
-  final RuleReportStatus? status;
+  final RuleReportStatusEnum? status;
 
   @override
   Widget build(BuildContext context) {
     final (label, tone) = switch (status) {
-      null => (context.l10n.pending, StatusTone.neutral),
-      RuleReportStatus.applied => (context.l10n.applied, StatusTone.positive),
-      RuleReportStatus.alreadyCovered => (
+      null => (context.l10n.pending, StatusToneEnum.neutral),
+      RuleReportStatusEnum.applied => (context.l10n.applied, StatusToneEnum.positive),
+      RuleReportStatusEnum.alreadyCovered => (
         context.l10n.already_covered,
-        StatusTone.positive,
+        StatusToneEnum.positive,
       ),
-      RuleReportStatus.notApplicable => (
+      RuleReportStatusEnum.notApplicable => (
         context.l10n.not_applicable,
-        StatusTone.neutral,
+        StatusToneEnum.neutral,
       ),
-      RuleReportStatus.failed => (context.l10n.failed, StatusTone.negative),
+      RuleReportStatusEnum.failed => (context.l10n.failed, StatusToneEnum.negative),
     };
 
     return StatusChipWidget(label: label, tone: tone);

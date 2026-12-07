@@ -36,7 +36,7 @@ class ShellController {
     required this.terminalController,
   });
 
-  void selectTab(ShellTab tab) {
+  void selectTab(ShellTabEnum tab) {
     store.tab = tab;
   }
 
@@ -69,7 +69,7 @@ class ShellController {
       harnessController.refresh(),
       rulesController.refresh(),
       proposalsController.refresh(),
-      if (store.tab == ShellTab.versions) versionsController.refresh(),
+      if (store.tab == ShellTabEnum.versions) versionsController.refresh(),
     ]);
   }
 }

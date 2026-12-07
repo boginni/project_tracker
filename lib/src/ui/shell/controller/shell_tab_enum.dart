@@ -1,4 +1,4 @@
-enum ShellTab {
+enum ShellTabEnum {
   projects,
   harness,
   rules,

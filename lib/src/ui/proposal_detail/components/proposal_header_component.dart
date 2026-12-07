@@ -40,15 +40,15 @@ class ProposalHeaderComponent extends StatelessWidget {
           children: [
             StatusChipWidget(
               label: switch (proposal.scopeKind) {
-                RuleScopeKind.all => context.l10n.all_projects,
-                RuleScopeKind.setup => context.l10n.setup_x(
+                RuleScopeKindEnum.all => context.l10n.all_projects,
+                RuleScopeKindEnum.setup => context.l10n.setup_x(
                   proposal.scopeId ?? '',
                 ),
-                RuleScopeKind.group => context.l10n.group_x(
+                RuleScopeKindEnum.group => context.l10n.group_x(
                   proposal.scopeId ?? '',
                 ),
               },
-              tone: StatusTone.neutral,
+              tone: StatusToneEnum.neutral,
               icon: Icons.account_tree_outlined,
             ),
             if (proposal.createdAt case final createdAt?)
@@ -56,7 +56,7 @@ class ProposalHeaderComponent extends StatelessWidget {
                 label: context.l10n.created_x(
                   DateFormat.yMMMd(locale).format(createdAt),
                 ),
-                tone: StatusTone.neutral,
+                tone: StatusToneEnum.neutral,
               ),
             if (proposal.ruleId case final ruleId?)
               ActionChip(
@@ -74,7 +74,7 @@ class ProposalHeaderComponent extends StatelessWidget {
               ),
           ],
         ),
-        if (proposal.status == ProposalStatus.open)
+        if (proposal.status == ProposalStatusEnum.open)
           FilledButton.icon(
             onPressed: onAskClaudeToApply,
             icon: const Icon(Icons.auto_awesome),

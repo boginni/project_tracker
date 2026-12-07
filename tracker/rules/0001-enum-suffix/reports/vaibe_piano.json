@@ -1,0 +1,12 @@
+{
+  "project": "vaibe_piano",
+  "status": "applied",
+  "summary": "Added the enum suffix rule under Code style, next to the other naming lines.\nRefactor: renamed all 11 enums to *Enum in *_enum.dart files (PianoPanel and BuiltInSoundPreset moved out of their stores into files of their own) and updated every use; analyzer clean, 164 tests pass.",
+  "changes": [
+    {
+      "file": "CLAUDE.md",
+      "description": "Code style: new line before 'Small single-purpose classes'."
+    }
+  ],
+  "updatedAt": "2026-12-06T22:01:37.540"
+}

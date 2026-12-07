@@ -4,7 +4,7 @@ import 'diff_line_entity.dart';
 
 class HarnessFileDiffEntity {
   final String path;
-  final FileChangeKind kind;
+  final FileChangeKindEnum kind;
   final List<DiffLineEntity> lines;
 
   const HarnessFileDiffEntity({
@@ -14,8 +14,8 @@ class HarnessFileDiffEntity {
   });
 
   int get addedLines =>
-      lines.where((line) => line.kind == DiffLineKind.added).length;
+      lines.where((line) => line.kind == DiffLineKindEnum.added).length;
 
   int get removedLines =>
-      lines.where((line) => line.kind == DiffLineKind.removed).length;
+      lines.where((line) => line.kind == DiffLineKindEnum.removed).length;
 }

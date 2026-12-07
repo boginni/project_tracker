@@ -38,12 +38,12 @@ class RuleReportModel extends RuleReportEntity {
     );
   }
 
-  static RuleReportStatus _statusFromJson(String? value) {
+  static RuleReportStatusEnum _statusFromJson(String? value) {
     return switch (value) {
-      'applied' => RuleReportStatus.applied,
-      'already_covered' => RuleReportStatus.alreadyCovered,
-      'not_applicable' => RuleReportStatus.notApplicable,
-      _ => RuleReportStatus.failed,
+      'applied' => RuleReportStatusEnum.applied,
+      'already_covered' => RuleReportStatusEnum.alreadyCovered,
+      'not_applicable' => RuleReportStatusEnum.notApplicable,
+      _ => RuleReportStatusEnum.failed,
     };
   }
 

@@ -35,18 +35,18 @@ class ProjectHeaderComponent extends StatelessWidget {
             if (!harness.folderExists)
               StatusChipWidget(
                 label: context.l10n.folder_not_found,
-                tone: StatusTone.negative,
+                tone: StatusToneEnum.negative,
               )
             else ...[
               if (!harness.isGitRepository)
                 StatusChipWidget(
                   label: context.l10n.not_a_git_repository,
-                  tone: StatusTone.warning,
+                  tone: StatusToneEnum.warning,
                 ),
               if (!harness.hasClaudeMd)
                 StatusChipWidget(
                   label: context.l10n.no_claude_md,
-                  tone: StatusTone.warning,
+                  tone: StatusToneEnum.warning,
                 ),
             ],
           ],

@@ -10,7 +10,7 @@ void main() {
   const proposal = HarnessProposalEntity(
     id: '0001-x',
     title: 'X',
-    status: ProposalStatus.applied,
+    status: ProposalStatusEnum.applied,
     documentPath: '/t/proposals/0001-x/proposal.md',
     document: '',
   );
@@ -26,7 +26,7 @@ void main() {
       final prompt = ProposalDetailController.fixPrompt(
         proposal,
         entry,
-        FixMode.harness,
+        FixModeEnum.harness,
       );
 
       expect(prompt, contains('/t/proposals/0001-x/proposal.md'));
@@ -41,7 +41,7 @@ void main() {
     final prompt = ProposalDetailController.fixPrompt(
       proposal,
       entry,
-      FixMode.refactor,
+      FixModeEnum.refactor,
     );
 
     expect(prompt, contains('refactor the code'));

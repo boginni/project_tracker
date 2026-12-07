@@ -1,4 +1,4 @@
-enum RuleScopeKind {
+enum RuleScopeKindEnum {
   all,
   setup,
   group,

@@ -1,7 +1,7 @@
 import '../enums/diff_line_kind_enum.dart';
 
 class DiffLineEntity {
-  final DiffLineKind kind;
+  final DiffLineKindEnum kind;
   final String text;
 
   const DiffLineEntity({

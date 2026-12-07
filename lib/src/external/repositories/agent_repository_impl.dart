@@ -74,11 +74,11 @@ class AgentRepositoryImpl implements AgentRepository {
   }
 
   int _byActivity(AgentEntity a, AgentEntity b) {
-    int rank(ClaudeSessionStatus status) => switch (status) {
-      ClaudeSessionStatus.busy => 0,
-      ClaudeSessionStatus.waiting => 1,
-      ClaudeSessionStatus.idle => 2,
-      ClaudeSessionStatus.unknown => 3,
+    int rank(ClaudeSessionStatusEnum status) => switch (status) {
+      ClaudeSessionStatusEnum.busy => 0,
+      ClaudeSessionStatusEnum.waiting => 1,
+      ClaudeSessionStatusEnum.idle => 2,
+      ClaudeSessionStatusEnum.unknown => 3,
     };
 
     final byStatus = rank(a.session.status).compareTo(rank(b.session.status));

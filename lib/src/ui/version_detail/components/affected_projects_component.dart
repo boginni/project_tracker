@@ -56,8 +56,8 @@ class AffectedProjectsComponent extends StatelessWidget {
                       ? context.l10n.up_to_date
                       : context.l10n.behind,
                   tone: affected.isDirectChange || affected.hasThisVersion
-                      ? StatusTone.positive
-                      : StatusTone.warning,
+                      ? StatusToneEnum.positive
+                      : StatusToneEnum.warning,
                 ),
               ),
               trailing: TextButton.icon(

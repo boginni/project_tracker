@@ -3,8 +3,8 @@ import '../enums/fix_status_enum.dart';
 
 class ProposalFixEntity {
   final String project;
-  final FixMode mode;
-  final FixStatus status;
+  final FixModeEnum mode;
+  final FixStatusEnum status;
   final String summary;
   final DateTime? updatedAt;
 

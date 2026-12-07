@@ -59,7 +59,7 @@ void main() {
       expect(first.success.id, '0001-state-and-widgets');
       expect(second.success.id, '0002-state-and-widgets');
       expect(first.success.title, 'Change proposal: state');
-      expect(first.success.status, ProposalStatus.open);
+      expect(first.success.status, ProposalStatusEnum.open);
       expect(first.success.document, contains('body'));
     },
   );
@@ -90,7 +90,7 @@ void main() {
       final detail = (await repository.requestFixes(
         const RequestFixesParamsEntity(
           proposalId: '0001-x',
-          modeByProject: {'violin_app': FixMode.refactor},
+          modeByProject: {'violin_app': FixModeEnum.refactor},
         ),
       )).success;
 
@@ -102,11 +102,11 @@ void main() {
       );
 
       expect(detail.proposal.title, 'X');
-      expect(detail.proposal.status, ProposalStatus.open);
+      expect(detail.proposal.status, ProposalStatusEnum.open);
       expect(violin.isInScope, isTrue);
       expect(gamerpg.isInScope, isFalse);
-      expect(violin.fix?.mode, FixMode.refactor);
-      expect(violin.fix?.status, FixStatus.requested);
+      expect(violin.fix?.mode, FixModeEnum.refactor);
+      expect(violin.fix?.status, FixStatusEnum.requested);
       expect(gamerpg.fix, isNull);
       expect(File(violin.fixFilePath).existsSync(), isTrue);
     },
@@ -122,7 +122,7 @@ void main() {
       final result = await repository.requestFixes(
         const RequestFixesParamsEntity(
           proposalId: '0001-x',
-          modeByProject: {'ghost': FixMode.harness},
+          modeByProject: {'ghost': FixModeEnum.harness},
         ),
       );
 

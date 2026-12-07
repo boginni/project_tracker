@@ -1,4 +1,4 @@
-enum CodeDiffLineType {
+enum CodeDiffLineTypeEnum {
   hunk,
   context,
   added,

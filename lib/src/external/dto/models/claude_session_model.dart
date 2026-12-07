@@ -23,10 +23,10 @@ abstract final class ClaudeSessionModel {
       name: json['name'] as String? ?? sessionId,
       workingDirectory: cwd,
       status: switch (json['status']) {
-        'busy' || 'working' || 'thinking' => ClaudeSessionStatus.busy,
-        'waiting' || 'blocked' => ClaudeSessionStatus.waiting,
-        'idle' => ClaudeSessionStatus.idle,
-        _ => ClaudeSessionStatus.unknown,
+        'busy' || 'working' || 'thinking' => ClaudeSessionStatusEnum.busy,
+        'waiting' || 'blocked' => ClaudeSessionStatusEnum.waiting,
+        'idle' => ClaudeSessionStatusEnum.idle,
+        _ => ClaudeSessionStatusEnum.unknown,
       },
       startedAt: startedAt is int
           ? DateTime.fromMillisecondsSinceEpoch(startedAt)

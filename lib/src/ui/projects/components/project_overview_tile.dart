@@ -20,7 +20,7 @@ class ProjectOverviewTile extends StatelessWidget {
     final harness = overview.harness;
     final applied = overview.reports
         .where(
-          (report) => report.status != RuleReportStatus.failed,
+          (report) => report.status != RuleReportStatusEnum.failed,
         )
         .length;
     final failed = overview.reports.length - applied;
@@ -49,7 +49,7 @@ class ProjectOverviewTile extends StatelessWidget {
                     setup.name,
                     ?overview.lineage.group?.name,
                   ].join(' › '),
-                  tone: StatusTone.neutral,
+                  tone: StatusToneEnum.neutral,
                   icon: Icons.account_tree_outlined,
                 ),
               if (overview.lineage.setup != null && overview.lineage.isOutdated)
@@ -59,49 +59,49 @@ class ProjectOverviewTile extends StatelessWidget {
                       : context.l10n.x_versions_behind(
                           overview.lineage.versionsBehind,
                         ),
-                  tone: StatusTone.warning,
+                  tone: StatusToneEnum.warning,
                   icon: Icons.sync_problem,
                 ),
               if (!harness.folderExists)
                 StatusChipWidget(
                   label: context.l10n.folder_not_found,
-                  tone: StatusTone.negative,
+                  tone: StatusToneEnum.negative,
                 )
               else if (!harness.hasClaudeMd)
                 StatusChipWidget(
                   label: context.l10n.no_claude_md,
-                  tone: StatusTone.warning,
+                  tone: StatusToneEnum.warning,
                 ),
               StatusChipWidget(
                 label: context.l10n.x_harness_files(harness.files.length),
-                tone: StatusTone.neutral,
+                tone: StatusToneEnum.neutral,
               ),
               if (hasUncommitted)
                 StatusChipWidget(
                   label: context.l10n.uncommitted,
-                  tone: StatusTone.warning,
+                  tone: StatusToneEnum.warning,
                 ),
               if (applied > 0)
                 StatusChipWidget(
                   label: context.l10n.x_applied(applied),
-                  tone: StatusTone.positive,
+                  tone: StatusToneEnum.positive,
                 ),
               if (overview.pendingRules > 0)
                 StatusChipWidget(
                   label: context.l10n.x_pending(overview.pendingRules),
-                  tone: StatusTone.neutral,
+                  tone: StatusToneEnum.neutral,
                   icon: Icons.schedule,
                 ),
               if (overview.refactorsNeeded > 0)
                 StatusChipWidget(
                   label: context.l10n.x_need_refactor(overview.refactorsNeeded),
-                  tone: StatusTone.warning,
+                  tone: StatusToneEnum.warning,
                   icon: Icons.construction,
                 ),
               if (failed > 0)
                 StatusChipWidget(
                   label: context.l10n.x_failed(failed),
-                  tone: StatusTone.negative,
+                  tone: StatusToneEnum.negative,
                 ),
             ],
           ),

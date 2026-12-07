@@ -4,9 +4,9 @@ import '../enums/rule_scope_kind_enum.dart';
 class HarnessProposalEntity {
   final String id;
   final String title;
-  final ProposalStatus status;
+  final ProposalStatusEnum status;
   final DateTime? createdAt;
-  final RuleScopeKind scopeKind;
+  final RuleScopeKindEnum scopeKind;
   final String? scopeId;
   final String? ruleId;
   final String? version;
@@ -20,7 +20,7 @@ class HarnessProposalEntity {
     required this.documentPath,
     required this.document,
     this.createdAt,
-    this.scopeKind = RuleScopeKind.all,
+    this.scopeKind = RuleScopeKindEnum.all,
     this.scopeId,
     this.ruleId,
     this.version,

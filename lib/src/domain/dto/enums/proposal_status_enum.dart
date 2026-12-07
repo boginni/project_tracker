@@ -1,4 +1,4 @@
-enum ProposalStatus {
+enum ProposalStatusEnum {
   open,
   applied,
   rejected,

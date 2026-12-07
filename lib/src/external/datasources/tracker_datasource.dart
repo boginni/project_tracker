@@ -201,6 +201,14 @@ class TrackerDatasource {
     );
   }
 
+  String reportFilePath(String ruleId, String target) {
+    return p.normalize(
+      p.absolute(
+        p.join(_rulesDirectory.path, ruleId, 'reports', '$target.json'),
+      ),
+    );
+  }
+
   String fixFilePath(String proposalId, String project) {
     return p.normalize(
       p.absolute(
@@ -237,7 +245,7 @@ class TrackerDatasource {
   Future<void> saveFixRequest({
     required String proposalId,
     required String project,
-    required FixMode mode,
+    required FixModeEnum mode,
   }) async {
     _writeJson(
       fixFilePath(proposalId, project),

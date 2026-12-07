@@ -42,16 +42,16 @@ class _AgentsPageState extends State<AgentsPage> {
         actions: [
           ListenableBuilder(
             listenable: controller.store,
-            builder: (context, child) => SegmentedButton<AgentsViewMode>(
+            builder: (context, child) => SegmentedButton<AgentsViewModeEnum>(
               showSelectedIcon: false,
               segments: [
                 ButtonSegment(
-                  value: AgentsViewMode.list,
+                  value: AgentsViewModeEnum.list,
                   icon: const Icon(Icons.view_list),
                   label: Text(context.l10n.list),
                 ),
                 ButtonSegment(
-                  value: AgentsViewMode.grid,
+                  value: AgentsViewModeEnum.grid,
                   icon: const Icon(Icons.grid_view),
                   label: Text(context.l10n.grid),
                 ),

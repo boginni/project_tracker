@@ -40,7 +40,7 @@ class AgentsController {
     init();
   }
 
-  void setViewMode(AgentsViewMode mode) {
+  void setViewMode(AgentsViewModeEnum mode) {
     store.viewMode = mode;
   }
 

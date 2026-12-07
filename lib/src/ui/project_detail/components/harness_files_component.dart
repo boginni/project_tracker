@@ -45,7 +45,7 @@ class HarnessFilesComponent extends StatelessWidget {
             trailing: file.hasUncommittedChanges
                 ? StatusChipWidget(
                     label: context.l10n.uncommitted,
-                    tone: StatusTone.warning,
+                    tone: StatusToneEnum.warning,
                   )
                 : null,
           ),

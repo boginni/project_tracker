@@ -1,4 +1,4 @@
-enum FixStatus {
+enum FixStatusEnum {
   requested,
   done,
   failed,

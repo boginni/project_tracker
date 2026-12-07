@@ -9,19 +9,19 @@ import 'agents_view_mode_enum.dart';
 class AgentsStore extends ChangeNotifier
     implements ValueListenable<AgentsStoreState> {
   AgentsStoreState _state = AgentsStoreState.initial();
-  AgentsViewMode _viewMode = AgentsViewMode.list;
+  AgentsViewModeEnum _viewMode = AgentsViewModeEnum.list;
   StreamSubscription<void>? subscription;
 
   AgentsStoreState get state => _state;
 
-  AgentsViewMode get viewMode => _viewMode;
+  AgentsViewModeEnum get viewMode => _viewMode;
 
   set state(AgentsStoreState value) {
     _state = value;
     notifyListeners();
   }
 
-  set viewMode(AgentsViewMode value) {
+  set viewMode(AgentsViewModeEnum value) {
     _viewMode = value;
     notifyListeners();
   }

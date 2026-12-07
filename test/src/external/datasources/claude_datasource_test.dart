@@ -89,7 +89,7 @@ void main() {
       final sessions = await datasource.liveSessions();
 
       expect(sessions, hasLength(1));
-      expect(sessions.single.status, ClaudeSessionStatus.busy);
+      expect(sessions.single.status, ClaudeSessionStatusEnum.busy);
       expect(sessions.single.parentPid, isNotNull);
     },
   );

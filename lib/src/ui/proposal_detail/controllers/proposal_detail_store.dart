@@ -7,13 +7,13 @@ import '../../../domain/dto/enums/fix_mode_enum.dart';
 class ProposalDetailStore extends ChangeNotifier
     implements ValueListenable<ProposalDetailStoreState> {
   ProposalDetailStoreState _state = ProposalDetailStoreState.initial();
-  Map<String, FixMode> _selection = {};
+  Map<String, FixModeEnum> _selection = {};
 
   ProposalDetailStoreState get state => _state;
 
-  Map<String, FixMode> get selection => _selection;
+  Map<String, FixModeEnum> get selection => _selection;
 
-  set selection(Map<String, FixMode> value) {
+  set selection(Map<String, FixModeEnum> value) {
     _selection = value;
     notifyListeners();
   }

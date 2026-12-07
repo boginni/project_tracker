@@ -6,7 +6,7 @@ class ClaudeSessionEntity {
   final String sessionId;
   final String name;
   final String workingDirectory;
-  final ClaudeSessionStatus status;
+  final ClaudeSessionStatusEnum status;
   final DateTime? startedAt;
 
   const ClaudeSessionEntity({

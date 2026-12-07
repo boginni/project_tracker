@@ -40,8 +40,8 @@ class VersionTile extends StatelessWidget {
                 StatusChipWidget(
                   label: layer,
                   tone: layer.startsWith('projects/')
-                      ? StatusTone.neutral
-                      : StatusTone.positive,
+                      ? StatusToneEnum.neutral
+                      : StatusToneEnum.positive,
                 ),
             ],
           ),

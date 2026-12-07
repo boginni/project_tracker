@@ -30,15 +30,15 @@ class HarnessProposalModel extends HarnessProposalEntity {
       id: id,
       title: json['title'] as String? ?? titleOf(document) ?? id,
       status: switch (json['status']) {
-        'applied' => ProposalStatus.applied,
-        'rejected' => ProposalStatus.rejected,
-        _ => ProposalStatus.open,
+        'applied' => ProposalStatusEnum.applied,
+        'rejected' => ProposalStatusEnum.rejected,
+        _ => ProposalStatusEnum.open,
       },
       createdAt: DateTime.tryParse(json['createdAt'] as String? ?? ''),
       scopeKind: switch (scopeMap['kind']) {
-        'setup' => RuleScopeKind.setup,
-        'group' => RuleScopeKind.group,
-        _ => RuleScopeKind.all,
+        'setup' => RuleScopeKindEnum.setup,
+        'group' => RuleScopeKindEnum.group,
+        _ => RuleScopeKindEnum.all,
       },
       scopeId: scopeMap['id'] as String?,
       ruleId: json['rule'] as String?,
@@ -66,7 +66,7 @@ class HarnessProposalModel extends HarnessProposalEntity {
     return {
       'id': id,
       'title': title,
-      'status': ProposalStatus.open.name,
+      'status': ProposalStatusEnum.open.name,
       'createdAt': createdAt.toIso8601String(),
     };
   }

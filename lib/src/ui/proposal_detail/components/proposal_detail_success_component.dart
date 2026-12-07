@@ -19,9 +19,9 @@ class ProposalDetailSuccessComponent extends StatelessWidget {
   });
 
   final ProposalDetailEntity detail;
-  final Map<String, FixMode> selection;
+  final Map<String, FixModeEnum> selection;
   final ValueSetter<String> onToggleProject;
-  final void Function(String name, FixMode mode) onModeChanged;
+  final void Function(String name, FixModeEnum mode) onModeChanged;
   final VoidCallback onStartAgents;
   final ValueSetter<String> onOpenRule;
   final ValueSetter<String> onOpenVersion;

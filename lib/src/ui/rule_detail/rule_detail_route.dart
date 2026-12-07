@@ -2,6 +2,7 @@ import 'package:custom_go_router/custom_go_router.dart';
 import 'package:flutter/material.dart';
 
 import '../app/app_dependencies.dart';
+import '../app/controllers/app_controller.dart';
 import 'controllers/rule_detail_controller.dart';
 import 'controllers/rule_detail_store.dart';
 import 'pages/rule_detail_page.dart';
@@ -48,6 +49,8 @@ class RuleDetailRoute extends AppRoute {
         AppDependencies.get(),
         id: id,
         store: store,
+        terminalController:
+            AppDependencies.get<AppController>().terminalController,
       ),
     );
   }

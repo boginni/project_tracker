@@ -22,7 +22,7 @@ class RuleOverviewTile extends StatelessWidget {
     final rule = overview.rule;
     final failed = overview.reports
         .where(
-          (report) => report.status == RuleReportStatus.failed,
+          (report) => report.status == RuleReportStatusEnum.failed,
         )
         .length;
     final applied = overview.reports.length - failed;
@@ -53,15 +53,15 @@ class RuleOverviewTile extends StatelessWidget {
                 children: [
                   StatusChipWidget(
                     label: switch (rule.scopeKind) {
-                      RuleScopeKind.all => context.l10n.all_projects,
-                      RuleScopeKind.setup => context.l10n.setup_x(
+                      RuleScopeKindEnum.all => context.l10n.all_projects,
+                      RuleScopeKindEnum.setup => context.l10n.setup_x(
                         rule.scopeId ?? '',
                       ),
-                      RuleScopeKind.group => context.l10n.group_x(
+                      RuleScopeKindEnum.group => context.l10n.group_x(
                         rule.scopeId ?? '',
                       ),
                     },
-                    tone: StatusTone.neutral,
+                    tone: StatusToneEnum.neutral,
                     icon: Icons.account_tree_outlined,
                   ),
                   if (rule.createdAt case final createdAt?)
@@ -69,19 +69,19 @@ class RuleOverviewTile extends StatelessWidget {
                       label: context.l10n.created_x(
                         DateFormat.yMMMd(locale).format(createdAt),
                       ),
-                      tone: StatusTone.neutral,
+                      tone: StatusToneEnum.neutral,
                     ),
                   if (applied > 0)
                     StatusChipWidget(
                       label: context.l10n.x_applied(applied),
-                      tone: StatusTone.positive,
+                      tone: StatusToneEnum.positive,
                     ),
                   if (overview.pendingProjects.isNotEmpty)
                     StatusChipWidget(
                       label: context.l10n.x_pending(
                         overview.pendingProjects.length,
                       ),
-                      tone: StatusTone.neutral,
+                      tone: StatusToneEnum.neutral,
                       icon: Icons.schedule,
                     ),
                   if (overview.refactorsNeeded > 0)
@@ -89,13 +89,13 @@ class RuleOverviewTile extends StatelessWidget {
                       label: context.l10n.x_need_refactor(
                         overview.refactorsNeeded,
                       ),
-                      tone: StatusTone.warning,
+                      tone: StatusToneEnum.warning,
                       icon: Icons.construction,
                     ),
                   if (failed > 0)
                     StatusChipWidget(
                       label: context.l10n.x_failed(failed),
-                      tone: StatusTone.negative,
+                      tone: StatusToneEnum.negative,
                     ),
                 ],
               ),

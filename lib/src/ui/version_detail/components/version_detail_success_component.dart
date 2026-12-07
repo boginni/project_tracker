@@ -55,10 +55,10 @@ class VersionDetailSuccessComponent extends StatelessWidget {
               for (final line in diff.lines)
                 CodeDiffLine(
                   type: switch (line.kind) {
-                    DiffLineKind.hunk => CodeDiffLineType.hunk,
-                    DiffLineKind.context => CodeDiffLineType.context,
-                    DiffLineKind.added => CodeDiffLineType.added,
-                    DiffLineKind.removed => CodeDiffLineType.removed,
+                    DiffLineKindEnum.hunk => CodeDiffLineTypeEnum.hunk,
+                    DiffLineKindEnum.context => CodeDiffLineTypeEnum.context,
+                    DiffLineKindEnum.added => CodeDiffLineTypeEnum.added,
+                    DiffLineKindEnum.removed => CodeDiffLineTypeEnum.removed,
                   },
                   text: line.text,
                 ),

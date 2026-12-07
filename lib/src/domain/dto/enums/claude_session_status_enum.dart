@@ -1,4 +1,4 @@
-enum ClaudeSessionStatus {
+enum ClaudeSessionStatusEnum {
   busy,
   waiting,
   idle,

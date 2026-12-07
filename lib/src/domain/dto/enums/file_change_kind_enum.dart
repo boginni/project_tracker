@@ -1,4 +1,4 @@
-enum FileChangeKind {
+enum FileChangeKindEnum {
   added,
   modified,
   deleted,

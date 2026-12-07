@@ -6,7 +6,7 @@ class HarnessRuleEntity {
   final String statement;
   final String interpretation;
   final DateTime? createdAt;
-  final RuleScopeKind scopeKind;
+  final RuleScopeKindEnum scopeKind;
   final String? scopeId;
 
   const HarnessRuleEntity({
@@ -15,15 +15,15 @@ class HarnessRuleEntity {
     required this.statement,
     required this.interpretation,
     this.createdAt,
-    this.scopeKind = RuleScopeKind.all,
+    this.scopeKind = RuleScopeKindEnum.all,
     this.scopeId,
   });
 
   bool appliesTo({required String? setupId, required String? groupId}) {
     return switch (scopeKind) {
-      RuleScopeKind.all => true,
-      RuleScopeKind.setup => setupId == scopeId,
-      RuleScopeKind.group => groupId == scopeId,
+      RuleScopeKindEnum.all => true,
+      RuleScopeKindEnum.setup => setupId == scopeId,
+      RuleScopeKindEnum.group => groupId == scopeId,
     };
   }
 }

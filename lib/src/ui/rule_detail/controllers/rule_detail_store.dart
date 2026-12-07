@@ -10,6 +10,14 @@ class RuleDetailStore extends ChangeNotifier
   StreamSubscription<Result<void>>? changesSubscription;
 
   RuleDetailStoreState _state = RuleDetailStoreState.initial();
+  Set<String> _selection = {};
+
+  Set<String> get selection => _selection;
+
+  set selection(Set<String> value) {
+    _selection = value;
+    notifyListeners();
+  }
 
   RuleDetailStoreState get state => _state;
 

@@ -62,7 +62,15 @@ class _RuleDetailPageState extends State<RuleDetailPage> {
                 onRetry: controller.retry,
               ),
             RuleDetailStoreSuccessState(:final overview) =>
-              RuleDetailSuccessComponent(overview: overview),
+              RuleDetailSuccessComponent(
+                overview: overview,
+                selection: controller.store.selection,
+                onToggleTarget: controller.toggleTarget,
+                onToggleAllTargets: controller.toggleAllTargets,
+                onStartAgents: () => controller.startAgents(
+                  title: context.l10n.claude,
+                ),
+              ),
           };
         },
       ),

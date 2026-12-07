@@ -8,7 +8,7 @@ class CodeDiffLine {
     required this.text,
   });
 
-  final CodeDiffLineType type;
+  final CodeDiffLineTypeEnum type;
   final String text;
 }
 
@@ -44,22 +44,22 @@ class CodeDiffWidget extends StatelessWidget {
             for (final line in lines)
               ColoredBox(
                 color: switch (line.type) {
-                  CodeDiffLineType.added => _added,
-                  CodeDiffLineType.removed => _removed,
-                  CodeDiffLineType.hunk =>
+                  CodeDiffLineTypeEnum.added => _added,
+                  CodeDiffLineTypeEnum.removed => _removed,
+                  CodeDiffLineTypeEnum.hunk =>
                     theme.colorScheme.surfaceContainerHigh,
-                  CodeDiffLineType.context => Colors.transparent,
+                  CodeDiffLineTypeEnum.context => Colors.transparent,
                 },
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   child: Text(
                     switch (line.type) {
-                      CodeDiffLineType.added => '+ ${line.text}',
-                      CodeDiffLineType.removed => '- ${line.text}',
-                      CodeDiffLineType.context => '  ${line.text}',
-                      CodeDiffLineType.hunk => line.text,
+                      CodeDiffLineTypeEnum.added => '+ ${line.text}',
+                      CodeDiffLineTypeEnum.removed => '- ${line.text}',
+                      CodeDiffLineTypeEnum.context => '  ${line.text}',
+                      CodeDiffLineTypeEnum.hunk => line.text,
                     },
-                    style: line.type == CodeDiffLineType.hunk
+                    style: line.type == CodeDiffLineTypeEnum.hunk
                         ? style?.copyWith(color: theme.colorScheme.outline)
                         : style,
                   ),

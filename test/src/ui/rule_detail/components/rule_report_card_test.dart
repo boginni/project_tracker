@@ -17,7 +17,7 @@ void main() {
             report: RuleReportEntity(
               ruleId: '0001-enum-suffix',
               projectName: 'music_lib',
-              status: RuleReportStatus.applied,
+              status: RuleReportStatusEnum.applied,
               summary: 'Added the convention to Code style.',
               changes: [
                 HarnessChangeEntity(

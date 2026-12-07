@@ -10,22 +10,22 @@ class AgentStatusChip extends StatelessWidget {
     required this.status,
   });
 
-  final ClaudeSessionStatus status;
+  final ClaudeSessionStatusEnum status;
 
   @override
   Widget build(BuildContext context) {
     return StatusChipWidget(
       label: switch (status) {
-        ClaudeSessionStatus.busy => context.l10n.busy,
-        ClaudeSessionStatus.waiting => context.l10n.waiting,
-        ClaudeSessionStatus.idle => context.l10n.idle,
-        ClaudeSessionStatus.unknown => context.l10n.unknown,
+        ClaudeSessionStatusEnum.busy => context.l10n.busy,
+        ClaudeSessionStatusEnum.waiting => context.l10n.waiting,
+        ClaudeSessionStatusEnum.idle => context.l10n.idle,
+        ClaudeSessionStatusEnum.unknown => context.l10n.unknown,
       },
       tone: switch (status) {
-        ClaudeSessionStatus.busy => StatusTone.positive,
-        ClaudeSessionStatus.waiting => StatusTone.warning,
-        ClaudeSessionStatus.idle => StatusTone.neutral,
-        ClaudeSessionStatus.unknown => StatusTone.neutral,
+        ClaudeSessionStatusEnum.busy => StatusToneEnum.positive,
+        ClaudeSessionStatusEnum.waiting => StatusToneEnum.warning,
+        ClaudeSessionStatusEnum.idle => StatusToneEnum.neutral,
+        ClaudeSessionStatusEnum.unknown => StatusToneEnum.neutral,
       },
     );
   }

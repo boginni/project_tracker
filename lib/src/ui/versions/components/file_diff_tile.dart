@@ -29,9 +29,9 @@ class FileDiffTile extends StatelessWidget {
           onTap: onToggle,
           leading: Icon(
             switch (diff.kind) {
-              FileChangeKind.added => Icons.add_circle_outline,
-              FileChangeKind.modified => Icons.edit_outlined,
-              FileChangeKind.deleted => Icons.remove_circle_outline,
+              FileChangeKindEnum.added => Icons.add_circle_outline,
+              FileChangeKindEnum.modified => Icons.edit_outlined,
+              FileChangeKindEnum.deleted => Icons.remove_circle_outline,
             },
           ),
           title: Text(
@@ -62,10 +62,10 @@ class FileDiffTile extends StatelessWidget {
                 for (final line in diff.lines)
                   CodeDiffLine(
                     type: switch (line.kind) {
-                      DiffLineKind.hunk => CodeDiffLineType.hunk,
-                      DiffLineKind.context => CodeDiffLineType.context,
-                      DiffLineKind.added => CodeDiffLineType.added,
-                      DiffLineKind.removed => CodeDiffLineType.removed,
+                      DiffLineKindEnum.hunk => CodeDiffLineTypeEnum.hunk,
+                      DiffLineKindEnum.context => CodeDiffLineTypeEnum.context,
+                      DiffLineKindEnum.added => CodeDiffLineTypeEnum.added,
+                      DiffLineKindEnum.removed => CodeDiffLineTypeEnum.removed,
                     },
                     text: line.text,
                   ),

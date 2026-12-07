@@ -110,7 +110,7 @@ class ProjectLineageComponent extends StatelessWidget {
                 label: lineage.neverSynced
                     ? context.l10n.never_synced
                     : context.l10n.x_versions_behind(lineage.versionsBehind),
-                tone: StatusTone.warning,
+                tone: StatusToneEnum.warning,
                 icon: Icons.sync_problem,
               ),
               Expanded(

@@ -17,9 +17,9 @@ class ProposalFixesComponent extends StatelessWidget {
   });
 
   final List<ProposalProjectEntity> projects;
-  final Map<String, FixMode> selection;
+  final Map<String, FixModeEnum> selection;
   final ValueSetter<String> onToggle;
-  final void Function(String name, FixMode mode) onModeChanged;
+  final void Function(String name, FixModeEnum mode) onModeChanged;
   final VoidCallback onStartAgents;
 
   @override
@@ -79,9 +79,9 @@ class _ProposalFixRow extends StatelessWidget {
   });
 
   final ProposalProjectEntity entry;
-  final FixMode? mode;
+  final FixModeEnum? mode;
   final VoidCallback onToggle;
-  final ValueSetter<FixMode> onModeChanged;
+  final ValueSetter<FixModeEnum> onModeChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -102,27 +102,27 @@ class _ProposalFixRow extends StatelessWidget {
               if (entry.isInScope)
                 StatusChipWidget(
                   label: context.l10n.in_scope,
-                  tone: StatusTone.neutral,
+                  tone: StatusToneEnum.neutral,
                 ),
               if (fix != null)
                 Tooltip(
                   message: fix.summary,
                   child: StatusChipWidget(
                     label: switch (fix.status) {
-                      FixStatus.requested => context.l10n.fix_x_running(
+                      FixStatusEnum.requested => context.l10n.fix_x_running(
                         _modeLabel(context, fix.mode),
                       ),
-                      FixStatus.done => context.l10n.fix_x_done(
+                      FixStatusEnum.done => context.l10n.fix_x_done(
                         _modeLabel(context, fix.mode),
                       ),
-                      FixStatus.failed => context.l10n.fix_x_failed(
+                      FixStatusEnum.failed => context.l10n.fix_x_failed(
                         _modeLabel(context, fix.mode),
                       ),
                     },
                     tone: switch (fix.status) {
-                      FixStatus.requested => StatusTone.neutral,
-                      FixStatus.done => StatusTone.positive,
-                      FixStatus.failed => StatusTone.negative,
+                      FixStatusEnum.requested => StatusToneEnum.neutral,
+                      FixStatusEnum.done => StatusToneEnum.positive,
+                      FixStatusEnum.failed => StatusToneEnum.negative,
                     },
                   ),
                 ),
@@ -130,10 +130,10 @@ class _ProposalFixRow extends StatelessWidget {
           ),
         ),
         if (mode != null)
-          SegmentedButton<FixMode>(
+          SegmentedButton<FixModeEnum>(
             showSelectedIcon: false,
             segments: [
-              for (final value in FixMode.values)
+              for (final value in FixModeEnum.values)
                 ButtonSegment(
                   value: value,
                   label: Text(_modeLabel(context, value)),
@@ -146,10 +146,10 @@ class _ProposalFixRow extends StatelessWidget {
     );
   }
 
-  String _modeLabel(BuildContext context, FixMode mode) {
+  String _modeLabel(BuildContext context, FixModeEnum mode) {
     return switch (mode) {
-      FixMode.harness => context.l10n.harness_and_docs,
-      FixMode.refactor => context.l10n.full_refactor,
+      FixModeEnum.harness => context.l10n.harness_and_docs,
+      FixModeEnum.refactor => context.l10n.full_refactor,
     };
   }
 }

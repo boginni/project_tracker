@@ -60,13 +60,13 @@ class ProposalDetailController {
     final selection = {...store.selection};
 
     if (selection.remove(name) == null) {
-      selection[name] = FixMode.harness;
+      selection[name] = FixModeEnum.harness;
     }
 
     store.selection = selection;
   }
 
-  void setMode(String name, FixMode mode) {
+  void setMode(String name, FixModeEnum mode) {
     store.selection = {...store.selection, name: mode};
   }
 
@@ -134,7 +134,7 @@ class ProposalDetailController {
   static String fixPrompt(
     HarnessProposalEntity proposal,
     ProposalProjectEntity entry,
-    FixMode mode,
+    FixModeEnum mode,
   ) {
     final name = entry.project.name;
     final harness =
@@ -145,13 +145,13 @@ class ProposalDetailController {
         'structure and examples; keep what is specific to this project, and '
         'fix anything there that contradicts it.';
     final code = switch (mode) {
-      FixMode.harness =>
+      FixModeEnum.harness =>
         'Do not change code. Find the code that does not follow the new rule '
             'and record it in $pendingFixesFile (create it if missing) under '
             'a section for ${proposal.id}: the affected files, what to change '
             'and the suggested refactor, so this project knows it benefits '
             'from the fix.',
-      FixMode.refactor =>
+      FixModeEnum.refactor =>
         'Then refactor the code that does not follow it, following this '
             "project's CLAUDE.md, and verify with the analyzer and the tests. "
             'Record anything you leave undone in $pendingFixesFile under a '

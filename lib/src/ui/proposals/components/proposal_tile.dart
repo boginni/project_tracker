@@ -39,12 +39,12 @@ class ProposalTile extends StatelessWidget {
                   label: context.l10n.created_x(
                     DateFormat.yMMMd(locale).format(createdAt),
                   ),
-                  tone: StatusTone.neutral,
+                  tone: StatusToneEnum.neutral,
                 ),
               if (proposal.ruleId case final ruleId?)
                 StatusChipWidget(
                   label: ruleId,
-                  tone: StatusTone.neutral,
+                  tone: StatusToneEnum.neutral,
                   icon: Icons.rule,
                 ),
             ],

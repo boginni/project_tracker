@@ -1,4 +1,4 @@
-enum DiffLineKind {
+enum DiffLineKindEnum {
   hunk,
   context,
   added,

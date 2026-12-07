@@ -1,4 +1,4 @@
-enum RuleReportStatus {
+enum RuleReportStatusEnum {
   applied,
   alreadyCovered,
   notApplicable,

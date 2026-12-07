@@ -145,6 +145,7 @@ Every screen must open from a URL alone, like a web app.
 
 - Follow `analysis_options.yaml` (relative imports, single quotes, trailing commas, `prefer_final_locals`, `unawaited_futures`, no `print`).
 - **No `///` doc comments or explanatory comments**, except for something truly non-obvious (a quirk, a measured threshold, a workaround).
+- Enum types end with `Enum` and live in a file named after them: `FixModeEnum` in `fix_mode_enum.dart` (values stay plain: `FixModeEnum.harness`). Generated code is exempt.
 - Small single-purpose classes; split rather than grow. Prefer `const` constructors and immutable state.
 
 ## Coupling and duplication

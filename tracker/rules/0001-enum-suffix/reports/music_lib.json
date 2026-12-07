@@ -1,0 +1,12 @@
+{
+  "project": "music_lib",
+  "status": "applied",
+  "summary": "Added the enum suffix rule under Code style, next to the other naming lines.\nRefactor: renamed ClefEntity → ClefEnum, TieEntity → TieEnum and ScoreMarkerKind → ScoreMarkerKindEnum in sheet_music, each in its own *_enum.dart (breaking, in the CHANGELOG); music_transcriber and vaibe_piano still use the old names.",
+  "changes": [
+    {
+      "file": "CLAUDE.md",
+      "description": "Code style: new line before 'Small single-purpose classes'."
+    }
+  ],
+  "updatedAt": "2026-12-06T21:59:29.053"
+}

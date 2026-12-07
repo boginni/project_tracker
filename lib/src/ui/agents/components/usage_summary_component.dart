@@ -25,7 +25,7 @@ class UsageSummaryComponent extends StatelessWidget {
     );
     final window = summary.currentWindow;
     final busy = agents
-        .where((agent) => agent.session.status == ClaudeSessionStatus.busy)
+        .where((agent) => agent.session.status == ClaudeSessionStatusEnum.busy)
         .length;
 
     return Column(

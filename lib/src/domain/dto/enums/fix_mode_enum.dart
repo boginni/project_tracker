@@ -1,4 +1,4 @@
-enum FixMode {
+enum FixModeEnum {
   harness,
   refactor,
 }

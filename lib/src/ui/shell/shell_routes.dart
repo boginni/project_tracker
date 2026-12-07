@@ -39,7 +39,7 @@ class ShellRouteConfig extends AppRouteConfig {
   @override
   AppRoute getRouteFromParams(Map<String, String> params) {
     return ShellRoute(
-      tab: ShellTab.values.asNameMap()[params['tab'] ?? ''],
+      tab: ShellTabEnum.values.asNameMap()[params['tab'] ?? ''],
     );
   }
 }
@@ -49,9 +49,9 @@ class ShellRoute extends AppRoute {
     this.tab,
   });
 
-  final ShellTab? tab;
+  final ShellTabEnum? tab;
 
-  late final store = ShellStore(initialTab: tab ?? ShellTab.projects);
+  late final store = ShellStore(initialTab: tab ?? ShellTabEnum.projects);
   late final agentsStore = AgentsStore();
   late final projectsStore = ProjectsStore();
   late final addProjectStore = AddProjectStore();

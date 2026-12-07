@@ -1,0 +1,25 @@
+{
+  "project": "vaibe_http_client",
+  "status": "applied",
+  "summary": "Added the enum suffix rule under Code style, next to the other naming lines.",
+  "changes": [
+    {
+      "file": "CLAUDE.md",
+      "description": "Code style: new line before 'Small single-purpose classes'."
+    }
+  ],
+  "updatedAt": "2026-12-06T00:00:00.000",
+  "refactor": {
+    "needed": true,
+    "summary": "All 5 enums lack the suffix.",
+    "affectedFiles": 5,
+    "examples": [
+      "lib/src/ui/workspace/controllers/request_editor_store.dart (RequestEditorTab)",
+      "lib/src/ui/workspace/controllers/response_store.dart (ResponseTab)",
+      "lib/src/ui/workspace/controllers/request_editor_controller.dart (KeyValueList)",
+      "lib/src/domain/dto/entities/request_body_type.dart (RequestBodyType)",
+      "lib/src/domain/dto/entities/http_method.dart (HttpMethod)"
+    ],
+    "suggestion": "Rename and move to *_enum.dart; mechanical, low risk (check persisted values if names are serialized)."
+  }
+}

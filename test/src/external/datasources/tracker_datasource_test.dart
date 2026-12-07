@@ -78,11 +78,11 @@ void main() {
 
     expect(rules.map((rule) => rule.id), ['0001-a', '0002-b']);
     expect(rules.first.title, 'A');
-    expect(reports.first.status, RuleReportStatus.alreadyCovered);
+    expect(reports.first.status, RuleReportStatusEnum.alreadyCovered);
     expect(reports.first.changes.single.file, 'CLAUDE.md');
     expect(reports.first.refactor?.affectedFiles, 3);
     expect(reports.last.projectName, 'violin_app');
-    expect(reports.last.status, RuleReportStatus.failed);
+    expect(reports.last.status, RuleReportStatusEnum.failed);
     expect(reports.last.refactor, isNull);
   });
 

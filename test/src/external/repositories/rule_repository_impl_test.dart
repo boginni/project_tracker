@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:project_tracker/src/domain/dto/entities/harness_rule_entity.dart';
+import 'package:project_tracker/src/domain/dto/entities/harness_setup_entity.dart';
+import 'package:project_tracker/src/domain/dto/entities/refactor_need_entity.dart';
 import 'package:project_tracker/src/domain/dto/entities/rule_report_entity.dart';
 import 'package:project_tracker/src/domain/dto/entities/tracked_project_entity.dart';
 import 'package:project_tracker/src/domain/dto/enums/rule_report_status_enum.dart';
@@ -25,7 +27,7 @@ void main() {
   RuleReportEntity report(String project) => RuleReportEntity(
     ruleId: rule.id,
     projectName: project,
-    status: RuleReportStatus.applied,
+    status: RuleReportStatusEnum.applied,
     summary: '',
     changes: const [],
   );
@@ -35,6 +37,20 @@ void main() {
     repository = RuleRepositoryImpl(tracker);
 
     when(() => tracker.getGroups()).thenAnswer((_) async => []);
+    when(() => tracker.getSetups()).thenAnswer(
+      (_) async => const [
+        HarnessSetupEntity(
+          id: 'app_template',
+          name: 'app_template',
+          templateDirectory: '/p/app_template',
+        ),
+      ],
+    );
+    when(
+      () => tracker.reportFilePath(any(), any()),
+    ).thenAnswer(
+      (invocation) => '/t/${invocation.positionalArguments[1]}.json',
+    );
 
     when(() => tracker.getProjects()).thenAnswer(
       (_) async => const [
@@ -100,7 +116,7 @@ void main() {
         title: 'X',
         statement: '',
         interpretation: '',
-        scopeKind: RuleScopeKind.setup,
+        scopeKind: RuleScopeKindEnum.setup,
         scopeId: 'app_template',
       );
       when(() => tracker.getProjects()).thenAnswer(
@@ -123,7 +139,7 @@ void main() {
           RuleReportEntity(
             ruleId: scoped.id,
             projectName: '@setup.app_template',
-            status: RuleReportStatus.applied,
+            status: RuleReportStatusEnum.applied,
             summary: '',
             changes: const [],
           ),
@@ -138,6 +154,54 @@ void main() {
       );
       expect(result.success.reports, isEmpty);
       expect(result.success.pendingProjects.map((p) => p.name), ['music_lib']);
+    },
+  );
+
+  test(
+    'given refactors in a project and a setup when loading then both are targets in their folders',
+    () async {
+      const refactor = RefactorNeedEntity(
+        summary: '',
+        affectedFiles: 2,
+        examples: [],
+        suggestion: '',
+      );
+      when(() => tracker.getRule(rule.id)).thenAnswer((_) async => rule);
+      when(() => tracker.getReports(rule.id)).thenAnswer(
+        (_) async => [
+          report('music_lib'),
+          RuleReportEntity(
+            ruleId: rule.id,
+            projectName: 'violin_app',
+            status: RuleReportStatusEnum.applied,
+            summary: '',
+            changes: const [],
+            refactor: refactor,
+          ),
+          RuleReportEntity(
+            ruleId: rule.id,
+            projectName: '@setup.app_template',
+            status: RuleReportStatusEnum.applied,
+            summary: '',
+            changes: const [],
+            refactor: refactor,
+          ),
+        ],
+      );
+
+      final result = await repository.getRuleOverview(rule.id);
+
+      expect(
+        result.success.refactorTargets.map((t) => (t.name, t.directory)),
+        [
+          ('@setup.app_template', '/p/app_template'),
+          ('violin_app', '/p/violin_app'),
+        ],
+      );
+      expect(
+        result.success.refactorTargets.last.reportFilePath,
+        '/t/violin_app.json',
+      );
     },
   );
 }

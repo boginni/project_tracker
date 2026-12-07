@@ -145,5 +145,9 @@
     "outside_the_app": "Fora do app",
     "open_in_panel": "Abrir no painel",
     "shown_in_the_panel": "Exibido no painel",
-    "no_live_claude_sessions": "Nenhuma sessão do Claude ativa"
+    "no_live_claude_sessions": "Nenhuma sessão do Claude ativa",
+    "implement_the_rule_in_the_code": "Implementar a regra no código",
+    "select_all": "Selecionar todos",
+    "select_none": "Limpar seleção",
+    "one_claude_agent_per_project_refactor_message": "Inicia um agente Claude por projeto selecionado, na pasta dele, para refatorar o código que quebra esta regra. Cada agente verifica com o analisador e os testes, atualiza seu relatório e não faz commit. Acompanhe em Agentes."
 }

@@ -70,7 +70,7 @@ class _ShellPageState extends State<ShellPage> {
                   ),
                 ),
                 onDestinationSelected: (index) => controller.selectTab(
-                  ShellTab.values[index],
+                  ShellTabEnum.values[index],
                 ),
                 destinations: [
                   NavigationRailDestination(
@@ -127,7 +127,7 @@ class _ShellPageState extends State<ShellPage> {
                     ),
                     AgentsPage(
                       controller: controller.agentsController,
-                      isVisible: tab == ShellTab.agents,
+                      isVisible: tab == ShellTabEnum.agents,
                     ),
                   ],
                 ),
