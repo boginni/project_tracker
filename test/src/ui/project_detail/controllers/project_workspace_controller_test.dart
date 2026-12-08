@@ -5,10 +5,10 @@ import 'package:project_tracker/src/domain/dto/entities/project_session_entity.d
 import 'package:project_tracker/src/domain/dto/entities/project_workspace_entity.dart';
 import 'package:project_tracker/src/domain/dto/entities/tracked_project_entity.dart';
 import 'package:project_tracker/src/domain/repositories/project_workspace_repository.dart';
+import 'package:project_tracker/src/ui/agent_chat/controllers/agent_chat_store.dart';
 import 'package:project_tracker/src/ui/project_detail/controllers/project_workspace_controller.dart';
 import 'package:project_tracker/src/ui/project_detail/controllers/project_workspace_store.dart';
 import 'package:project_tracker/src/ui/terminal/controllers/terminal_controller.dart';
-import 'package:project_tracker/src/ui/terminal/controllers/terminal_store.dart';
 
 import '../../terminal/fake_terminal_process.dart';
 
@@ -18,7 +18,7 @@ class _MockTerminalController extends Mock implements TerminalController {}
 
 void main() {
   late _MockTerminalController terminalController;
-  late TerminalStore terminalStore;
+  late TerminalDockStore<AgentChatStore> terminalStore;
   late ProjectWorkspaceStore store;
   late ProjectWorkspaceController controller;
 
@@ -39,7 +39,7 @@ void main() {
 
   setUp(() {
     terminalController = _MockTerminalController();
-    terminalStore = TerminalStore();
+    terminalStore = TerminalDockStore();
     terminalStore.addSession(
       TerminalSession(
         id: 't1',

@@ -110,7 +110,7 @@ class ProjectWorkspaceController {
 
   String? chatIdOf(ProjectSessionEntity session) => terminalController
       .store
-      .chats
+      .tabs
       .where((chat) => chat.sessionId == session.sessionId)
       .firstOrNull
       ?.id;

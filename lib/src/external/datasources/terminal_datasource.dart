@@ -20,16 +20,9 @@ class TerminalDatasource {
       throw ProjectFolderNotFoundFailure(workingDirectory, StackTrace.current);
     }
 
-    final process = launcher.start(
-      Platform.environment['SHELL'] ?? '/bin/bash',
-      arguments: ['-l'],
+    return launcher.startShell(
       workingDirectory: workingDirectory,
+      initialCommand: params.initialCommand,
     );
-
-    if (params.initialCommand case final command?) {
-      process.write('$command\r');
-    }
-
-    return process;
   }
 }

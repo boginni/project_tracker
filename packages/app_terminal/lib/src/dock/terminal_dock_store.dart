@@ -1,33 +1,32 @@
-import 'package:app_terminal/app_terminal.dart';
-import 'package:error_handler_with_result/error_handler_with_result.dart';
 import 'package:flutter/foundation.dart';
 
-import '../../agent_chat/controllers/agent_chat_store.dart';
+import '../session/terminal_session.dart';
 import 'dock_section_enum.dart';
+import 'dock_tab.dart';
 
-class TerminalStore extends ChangeNotifier
-    implements ValueListenable<TerminalStore> {
-  TerminalStore();
+class TerminalDockStore<T extends DockTab> extends ChangeNotifier
+    implements ValueListenable<TerminalDockStore<T>> {
+  TerminalDockStore();
 
   static const minPanelWidth = 320.0;
   static const maxPanelWidth = 1400.0;
 
   @override
-  TerminalStore get value => this;
+  TerminalDockStore<T> get value => this;
 
   final List<TerminalSession> _sessions = [];
-  final List<AgentChatStore> _chats = [];
+  final List<T> _tabs = [];
   final Map<String, int> _exitCodes = {};
-  final Map<String, String> _flutterRunCommands = {};
+  final Map<String, String> _runCommands = {};
   final Map<DockSectionEnum, String> _activeIds = {};
   DockSectionEnum _section = DockSectionEnum.agents;
   bool _isOpen = false;
   double _panelWidth = 640;
-  Failure? _failure;
+  Object? _failure;
 
   List<TerminalSession> get sessions => List.unmodifiable(_sessions);
 
-  List<AgentChatStore> get chats => List.unmodifiable(_chats);
+  List<T> get tabs => List.unmodifiable(_tabs);
 
   DockSectionEnum get section => _section;
 
@@ -36,15 +35,15 @@ class TerminalStore extends ChangeNotifier
       if (sectionOf(session.id) == section) session,
   ];
 
-  List<AgentChatStore> chatsIn(DockSectionEnum section) =>
-      section == DockSectionEnum.agents ? chats : const [];
+  List<T> tabsIn(DockSectionEnum section) =>
+      section == DockSectionEnum.agents ? tabs : const [];
 
-  DockSectionEnum sectionOf(String id) => _flutterRunCommands.containsKey(id)
+  DockSectionEnum sectionOf(String id) => _runCommands.containsKey(id)
       ? DockSectionEnum.runs
       : DockSectionEnum.agents;
 
-  AgentChatStore? get activeChat =>
-      _chats.where((chat) => chat.id == activeSessionId).firstOrNull;
+  T? get activeTab =>
+      _tabs.where((tab) => tab.id == activeSessionId).firstOrNull;
 
   String? get activeSessionId => _activeIds[_section];
 
@@ -55,12 +54,11 @@ class TerminalStore extends ChangeNotifier
 
   double get panelWidth => _panelWidth;
 
-  Failure? get failure => _failure;
+  Object? get failure => _failure;
 
   int? exitCodeOf(String sessionId) => _exitCodes[sessionId];
 
-  String? flutterRunCommandOf(String sessionId) =>
-      _flutterRunCommands[sessionId];
+  String? runCommandOf(String sessionId) => _runCommands[sessionId];
 
   set isOpen(bool value) {
     _isOpen = value;
@@ -72,7 +70,7 @@ class TerminalStore extends ChangeNotifier
     notifyListeners();
   }
 
-  set failure(Failure? value) {
+  set failure(Object? value) {
     _failure = value;
     notifyListeners();
   }
@@ -93,11 +91,11 @@ class TerminalStore extends ChangeNotifier
     notifyListeners();
   }
 
-  void addSession(TerminalSession session, {String? flutterRunCommand}) {
+  void addSession(TerminalSession session, {String? runCommand}) {
     _sessions.add(session);
 
-    if (flutterRunCommand != null) {
-      _flutterRunCommands[session.id] = flutterRunCommand;
+    if (runCommand != null) {
+      _runCommands[session.id] = runCommand;
     }
 
     _section = sectionOf(session.id);
@@ -112,7 +110,7 @@ class TerminalStore extends ChangeNotifier
 
     _sessions.removeWhere((session) => session.id == sessionId);
     _exitCodes.remove(sessionId);
-    _flutterRunCommands.remove(sessionId);
+    _runCommands.remove(sessionId);
     _replaceActive(section, sessionId);
     notifyListeners();
   }
@@ -123,7 +121,7 @@ class TerminalStore extends ChangeNotifier
     }
 
     final next =
-        sessionsIn(section).lastOrNull?.id ?? chatsIn(section).lastOrNull?.id;
+        sessionsIn(section).lastOrNull?.id ?? tabsIn(section).lastOrNull?.id;
 
     if (next == null) {
       _activeIds.remove(section);
@@ -132,18 +130,18 @@ class TerminalStore extends ChangeNotifier
     }
   }
 
-  void addChat(AgentChatStore chat) {
-    _chats.add(chat);
+  void addTab(T tab) {
+    _tabs.add(tab);
     _section = DockSectionEnum.agents;
-    _activeIds[_section] = chat.id;
+    _activeIds[_section] = tab.id;
     _failure = null;
     _isOpen = true;
     notifyListeners();
   }
 
-  void removeChat(String chatId) {
-    _chats.removeWhere((chat) => chat.id == chatId);
-    _replaceActive(DockSectionEnum.agents, chatId);
+  void removeTab(String tabId) {
+    _tabs.removeWhere((tab) => tab.id == tabId);
+    _replaceActive(DockSectionEnum.agents, tabId);
 
     notifyListeners();
   }

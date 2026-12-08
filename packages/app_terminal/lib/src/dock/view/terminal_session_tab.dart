@@ -1,5 +1,6 @@
-import 'package:app_l10n/app_l10n.dart';
 import 'package:flutter/material.dart';
+
+import '../terminal_dock_labels.dart';
 
 class TerminalSessionTab extends StatelessWidget {
   const TerminalSessionTab({
@@ -10,6 +11,7 @@ class TerminalSessionTab extends StatelessWidget {
     required this.exitCode,
     required this.onSelect,
     required this.onClose,
+    this.labels = const TerminalDockLabels(),
   });
 
   final String title;
@@ -18,6 +20,7 @@ class TerminalSessionTab extends StatelessWidget {
   final int? exitCode;
   final VoidCallback onSelect;
   final VoidCallback onClose;
+  final TerminalDockLabels labels;
 
   @override
   Widget build(BuildContext context) {
@@ -43,13 +46,13 @@ class TerminalSessionTab extends StatelessWidget {
               Text(
                 exitCode == null
                     ? title
-                    : '$title · ${context.l10n.exited_x(exitCode)}',
+                    : '$title · ${labels.exited(exitCode)}',
                 style: TextStyle(
                   color: exitCode == null ? null : colorScheme.outline,
                 ),
               ),
               IconButton(
-                tooltip: context.l10n.close_terminal,
+                tooltip: labels.closeTerminal,
                 iconSize: 16,
                 visualDensity: VisualDensity.compact,
                 onPressed: onClose,

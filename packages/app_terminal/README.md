@@ -5,9 +5,11 @@ Embedded terminals for Flutter desktop apps, on top of [`xterm`](https://pub.dev
 | Piece | What it does |
 | --- | --- |
 | `TerminalProcess` | The process behind a terminal (output, input, resize, exit). Fake it in tests. |
-| `PtyLauncher.start` → `PtyTerminalProcess` | A real PTY (`flutter_pty`), with `TERM=xterm-256color` and truecolor. Linux, macOS and Windows; the native library only loads in a desktop build. |
+| `PtyLauncher.start` → `PtyTerminalProcess` | A real PTY (`flutter_pty`), with `TERM=xterm-256color` and truecolor. Linux, macOS and Windows; the native library only loads in a desktop build. `startShell` runs the user's `$SHELL -l` (default `/bin/bash`) and types an optional first command. |
 | `TerminalSession` | One terminal: owns the xterm `Terminal`, its selection and scroll controllers and the output pipeline. A `ChangeNotifier` (it notifies when output pauses or resumes). |
 | `TerminalPane` | The view of a session: selection, copy/paste, context menu, a banner while output is paused, a jump-to-bottom button. |
+| `TerminalDock` | A resizable side panel around the app (Ctrl+\` toggles it) with two sections (`DockSectionEnum`: agents and runs), each with its own tabs and selected tab. A session added with a `runCommand` goes to runs and gets `FlutterRunControls` (hot reload, restart, DevTools, quit, run again). |
+| `TerminalDockStore<T>` / `TerminalDockController<T>` | The dock's state (sessions, exit codes, sections, width, last failure) and its operations. `T` is the app's own tab type (`DockTab`: `id`, `title`), e.g. a chat: the dock lists it in agents and shows it through `tabBuilder`. Extend the controller to add the app's ways of opening sessions. |
 | `SynchronizedOutputBuffer` | Splits output into what can be shown and what belongs to an unfinished synchronized update. |
 
 ```dart
@@ -20,6 +22,23 @@ final session = TerminalSession(
 TerminalPane(session: session, autofocus: true);
 
 session.close(); // kills the process and disposes the session
+```
+
+A dock around the whole app (in `MaterialApp.builder`, so sessions survive navigation):
+
+```dart
+final controller = TerminalDockController<MyTab>(store: TerminalDockStore());
+
+TerminalDock<MyTab>(
+  controller: controller,
+  tabBuilder: (context, tab) => MyTabView(tab),
+  onCloseTab: controller.removeTab,
+  actions: [IconButton(onPressed: openShell, icon: const Icon(Icons.add))],
+  emptyActions: [OutlinedButton(onPressed: openShell, child: const Text('New terminal'))],
+  child: child,
+);
+
+controller.addSession(title: 'Shell', process: const PtyLauncher().startShell());
 ```
 
 ## What it adds over a bare `TerminalView`
@@ -35,4 +54,4 @@ session.close(); // kills the process and disposes the session
 - **Recoverable view.** Selection and scroll position live in the session, so a pane can be disposed and rebuilt (tabs, navigation) and come back as it was. Show a session in one pane at a time: its scroll controller attaches to one view.
 - Shortcuts: Ctrl+Shift+C / V / A (copy, paste, select all), so Ctrl+A and Ctrl+V still reach the shell. Right-click opens Copy / Paste / Select all.
 
-Labels come in through `TerminalPaneLabels` (English defaults), so the package doesn't depend on any l10n setup.
+Labels come in through `TerminalPaneLabels` and `TerminalDockLabels` (English defaults), so the package doesn't depend on any l10n setup.

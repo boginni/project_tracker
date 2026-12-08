@@ -1,17 +1,20 @@
-import 'package:app_l10n/app_l10n.dart';
 import 'package:flutter/material.dart';
 
-class FlutterRunControlsWidget extends StatelessWidget {
-  const FlutterRunControlsWidget({
+import '../terminal_dock_labels.dart';
+
+class FlutterRunControls extends StatelessWidget {
+  const FlutterRunControls({
     super.key,
     required this.isRunning,
     required this.onKey,
     required this.onRunAgain,
+    this.labels = const TerminalDockLabels(),
   });
 
   final bool isRunning;
   final ValueSetter<String> onKey;
   final VoidCallback onRunAgain;
+  final TerminalDockLabels labels;
 
   @override
   Widget build(BuildContext context) {
@@ -30,25 +33,25 @@ class FlutterRunControlsWidget extends StatelessWidget {
             FilledButton.tonalIcon(
               onPressed: isRunning ? () => onKey('r') : null,
               icon: const Icon(Icons.bolt),
-              label: Text(context.l10n.hot_reload),
+              label: Text(labels.hotReload),
             ),
             OutlinedButton.icon(
               onPressed: isRunning ? () => onKey('R') : null,
               icon: const Icon(Icons.restart_alt),
-              label: Text(context.l10n.hot_restart),
+              label: Text(labels.hotRestart),
             ),
             IconButton(
-              tooltip: context.l10n.open_devtools,
+              tooltip: labels.openDevtools,
               onPressed: isRunning ? () => onKey('v') : null,
               icon: const Icon(Icons.developer_mode),
             ),
             IconButton(
-              tooltip: context.l10n.quit,
+              tooltip: labels.quit,
               onPressed: isRunning ? () => onKey('q') : null,
               icon: const Icon(Icons.stop_circle_outlined),
             ),
             IconButton(
-              tooltip: context.l10n.run_again,
+              tooltip: labels.runAgain,
               onPressed: onRunAgain,
               icon: const Icon(Icons.replay),
             ),

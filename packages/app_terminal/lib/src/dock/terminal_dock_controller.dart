@@ -1,0 +1,83 @@
+import '../process/terminal_process.dart';
+import '../session/terminal_session.dart';
+import 'dock_section_enum.dart';
+import 'dock_tab.dart';
+import 'terminal_dock_store.dart';
+
+class TerminalDockController<T extends DockTab> {
+  final TerminalDockStore<T> store;
+
+  const TerminalDockController({required this.store});
+
+  TerminalSession addSession({
+    required String title,
+    required TerminalProcess process,
+    String? runCommand,
+  }) {
+    final id = DateTime.now().microsecondsSinceEpoch.toString();
+    final session = TerminalSession(id: id, title: title, process: process);
+
+    store.addSession(session, runCommand: runCommand);
+    session.start(onExit: (exitCode) => store.markExited(id, exitCode));
+
+    return session;
+  }
+
+  void showFailure(Object failure) {
+    store.isOpen = true;
+    store.failure = failure;
+  }
+
+  void addTab(T tab) {
+    store.addTab(tab);
+  }
+
+  T? removeTab(String tabId) {
+    final tab = store.tabs.where((tab) => tab.id == tabId).firstOrNull;
+
+    store.removeTab(tabId);
+
+    return tab;
+  }
+
+  Future<void> closeSession(String sessionId) async {
+    final session = _session(sessionId);
+
+    store.removeSession(sessionId);
+    session?.close();
+  }
+
+  void sendKey(String sessionId, String key) {
+    _session(sessionId)?.send(key);
+  }
+
+  void runAgain(String sessionId) {
+    if (store.runCommandOf(sessionId) case final command?) {
+      _session(sessionId)?.send('$command\r');
+    }
+  }
+
+  TerminalSession? _session(String sessionId) =>
+      store.sessions.where((s) => s.id == sessionId).firstOrNull;
+
+  void selectSection(DockSectionEnum section) {
+    store.section = section;
+  }
+
+  void selectSession(String sessionId) {
+    store.activeSessionId = sessionId;
+  }
+
+  void showSession(String sessionId) {
+    store.activeSessionId = sessionId;
+    store.isOpen = true;
+  }
+
+  void togglePanel() {
+    store.isOpen = !store.isOpen;
+  }
+
+  void resizePanel(double delta) {
+    store.panelWidth = store.panelWidth + delta;
+  }
+}

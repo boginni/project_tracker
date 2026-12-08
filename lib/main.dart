@@ -1,3 +1,4 @@
+import 'package:app_terminal/app_terminal.dart';
 import 'package:flutter/material.dart';
 
 import 'src/ui/app/app_dependencies.dart';
@@ -5,7 +6,6 @@ import 'src/ui/app/app_routes.dart';
 import 'src/ui/app/app_widget.dart';
 import 'src/ui/app/controllers/app_controller.dart';
 import 'src/ui/terminal/controllers/terminal_controller.dart';
-import 'src/ui/terminal/controllers/terminal_store.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -20,7 +20,7 @@ void main() {
         terminalController: TerminalController(
           AppDependencies.get(),
           AppDependencies.get(),
-          store: TerminalStore(),
+          store: TerminalDockStore(),
         ),
       ),
     ),

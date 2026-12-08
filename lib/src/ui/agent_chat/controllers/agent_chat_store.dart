@@ -1,15 +1,18 @@
 import 'dart:async';
 
+import 'package:app_terminal/app_terminal.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../../domain/dto/entities/chat_event_entity.dart';
 import '../../../domain/repositories/agent_chat_repository.dart';
 import 'chat_entry.dart';
 
-class AgentChatStore extends ChangeNotifier {
+class AgentChatStore extends ChangeNotifier implements DockTab {
   AgentChatStore({required this.id, required this.title, this.sessionId});
 
+  @override
   final String id;
+  @override
   final String title;
   final inputController = TextEditingController();
   final scrollController = ScrollController();

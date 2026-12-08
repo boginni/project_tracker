@@ -8,18 +8,15 @@ import '../../../domain/repositories/agent_chat_repository.dart';
 import '../../../domain/repositories/terminal_repository.dart';
 import '../../agent_chat/controllers/agent_chat_controller.dart';
 import '../../agent_chat/controllers/agent_chat_store.dart';
-import 'dock_section_enum.dart';
-import 'terminal_store.dart';
 
-class TerminalController {
+class TerminalController extends TerminalDockController<AgentChatStore> {
   final TerminalRepository repository;
   final AgentChatRepository chatRepository;
-  final TerminalStore store;
 
   const TerminalController(
     this.repository,
     this.chatRepository, {
-    required this.store,
+    required super.store,
   });
 
   Future<void> openClaude({
@@ -50,7 +47,7 @@ class TerminalController {
     bool isFlutterRun = false,
   }) => _open(
     title: title,
-    flutterRunCommand: isFlutterRun ? initialCommand : null,
+    runCommand: isFlutterRun ? initialCommand : null,
     start: repository.start(
       StartTerminalParamsEntity(
         workingDirectory: workingDirectory,
@@ -62,30 +59,16 @@ class TerminalController {
   Future<void> _open({
     required String title,
     required Future<Result<TerminalProcess>> start,
-    String? flutterRunCommand,
+    String? runCommand,
   }) async {
     final result = await start;
 
     if (result.isFailure) {
-      store.isOpen = true;
-      store.failure = result.failure;
+      showFailure(result.failure);
       result.failure.throwError();
     }
 
-    final id = DateTime.now().microsecondsSinceEpoch.toString();
-
-    final session = TerminalSession(
-      id: id,
-      title: title,
-      process: result.success,
-    );
-
-    store.addSession(
-      session,
-      flutterRunCommand: flutterRunCommand,
-    );
-
-    session.start(onExit: (exitCode) => store.markExited(id, exitCode));
+    addSession(title: title, process: result.success, runCommand: runCommand);
   }
 
   Future<void> openChat({
@@ -101,8 +84,7 @@ class TerminalController {
     );
 
     if (result.isFailure) {
-      store.isOpen = true;
-      store.failure = result.failure;
+      showFailure(result.failure);
       result.failure.throwError();
     }
 
@@ -113,7 +95,7 @@ class TerminalController {
     );
     final chatController = AgentChatController(store: chat);
 
-    store.addChat(chat);
+    addTab(chat);
 
     final history = resumeSessionId == null
         ? null
@@ -131,54 +113,9 @@ class TerminalController {
   }
 
   void closeChat(String chatId) {
-    final chat = store.chats.where((chat) => chat.id == chatId).firstOrNull;
-
-    store.removeChat(chatId);
-
-    if (chat != null) {
+    if (removeTab(chatId) case final chat?) {
       AgentChatController(store: chat).close();
       chat.dispose();
     }
-  }
-
-  Future<void> closeSession(String sessionId) async {
-    final session = _session(sessionId);
-
-    store.removeSession(sessionId);
-    session?.close();
-  }
-
-  void sendKey(String sessionId, String key) {
-    _session(sessionId)?.send(key);
-  }
-
-  void runAgain(String sessionId) {
-    if (store.flutterRunCommandOf(sessionId) case final command?) {
-      _session(sessionId)?.send('$command\r');
-    }
-  }
-
-  TerminalSession? _session(String sessionId) =>
-      store.sessions.where((s) => s.id == sessionId).firstOrNull;
-
-  void selectSection(DockSectionEnum section) {
-    store.section = section;
-  }
-
-  void selectSession(String sessionId) {
-    store.activeSessionId = sessionId;
-  }
-
-  void showSession(String sessionId) {
-    store.activeSessionId = sessionId;
-    store.isOpen = true;
-  }
-
-  void togglePanel() {
-    store.isOpen = !store.isOpen;
-  }
-
-  void resizePanel(double delta) {
-    store.panelWidth = store.panelWidth + delta;
   }
 }

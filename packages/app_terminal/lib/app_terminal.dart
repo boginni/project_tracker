@@ -1,6 +1,17 @@
 export 'package:xterm/xterm.dart'
     show Terminal, TerminalStyle, TerminalTheme, TerminalThemes;
 
+export 'src/dock/dock_section_enum.dart';
+export 'src/dock/dock_tab.dart';
+export 'src/dock/terminal_dock_controller.dart';
+export 'src/dock/terminal_dock_labels.dart';
+export 'src/dock/terminal_dock_store.dart';
+export 'src/dock/view/flutter_run_controls.dart';
+export 'src/dock/view/terminal_dock.dart';
+export 'src/dock/view/terminal_dock_empty.dart';
+export 'src/dock/view/terminal_dock_panel.dart';
+export 'src/dock/view/terminal_resize_handle.dart';
+export 'src/dock/view/terminal_session_tab.dart';
 export 'src/process/pty_launcher.dart';
 export 'src/process/pty_terminal_process.dart';
 export 'src/process/terminal_process.dart';

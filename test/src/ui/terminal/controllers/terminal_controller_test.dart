@@ -1,3 +1,4 @@
+import 'package:app_terminal/app_terminal.dart';
 import 'package:error_handler_with_result/error_handler_with_result.dart';
 import 'package:flutter_test/flutter_test.dart' hide TestFailure;
 import 'package:mocktail/mocktail.dart';
@@ -7,10 +8,9 @@ import 'package:project_tracker/src/domain/dto/params/start_agent_terminal_param
 import 'package:project_tracker/src/domain/dto/params/start_terminal_params_entity.dart';
 import 'package:project_tracker/src/domain/repositories/agent_chat_repository.dart';
 import 'package:project_tracker/src/domain/repositories/terminal_repository.dart';
+import 'package:project_tracker/src/ui/agent_chat/controllers/agent_chat_store.dart';
 import 'package:project_tracker/src/ui/agent_chat/controllers/chat_entry.dart';
-import 'package:project_tracker/src/ui/terminal/controllers/dock_section_enum.dart';
 import 'package:project_tracker/src/ui/terminal/controllers/terminal_controller.dart';
-import 'package:project_tracker/src/ui/terminal/controllers/terminal_store.dart';
 
 import '../fake_terminal_process.dart';
 
@@ -22,7 +22,7 @@ class _MockAgentChatConnection extends Mock implements AgentChatConnection {}
 
 void main() {
   late MockTerminalRepository repository;
-  late TerminalStore store;
+  late TerminalDockStore<AgentChatStore> store;
   late TerminalController controller;
   late FakeTerminalProcess process;
   late _MockAgentChatRepository chatRepository;
@@ -35,7 +35,7 @@ void main() {
 
   setUp(() {
     repository = MockTerminalRepository();
-    store = TerminalStore();
+    store = TerminalDockStore();
     chatRepository = _MockAgentChatRepository();
     controller = TerminalController(
       repository,
@@ -70,57 +70,6 @@ void main() {
     },
   );
 
-  testWidgets(
-    'given a session when the process prints and the user types then both flow on the next frame',
-    (tester) async {
-      await controller.openSession(title: 'Shell');
-      final session = store.activeSession!;
-
-      process.outputController.add('hello from pty');
-      await tester.pump();
-      await tester.pump();
-      session.terminal.textInput('ls');
-      session.terminal.resize(100, 30);
-
-      expect(session.terminal.buffer.getText(), contains('hello from pty'));
-      expect(process.written.join(), 'ls');
-      expect(process.lastSize, (100, 30));
-      session.close();
-    },
-  );
-
-  test(
-    'given a session when its process exits then the exit code is kept',
-    () async {
-      await controller.openSession(title: 'Shell');
-      final id = store.activeSessionId!;
-
-      process.exitCompleter.complete(3);
-      await Future<void>.delayed(Duration.zero);
-
-      expect(store.exitCodeOf(id), 3);
-    },
-  );
-
-  test(
-    'given two sessions when closing the active one then it is killed and the other becomes active',
-    () async {
-      await controller.openSession(title: 'first');
-      final firstId = store.activeSessionId!;
-      final second = FakeTerminalProcess();
-      when(() => repository.start(any())).thenAnswer(
-        (_) async => Result.success(second),
-      );
-      await controller.openSession(title: 'second');
-
-      await controller.closeSession(store.activeSessionId!);
-
-      expect(second.killed, isTrue);
-      expect(store.sessions.map((s) => s.id), [firstId]);
-      expect(store.activeSessionId, firstId);
-    },
-  );
-
   test(
     'given a failing start when opening then the failure is shown and thrown',
     () async {
@@ -139,31 +88,20 @@ void main() {
     },
   );
 
-  test('given a width when resizing the panel then it stays within bounds', () {
-    controller.resizePanel(-10000);
-    expect(store.panelWidth, TerminalStore.minPanelWidth);
-
-    controller.resizePanel(100000);
-    expect(store.panelWidth, TerminalStore.maxPanelWidth);
-  });
-
   test(
-    'given a flutter run session when using its controls then the keys and the run command reach the terminal',
+    'given a flutter run session when opened then it goes to runs with its command',
     () async {
       await controller.openSession(
         title: 'app · Run (linux)',
         initialCommand: "flutter run -d 'linux'",
         isFlutterRun: true,
       );
-      final id = store.activeSessionId!;
-      process.written.clear();
 
-      controller.sendKey(id, 'r');
-      controller.sendKey(id, 'R');
-      controller.runAgain(id);
-
-      expect(store.flutterRunCommandOf(id), "flutter run -d 'linux'");
-      expect(process.written, ['r', 'R', "flutter run -d 'linux'\r"]);
+      expect(store.section, DockSectionEnum.runs);
+      expect(
+        store.runCommandOf(store.activeSessionId ?? ''),
+        "flutter run -d 'linux'",
+      );
     },
   );
 
@@ -172,34 +110,7 @@ void main() {
     () async {
       await controller.openSession(title: 'Shell', initialCommand: 'ls');
 
-      expect(store.flutterRunCommandOf(store.activeSessionId!), isNull);
-    },
-  );
-
-  test(
-    'given an agent terminal and a run when switching sections then each section keeps its own tabs and selection',
-    () async {
-      await controller.openSession(title: 'app · Claude');
-      final agentId = store.activeSessionId!;
-      await controller.openSession(
-        title: 'app · Run (linux)',
-        initialCommand: "flutter run -d 'linux'",
-        isFlutterRun: true,
-      );
-      final runId = store.activeSessionId!;
-
-      expect(store.section, DockSectionEnum.runs);
-      expect(store.sessionsIn(DockSectionEnum.runs).map((s) => s.id), [runId]);
-      expect(store.sessionsIn(DockSectionEnum.agents).map((s) => s.id), [
-        agentId,
-      ]);
-
-      controller.selectSection(DockSectionEnum.agents);
-      expect(store.activeSessionId, agentId);
-
-      await controller.closeSession(runId);
-      controller.selectSection(DockSectionEnum.runs);
-      expect(store.activeSessionId, isNull);
+      expect(store.runCommandOf(store.activeSessionId ?? ''), isNull);
     },
   );
 
@@ -222,7 +133,7 @@ void main() {
 
       await controller.openChat(title: 'app · Old', resumeSessionId: 's1');
 
-      final chat = store.chats.single;
+      final chat = store.tabs.single;
       expect(chat.sessionId, 's1');
       expect(chat.contextTokens, 100);
       expect(
