@@ -41,6 +41,11 @@
       "path": "/home/bfranca/Desktop/app_data/android_studio/fapp/projects/smartpad",
       "addedAt": "2026-12-05T20:04:15.906785",
       "group": "smartpad"
+    },
+    {
+      "name": "network_midi_setup",
+      "path": "/home/bfranca/StudioProjects/network_midi_setup",
+      "addedAt": "2026-12-07T21:38:00.676779"
     }
   ]
 }

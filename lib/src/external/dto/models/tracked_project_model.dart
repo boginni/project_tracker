@@ -8,6 +8,7 @@ class TrackedProjectModel extends TrackedProjectEntity {
     super.setupId,
     super.groupId,
     super.harnessVersion,
+    super.runDevice,
   });
 
   factory TrackedProjectModel.fromJson(Map<String, dynamic> json) {
@@ -18,6 +19,7 @@ class TrackedProjectModel extends TrackedProjectEntity {
       setupId: json['setup'] as String?,
       groupId: json['group'] as String?,
       harnessVersion: json['harnessVersion'] as String?,
+      runDevice: json['runDevice'] as String?,
     );
   }
 
@@ -29,6 +31,7 @@ class TrackedProjectModel extends TrackedProjectEntity {
       setupId: entity.setupId,
       groupId: entity.groupId,
       harnessVersion: entity.harnessVersion,
+      runDevice: entity.runDevice,
     );
   }
 
@@ -40,6 +43,7 @@ class TrackedProjectModel extends TrackedProjectEntity {
       'setup': ?setupId,
       'group': ?groupId,
       'harnessVersion': ?harnessVersion,
+      'runDevice': ?runDevice,
     };
   }
 }

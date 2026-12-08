@@ -9,9 +9,11 @@ import '../harness/controllers/harness_controller.dart';
 import '../harness/controllers/harness_store.dart';
 import '../harness/controllers/layer_form_store.dart';
 import '../projects/controllers/add_project_store.dart';
+import '../projects/controllers/commit_review_store.dart';
 import '../projects/controllers/new_project_store.dart';
 import '../projects/controllers/projects_controller.dart';
 import '../projects/controllers/projects_store.dart';
+import '../projects/controllers/quick_commit_store.dart';
 import '../proposals/controllers/add_proposal_store.dart';
 import '../proposals/controllers/proposals_controller.dart';
 import '../proposals/controllers/proposals_store.dart';
@@ -40,6 +42,7 @@ class ShellRouteConfig extends AppRouteConfig {
   AppRoute getRouteFromParams(Map<String, String> params) {
     return ShellRoute(
       tab: ShellTabEnum.values.asNameMap()[params['tab'] ?? ''],
+      project: params['project'],
     );
   }
 }
@@ -47,15 +50,19 @@ class ShellRouteConfig extends AppRouteConfig {
 class ShellRoute extends AppRoute {
   ShellRoute({
     this.tab,
+    this.project,
   });
 
   final ShellTabEnum? tab;
+  final String? project;
 
   late final store = ShellStore(initialTab: tab ?? ShellTabEnum.projects);
   late final agentsStore = AgentsStore();
   late final projectsStore = ProjectsStore();
   late final addProjectStore = AddProjectStore();
   late final newProjectStore = NewProjectStore();
+  late final quickCommitStore = QuickCommitStore();
+  late final commitReviewStore = CommitReviewStore();
   late final harnessStore = HarnessStore();
   late final layerFormStore = LayerFormStore();
   late final terminalController =
@@ -77,9 +84,15 @@ class ShellRoute extends AppRoute {
     projectsController: ProjectsController(
       AppDependencies.get(),
       AppDependencies.get(),
+      AppDependencies.get(),
+      AppDependencies.get(),
       store: projectsStore,
       addProjectStore: addProjectStore,
       newProjectStore: newProjectStore,
+      quickCommitStore: quickCommitStore,
+      commitReviewStore: commitReviewStore,
+      terminalController: terminalController,
+      initialProject: project,
     ),
     harnessController: HarnessController(
       AppDependencies.get(),
@@ -110,6 +123,7 @@ class ShellRoute extends AppRoute {
     path: '/${ShellRouteConfig.basePath}',
     queryParameters: {
       if (tab case final tab?) 'tab': tab.name,
+      'project': ?project,
     },
   ).toString();
 

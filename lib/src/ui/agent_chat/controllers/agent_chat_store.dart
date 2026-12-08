@@ -1,0 +1,85 @@
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
+
+import '../../../domain/dto/entities/chat_event_entity.dart';
+import '../../../domain/repositories/agent_chat_repository.dart';
+import 'chat_entry.dart';
+
+class AgentChatStore extends ChangeNotifier {
+  AgentChatStore({required this.id, required this.title, this.sessionId});
+
+  final String id;
+  final String title;
+  final inputController = TextEditingController();
+  final scrollController = ScrollController();
+  String? sessionId;
+  AgentChatConnection? connection;
+  StreamSubscription<ChatEventEntity>? subscription;
+
+  List<ChatEntry> _entries = const [];
+  bool _isBusy = false;
+  bool _isClosed = false;
+  bool _isAutoMode = false;
+
+  bool get isAutoMode => _isAutoMode;
+
+  set isAutoMode(bool value) {
+    _isAutoMode = value;
+    notifyListeners();
+  }
+
+  int? _contextTokens;
+  Set<String> _expandedToolIds = {};
+  Set<int> _collapsedGroups = {};
+
+  Set<int> get collapsedGroups => _collapsedGroups;
+
+  set collapsedGroups(Set<int> value) {
+    _collapsedGroups = value;
+    notifyListeners();
+  }
+
+  Set<String> get expandedToolIds => _expandedToolIds;
+
+  set expandedToolIds(Set<String> value) {
+    _expandedToolIds = value;
+    notifyListeners();
+  }
+
+  List<ChatEntry> get entries => _entries;
+
+  set entries(List<ChatEntry> value) {
+    _entries = value;
+    notifyListeners();
+  }
+
+  bool get isBusy => _isBusy;
+
+  set isBusy(bool value) {
+    _isBusy = value;
+    notifyListeners();
+  }
+
+  bool get isClosed => _isClosed;
+
+  set isClosed(bool value) {
+    _isClosed = value;
+    notifyListeners();
+  }
+
+  int? get contextTokens => _contextTokens;
+
+  set contextTokens(int? value) {
+    _contextTokens = value;
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    unawaited(subscription?.cancel());
+    inputController.dispose();
+    scrollController.dispose();
+    super.dispose();
+  }
+}

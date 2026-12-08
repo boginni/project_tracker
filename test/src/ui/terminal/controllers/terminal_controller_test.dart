@@ -1,8 +1,14 @@
 import 'package:error_handler_with_result/error_handler_with_result.dart';
 import 'package:flutter_test/flutter_test.dart' hide TestFailure;
 import 'package:mocktail/mocktail.dart';
+import 'package:project_tracker/src/domain/dto/entities/chat_event_entity.dart';
+import 'package:project_tracker/src/domain/dto/params/start_agent_chat_params_entity.dart';
+import 'package:project_tracker/src/domain/dto/params/start_agent_terminal_params_entity.dart';
 import 'package:project_tracker/src/domain/dto/params/start_terminal_params_entity.dart';
+import 'package:project_tracker/src/domain/repositories/agent_chat_repository.dart';
 import 'package:project_tracker/src/domain/repositories/terminal_repository.dart';
+import 'package:project_tracker/src/ui/agent_chat/controllers/chat_entry.dart';
+import 'package:project_tracker/src/ui/terminal/controllers/dock_section_enum.dart';
 import 'package:project_tracker/src/ui/terminal/controllers/terminal_controller.dart';
 import 'package:project_tracker/src/ui/terminal/controllers/terminal_store.dart';
 
@@ -10,27 +16,44 @@ import '../fake_terminal_process.dart';
 
 class MockTerminalRepository extends Mock implements TerminalRepository {}
 
+class _MockAgentChatRepository extends Mock implements AgentChatRepository {}
+
+class _MockAgentChatConnection extends Mock implements AgentChatConnection {}
+
 void main() {
   late MockTerminalRepository repository;
   late TerminalStore store;
   late TerminalController controller;
   late FakeTerminalProcess process;
+  late _MockAgentChatRepository chatRepository;
 
-  setUpAll(() => registerFallbackValue(const StartTerminalParamsEntity()));
+  setUpAll(() {
+    registerFallbackValue(const StartTerminalParamsEntity());
+    registerFallbackValue(const StartAgentChatParamsEntity());
+    registerFallbackValue(const StartAgentTerminalParamsEntity(name: ''));
+  });
 
   setUp(() {
     repository = MockTerminalRepository();
     store = TerminalStore();
-    controller = TerminalController(repository, store: store);
+    chatRepository = _MockAgentChatRepository();
+    controller = TerminalController(
+      repository,
+      chatRepository,
+      store: store,
+    );
     process = FakeTerminalProcess();
 
     when(() => repository.start(any())).thenAnswer(
       (_) async => Result.success(process),
     );
+    when(() => repository.startAgent(any())).thenAnswer(
+      (_) async => Result.success(process),
+    );
   });
 
   test(
-    'given a started process when opening claude then it resumes on opus 5.5 in the folder and the panel opens',
+    'given a started process when opening claude then an agent terminal named after the tab starts in the folder and the panel opens',
     () async {
       await controller.openClaude(
         title: 'music_lib · Claude',
@@ -38,32 +61,31 @@ void main() {
       );
 
       final params =
-          verify(() => repository.start(captureAny())).captured.single
-              as StartTerminalParamsEntity;
+          verify(() => repository.startAgent(captureAny())).captured.single
+              as StartAgentTerminalParamsEntity;
+      expect(params.name, 'music_lib · Claude');
       expect(params.workingDirectory, '/p/music_lib');
-      expect(
-        params.initialCommand,
-        "claude -r --model claude-opus-5-5 --name 'music_lib · Claude'",
-      );
       expect(store.isOpen, isTrue);
       expect(store.activeSession?.title, 'music_lib · Claude');
     },
   );
 
-  test(
-    'given a session when the process prints and the user types then both flow',
-    () async {
+  testWidgets(
+    'given a session when the process prints and the user types then both flow on the next frame',
+    (tester) async {
       await controller.openSession(title: 'Shell');
       final session = store.activeSession!;
 
       process.outputController.add('hello from pty');
-      await Future<void>.delayed(Duration.zero);
+      await tester.pump();
+      await tester.pump();
       session.terminal.textInput('ls');
       session.terminal.resize(100, 30);
 
       expect(session.terminal.buffer.getText(), contains('hello from pty'));
       expect(process.written.join(), 'ls');
       expect(process.lastSize, (100, 30));
+      session.close();
     },
   );
 
@@ -126,24 +148,87 @@ void main() {
   });
 
   test(
-    'given group folders when opening claude then each is added and their CLAUDE.md loads',
+    'given a flutter run session when using its controls then the keys and the run command reach the terminal',
     () async {
-      await controller.openClaude(
-        title: 'music · Claude',
-        workingDirectory: '/t/groups/music',
-        addDirectories: ['/p/violin_app', "/p/it's"],
+      await controller.openSession(
+        title: 'app · Run (linux)',
+        initialCommand: "flutter run -d 'linux'",
+        isFlutterRun: true,
+      );
+      final id = store.activeSessionId!;
+      process.written.clear();
+
+      controller.sendKey(id, 'r');
+      controller.sendKey(id, 'R');
+      controller.runAgain(id);
+
+      expect(store.flutterRunCommandOf(id), "flutter run -d 'linux'");
+      expect(process.written, ['r', 'R', "flutter run -d 'linux'\r"]);
+    },
+  );
+
+  test(
+    'given a plain shell when opened then it has no flutter run controls',
+    () async {
+      await controller.openSession(title: 'Shell', initialCommand: 'ls');
+
+      expect(store.flutterRunCommandOf(store.activeSessionId!), isNull);
+    },
+  );
+
+  test(
+    'given an agent terminal and a run when switching sections then each section keeps its own tabs and selection',
+    () async {
+      await controller.openSession(title: 'app · Claude');
+      final agentId = store.activeSessionId!;
+      await controller.openSession(
+        title: 'app · Run (linux)',
+        initialCommand: "flutter run -d 'linux'",
+        isFlutterRun: true,
+      );
+      final runId = store.activeSessionId!;
+
+      expect(store.section, DockSectionEnum.runs);
+      expect(store.sessionsIn(DockSectionEnum.runs).map((s) => s.id), [runId]);
+      expect(store.sessionsIn(DockSectionEnum.agents).map((s) => s.id), [
+        agentId,
+      ]);
+
+      controller.selectSection(DockSectionEnum.agents);
+      expect(store.activeSessionId, agentId);
+
+      await controller.closeSession(runId);
+      controller.selectSection(DockSectionEnum.runs);
+      expect(store.activeSessionId, isNull);
+    },
+  );
+
+  test(
+    'given an earlier session when resuming it in a chat then its messages are shown before new ones',
+    () async {
+      final connection = _MockAgentChatConnection();
+      when(
+        () => connection.events,
+      ).thenAnswer((_) => const Stream.empty());
+      when(
+        () => chatRepository.start(any()),
+      ).thenAnswer((_) async => Result.success(connection));
+      when(() => chatRepository.history('s1')).thenAnswer(
+        (_) async => const Result.success([
+          ChatUserMessageEventEntity('Run the tests'),
+          ChatTurnFinishedEventEntity(isError: false, contextTokens: 100),
+        ]),
       );
 
-      final params =
-          verify(() => repository.start(captureAny())).captured.single
-              as StartTerminalParamsEntity;
+      await controller.openChat(title: 'app · Old', resumeSessionId: 's1');
+
+      final chat = store.chats.single;
+      expect(chat.sessionId, 's1');
+      expect(chat.contextTokens, 100);
       expect(
-        params.initialCommand,
-        'CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1 claude -r --model claude-opus-5-5 '
-        "--name 'music · Claude' "
-        r"--add-dir '/p/violin_app' --add-dir '/p/it'\''s'",
+        chat.entries.whereType<UserChatEntry>().map((entry) => entry.text),
+        ['Run the tests'],
       );
-      expect(params.workingDirectory, '/t/groups/music');
     },
   );
 }

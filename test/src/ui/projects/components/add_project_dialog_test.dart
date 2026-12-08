@@ -6,17 +6,28 @@ import 'package:mocktail/mocktail.dart';
 import 'package:project_tracker/src/domain/dto/entities/tracked_project_entity.dart';
 import 'package:project_tracker/src/domain/dto/params/add_project_params_entity.dart';
 import 'package:project_tracker/src/domain/repositories/harness_layer_repository.dart';
+import 'package:project_tracker/src/domain/repositories/project_git_repository.dart';
 import 'package:project_tracker/src/domain/repositories/project_repository.dart';
+import 'package:project_tracker/src/domain/repositories/project_run_repository.dart';
 import 'package:project_tracker/src/ui/projects/components/add_project_dialog.dart';
 import 'package:project_tracker/src/ui/projects/controllers/add_project_store.dart';
+import 'package:project_tracker/src/ui/projects/controllers/commit_review_store.dart';
 import 'package:project_tracker/src/ui/projects/controllers/new_project_store.dart';
 import 'package:project_tracker/src/ui/projects/controllers/projects_controller.dart';
 import 'package:project_tracker/src/ui/projects/controllers/projects_store.dart';
+import 'package:project_tracker/src/ui/projects/controllers/quick_commit_store.dart';
+import 'package:project_tracker/src/ui/terminal/controllers/terminal_controller.dart';
 
 class _MockProjectRepository extends Mock implements ProjectRepository {}
 
 class _MockHarnessLayerRepository extends Mock
     implements HarnessLayerRepository {}
+
+class _MockProjectGitRepository extends Mock implements ProjectGitRepository {}
+
+class _MockProjectRunRepository extends Mock implements ProjectRunRepository {}
+
+class _MockTerminalController extends Mock implements TerminalController {}
 
 void main() {
   setUpAll(() {
@@ -31,9 +42,14 @@ void main() {
     final controller = ProjectsController(
       repository,
       _MockHarnessLayerRepository(),
+      _MockProjectGitRepository(),
+      _MockProjectRunRepository(),
       store: ProjectsStore(),
       addProjectStore: store,
       newProjectStore: NewProjectStore(),
+      quickCommitStore: QuickCommitStore(),
+      commitReviewStore: CommitReviewStore(),
+      terminalController: _MockTerminalController(),
     );
 
     await tester.pumpWidget(

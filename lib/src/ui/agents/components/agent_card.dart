@@ -1,10 +1,11 @@
 import 'package:app_l10n/app_l10n.dart';
+import 'package:app_terminal/app_terminal.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:path/path.dart' as p;
-import 'package:xterm/xterm.dart' show TerminalStyle, TerminalView;
 
 import '../../../domain/dto/entities/agent_entity.dart';
-import '../../terminal/controllers/terminal_session.dart';
+import '../../terminal/components/terminal_pane_labels_builder.dart';
 import 'agent_status_chip.dart';
 import 'token_count_text.dart';
 
@@ -39,8 +40,22 @@ class AgentCard extends StatelessWidget {
             subtitle: Text(p.basename(agent.session.workingDirectory)),
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
-              spacing: 4,
+              spacing: 12,
               children: [
+                if (agent.contextTokens case final tokens?)
+                  Tooltip(
+                    message: context.l10n.context_size_of_the_last_request,
+                    child: Text(
+                      context.l10n.x_context(
+                        NumberFormat.compact(
+                          locale: Localizations.localeOf(
+                            context,
+                          ).toLanguageTag(),
+                        ).format(tokens),
+                      ),
+                      style: theme.textTheme.labelSmall,
+                    ),
+                  ),
                 TokenCountText(usage: agent.usage),
                 if (onOpen != null)
                   IconButton(
@@ -62,11 +77,12 @@ class AgentCard extends StatelessWidget {
                       style: theme.textTheme.bodySmall,
                     ),
                   )
-                : TerminalView(
-                    session.terminal,
+                : TerminalPane(
+                    session: session,
                     key: ValueKey(session.id),
                     padding: const EdgeInsets.all(4),
                     textStyle: const TerminalStyle(fontSize: 11),
+                    labels: terminalPaneLabels(context),
                   ),
           ),
         ],

@@ -19,6 +19,7 @@ void main() {
         appRoutes: AppRoutes(),
         terminalController: TerminalController(
           AppDependencies.get(),
+          AppDependencies.get(),
           store: TerminalStore(),
         ),
       ),

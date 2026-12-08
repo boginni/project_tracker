@@ -1,0 +1,38 @@
+# app_terminal
+
+Embedded terminals for Flutter desktop apps, on top of [`xterm`](https://pub.dev/packages/xterm) and [`flutter_pty`](https://pub.dev/packages/flutter_pty). Built to be copied into another project as is.
+
+| Piece | What it does |
+| --- | --- |
+| `TerminalProcess` | The process behind a terminal (output, input, resize, exit). Fake it in tests. |
+| `PtyLauncher.start` → `PtyTerminalProcess` | A real PTY (`flutter_pty`), with `TERM=xterm-256color` and truecolor. Linux, macOS and Windows; the native library only loads in a desktop build. |
+| `TerminalSession` | One terminal: owns the xterm `Terminal`, its selection and scroll controllers and the output pipeline. A `ChangeNotifier` (it notifies when output pauses or resumes). |
+| `TerminalPane` | The view of a session: selection, copy/paste, context menu, a banner while output is paused, a jump-to-bottom button. |
+| `SynchronizedOutputBuffer` | Splits output into what can be shown and what belongs to an unfinished synchronized update. |
+
+```dart
+final session = TerminalSession(
+  id: '1',
+  title: 'Shell',
+  process: const PtyLauncher().start('/bin/bash', arguments: ['-l']),
+)..start(onExit: (code) {});
+
+TerminalPane(session: session, autofocus: true);
+
+session.close(); // kills the process and disposes the session
+```
+
+## What it adds over a bare `TerminalView`
+
+- **Fast painting.** xterm 4.0.0 draws every cell as its own paragraph (about 12k draw calls for a full 200×60 screen, 50–90 ms of raster time per frame, so typing lagged once a TUI filled the screen). The view in `lib/src/view/xterm/` is xterm's `TerminalView`, render object, painter and gesture handler copied (MIT, licence alongside) with one change: same-colour backgrounds are one rect and same-style printable ASCII is one paragraph per run; other characters (box drawing, CJK, emoji) are still drawn per cell so the grid stays aligned. Measured on that screen: about 6 ms per frame. When upgrading xterm, re-copy those four files and re-apply `paintLine`.
+- **Input bar.** `showInputBar: true` adds a text box under the terminal, for when typing straight into the terminal is unreliable: Enter sends the line and then, 30 ms later, Enter itself (sent together, Claude Code may read the Enter as part of a paste and add a line instead of submitting); Shift+Enter adds a line, and several lines go as one bracketed paste; ↑/↓ recall earlier inputs; Esc, and Ctrl+C on an empty box, go straight to the terminal. The text and history live in the session, so switching tabs keeps them. `toolbar` puts any widget (e.g. Flutter run controls) between the terminal and the box.
+- **One write per frame.** PTY chunks are buffered and written to xterm once per frame instead of once per chunk.
+- **Synchronized output** (`CSI ? 2026 h` … `l`, used by Claude Code and other TUIs for every frame): the frame is shown whole once it ends, so half-drawn screens never paint. A frame that never ends is shown after 200 ms.
+- **Selection that holds.** While text is selected, output is held, so a TUI redrawing in place doesn't change the text under the highlight; a banner offers Copy and Resume. Typing, pasting, clicking or clearing the selection resumes it (and so does more than 2 MB of held output).
+- **Wheel in full-screen apps.** xterm 4.0.0 reports wheel buttons as 68–71 (wheel plus the Shift bit) instead of 64–67, so apps with mouse reporting (Claude Code, vim, htop) ignored or misread the wheel; the session corrects the reports.
+- **No stuck mouse button.** With mouse reporting on, xterm reports the press of a drag but never its release; the pane releases it.
+- **Resize debounce.** The first size is sent at once; later ones (dragging a panel edge) 80 ms after the last, so the app behind isn't flooded with redraws.
+- **Recoverable view.** Selection and scroll position live in the session, so a pane can be disposed and rebuilt (tabs, navigation) and come back as it was. Show a session in one pane at a time: its scroll controller attaches to one view.
+- Shortcuts: Ctrl+Shift+C / V / A (copy, paste, select all), so Ctrl+A and Ctrl+V still reach the shell. Right-click opens Copy / Paste / Select all.
+
+Labels come in through `TerminalPaneLabels` (English defaults), so the package doesn't depend on any l10n setup.

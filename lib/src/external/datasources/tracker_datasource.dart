@@ -10,6 +10,7 @@ import '../../domain/dto/entities/harness_setup_entity.dart';
 import '../../domain/dto/entities/project_group_entity.dart';
 import '../../domain/dto/entities/proposal_fix_entity.dart';
 import '../../domain/dto/entities/rule_report_entity.dart';
+import '../../domain/dto/entities/run_settings_entity.dart';
 import '../../domain/dto/entities/tracked_project_entity.dart';
 import '../dto/models/harness_proposal_model.dart';
 import '../dto/models/harness_rule_model.dart';
@@ -106,6 +107,25 @@ class TrackerDatasource {
           fallbackProjectName: p.basenameWithoutExtension(file.path),
         ),
     ];
+  }
+
+  File get _settingsFile => File(p.join(trackerDirectory, 'settings.json'));
+
+  Future<RunSettingsEntity> getSettings() async {
+    final json = _readJson(_settingsFile.path);
+    final device = json?['runDevice'];
+
+    return device is String && device.isNotEmpty
+        ? RunSettingsEntity(defaultDevice: device)
+        : const RunSettingsEntity();
+  }
+
+  Future<void> saveSettings(RunSettingsEntity settings) async {
+    final file = _settingsFile;
+    file.parent.createSync(recursive: true);
+    file.writeAsStringSync(
+      '${const JsonEncoder.withIndent('  ').convert({'runDevice': settings.defaultDevice})}\n',
+    );
   }
 
   Future<List<HarnessSetupEntity>> getSetups() async {

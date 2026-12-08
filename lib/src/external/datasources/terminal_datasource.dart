@@ -1,19 +1,18 @@
 import 'dart:io';
 
-import 'package:flutter_pty/flutter_pty.dart';
+import 'package:app_terminal/app_terminal.dart';
 import 'package:path/path.dart' as p;
 
-import '../../domain/dto/entities/terminal_process_entity.dart';
 import '../../domain/dto/params/start_terminal_params_entity.dart';
 import '../../domain/failures/tracker_failures.dart';
-import 'pty_terminal_process.dart';
 
 class TerminalDatasource {
+  final PtyLauncher launcher;
   final String trackerDirectory;
 
-  const TerminalDatasource(this.trackerDirectory);
+  const TerminalDatasource(this.launcher, this.trackerDirectory);
 
-  Future<TerminalProcessEntity> start(StartTerminalParamsEntity params) async {
+  Future<TerminalProcess> start(StartTerminalParamsEntity params) async {
     final workingDirectory =
         params.workingDirectory ?? p.dirname(p.absolute(trackerDirectory));
 
@@ -21,13 +20,10 @@ class TerminalDatasource {
       throw ProjectFolderNotFoundFailure(workingDirectory, StackTrace.current);
     }
 
-    final process = PtyTerminalProcess(
-      Pty.start(
-        Platform.environment['SHELL'] ?? '/bin/bash',
-        arguments: ['-l'],
-        workingDirectory: workingDirectory,
-        environment: {'TERM': 'xterm-256color', 'COLORTERM': 'truecolor'},
-      ),
+    final process = launcher.start(
+      Platform.environment['SHELL'] ?? '/bin/bash',
+      arguments: ['-l'],
+      workingDirectory: workingDirectory,
     );
 
     if (params.initialCommand case final command?) {

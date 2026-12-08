@@ -38,11 +38,17 @@ abstract final class GitDiffModel {
         );
       } else if (inHunks && line.startsWith('-')) {
         lines.add(
-          DiffLineEntity(kind: DiffLineKindEnum.removed, text: line.substring(1)),
+          DiffLineEntity(
+            kind: DiffLineKindEnum.removed,
+            text: line.substring(1),
+          ),
         );
       } else if (inHunks && line.startsWith(' ')) {
         lines.add(
-          DiffLineEntity(kind: DiffLineKindEnum.context, text: line.substring(1)),
+          DiffLineEntity(
+            kind: DiffLineKindEnum.context,
+            text: line.substring(1),
+          ),
         );
       }
     }

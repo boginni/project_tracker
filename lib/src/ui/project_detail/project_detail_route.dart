@@ -5,6 +5,8 @@ import '../app/app_dependencies.dart';
 import '../app/controllers/app_controller.dart';
 import 'controllers/project_detail_controller.dart';
 import 'controllers/project_detail_store.dart';
+import 'controllers/project_workspace_controller.dart';
+import 'controllers/project_workspace_store.dart';
 import 'pages/project_detail_page.dart';
 
 class ProjectDetailRouteConfig extends AppRouteConfig {
@@ -33,6 +35,8 @@ class ProjectDetailRoute extends AppRoute {
 
   late final store = ProjectDetailStore();
 
+  late final workspaceStore = ProjectWorkspaceStore();
+
   @override
   String toPath() => Uri(
     path: '/${ProjectDetailRouteConfig.basePath}',
@@ -48,8 +52,17 @@ class ProjectDetailRoute extends AppRoute {
         AppDependencies.get(),
         AppDependencies.get(),
         AppDependencies.get(),
+        AppDependencies.get(),
+        AppDependencies.get(),
         name: name,
         store: store,
+        terminalController:
+            AppDependencies.get<AppController>().terminalController,
+      ),
+      workspaceController: ProjectWorkspaceController(
+        AppDependencies.get(),
+        name: name,
+        store: workspaceStore,
         terminalController:
             AppDependencies.get<AppController>().terminalController,
       ),

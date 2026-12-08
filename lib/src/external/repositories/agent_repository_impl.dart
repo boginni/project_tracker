@@ -58,9 +58,12 @@ class AgentRepositoryImpl implements AgentRepository {
     ClaudeSessionEntity session,
     List<UsageRecordEntity> records,
   ) {
-    final last = records.isEmpty
-        ? null
-        : records.reduce((a, b) => a.timestamp.isAfter(b.timestamp) ? a : b);
+    final last = _latest(records);
+    final lastMain = _latest([
+      for (final record in records)
+        if (!record.isSidechain) record,
+    ]);
+    final context = lastMain?.usage;
 
     return AgentEntity(
       session: session,
@@ -70,8 +73,15 @@ class AgentRepositoryImpl implements AgentRepository {
       ),
       model: last?.model,
       lastActivityAt: last?.timestamp,
+      contextTokens: context == null
+          ? null
+          : context.input + context.cacheCreation + context.cacheRead,
     );
   }
+
+  UsageRecordEntity? _latest(List<UsageRecordEntity> records) => records.isEmpty
+      ? null
+      : records.reduce((a, b) => a.timestamp.isAfter(b.timestamp) ? a : b);
 
   int _byActivity(AgentEntity a, AgentEntity b) {
     int rank(ClaudeSessionStatusEnum status) => switch (status) {

@@ -1,4 +1,3 @@
-import 'package:app_design_system/app_design_system.dart';
 import 'package:app_l10n/app_l10n.dart';
 import 'package:flutter/material.dart';
 
@@ -102,22 +101,6 @@ class ProjectLineageComponent extends StatelessWidget {
               ),
           ],
         ),
-        if (setup != null && lineage.isOutdated)
-          Row(
-            spacing: 8,
-            children: [
-              StatusChipWidget(
-                label: lineage.neverSynced
-                    ? context.l10n.never_synced
-                    : context.l10n.x_versions_behind(lineage.versionsBehind),
-                tone: StatusToneEnum.warning,
-                icon: Icons.sync_problem,
-              ),
-              Expanded(
-                child: Text(context.l10n.layer_changed_since_sync_ask_claude),
-              ),
-            ],
-          ),
       ],
     );
   }

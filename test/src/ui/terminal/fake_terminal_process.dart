@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:project_tracker/src/domain/dto/entities/terminal_process_entity.dart';
+import 'package:app_terminal/app_terminal.dart';
 
-class FakeTerminalProcess implements TerminalProcessEntity {
+class FakeTerminalProcess implements TerminalProcess {
   @override
   int get pid => 4242;
 

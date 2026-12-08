@@ -1,16 +1,19 @@
 import 'dart:async';
 
 import 'package:app_l10n/app_l10n.dart';
-import 'package:custom_go_router/custom_go_router.dart';
 import 'package:flutter/material.dart';
 
 import '../../../domain/dto/entities/project_overview_entity.dart';
-import '../../project_detail/project_detail_route.dart';
 import '../components/add_project_dialog.dart';
+import '../components/commit_review_dialog.dart';
+import '../components/default_device_menu_widget.dart';
 import '../components/new_project_dialog.dart';
 import '../components/projects_empty_component.dart';
 import '../components/projects_failure_component.dart';
+import '../components/projects_list_header_component.dart';
 import '../components/projects_success_component.dart';
+import '../components/quick_commit_dialog.dart';
+import '../controllers/commit_mode_enum.dart';
 import '../controllers/projects_controller.dart';
 import '../controllers/projects_store.dart';
 
@@ -39,6 +42,12 @@ class _ProjectsPageState extends State<ProjectsPage> {
         init();
       },
     );
+  }
+
+  @override
+  void dispose() {
+    controller.stopPolling();
+    super.dispose();
   }
 
   Future<void> init() async {
@@ -70,37 +79,44 @@ class _ProjectsPageState extends State<ProjectsPage> {
     );
 
     if (name != null && mounted) {
-      await context.pushRoute(ProjectDetailRoute(name: name));
+      controller.selectProject(name);
       await controller.refresh();
     }
   }
 
-  Future<void> onTapProject(ProjectOverviewEntity overview) async {
-    await context.pushRoute(
-      ProjectDetailRoute(name: overview.project.name),
-    );
-    await controller.refresh();
+  void onTapProject(ProjectOverviewEntity overview) {
+    controller.selectProject(overview.project.name);
+  }
+
+  Future<void> onCommit(CommitModeEnum mode) async {
+    switch (mode) {
+      case CommitModeEnum.review:
+        unawaited(controller.startCommitReview());
+        await showDialog<void>(
+          context: context,
+          builder: (context) => CommitReviewDialog(
+            store: controller.commitReviewStore,
+            onTogglePath: controller.toggleReviewPath,
+            onCommit: controller.commitReviewed,
+          ),
+        );
+      case CommitModeEnum.oneMessage:
+        controller.startQuickCommit();
+        await showDialog<void>(
+          context: context,
+          builder: (context) => QuickCommitDialog(
+            store: controller.quickCommitStore,
+            onSubmit: controller.quickCommit,
+          ),
+        );
+      case CommitModeEnum.claude:
+        await controller.commitSelectedWithClaude(title: context.l10n.commit);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(context.l10n.projects),
-        actions: [
-          TextButton.icon(
-            onPressed: onAddProject,
-            icon: const Icon(Icons.create_new_folder_outlined),
-            label: Text(context.l10n.add_existing_project),
-          ),
-          FilledButton.icon(
-            onPressed: onNewProject,
-            icon: const Icon(Icons.add),
-            label: Text(context.l10n.new_project),
-          ),
-          const SizedBox(width: 8),
-        ],
-      ),
       body: ValueListenableBuilder(
         valueListenable: store,
         builder: (context, state, child) {
@@ -116,11 +132,34 @@ class _ProjectsPageState extends State<ProjectsPage> {
               ),
             ProjectsStoreEmptyState() => ProjectsEmptyComponent(
               onAddProject: onAddProject,
+              onNewProject: onNewProject,
             ),
             ProjectsStoreSuccessState(:final projects) =>
               ProjectsSuccessComponent(
+                header: ProjectsListHeaderComponent(
+                  deviceMenu: DefaultDeviceMenuWidget(
+                    defaultDevice: store.defaultDevice,
+                    devices: store.devices,
+                    onOpen: controller.loadDevices,
+                    onSelected: controller.setDefaultDevice,
+                  ),
+                  onAddProject: onAddProject,
+                  onNewProject: onNewProject,
+                ),
                 projects: projects,
+                currentProject: store.currentProject,
+                currentDetail: store.detailRoutes[store.currentProject],
+                selection: store.selection,
+                isBusy: store.isBusy,
+                gitResults: store.gitResults,
                 onTap: onTapProject,
+                onToggleSelected: controller.toggleSelection,
+                onToggleGroup: controller.toggleGroupSelection,
+                onClearSelection: controller.clearSelection,
+                onFetch: controller.fetchSelected,
+                onCommit: onCommit,
+                onRun: () => controller.runSelected(title: context.l10n.run),
+                onDismissResults: controller.dismissGitResults,
               ),
           };
         },

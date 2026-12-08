@@ -1,5 +1,7 @@
 import 'package:error_handler_with_result/error_handler_with_result.dart';
 
+import '../../domain/dto/entities/base_comparison_entity.dart';
+import '../../domain/dto/entities/harness_preview_entity.dart';
 import '../../domain/dto/entities/harness_rule_entity.dart';
 import '../../domain/dto/entities/project_detail_entity.dart';
 import '../../domain/dto/entities/project_lineage_entity.dart';
@@ -12,10 +14,16 @@ import '../../domain/dto/params/create_project_params_entity.dart';
 import '../../domain/dto/params/set_project_parent_params_entity.dart';
 import '../../domain/failures/tracker_failures.dart';
 import '../../domain/repositories/project_repository.dart';
+import '../datasources/background_runner.dart';
+import '../datasources/claude_datasource.dart';
+import '../datasources/flutter_datasource.dart';
+import '../datasources/git_datasource.dart';
 import '../datasources/harness_datasource.dart';
+import '../datasources/harness_preview_datasource.dart';
 import '../datasources/harness_history_datasource.dart';
 import '../datasources/template_datasource.dart';
 import '../datasources/tracker_datasource.dart';
+import 'base_comparison_builder.dart';
 import 'harness_tree_builder.dart';
 
 class ProjectRepositoryImpl implements ProjectRepository {
@@ -23,13 +31,25 @@ class ProjectRepositoryImpl implements ProjectRepository {
   final HarnessDatasource harnessDatasource;
   final TemplateDatasource templateDatasource;
   final HarnessHistoryDatasource historyDatasource;
+  final GitDatasource gitDatasource;
+  final ClaudeDatasource claudeDatasource;
+  final FlutterDatasource flutterDatasource;
+  final HarnessPreviewDatasource previewDatasource;
+  final BackgroundRunner backgroundRunner;
 
   const ProjectRepositoryImpl(
     this.trackerDatasource,
     this.harnessDatasource,
     this.templateDatasource,
     this.historyDatasource,
+    this.gitDatasource,
+    this.claudeDatasource,
+    this.flutterDatasource,
+    this.previewDatasource,
+    this.backgroundRunner,
   );
+
+  static const pollInterval = Duration(seconds: 5);
 
   HarnessTreeBuilder get _treeBuilder => HarnessTreeBuilder(
     trackerDatasource,
@@ -40,71 +60,139 @@ class ProjectRepositoryImpl implements ProjectRepository {
   static final _projectName = RegExp(r'^[a-z][a-z0-9_]*$');
 
   @override
-  Future<Result<List<ProjectOverviewEntity>>> getProjectOverviews() async {
-    try {
-      final projects = await trackerDatasource.getProjects();
-      final tree = await _treeBuilder.build(projects);
-      final rules = await trackerDatasource.getRules();
-      final reports = [
-        for (final rule in rules)
-          ...await trackerDatasource.getReports(rule.id),
-      ];
-
-      return Result.success([
-        for (final project in projects)
-          await _toOverview(
-            project,
-            await _treeBuilder.lineageOf(project, tree),
-            rules,
-            reports,
-          ),
-      ]);
-    } catch (e, s) {
-      return Result.failureFromCatch(e, s);
+  Stream<Result<List<ProjectOverviewEntity>>> watchOverviews() async* {
+    while (true) {
+      yield await getProjectOverviews();
+      await Future<void>.delayed(pollInterval);
     }
   }
 
   @override
-  Future<Result<ProjectDetailEntity>> getProjectDetail(String name) async {
+  Future<Result<List<ProjectOverviewEntity>>> getProjectOverviews() async {
     try {
-      final projects = await trackerDatasource.getProjects();
-      final matches = projects.where((project) => project.name == name);
-
-      if (matches.isEmpty) {
-        return Result.failure(
-          ProjectNotFoundFailure(name, StackTrace.current),
-        );
-      }
-
-      final project = matches.first;
-      final tree = await _treeBuilder.build(projects);
-      final lineage = await _treeBuilder.lineageOf(project, tree);
-      final rules = await trackerDatasource.getRules();
-      final statuses = <ProjectRuleStatusEntity>[];
-
-      for (final rule in rules) {
-        final reports = await trackerDatasource.getReports(rule.id);
-        final report = reports
-            .where((report) => report.projectName == name)
-            .firstOrNull;
-
-        if (report != null || _applies(rule, project, lineage)) {
-          statuses.add(ProjectRuleStatusEntity(rule: rule, report: report));
-        }
-      }
+      final sessionDirectories = [
+        for (final session in await claudeDatasource.liveSessions())
+          session.workingDirectory,
+      ];
 
       return Result.success(
-        ProjectDetailEntity(
-          project: project,
-          harness: await harnessDatasource.getHarness(project.path),
-          rules: statuses,
-          lineage: lineage,
-          tree: tree,
+        await _overviewsInBackground(
+          backgroundRunner,
+          _isolateCopy,
+          sessionDirectories,
         ),
       );
     } catch (e, s) {
       return Result.failureFromCatch(e, s);
     }
+  }
+
+  ProjectRepositoryImpl get _isolateCopy => ProjectRepositoryImpl(
+    trackerDatasource,
+    harnessDatasource,
+    templateDatasource,
+    historyDatasource,
+    gitDatasource,
+    ClaudeDatasource(''),
+    flutterDatasource,
+    previewDatasource,
+    backgroundRunner,
+  );
+
+  static Future<List<ProjectOverviewEntity>> _overviewsInBackground(
+    BackgroundRunner runner,
+    ProjectRepositoryImpl repository,
+    List<String> sessionDirectories,
+  ) => runner.run(() => repository._overviews(sessionDirectories));
+
+  static Future<ProjectDetailEntity?> _detailInBackground(
+    BackgroundRunner runner,
+    ProjectRepositoryImpl repository,
+    String name,
+  ) => runner.run(() => repository._detail(name));
+
+  Future<List<ProjectOverviewEntity>> _overviews(
+    List<String> sessionDirectories,
+  ) async {
+    final projects = await trackerDatasource.getProjects();
+    final tree = await _treeBuilder.build(projects);
+    final rules = await trackerDatasource.getRules();
+    final reports = [
+      for (final rule in rules) ...await trackerDatasource.getReports(rule.id),
+    ];
+
+    return [
+      for (final project in projects)
+        await _toOverview(
+          project,
+          await _treeBuilder.lineageOf(project, tree),
+          rules,
+          reports,
+          sessionDirectories,
+        ),
+    ];
+  }
+
+  @override
+  Future<Result<ProjectDetailEntity>> getProjectDetail(String name) async {
+    try {
+      final detail = await _detailInBackground(
+        backgroundRunner,
+        _isolateCopy,
+        name,
+      );
+
+      if (detail == null) {
+        return Result.failure(
+          ProjectNotFoundFailure(name, StackTrace.current),
+        );
+      }
+
+      return Result.success(detail);
+    } catch (e, s) {
+      return Result.failureFromCatch(e, s);
+    }
+  }
+
+  Future<ProjectDetailEntity?> _detail(String name) async {
+    final projects = await trackerDatasource.getProjects();
+    final project = projects
+        .where((project) => project.name == name)
+        .firstOrNull;
+
+    if (project == null) {
+      return null;
+    }
+
+    final tree = await _treeBuilder.build(projects);
+    final lineage = await _treeBuilder.lineageOf(project, tree);
+    final rules = await trackerDatasource.getRules();
+    final statuses = <ProjectRuleStatusEntity>[];
+
+    for (final rule in rules) {
+      final reports = await trackerDatasource.getReports(rule.id);
+      final report = reports
+          .where((report) => report.projectName == name)
+          .firstOrNull;
+
+      if (report != null || _applies(rule, project, lineage)) {
+        statuses.add(ProjectRuleStatusEntity(rule: rule, report: report));
+      }
+    }
+
+    final projectFiles = harnessDatasource.harnessFilesByRelativePath(
+      project.path,
+    );
+
+    return ProjectDetailEntity(
+      project: project,
+      harness: await harnessDatasource.getHarness(project.path),
+      rules: statuses,
+      lineage: lineage,
+      tree: tree,
+      baseComparison: await _baseComparison(lineage, projectFiles),
+      preview: await _preview(project.name, projectFiles),
+    );
   }
 
   @override
@@ -271,6 +359,7 @@ class ProjectRepositoryImpl implements ProjectRepository {
     ProjectLineageEntity lineage,
     List<HarnessRuleEntity> rules,
     List<RuleReportEntity> reports,
+    List<String> sessionDirectories,
   ) async {
     final projectReports = reports
         .where((report) => report.projectName == project.name)
@@ -282,6 +371,15 @@ class ProjectRepositoryImpl implements ProjectRepository {
       harness: await harnessDatasource.getHarness(project.path),
       reports: projectReports,
       lineage: lineage,
+      workingTree: await gitDatasource.workingTree(project.path),
+      liveAgents: sessionDirectories
+          .where(
+            (directory) =>
+                directory == project.path ||
+                directory.startsWith('${project.path}/'),
+          )
+          .length,
+      isFlutterProject: flutterDatasource.isFlutterProject(project.path),
       pendingRules: rules
           .where(
             (rule) =>
@@ -289,6 +387,55 @@ class ProjectRepositoryImpl implements ProjectRepository {
                 _applies(rule, project, lineage),
           )
           .length,
+    );
+  }
+
+  Future<BaseComparisonEntity?> _baseComparison(
+    ProjectLineageEntity lineage,
+    Map<String, String> projectFiles,
+  ) async {
+    final setup = lineage.setup;
+
+    if (setup == null) {
+      return null;
+    }
+
+    return BaseComparisonEntity(
+      baseName: setup.name,
+      baseDirectory: setup.templateDirectory,
+      differences: await BaseComparisonBuilder(gitDatasource).compare(
+        fromByRelativePath: harnessDatasource.harnessFilesByRelativePath(
+          setup.templateDirectory,
+        ),
+        toByRelativePath: projectFiles,
+      ),
+    );
+  }
+
+  Future<HarnessPreviewEntity?> _preview(
+    String projectName,
+    Map<String, String> projectFiles,
+  ) async {
+    final status = await previewDatasource.status(projectName);
+
+    if (status == null) {
+      return null;
+    }
+
+    final (previewStatus, summary, updatedAt) = status;
+    final previewFiles = previewDatasource.previewFiles(projectName);
+
+    return HarnessPreviewEntity(
+      status: previewStatus,
+      summary: summary,
+      updatedAt: updatedAt,
+      directory: previewDatasource.previewDirectory(projectName),
+      changes: await BaseComparisonBuilder(gitDatasource).compare(
+        fromByRelativePath: {
+          for (final path in previewFiles.keys) path: ?projectFiles[path],
+        },
+        toByRelativePath: previewFiles,
+      ),
     );
   }
 }

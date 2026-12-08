@@ -1,9 +1,9 @@
+import 'package:app_terminal/app_terminal.dart';
 import 'package:app_l10n/app_l10n.dart';
 import 'package:flutter/material.dart';
 
 import '../../../domain/dto/entities/agent_entity.dart';
 import '../../../domain/dto/entities/agents_overview_entity.dart';
-import '../../terminal/controllers/terminal_session.dart';
 import '../controllers/agents_view_mode_enum.dart';
 import 'agent_card.dart';
 import 'agent_tile.dart';

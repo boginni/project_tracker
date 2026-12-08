@@ -17,7 +17,9 @@ class ProposalFixModel extends ProposalFixEntity {
   }) {
     return ProposalFixModel(
       project: json['project'] as String? ?? fallbackProject,
-      mode: json['mode'] == 'refactor' ? FixModeEnum.refactor : FixModeEnum.harness,
+      mode: json['mode'] == 'refactor'
+          ? FixModeEnum.refactor
+          : FixModeEnum.harness,
       status: switch (json['status']) {
         'requested' => FixStatusEnum.requested,
         'done' => FixStatusEnum.done,

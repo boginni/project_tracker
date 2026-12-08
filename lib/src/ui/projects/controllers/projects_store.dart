@@ -1,11 +1,68 @@
+import 'dart:async';
+
+import 'package:custom_go_router/custom_go_router.dart';
 import 'package:error_handler_with_result/error_handler_with_result.dart';
 import 'package:flutter/foundation.dart';
 
+import '../../../domain/dto/entities/device_entity.dart';
+import '../../../domain/dto/entities/git_action_result_entity.dart';
 import '../../../domain/dto/entities/project_overview_entity.dart';
 
 class ProjectsStore extends ChangeNotifier
     implements ValueListenable<ProjectsStoreState> {
+  StreamSubscription<Result<List<ProjectOverviewEntity>>>? pollSubscription;
+
+  final Map<String, AppRoute> detailRoutes = {};
+
   ProjectsStoreState _state = ProjectsStoreState.initial();
+  String? _currentProject;
+  Set<String> _selection = {};
+  bool _isBusy = false;
+  List<GitActionResultEntity> _gitResults = [];
+  String _defaultDevice = '';
+  List<DeviceEntity>? _devices;
+
+  String? get currentProject => _currentProject;
+
+  set currentProject(String? value) {
+    _currentProject = value;
+    notifyListeners();
+  }
+
+  Set<String> get selection => _selection;
+
+  set selection(Set<String> value) {
+    _selection = value;
+    notifyListeners();
+  }
+
+  bool get isBusy => _isBusy;
+
+  set isBusy(bool value) {
+    _isBusy = value;
+    notifyListeners();
+  }
+
+  List<GitActionResultEntity> get gitResults => _gitResults;
+
+  set gitResults(List<GitActionResultEntity> value) {
+    _gitResults = value;
+    notifyListeners();
+  }
+
+  String get defaultDevice => _defaultDevice;
+
+  set defaultDevice(String value) {
+    _defaultDevice = value;
+    notifyListeners();
+  }
+
+  List<DeviceEntity>? get devices => _devices;
+
+  set devices(List<DeviceEntity>? value) {
+    _devices = value;
+    notifyListeners();
+  }
 
   ProjectsStoreState get state => _state;
 
@@ -16,6 +73,12 @@ class ProjectsStore extends ChangeNotifier
 
   @override
   ProjectsStoreState get value => _state;
+
+  @override
+  void dispose() {
+    unawaited(pollSubscription?.cancel());
+    super.dispose();
+  }
 }
 
 sealed class ProjectsStoreState {

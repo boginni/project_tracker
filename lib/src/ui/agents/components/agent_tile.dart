@@ -38,6 +38,12 @@ class AgentTile extends StatelessWidget {
             ?agent.model,
             if (agent.lastActivityAt case final last?)
               context.l10n.last_activity_x(time.format(last)),
+            if (agent.contextTokens case final tokens?)
+              context.l10n.x_context(
+                NumberFormat.compact(
+                  locale: Localizations.localeOf(context).toLanguageTag(),
+                ).format(tokens),
+              ),
             if (!isInApp) context.l10n.outside_the_app,
           ].join(' · '),
         ),

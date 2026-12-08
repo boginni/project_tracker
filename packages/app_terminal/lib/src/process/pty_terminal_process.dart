@@ -3,9 +3,9 @@ import 'dart:typed_data';
 
 import 'package:flutter_pty/flutter_pty.dart';
 
-import '../../domain/dto/entities/terminal_process_entity.dart';
+import 'terminal_process.dart';
 
-class PtyTerminalProcess implements TerminalProcessEntity {
+class PtyTerminalProcess implements TerminalProcess {
   PtyTerminalProcess(this.pty);
 
   final Pty pty;

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:project_tracker/src/domain/dto/entities/harness_rule_entity.dart';
@@ -12,7 +14,12 @@ import 'package:project_tracker/src/domain/dto/entities/project_group_entity.dar
 import 'package:project_tracker/src/domain/dto/enums/rule_scope_kind_enum.dart';
 import 'package:project_tracker/src/domain/dto/params/create_project_params_entity.dart';
 import 'package:project_tracker/src/domain/dto/params/set_project_parent_params_entity.dart';
+import 'package:project_tracker/src/external/datasources/background_runner.dart';
+import 'package:project_tracker/src/external/datasources/claude_datasource.dart';
+import 'package:project_tracker/src/external/datasources/flutter_datasource.dart';
+import 'package:project_tracker/src/external/datasources/git_datasource.dart';
 import 'package:project_tracker/src/external/datasources/harness_datasource.dart';
+import 'package:project_tracker/src/external/datasources/harness_preview_datasource.dart';
 import 'package:project_tracker/src/external/datasources/harness_history_datasource.dart';
 import 'package:project_tracker/src/external/datasources/template_datasource.dart';
 import 'package:project_tracker/src/external/datasources/tracker_datasource.dart';
@@ -26,6 +33,15 @@ class MockHarnessHistoryDatasource extends Mock
     implements HarnessHistoryDatasource {}
 
 class MockTemplateDatasource extends Mock implements TemplateDatasource {}
+
+class MockGitDatasource extends Mock implements GitDatasource {}
+
+class MockClaudeDatasource extends Mock implements ClaudeDatasource {}
+
+class MockFlutterDatasource extends Mock implements FlutterDatasource {}
+
+class MockHarnessPreviewDatasource extends Mock
+    implements HarnessPreviewDatasource {}
 
 void main() {
   late MockTrackerDatasource tracker;
@@ -69,7 +85,25 @@ void main() {
     harness = MockHarnessDatasource();
     template = MockTemplateDatasource();
     history = MockHarnessHistoryDatasource();
-    repository = ProjectRepositoryImpl(tracker, harness, template, history);
+    final git = MockGitDatasource();
+    final claude = MockClaudeDatasource();
+    final flutter = MockFlutterDatasource();
+    final preview = MockHarnessPreviewDatasource();
+    repository = ProjectRepositoryImpl(
+      tracker,
+      harness,
+      template,
+      history,
+      git,
+      claude,
+      flutter,
+      preview,
+      const _InlineRunner(),
+    );
+    when(() => git.workingTree(any())).thenAnswer((_) async => null);
+    when(claude.liveSessions).thenAnswer((_) async => []);
+    when(() => flutter.isFlutterProject(any())).thenReturn(false);
+    when(() => preview.status(any())).thenAnswer((_) async => null);
     when(() => history.head()).thenAnswer((_) async => 'head');
     when(() => history.versionsSince(any(), any())).thenAnswer((_) async => 0);
 
@@ -297,4 +331,11 @@ void main() {
       expect(saved.first.harnessVersion, isNull);
     },
   );
+}
+
+class _InlineRunner implements BackgroundRunner {
+  const _InlineRunner();
+
+  @override
+  Future<T> run<T>(FutureOr<T> Function() work) async => work();
 }

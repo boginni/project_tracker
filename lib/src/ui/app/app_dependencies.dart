@@ -1,27 +1,45 @@
+import 'package:app_terminal/app_terminal.dart';
 import 'package:get_it/get_it.dart';
 import 'package:path/path.dart' as p;
 
 import '../../domain/environment.dart';
 import '../../domain/repositories/desktop_repository.dart';
+import '../../domain/repositories/agent_chat_repository.dart';
 import '../../domain/repositories/agent_repository.dart';
 import '../../domain/repositories/harness_history_repository.dart';
 import '../../domain/repositories/harness_layer_repository.dart';
+import '../../domain/repositories/harness_preview_repository.dart';
+import '../../domain/repositories/project_git_repository.dart';
+import '../../domain/repositories/project_run_repository.dart';
+import '../../domain/repositories/project_workspace_repository.dart';
 import '../../domain/repositories/proposal_repository.dart';
 import '../../domain/repositories/project_repository.dart';
 import '../../domain/repositories/rule_repository.dart';
 import '../../domain/repositories/terminal_repository.dart';
 import '../../domain/repositories/tracker_watch_repository.dart';
 import '../../external/datasources/desktop_datasource.dart';
+import '../../external/datasources/background_runner.dart';
+import '../../external/datasources/claude_chat_datasource.dart';
+import '../../external/datasources/claude_cli_datasource.dart';
 import '../../external/datasources/claude_datasource.dart';
 import '../../external/datasources/harness_datasource.dart';
+import '../../external/datasources/flutter_datasource.dart';
+import '../../external/datasources/git_datasource.dart';
+import '../../external/datasources/harness_preview_datasource.dart';
 import '../../external/datasources/harness_history_datasource.dart';
+import '../../external/datasources/project_workspace_datasource.dart';
 import '../../external/datasources/template_datasource.dart';
 import '../../external/datasources/terminal_datasource.dart';
 import '../../external/datasources/tracker_datasource.dart';
 import '../../external/repositories/desktop_repository_impl.dart';
+import '../../external/repositories/claude_agent_chat_repository_impl.dart';
 import '../../external/repositories/agent_repository_impl.dart';
 import '../../external/repositories/harness_history_repository_impl.dart';
 import '../../external/repositories/harness_layer_repository_impl.dart';
+import '../../external/repositories/harness_preview_repository_impl.dart';
+import '../../external/repositories/project_git_repository_impl.dart';
+import '../../external/repositories/project_run_repository_impl.dart';
+import '../../external/repositories/project_workspace_repository_impl.dart';
 import '../../external/repositories/proposal_repository_impl.dart';
 import '../../external/repositories/project_repository_impl.dart';
 import '../../external/repositories/rule_repository_impl.dart';
@@ -50,8 +68,27 @@ class AppDependencies {
     );
 
     i.registerFactory(
-      () => const TerminalDatasource(Environment.trackerDirectory),
+      () => const ProjectWorkspaceDatasource(Environment.trackerDirectory),
     );
+
+    i.registerFactory(
+      () => const GitDatasource(),
+    );
+
+    i.registerFactory(
+      () => const FlutterDatasource(),
+    );
+
+    i.registerFactory(
+      () => const HarnessPreviewDatasource(Environment.trackerDirectory),
+    );
+
+    i.registerFactory(
+      () =>
+          const TerminalDatasource(PtyLauncher(), Environment.trackerDirectory),
+    );
+
+    i.registerFactory(() => const ClaudeCliDatasource());
 
     i.registerFactory(
       () => TemplateDatasource(
@@ -63,6 +100,15 @@ class AppDependencies {
 
     i.registerFactory(
       () => const DesktopDatasource(Environment.androidStudioCommand),
+    );
+
+    i.registerFactory(() => const BackgroundRunner());
+
+    i.registerFactory(
+      () => const ClaudeChatDatasource(
+        Environment.trackerDirectory,
+        Environment.claudeDirectory,
+      ),
     );
 
     // A singleton keeps the transcript read offsets between polls.
@@ -84,7 +130,29 @@ class AppDependencies {
     // --
 
     i.registerFactory<ProjectRepository>(
-      () => ProjectRepositoryImpl(i.get(), i.get(), i.get(), i.get()),
+      () => ProjectRepositoryImpl(
+        i.get(),
+        i.get(),
+        i.get(),
+        i.get(),
+        i.get(),
+        i.get(),
+        i.get(),
+        i.get(),
+        i.get(),
+      ),
+    );
+
+    i.registerFactory<ProjectGitRepository>(
+      () => ProjectGitRepositoryImpl(i.get(), i.get()),
+    );
+
+    i.registerFactory<ProjectRunRepository>(
+      () => ProjectRunRepositoryImpl(i.get(), i.get()),
+    );
+
+    i.registerFactory<HarnessPreviewRepository>(
+      () => HarnessPreviewRepositoryImpl(i.get(), i.get(), i.get()),
     );
 
     i.registerFactory<RuleRepository>(
@@ -107,6 +175,16 @@ class AppDependencies {
       () => ProposalRepositoryImpl(i.get()),
     );
 
+    i.registerFactory<ProjectWorkspaceRepository>(
+      () => ProjectWorkspaceRepositoryImpl(
+        i.get(),
+        i.get(),
+        i.get(),
+        i.get(),
+        i.get(),
+      ),
+    );
+
     i.registerFactory<AgentRepository>(
       () => AgentRepositoryImpl(i.get()),
     );
@@ -115,8 +193,12 @@ class AppDependencies {
       () => DesktopRepositoryImpl(i.get()),
     );
 
+    i.registerFactory<AgentChatRepository>(
+      () => ClaudeAgentChatRepositoryImpl(i.get(), i.get()),
+    );
+
     i.registerFactory<TerminalRepository>(
-      () => TerminalRepositoryImpl(i.get()),
+      () => TerminalRepositoryImpl(i.get(), i.get()),
     );
   }
 

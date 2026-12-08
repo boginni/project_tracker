@@ -1,4 +1,4 @@
-abstract interface class TerminalProcessEntity {
+abstract interface class TerminalProcess {
   int get pid;
 
   Stream<String> get output;

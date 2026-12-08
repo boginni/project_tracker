@@ -1,9 +1,9 @@
+import 'package:app_terminal/app_terminal.dart';
 import 'dart:async';
 
 import '../../../domain/dto/entities/agent_entity.dart';
 import '../../../domain/repositories/agent_repository.dart';
 import '../../terminal/controllers/terminal_controller.dart';
-import '../../terminal/controllers/terminal_session.dart';
 import 'agents_store.dart';
 import 'agents_view_mode_enum.dart';
 

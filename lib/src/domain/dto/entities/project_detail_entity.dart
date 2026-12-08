@@ -1,3 +1,5 @@
+import 'base_comparison_entity.dart';
+import 'harness_preview_entity.dart';
 import 'harness_tree_entity.dart';
 import 'project_harness_entity.dart';
 import 'project_lineage_entity.dart';
@@ -10,6 +12,8 @@ class ProjectDetailEntity {
   final List<ProjectRuleStatusEntity> rules;
   final ProjectLineageEntity lineage;
   final HarnessTreeEntity tree;
+  final BaseComparisonEntity? baseComparison;
+  final HarnessPreviewEntity? preview;
 
   const ProjectDetailEntity({
     required this.project,
@@ -17,5 +21,7 @@ class ProjectDetailEntity {
     required this.rules,
     required this.lineage,
     required this.tree,
+    this.baseComparison,
+    this.preview,
   });
 }

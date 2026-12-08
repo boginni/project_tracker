@@ -4,16 +4,22 @@ import 'package:error_handler_with_result/error_handler_with_result.dart';
 
 import '../../../domain/dto/params/set_project_parent_params_entity.dart';
 import '../../../domain/failures/tracker_failures.dart';
+import '../../../domain/dto/entities/harness_preview_request_entity.dart';
 import '../../../domain/repositories/desktop_repository.dart';
+import '../../../domain/repositories/harness_preview_repository.dart';
 import '../../../domain/repositories/project_repository.dart';
+import '../../../domain/repositories/project_run_repository.dart';
 import '../../../domain/repositories/tracker_watch_repository.dart';
 import '../../terminal/controllers/terminal_controller.dart';
 import 'project_detail_store.dart';
+import 'project_section_enum.dart';
 
 class ProjectDetailController {
   final ProjectRepository repository;
   final TrackerWatchRepository watchRepository;
   final DesktopRepository desktopRepository;
+  final ProjectRunRepository runRepository;
+  final HarnessPreviewRepository previewRepository;
   final String? name;
   final ProjectDetailStore store;
   final TerminalController terminalController;
@@ -21,7 +27,9 @@ class ProjectDetailController {
   const ProjectDetailController(
     this.repository,
     this.watchRepository,
-    this.desktopRepository, {
+    this.desktopRepository,
+    this.runRepository,
+    this.previewRepository, {
     required this.name,
     required this.store,
     required this.terminalController,
@@ -30,6 +38,7 @@ class ProjectDetailController {
   Future<void> init() async {
     if (store.state is ProjectDetailStoreInitialState) {
       store.state = ProjectDetailStoreState.loading();
+      await loadDefaultDevice();
       await refresh();
     }
   }
@@ -81,9 +90,167 @@ class ProjectDetailController {
     store.state = ProjectDetailStoreState.success(result.success);
   }
 
+  void selectSection(ProjectSectionEnum section) {
+    store.section = section;
+  }
+
+  void togglePath(String key) {
+    final expanded = {...store.expandedPaths};
+
+    if (!expanded.remove(key)) {
+      expanded.add(key);
+    }
+
+    store.expandedPaths = expanded;
+  }
+
+  Future<void> loadDefaultDevice() async {
+    final result = await runRepository.getSettings();
+
+    if (result.isFailure) {
+      result.failure.throwError();
+    }
+
+    store.defaultDevice = result.success.defaultDevice;
+  }
+
+  Future<void> loadDevices() async {
+    store.devices = null;
+    final result = await runRepository.getDevices();
+
+    if (result.isFailure) {
+      store.devices = [];
+      result.failure.throwError();
+    }
+
+    store.devices = result.success;
+  }
+
+  Future<void> setRunDevice(String? device) async {
+    final name = this.name;
+
+    if (name == null) {
+      return;
+    }
+
+    final result = await runRepository.setProjectDevice(name, device);
+
+    if (result.isFailure) {
+      result.failure.throwError();
+    }
+
+    await refresh();
+  }
+
+  Future<void> run({required String title}) async {
+    final name = this.name;
+
+    if (name == null) {
+      return;
+    }
+
+    final result = await runRepository.runTargets([name]);
+
+    if (result.isFailure) {
+      result.failure.throwError();
+    }
+
+    for (final target in result.success) {
+      await terminalController.openSession(
+        title: '${target.projectName} · $title (${target.device})',
+        workingDirectory: target.path,
+        initialCommand: target.command,
+        isFlutterRun: true,
+      );
+    }
+  }
+
+  Future<void> requestPreview({required String title}) async {
+    final name = this.name;
+
+    if (name == null) {
+      return;
+    }
+
+    final result = await previewRepository.requestPreview(name);
+
+    if (result.isFailure) {
+      result.failure.throwError();
+    }
+
+    final request = result.success;
+
+    await terminalController.openClaude(
+      title: '$name · $title',
+      workingDirectory: request.projectPath,
+      prompt: previewPrompt(request),
+    );
+    await refresh();
+  }
+
+  Future<void> applyPreview() async {
+    final name = this.name;
+
+    if (name == null) {
+      return;
+    }
+
+    final result = await previewRepository.applyPreview(name);
+
+    if (result.isFailure) {
+      result.failure.throwError();
+    }
+
+    await refresh();
+  }
+
+  Future<void> discardPreview() async {
+    final name = this.name;
+
+    if (name == null) {
+      return;
+    }
+
+    final result = await previewRepository.discardPreview(name);
+
+    if (result.isFailure) {
+      result.failure.throwError();
+    }
+
+    await refresh();
+  }
+
+  static String previewPrompt(HarnessPreviewRequestEntity request) {
+    final group = request.groupClaudeMdPath;
+
+    return 'Prepare a harness update preview for this project; do not '
+        "change any of this project's files. Its base is the template at "
+        '${request.baseDirectory} (its CLAUDE.md and .claude/)'
+        '${group == null ? '' : ' plus the group layer $group'}. Merge them '
+        "into this project's harness as its maintainer would: general rules "
+        'come from the base, what is specific to this project stays, and '
+        'template placeholders never land here. Write every harness file you '
+        'would change, complete, under ${request.previewDirectory} at the '
+        'same relative path (CLAUDE.md, .claude/skills/x/SKILL.md…); leave '
+        'out files that would not change. Then overwrite '
+        '${request.statusFilePath} with {"status": "done", "summary": "<what '
+        'changes and why, and any conflict you resolved>", "updatedAt": '
+        '"<ISO 8601 now>"}, or "failed" with the reason. Keep your messages '
+        'short. Never commit.';
+  }
+
   Future<void> openTerminal({required String title}) async {
     if (store.state case ProjectDetailStoreSuccessState(:final detail)) {
       await terminalController.openSession(
+        title: '${detail.project.name} · $title',
+        workingDirectory: detail.project.path,
+      );
+    }
+  }
+
+  Future<void> openChat({required String title}) async {
+    if (store.state case ProjectDetailStoreSuccessState(:final detail)) {
+      await terminalController.openChat(
         title: '${detail.project.name} · $title',
         workingDirectory: detail.project.path,
       );

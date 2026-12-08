@@ -149,5 +149,182 @@
     "implement_the_rule_in_the_code": "Implement the rule in the code",
     "select_all": "Select all",
     "select_none": "Select none",
-    "one_claude_agent_per_project_refactor_message": "Starts one Claude agent per selected project, in its folder, to refactor the code that breaks this rule. Each agent verifies with the analyzer and tests, updates its report and commits nothing. Watch them in Agents."
+    "one_claude_agent_per_project_refactor_message": "Starts one Claude agent per selected project, in its folder, to refactor the code that breaks this rule. Each agent verifies with the analyzer and tests, updates its report and commits nothing. Watch them in Agents.",
+    "uncommitted_work": "Uncommitted work",
+    "x_commits_to_push": "{x} commits to push",
+    "@x_commits_to_push": {
+        "placeholders": {
+            "x": {
+                "type": "int"
+            }
+        }
+    },
+    "x_commits_behind": "{x} commits behind",
+    "@x_commits_behind": {
+        "placeholders": {
+            "x": {
+                "type": "int"
+            }
+        }
+    },
+    "nothing_to_commit": "Nothing to commit",
+    "no_sessions_yet": "No sessions yet",
+    "resume": "Resume",
+    "apply": "Apply",
+    "choose_device": "Choose device",
+    "claude_commits_each": "Claude commits each",
+    "claude_is_preparing_the_preview": "Claude is preparing the preview…",
+    "claude_sessions": "Claude sessions",
+    "clear_selection": "Clear selection",
+    "close": "Close",
+    "commit_message": "Commit message",
+    "commit_projects_with_a_message": "Commit projects with a message",
+    "commits_everything_in_each_project": "Commits all changes in each project",
+    "discard": "Discard",
+    "fetch": "Fetch",
+    "leave_empty_to_skip_this_project": "Leave empty to skip this project",
+    "live_outside_the_app": "Live outside the app",
+    "looking_for_devices": "Looking for devices…",
+    "no_devices_found": "No devices found",
+    "nothing_would_change": "Nothing would change",
+    "one_agent_per_project_writes_messages": "One agent per project reads the diff and writes the messages",
+    "one_message_for_all": "One message for all",
+    "other_projects": "Other projects",
+    "overview": "Overview",
+    "preview_failed": "Preview failed",
+    "preview_ready": "Preview ready: what applying it would change",
+    "preview_update": "Preview update",
+    "review_and_commit": "Review and commit",
+    "run": "Run",
+    "same_harness_as_the_base": "Same harness as the base",
+    "see_each_diff_and_write_messages": "See each project's diff and write its message",
+    "select_a_project": "Select a project",
+    "show": "Show",
+    "commits_all_changes_in_x": "Commits all changes in: {x}",
+    "@commits_all_changes_in_x": {
+        "placeholders": {
+            "x": {
+                "type": "String"
+            }
+        }
+    },
+    "compared_with_x": "Compared with {x}",
+    "@compared_with_x": {
+        "placeholders": {
+            "x": {
+                "type": "String"
+            }
+        }
+    },
+    "default_device_x": "Default ({x})",
+    "@default_device_x": {
+        "placeholders": {
+            "x": {
+                "type": "String"
+            }
+        }
+    },
+    "run_on_x": "Run on {x}",
+    "@run_on_x": {
+        "placeholders": {
+            "x": {
+                "type": "String"
+            }
+        }
+    },
+    "x_changed": "{x} changed",
+    "@x_changed": {
+        "placeholders": {
+            "x": {
+                "type": "int"
+            }
+        }
+    },
+    "x_files_differ_from_the_base_message": "{x} harness files differ from the base. Additions are this project's own text; removals are base text it doesn't have.",
+    "@x_files_differ_from_the_base_message": {
+        "placeholders": {
+            "x": {
+                "type": "int"
+            }
+        }
+    },
+    "x_of_y_succeeded": "{x} of {y} succeeded",
+    "@x_of_y_succeeded": {
+        "placeholders": {
+            "x": {
+                "type": "int"
+            },
+            "y": {
+                "type": "int"
+            }
+        }
+    },
+    "x_selected": "{x} selected",
+    "@x_selected": {
+        "placeholders": {
+            "x": {
+                "type": "int"
+            }
+        }
+    },
+    "copy": "Copy",
+    "paste": "Paste",
+    "output_paused_while_text_is_selected": "Output paused while text is selected",
+    "jump_to_bottom": "Jump to bottom",
+    "x_context": "{x} context",
+    "show_as_folders": "Show as folders",
+    "show_as_list": "Show as list",
+    "runs": "Runs",
+    "no_runs_yet_hint": "No runs yet. Use Run on a project to start flutter run here.",
+    "you": "You",
+    "agent": "Agent",
+    "expand": "Expand",
+    "collapse": "Collapse",
+    "x_tool_calls": "{x, plural, =1{1 tool call} other{{x} tool calls}}",
+    "@x_tool_calls": {
+        "placeholders": {
+            "x": {
+                "type": "int"
+            }
+        }
+    },
+    "allow": "Allow",
+    "always_allow": "Always allow",
+    "auto_mode": "Auto mode",
+    "auto_mode_hint": "Let the agent use its tools without asking, for this chat",
+    "deny": "Deny",
+    "stop": "Stop",
+    "new_chat": "New chat",
+    "chat_with_claude": "Chat with Claude",
+    "show_output": "Show output",
+    "hide_output": "Hide output",
+    "working": "Working…",
+    "message_the_agent_hint": "Message the agent (Enter to send, Shift+Enter for a new line)",
+    "chat_ended_exit_code_x": "The chat ended (exit code {x})",
+    "@chat_ended_exit_code_x": {
+        "placeholders": {
+            "x": {
+                "type": "int"
+            }
+        }
+    },
+    "the_turn_failed_x": "The turn failed: {x}",
+    "wants_to_use_x": "Wants to use {x}",
+    "type_and_press_enter_to_send": "Type and press Enter to send (Shift+Enter: new line, ↑: history, Esc and Ctrl+C go to the terminal)",
+    "send": "Send",
+    "hot_reload": "Hot reload",
+    "hot_restart": "Hot restart",
+    "open_devtools": "Open DevTools",
+    "quit": "Quit",
+    "run_again": "Run again",
+    "default_device_for_run_x": "Default device for Run: {x}",
+    "x_files": "{x, plural, =1{1 file} other{{x} files}}",
+    "@x_files": {
+        "placeholders": {
+            "x": {
+                "type": "int"
+            }
+        }
+    },
+    "context_size_of_the_last_request": "Context size of the last request (input and cache tokens)"
 }

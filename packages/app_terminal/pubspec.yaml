@@ -1,0 +1,20 @@
+name: app_terminal
+description: "Embedded terminals: a PTY process, a session that feeds xterm smoothly, and a view with selection, scrolling and copy/paste"
+version: 0.1.0
+publish_to: 'none'
+
+environment:
+  sdk: ^3.11.0
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_pty: ^0.4.2
+  xterm: ^4.0.0
+
+dev_dependencies:
+  fake_async: any
+  flutter_test:
+    sdk: flutter

@@ -10,6 +10,8 @@ import '../dto/params/set_project_parent_params_entity.dart';
 abstract interface class ProjectRepository {
   Future<Result<List<ProjectOverviewEntity>>> getProjectOverviews();
 
+  Stream<Result<List<ProjectOverviewEntity>>> watchOverviews();
+
   Future<Result<ProjectDetailEntity>> getProjectDetail(String name);
 
   Future<Result<TrackedProjectEntity>> addProject(

@@ -6,11 +6,13 @@ class AgentEntity {
   final TokenUsageEntity usage;
   final String? model;
   final DateTime? lastActivityAt;
+  final int? contextTokens;
 
   const AgentEntity({
     required this.session,
     required this.usage,
     this.model,
     this.lastActivityAt,
+    this.contextTokens,
   });
 }

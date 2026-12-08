@@ -1,113 +1,111 @@
-import 'package:app_design_system/app_design_system.dart';
 import 'package:app_l10n/app_l10n.dart';
 import 'package:flutter/material.dart';
 
 import '../../../domain/dto/entities/project_overview_entity.dart';
-import '../../../domain/dto/enums/rule_report_status_enum.dart';
 
 class ProjectOverviewTile extends StatelessWidget {
   const ProjectOverviewTile({
     super.key,
     required this.overview,
+    required this.isCurrent,
+    required this.isSelected,
     required this.onTap,
+    required this.onToggleSelected,
   });
 
   final ProjectOverviewEntity overview;
+  final bool isCurrent;
+  final bool isSelected;
   final VoidCallback onTap;
+  final VoidCallback onToggleSelected;
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
     final harness = overview.harness;
-    final applied = overview.reports
-        .where(
-          (report) => report.status != RuleReportStatusEnum.failed,
-        )
-        .length;
-    final failed = overview.reports.length - applied;
-    final hasUncommitted = harness.files.any(
-      (file) => file.hasUncommittedChanges,
+    final tree = overview.workingTree;
+    final warning = !harness.folderExists
+        ? context.l10n.folder_not_found
+        : !harness.hasClaudeMd
+        ? context.l10n.no_claude_md
+        : null;
+
+    return ListTile(
+      selected: isCurrent,
+      selectedTileColor: colorScheme.secondaryContainer,
+      dense: true,
+      onTap: onTap,
+      contentPadding: const EdgeInsets.only(left: 4, right: 12),
+      leading: Checkbox(
+        value: isSelected,
+        onChanged: (_) => onToggleSelected(),
+      ),
+      title: Text(overview.project.name, style: textTheme.titleSmall),
+      subtitle: Wrap(
+        spacing: 10,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          if (warning != null)
+            _Info(
+              icon: Icons.warning_amber,
+              text: warning,
+              color: colorScheme.error,
+            ),
+          if (tree != null) ...[
+            _Info(icon: Icons.commit, text: tree.branch),
+            if (tree.files.isNotEmpty)
+              _Info(
+                icon: Icons.edit_note,
+                text: context.l10n.x_changed(tree.files.length),
+                color: colorScheme.tertiary,
+              ),
+            if (tree.ahead > 0)
+              _Info(icon: Icons.arrow_upward, text: '${tree.ahead}'),
+            if (tree.behind > 0)
+              _Info(
+                icon: Icons.arrow_downward,
+                text: '${tree.behind}',
+                color: colorScheme.error,
+              ),
+          ],
+          if (overview.liveAgents > 0)
+            _Info(
+              icon: Icons.smart_toy_outlined,
+              text: '${overview.liveAgents}',
+              color: colorScheme.primary,
+            ),
+          if (overview.refactorsNeeded > 0)
+            _Info(
+              icon: Icons.construction,
+              text: '${overview.refactorsNeeded}',
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Info extends StatelessWidget {
+  const _Info({required this.icon, required this.text, this.color});
+
+  final IconData icon;
+  final String text;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.labelSmall?.copyWith(
+      color: color,
     );
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: ListTile(
-        onTap: onTap,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        leading: Icon(
-          harness.folderExists ? Icons.folder_outlined : Icons.folder_off,
-        ),
-        title: Text(overview.project.name),
-        subtitle: Padding(
-          padding: const EdgeInsets.only(top: 8),
-          child: Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              if (overview.lineage.setup case final setup?)
-                StatusChipWidget(
-                  label: [
-                    setup.name,
-                    ?overview.lineage.group?.name,
-                  ].join(' › '),
-                  tone: StatusToneEnum.neutral,
-                  icon: Icons.account_tree_outlined,
-                ),
-              if (overview.lineage.setup != null && overview.lineage.isOutdated)
-                StatusChipWidget(
-                  label: overview.lineage.neverSynced
-                      ? context.l10n.never_synced
-                      : context.l10n.x_versions_behind(
-                          overview.lineage.versionsBehind,
-                        ),
-                  tone: StatusToneEnum.warning,
-                  icon: Icons.sync_problem,
-                ),
-              if (!harness.folderExists)
-                StatusChipWidget(
-                  label: context.l10n.folder_not_found,
-                  tone: StatusToneEnum.negative,
-                )
-              else if (!harness.hasClaudeMd)
-                StatusChipWidget(
-                  label: context.l10n.no_claude_md,
-                  tone: StatusToneEnum.warning,
-                ),
-              StatusChipWidget(
-                label: context.l10n.x_harness_files(harness.files.length),
-                tone: StatusToneEnum.neutral,
-              ),
-              if (hasUncommitted)
-                StatusChipWidget(
-                  label: context.l10n.uncommitted,
-                  tone: StatusToneEnum.warning,
-                ),
-              if (applied > 0)
-                StatusChipWidget(
-                  label: context.l10n.x_applied(applied),
-                  tone: StatusToneEnum.positive,
-                ),
-              if (overview.pendingRules > 0)
-                StatusChipWidget(
-                  label: context.l10n.x_pending(overview.pendingRules),
-                  tone: StatusToneEnum.neutral,
-                  icon: Icons.schedule,
-                ),
-              if (overview.refactorsNeeded > 0)
-                StatusChipWidget(
-                  label: context.l10n.x_need_refactor(overview.refactorsNeeded),
-                  tone: StatusToneEnum.warning,
-                  icon: Icons.construction,
-                ),
-              if (failed > 0)
-                StatusChipWidget(
-                  label: context.l10n.x_failed(failed),
-                  tone: StatusToneEnum.negative,
-                ),
-            ],
-          ),
-        ),
-        trailing: const Icon(Icons.chevron_right),
-      ),
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 2,
+      children: [
+        Icon(icon, size: 14, color: color),
+        Text(text, style: style),
+      ],
     );
   }
 }

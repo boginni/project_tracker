@@ -51,6 +51,7 @@ abstract final class UsageRecordModel {
         cacheRead: count('cache_read_input_tokens'),
         output: count('output_tokens'),
       ),
+      isSidechain: decoded['isSidechain'] == true,
     );
   }
 }

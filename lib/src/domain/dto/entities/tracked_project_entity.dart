@@ -5,6 +5,7 @@ class TrackedProjectEntity {
   final String? setupId;
   final String? groupId;
   final String? harnessVersion;
+  final String? runDevice;
 
   const TrackedProjectEntity({
     required this.name,
@@ -13,6 +14,7 @@ class TrackedProjectEntity {
     this.setupId,
     this.groupId,
     this.harnessVersion,
+    this.runDevice,
   });
 
   TrackedProjectEntity withParent({String? setupId, String? groupId}) {
@@ -22,6 +24,31 @@ class TrackedProjectEntity {
       addedAt: addedAt,
       setupId: setupId,
       groupId: groupId,
+      runDevice: runDevice,
+    );
+  }
+
+  TrackedProjectEntity withRunDevice(String? runDevice) {
+    return TrackedProjectEntity(
+      name: name,
+      path: path,
+      addedAt: addedAt,
+      setupId: setupId,
+      groupId: groupId,
+      harnessVersion: harnessVersion,
+      runDevice: runDevice,
+    );
+  }
+
+  TrackedProjectEntity withHarnessVersion(String? harnessVersion) {
+    return TrackedProjectEntity(
+      name: name,
+      path: path,
+      addedAt: addedAt,
+      setupId: setupId,
+      groupId: groupId,
+      harnessVersion: harnessVersion,
+      runDevice: runDevice,
     );
   }
 }

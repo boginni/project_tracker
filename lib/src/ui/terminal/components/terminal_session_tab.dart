@@ -5,6 +5,7 @@ class TerminalSessionTab extends StatelessWidget {
   const TerminalSessionTab({
     super.key,
     required this.title,
+    this.icon,
     required this.isActive,
     required this.exitCode,
     required this.onSelect,
@@ -12,6 +13,7 @@ class TerminalSessionTab extends StatelessWidget {
   });
 
   final String title;
+  final IconData? icon;
   final bool isActive;
   final int? exitCode;
   final VoidCallback onSelect;
@@ -33,6 +35,11 @@ class TerminalSessionTab extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
+              if (icon case final icon?)
+                Padding(
+                  padding: const EdgeInsets.only(right: 6),
+                  child: Icon(icon, size: 16),
+                ),
               Text(
                 exitCode == null
                     ? title

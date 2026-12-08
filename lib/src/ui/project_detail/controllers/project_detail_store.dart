@@ -3,13 +3,48 @@ import 'dart:async';
 import 'package:error_handler_with_result/error_handler_with_result.dart';
 import 'package:flutter/foundation.dart';
 
+import '../../../domain/dto/entities/device_entity.dart';
 import '../../../domain/dto/entities/project_detail_entity.dart';
+import 'project_section_enum.dart';
 
 class ProjectDetailStore extends ChangeNotifier
     implements ValueListenable<ProjectDetailStoreState> {
   StreamSubscription<Result<void>>? changesSubscription;
 
   ProjectDetailStoreState _state = ProjectDetailStoreState.initial();
+  ProjectSectionEnum _section = ProjectSectionEnum.overview;
+
+  Set<String> _expandedPaths = {};
+  String _defaultDevice = '';
+  List<DeviceEntity>? _devices;
+
+  Set<String> get expandedPaths => _expandedPaths;
+
+  set expandedPaths(Set<String> value) {
+    _expandedPaths = value;
+    notifyListeners();
+  }
+
+  String get defaultDevice => _defaultDevice;
+
+  set defaultDevice(String value) {
+    _defaultDevice = value;
+    notifyListeners();
+  }
+
+  List<DeviceEntity>? get devices => _devices;
+
+  set devices(List<DeviceEntity>? value) {
+    _devices = value;
+    notifyListeners();
+  }
+
+  ProjectSectionEnum get section => _section;
+
+  set section(ProjectSectionEnum value) {
+    _section = value;
+    notifyListeners();
+  }
 
   ProjectDetailStoreState get state => _state;
 

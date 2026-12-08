@@ -5,7 +5,8 @@ import 'package:flutter/foundation.dart';
 
 import 'shell_tab_enum.dart';
 
-class ShellStore extends ChangeNotifier implements ValueListenable<ShellTabEnum> {
+class ShellStore extends ChangeNotifier
+    implements ValueListenable<ShellTabEnum> {
   ShellStore({
     ShellTabEnum initialTab = ShellTabEnum.projects,
   }) : _tab = initialTab;

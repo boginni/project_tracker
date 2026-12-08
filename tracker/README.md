@@ -14,6 +14,9 @@ tracker/
   proposals/<id>/proposal.md          a change proposal: a document explaining a harness change (before, after, why)
   proposals/<id>/proposal.json        its status, scope and links
   proposals/<id>/fixes/<project>.json the fix requested from one project and its outcome
+  projects/<name>/goals.md            the project's goals (markdown, edited in the app; agents read it before each task)
+  projects/<name>/reminders.json      the user's reminders for the project
+  projects/<name>/tasks/<id>.json     one task: written by the app, finished by the agent that ran it
 ```
 
 ## Harness layers (at most three)
@@ -56,7 +59,22 @@ Claude started in `groups/<id>/` with `--add-dir` for every member is a **group 
 
 - `name` is the folder name and is unique; reports are keyed by it.
 - `group` or `setup` (one of them, or neither): the layer the project follows. With `group`, the setup is the group's.
-- `harnessVersion`: the harness version (a commit hash in `harness_history/`) the project was last brought in line with. The app shows **N versions behind** when later versions changed its setup or group, and **Never synced** when it is missing or unknown. Set it only with `dart run tool/harness_history.dart mark-synced <project>`; the app clears it when the parent changes.
+- `harnessVersion`: the harness version (a commit hash in `harness_history/`) the project was last brought in line with. Set it only with `dart run tool/harness_history.dart mark-synced <project>` (or by applying a preview in the app); the app clears it when the parent changes. The app no longer shows it as a status: what a project lacks is judged from its diff with its base and a preview (below).
+- `runDevice` (optional): the `flutter run -d` device for this project, overriding `settings.json`.
+
+## settings.json
+
+`{ "runDevice": "linux" }`: the default device for **Run** (written by the app).
+
+## previews/<name>/ (a harness update preview)
+
+The app's **Preview update** creates it and opens Claude in the project, which writes every harness file it would change, complete, under `files/` at its relative path (`files/CLAUDE.md`, `files/.claude/skills/x/SKILL.md`), without touching the project, then overwrites `preview.json`:
+
+```json
+{ "status": "done", "summary": "What changes and why", "updatedAt": "..." }
+```
+
+`status`: `requested` (written by the app), `done` or `failed`. **Apply** copies `files/` into the project, sets its `harnessVersion` to the history head and deletes the preview; **Discard** deletes it.
 
 ## Harness history (`../harness_history/`)
 
@@ -92,6 +110,22 @@ Projects take a proposal's fix one by one, from the app: the user ticks projects
 
 - `mode`: `harness` (update the project's harness only, and record the code that would benefit from the fix in the project's `docs/harness/pending-fixes.md`) or `refactor` (update the harness, then refactor the code and verify with the analyzer and tests).
 - `status`: `requested`, `done` or `failed` (unknown values read as `failed`).
+
+## projects/<name>/ (a project's work)
+
+Not shown in the app for now (tasks, goals and reminders are hidden); the format stays for when they come back. Written by the app, except a task's outcome, which the agent running it writes.
+
+```json
+// reminders.json
+{ "reminders": [ { "id": "1765...", "text": "Test the export on Android", "dueAt": "2026-12-09T00:00:00.000", "done": false, "createdAt": "..." } ] }
+
+// tasks/0003-fix-the-tuner.json
+{ "id": "0003-fix-the-tuner", "title": "Fix the tuner", "description": "", "status": "to_test", "sessionId": "<uuid>",
+  "summary": "What changed, what is left", "howToTest": "Steps for the user to check it by hand", "createdAt": "...", "updatedAt": "..." }
+```
+
+- Task ids are `NNNN-kebab-slug`, numbered per project. `status`: `todo`, `running` (an agent has it; `sessionId` is its Claude session, started with `--session-id` so it can be resumed), `to_test` (the agent finished and wrote `summary` and `howToTest`) or `done` (the user tested it). Unknown values read as `todo`.
+- An agent finishing a task overwrites only `status`, `summary`, `howToTest` and `updatedAt`, and never commits.
 
 ## rules/<id>/rule.json
 

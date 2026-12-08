@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:app_terminal/app_terminal.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:project_tracker/src/domain/dto/params/start_terminal_params_entity.dart';
@@ -12,12 +13,13 @@ void main() {
     'given a real pty when running a command then its output streams back',
     (tester) async {
       final folder = Directory.systemTemp.createTempSync('pty_test');
-      final process = await const TerminalDatasource('tracker').start(
-        StartTerminalParamsEntity(
-          workingDirectory: folder.path,
-          initialCommand: r'echo "pty-$((20+22))" && pwd && exit 7',
-        ),
-      );
+      final process = await const TerminalDatasource(PtyLauncher(), 'tracker')
+          .start(
+            StartTerminalParamsEntity(
+              workingDirectory: folder.path,
+              initialCommand: r'echo "pty-$((20+22))" && pwd && exit 7',
+            ),
+          );
 
       final output = StringBuffer();
       final subscription = process.output.listen(output.write);

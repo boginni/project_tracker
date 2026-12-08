@@ -31,12 +31,14 @@ dependencies:
   app_design_system:
     path: packages/app_design_system
 
+  app_terminal:
+    path: packages/app_terminal
+
   cupertino_icons: ^1.0.8
   google_fonts: ^8.0.2
   get_it: ^9.2.1
   path: ^1.9.0
-  xterm: ^4.0.0
-  flutter_pty: ^0.4.2
+  flutter_markdown_plus: ^1.0.12
 
 dev_dependencies:
   flutter_test:

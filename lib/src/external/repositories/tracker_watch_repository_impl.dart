@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:isolate';
 
 import 'package:error_handler_with_result/error_handler_with_result.dart';
 
@@ -20,7 +21,7 @@ class TrackerWatchRepositoryImpl implements TrackerWatchRepository {
   @override
   Stream<Result<void>> watchChanges() {
     return Stream.periodic(_pollInterval)
-        .asyncMap((_) => _fingerprint())
+        .asyncMap((_) => _fingerprintInBackground(this))
         .distinct()
         .skip(1)
         .transform(
@@ -32,6 +33,10 @@ class TrackerWatchRepositoryImpl implements TrackerWatchRepository {
           ),
         );
   }
+
+  static Future<String> _fingerprintInBackground(
+    TrackerWatchRepositoryImpl repository,
+  ) => Isolate.run(repository._fingerprint);
 
   Future<String> _fingerprint() async {
     final projects = await trackerDatasource.getProjects();

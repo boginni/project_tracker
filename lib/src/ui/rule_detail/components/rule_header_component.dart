@@ -30,8 +30,12 @@ class RuleHeaderComponent extends StatelessWidget {
             StatusChipWidget(
               label: switch (rule.scopeKind) {
                 RuleScopeKindEnum.all => context.l10n.all_projects,
-                RuleScopeKindEnum.setup => context.l10n.setup_x(rule.scopeId ?? ''),
-                RuleScopeKindEnum.group => context.l10n.group_x(rule.scopeId ?? ''),
+                RuleScopeKindEnum.setup => context.l10n.setup_x(
+                  rule.scopeId ?? '',
+                ),
+                RuleScopeKindEnum.group => context.l10n.group_x(
+                  rule.scopeId ?? '',
+                ),
               },
               tone: StatusToneEnum.neutral,
               icon: Icons.account_tree_outlined,

@@ -40,7 +40,8 @@ flutter pub get
 flutter run -d linux --dart-define-from-file=.env
 ```
 
-- **Projects**: each tracked project, what it's based on, whether it's outdated, its harness files (click to open in your editor), uncommitted harness changes, and how many rules are applied, pending, failed or need a refactor. **New project** creates one from a setup or group; **Add existing project** tracks a folder. A project's page also opens it in Android Studio, a terminal or Claude.
+- **Projects**: a split view. On the left, the projects grouped by their group (or setup), each with its branch, changed files, commits to push or pull, live agents and refactors needed; on the right, the selected project's page, which keeps its state when you switch. Tick projects (or a whole group) for bulk actions: **Fetch**, **Commit** (review each diff and write its message, one message for all, or one Claude agent per project writing the messages) and **Run**. **Run on …** in the header sets the default device (`flutter run -d`); a project's **Run** menu overrides it. **New project** creates one from a setup or group; **Add existing project** tracks a folder.
+- **A project's page**: **Overview** lists its Claude sessions (live ones started in the app have **Show**, ended ones **Resume**) and its uncommitted work with each file's diff. **Harness** shows the lineage, how its harness differs from its base (the setup template) file by file, and **Preview update**: Claude writes the merged harness to `tracker/previews/<name>/` without touching the project, and you **Apply** or **Discard** it after reading the diff. Below: rules and harness files. Run, Claude, terminal and Android Studio are in its toolbar. (Tasks, goals and reminders are hidden for now.)
 - **Harness**: the setup → group → project tree. Open each layer's CLAUDE.md, ask Claude in a setup or with a whole group, create setups and groups.
 - **Rules**: every rule with what you said, how Claude read it, and each project's report. When projects (or a setup template) need a refactor, a rule's page lets you tick them (or **Select all**) and **Start N agents**: one Claude agent per project, in its folder, refactors the code, verifies it and updates that project's report.
 - **Proposals**: change proposals, the documents explaining a harness change (before, after, why). **Add proposal** imports a `.md`, or paste one to Claude and ask it to store it. A proposal's page shows the document, applies it to its layer through Claude, and lets you tick projects, choose **Harness + docs** (update the harness and note the code that would benefit in the project's `docs/harness/pending-fixes.md`) or **Full refactor** for each, and start one Claude agent per project. Each fix's outcome shows next to the project.
@@ -49,7 +50,8 @@ flutter run -d linux --dart-define-from-file=.env
 
 It polls `tracker/` and the harness files every 2 seconds, so you can watch Claude work.
 
-- **Terminals**: a panel docked on the right (Ctrl+` or the terminal icon at the bottom of the rail), with tabs. **Ask Claude** opens `claude -r --model claude-opus-5-5` (pick a conversation to resume, or start a new one) in this repo, to state rules. On a project's page, **Ask Claude here** and **Open terminal here** open one in that project's folder (for the refactors Claude pointed out). Sessions keep running while you navigate or hide the panel; drag its left edge to resize. Copy/paste with Ctrl+Shift+C / Ctrl+Shift+V.
+- **Chats**: the chat icon in the panel's header, or **Chat with Claude** on a project's page, opens a conversation with Claude Code rendered as widgets instead of a terminal: replies stream in as markdown, tool calls are cards (click a finished one for its output), permission questions get **Allow** / **Always allow** / **Deny**, **Stop** interrupts the turn, and the context size shows under the messages. It runs `claude -p` in stream-json mode with the same CLAUDE.md, skills and login as the terminal. The domain is agent-neutral (`AgentChatRepository`), so another agent is a new datasource and repository.
+- **Terminals**: a panel docked on the right (Ctrl+` or the terminal icon at the bottom of the rail), with tabs. **Ask Claude** opens `claude -r --model claude-opus-5-5` (pick a conversation to resume, or start a new one) in this repo, to state rules. On a project's page, **Ask Claude here** and **Open terminal here** open one in that project's folder (for the refactors Claude pointed out). Sessions keep running while you navigate or hide the panel; drag its left edge to resize. Select with the mouse (double-click for a word): output pauses while text is selected, so Claude's redraws don't move it, and resumes when you copy, type or press **Resume**. Copy/paste/select all with Ctrl+Shift+C / V / A or right-click. The wheel scrolls Claude's full-screen view too. The terminal itself is the `app_terminal` package (`packages/app_terminal/README.md`).
 
 ## Structure
 
@@ -58,7 +60,7 @@ lib/src/
   domain/     entities, repository contracts, failures, Environment
   external/   TrackerDatasource (tracker/ JSON), HarnessDatasource (harness files + git), repositories
   ui/         shell (rail), projects, project_detail, rules, rule_detail, splash
-packages/     app_assets, app_design_system, app_l10n, custom_go_router, error_handler_with_result
+packages/     app_assets, app_design_system, app_l10n, app_terminal, custom_go_router, error_handler_with_result
 tracker/      the ledger Claude writes
 .claude/      harness-rule and harness-sync skills
 ```
