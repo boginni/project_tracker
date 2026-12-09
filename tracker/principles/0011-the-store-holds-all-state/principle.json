@@ -1,0 +1,11 @@
+{
+  "id": "0011-the-store-holds-all-state",
+  "title": "The store remembers everything the user sees",
+  "statement": "",
+  "explanation": "Typed text, the selected tab, what's expanded, scroll position: all of it lives in the store, not in the widget. So a widget can be thrown away and rebuilt at any time and come back exactly as the user left it.",
+  "implementation": "Section **UI feature**: \"The store holds all state\", including text and scroll controllers. Pages and components keep no variables of their own.",
+  "status": "active",
+  "createdAt": "2026-12-08T00:00:00.000",
+  "group": "how-screens-work",
+  "importance": 85
+}

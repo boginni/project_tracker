@@ -1,18 +1,15 @@
 import 'package:flutter/material.dart';
 
 import '../../../domain/dto/entities/project_detail_entity.dart';
-import '../../../domain/dto/entities/project_rule_status_entity.dart';
 import 'base_comparison_component.dart';
 import 'harness_files_component.dart';
 import 'project_header_component.dart';
 import 'project_lineage_component.dart';
-import 'project_rules_component.dart';
 
 class ProjectDetailSuccessComponent extends StatelessWidget {
   const ProjectDetailSuccessComponent({
     super.key,
     required this.detail,
-    required this.onTapRule,
     required this.onOpenFile,
     required this.onSetParent,
     required this.expandedPaths,
@@ -23,7 +20,6 @@ class ProjectDetailSuccessComponent extends StatelessWidget {
   });
 
   final ProjectDetailEntity detail;
-  final ValueSetter<ProjectRuleStatusEntity> onTapRule;
   final ValueSetter<String> onOpenFile;
   final void Function({String? setupId, String? groupId}) onSetParent;
   final Set<String> expandedPaths;
@@ -57,8 +53,6 @@ class ProjectDetailSuccessComponent extends StatelessWidget {
             onDiscardPreview: onDiscardPreview,
           ),
         ],
-        const SizedBox(height: 24),
-        ProjectRulesComponent(rules: detail.rules, onTap: onTapRule),
         const SizedBox(height: 24),
         HarnessFilesComponent(
           files: detail.harness.files,

@@ -1,0 +1,11 @@
+{
+  "id": "0020-clean-architecture",
+  "title": "Clean Architecture",
+  "statement": "",
+  "explanation": "The app is split into layers that each have one job: `domain` holds the rules and the vocabulary, `external` talks to the outside world, and `ui` shows things. Dependencies only point inward, so the core never depends on screens or services and can outlive both.",
+  "implementation": "Sections **Project**, **Layer rules** and **Repository chain**: the `domain` / `external` / `ui` split, which layer may import which, and the repository → datasource chain.",
+  "status": "active",
+  "createdAt": "2026-12-09T00:00:00.000",
+  "group": "foundations",
+  "importance": 95
+}

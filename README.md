@@ -2,23 +2,11 @@
 
 Keeps one Claude Code harness consistent across many projects.
 
-You tell Claude a rule in plain words, in a terminal opened here; Claude visits every tracked project, decides from that project's own context how its harness (CLAUDE.md, `.claude/`, lints) should change, applies it, and points out code that would need a refactor. This Flutter desktop app shows the result live.
+The main harness (each setup template's `CLAUDE.md` and `.claude/`, plus group layers) is the guide. You write **proposals** that change it, run **syncs** that check whether each project's code respects it, and keep the **principles** it is built on. This Flutter desktop app shows it all live; Claude, in a terminal or chat opened here, does the harness work.
 
 ## How to use it
 
-```bash
-cd ~/StudioProjects/project_tracker
-claude
-> when using enums, I want the file name to always end with _enum
-```
-
-Claude (via `.claude/skills/harness-rule`):
-
-1. writes the rule to `tracker/rules/0001-enum-file-suffix/rule.json`;
-2. for each project in `tracker/projects.json`, reads its harness, changes it where it fits (or reports it's already covered / not applicable), counts existing violations without touching code, and writes `tracker/rules/<id>/reports/<project>.json`;
-3. ends with a table and the refactors worth doing.
-
-Other things you can say: "track ~/StudioProjects/gamerpg" (then it applies all existing rules to it), "sync pending rules", "check the harnesses for drift", "actually, also for sealed classes", "drop the enum rule", "refactor the enums in music_lib". Nothing is committed in the other projects; review their diffs yourself.
+Harness changes go through **proposals** (write one in the app, refine it with Claude, apply it to its layer; `.claude/skills/harness-proposal`). Projects catch up through a **sync** (the app's Sync tab, `.claude/skills/harness-sync`) or a proposal's per-project fixes. **Principles** are recorded only (`.claude/skills/harness-principle`, or the Principles tab); nothing reads them yet. Things you can say in a terminal here: "track ~/StudioProjects/gamerpg", "sync violin_app" (merge its layers), "audit the music projects", "refactor what the last sync found", "drop the enum principle". Nothing is committed in the other projects; review their diffs yourself.
 
 Ledger format: [`tracker/README.md`](tracker/README.md).
 
@@ -30,28 +18,30 @@ Up to three levels: **setup → group → project**.
 - A **group** (e.g. `music`: violin_app, vaibe_piano, music_transcriber, music_lib) follows a setup and adds its own `CLAUDE.md` layer. **Ask Claude with the whole group** opens Claude in the group's folder with every member attached, for cross-project work such as extracting a feature into `music_lib`.
 - A **project** follows a group or a setup (set it on the project's page). It shows **N versions behind** when a version changed a layer above after its last sync. Say "sync violin_app" (or "sync the music group") and Claude merges the layers into its CLAUDE.md, keeping what is specific to the project.
 
-Rules can be scoped: "for the music projects, …" goes to the music layer and its projects only.
+Proposals can be scoped: "for the music projects, …" goes to the music layer only.
 
 ## The app
 
 ```bash
 cp example.env .env   # set TRACKER_DIRECTORY to this repo's tracker/ folder
-flutter pub get
+flutter pub get       # needs ../feature_support_lib next to this repo
 flutter run -d linux --dart-define-from-file=.env
 ```
 
-- **Projects**: a split view. On the left, the projects grouped by their group (or setup), each with its branch, changed files, commits to push or pull, live agents and refactors needed; on the right, the selected project's page, which keeps its state when you switch. Tick projects (or a whole group) for bulk actions: **Fetch**, **Commit** (review each diff and write its message, one message for all, or one Claude agent per project writing the messages) and **Run**. **Run on …** in the header sets the default device (`flutter run -d`); a project's **Run** menu overrides it. **New project** creates one from a setup or group; **Add existing project** tracks a folder.
-- **A project's page**: **Overview** lists its Claude sessions (live ones started in the app have **Show**, ended ones **Resume**) and its uncommitted work with each file's diff. **Harness** shows the lineage, how its harness differs from its base (the setup template) file by file, and **Preview update**: Claude writes the merged harness to `tracker/previews/<name>/` without touching the project, and you **Apply** or **Discard** it after reading the diff. Below: rules and harness files. Run, Claude, terminal and Android Studio are in its toolbar. (Tasks, goals and reminders are hidden for now.)
+- **Projects**: a split view. On the left, the projects grouped by their group (or setup), each with its branch, changed files, commits to push or pull, live agents and refactors needed; on the right, the selected project's page, which keeps its state when you switch. Tick projects (or a whole group) for bulk actions: **Fetch**, **Commit** (review each diff and write its message, one message for all, or one Claude agent per project writing the messages) and **Run**. **Run on …** in the header sets the default device (`flutter run -d`); a project's **Run** menu overrides it. **New project** creates one from a setup or group; **Add existing project** tracks a folder (type its path or pick it with the folder button).
+- **A project's page**: **Overview** lists its Claude sessions (live ones started in the app have **Show**, ended ones **Resume**) and its uncommitted work with each file's diff. **Harness** shows the lineage, how its harness differs from its base (the setup template) file by file, and **Preview update**: Claude writes the merged harness to `tracker/previews/<name>/` without touching the project, and you **Apply** or **Discard** it after reading the diff. Below: its harness files. Run, Claude, terminal and Android Studio are in its toolbar. (Tasks, goals and reminders are hidden for now.)
 - **Harness**: the setup → group → project tree. Open each layer's CLAUDE.md, ask Claude in a setup or with a whole group, create setups and groups.
-- **Rules**: every rule with what you said, how Claude read it, and each project's report. When projects (or a setup template) need a refactor, a rule's page lets you tick them (or **Select all**) and **Start N agents**: one Claude agent per project, in its folder, refactors the code, verifies it and updates that project's report.
-- **Proposals**: change proposals, the documents explaining a harness change (before, after, why). **Add proposal** imports a `.md`, or paste one to Claude and ask it to store it. A proposal's page shows the document, applies it to its layer through Claude, and lets you tick projects, choose **Harness + docs** (update the harness and note the code that would benefit in the project's `docs/harness/pending-fixes.md`) or **Full refactor** for each, and start one Claude agent per project. Each fix's outcome shows next to the project.
+- **Features**: the shared libraries (`../feature_support_lib`, `music_lib`) and which projects use each of their packages, as a graph: libraries, their features, and lines to the projects depending on them by path in their `pubspec.yaml`. Click a library, feature or project to highlight its chain. A tracked project with packages and no app of its own counts as a library.
+- **Principles**: the ideas the main CLAUDE.md is built on: what you said, why it exists, where CLAUDE.md reflects it, and its exceptions, written as `tracker/principles/WRITING.md` says. **New principle**, **Edit**, **Mark as active** / **Move to under analysis** and **Delete** manage them. **Improve writing** shows exactly what an agent will be sent, then starts it; it writes a suggestion you see as a diff and **Apply** or **Discard**. **Check alignment** tests the main CLAUDE.md against every active principle like a unit test (aligned, weak, missing, confusing or misguided, with quoted evidence and suggested wording); it shows the agent's instructions first, and the latest verdict appears on each principle.
+- **Proposals**: change proposals, the documents explaining a harness change (before, after, why). **Write a proposal** starts a draft you write in the app's editor; **Refine with Claude** opens a chat that validates it, finds examples in the projects and expands it to `tracker/proposals/TEMPLATE.md` in the style of the earlier ones; **Mark as ready** opens it. **Import a file** brings in a `.md`, or paste one to Claude and ask it to store it. A proposal's page shows the document, applies it to its layer through Claude, and lets you tick projects, choose **Harness + docs** (update the harness and note the code that would benefit in the project's `docs/harness/pending-fixes.md`) or **Full refactor** for each, and start one Claude agent per project. Each fix's outcome shows next to the project.
+- **Sync**: checks whether each project's code respects its CLAUDE.md (like a proposal's fixes, but against the whole guide instead of one planned change). **New sync** lists the projects by group with their lines of code and a rough time estimate; tick projects (or a group, and **One agent for the group** to run it as one slower session that sees the group as a whole), pick **Report only** or **Check and fix** (one pass, cheaper than a report followed by a refactor), and start one agent per target. Agents run unattended in auto mode and follow `tracker/syncs/PROCEDURE.md`: they survey the code, count a departure only when they can quote the guide line it breaks, judge it fine, minor or major (departing is fine when it beats a workaround), and give a verdict; "in line, nothing to fix" is the expected result. In serious doubt they leave the code and report it. A sync's page shows the summary for everyone and each project's card; the results stay, so **Refactor N projects** can start the refactors later, one agent per project.
 - **Agents**: every live Claude session on this computer (the app's and your own terminals'), with its status (busy, waiting, idle) and tokens, as a list or as a grid of live terminals. On top: tokens in the current 5-hour window (estimated), the last hour, today and the last 7 days, read from Claude Code's local transcripts; hover a number for the input / cache / output split.
 - **Versions**: git for harnesses. Every edit to a harness file (setup, group or project) shows as a pending diff until you commit it as a version; each version shows its diff, the projects it affects and which are behind. **Apply to N projects behind** opens Claude to sync them; **Ask Claude to refactor** opens Claude in a project to list and fix the code the change breaks. History lives in `harness_history/` (`dart run tool/harness_history.dart` for the command line).
 
 It polls `tracker/` and the harness files every 2 seconds, so you can watch Claude work.
 
-- **Chats**: the chat icon in the panel's header, or **Chat with Claude** on a project's page, opens a conversation with Claude Code rendered as widgets instead of a terminal: replies stream in as markdown, tool calls are cards (click a finished one for its output), permission questions get **Allow** / **Always allow** / **Deny**, **Stop** interrupts the turn, and the context size shows under the messages. It runs `claude -p` in stream-json mode with the same CLAUDE.md, skills and login as the terminal. The domain is agent-neutral (`AgentChatRepository`), so another agent is a new datasource and repository.
-- **Terminals**: a panel docked on the right (Ctrl+` or the terminal icon at the bottom of the rail), with tabs. **Ask Claude** opens `claude -r --model claude-opus-5-5` (pick a conversation to resume, or start a new one) in this repo, to state rules. On a project's page, **Ask Claude here** and **Open terminal here** open one in that project's folder (for the refactors Claude pointed out). Sessions keep running while you navigate or hide the panel; drag its left edge to resize. Select with the mouse (double-click for a word): output pauses while text is selected, so Claude's redraws don't move it, and resumes when you copy, type or press **Resume**. Copy/paste/select all with Ctrl+Shift+C / V / A or right-click. The wheel scrolls Claude's full-screen view too. The terminal itself is the `app_terminal` package (`packages/app_terminal/README.md`).
+- **Chats**: the chat icon in the panel's header, or **Chat with Claude** on a project's page, opens a conversation with Claude Code rendered as widgets instead of a terminal: replies stream in as markdown, tool calls are one-line commands in the primary colour (click one to open it as a card with its output), permission questions get **Allow** / **Always allow** / **Deny**, **Stop** interrupts the turn, and the context size shows under the messages. New chats start in the permission mode you last chose (switching auto mode or answering **Always allow** saves it); the gear icon in the side rail opens **Settings**, where you can change it. It runs `claude -p` in stream-json mode with the same CLAUDE.md, skills and login as the terminal. The domain is agent-neutral (`AgentChatRepository`), so another agent is a new datasource and repository.
+- **Terminals**: a panel docked on the right (Ctrl+` or the terminal icon at the bottom of the rail), with tabs. **Ask Claude** opens `claude -r --model claude-opus-5-5` (pick a conversation to resume, or start a new one) in this repo, for harness work. On a project's page, **Ask Claude here** and **Open terminal here** open one in that project's folder (for the refactors Claude pointed out). Sessions keep running while you navigate or hide the panel; drag its left edge to resize. Select with the mouse (double-click for a word): output pauses while text is selected, so Claude's redraws don't move it, and resumes when you copy, type or press **Resume**. Copy/paste/select all with Ctrl+Shift+C / V / A or right-click. The wheel scrolls Claude's full-screen view too. The terminal itself is the `app_terminal` package (`packages/app_terminal/README.md`). Agents the app starts with a task (syncs, refactors, proposal fixes, commit agents, preview updates) run with `--permission-mode auto`, so they never stop to ask for permission.
 
 ## Structure
 
@@ -59,10 +49,10 @@ It polls `tracker/` and the harness files every 2 seconds, so you can watch Clau
 lib/src/
   domain/     entities, repository contracts, failures, Environment
   external/   TrackerDatasource (tracker/ JSON), HarnessDatasource (harness files + git), repositories
-  ui/         shell (rail), projects, project_detail, rules, rule_detail, splash
+  ui/         shell (rail), projects, project_detail, principles, principle_detail, proposals, proposal_detail, syncs, new_sync, sync_detail, versions, agents, splash
 packages/     app_assets, app_design_system, app_l10n, app_terminal, custom_go_router, error_handler_with_result
 tracker/      the ledger Claude writes
-.claude/      harness-rule and harness-sync skills
+.claude/      harness-proposal, harness-sync and harness-principle skills
 ```
 
 ```bash

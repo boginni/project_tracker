@@ -1,0 +1,11 @@
+{
+  "id": "0001-enum-suffix",
+  "title": "Enums end with \"Enum\"",
+  "statement": "enums will always have the sufix enum, like, ColorModeEnum... this is a simple and objective one",
+  "explanation": "When you see `ColorModeEnum.dark`, you know right away it is one of a fixed set of choices, not a class or a widget. Each one also lives in its own file with the same name, so it is easy to find. Generated code doesn't have to follow this.",
+  "implementation": "Under **Code style**: enum types end with `Enum` and live in a file named after them (`ColorModeEnum` in `color_mode_enum.dart`).",
+  "status": "active",
+  "createdAt": "2026-12-06T00:00:00.000",
+  "group": "easy-to-read",
+  "importance": 40
+}

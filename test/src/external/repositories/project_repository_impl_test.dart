@@ -1,17 +1,14 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:project_tracker/src/domain/dto/entities/harness_rule_entity.dart';
 import 'package:project_tracker/src/domain/dto/entities/project_harness_entity.dart';
-import 'package:project_tracker/src/domain/dto/entities/rule_report_entity.dart';
 import 'package:project_tracker/src/domain/dto/entities/tracked_project_entity.dart';
-import 'package:project_tracker/src/domain/dto/enums/rule_report_status_enum.dart';
 import 'package:project_tracker/src/domain/dto/params/add_project_params_entity.dart';
 import 'package:project_tracker/src/domain/failures/tracker_failures.dart';
 import 'package:project_tracker/src/domain/dto/entities/harness_setup_entity.dart';
 import 'package:project_tracker/src/domain/dto/entities/project_group_entity.dart';
-import 'package:project_tracker/src/domain/dto/enums/rule_scope_kind_enum.dart';
 import 'package:project_tracker/src/domain/dto/params/create_project_params_entity.dart';
 import 'package:project_tracker/src/domain/dto/params/set_project_parent_params_entity.dart';
 import 'package:project_tracker/src/external/datasources/background_runner.dart';
@@ -23,6 +20,7 @@ import 'package:project_tracker/src/external/datasources/harness_preview_datasou
 import 'package:project_tracker/src/external/datasources/harness_history_datasource.dart';
 import 'package:project_tracker/src/external/datasources/template_datasource.dart';
 import 'package:project_tracker/src/external/datasources/tracker_datasource.dart';
+import 'package:project_tracker/src/external/datasources/project_icon_datasource.dart';
 import 'package:project_tracker/src/external/repositories/project_repository_impl.dart';
 
 class MockTrackerDatasource extends Mock implements TrackerDatasource {}
@@ -40,6 +38,8 @@ class MockClaudeDatasource extends Mock implements ClaudeDatasource {}
 
 class MockFlutterDatasource extends Mock implements FlutterDatasource {}
 
+class MockProjectIconDatasource extends Mock implements ProjectIconDatasource {}
+
 class MockHarnessPreviewDatasource extends Mock
     implements HarnessPreviewDatasource {}
 
@@ -49,6 +49,7 @@ void main() {
   late MockTemplateDatasource template;
   late MockHarnessHistoryDatasource history;
   late ProjectRepositoryImpl repository;
+  late MockProjectIconDatasource icons;
 
   const musicLib = TrackedProjectEntity(
     name: 'music_lib',
@@ -89,6 +90,7 @@ void main() {
     final claude = MockClaudeDatasource();
     final flutter = MockFlutterDatasource();
     final preview = MockHarnessPreviewDatasource();
+    icons = MockProjectIconDatasource();
     repository = ProjectRepositoryImpl(
       tracker,
       harness,
@@ -98,12 +100,14 @@ void main() {
       claude,
       flutter,
       preview,
+      icons,
       const _InlineRunner(),
     );
     when(() => git.workingTree(any())).thenAnswer((_) async => null);
     when(claude.liveSessions).thenAnswer((_) async => []);
     when(() => flutter.isFlutterProject(any())).thenReturn(false);
     when(() => preview.status(any())).thenAnswer((_) async => null);
+    when(() => icons.iconCandidates(any())).thenAnswer((_) async => []);
     when(() => history.head()).thenAnswer((_) async => 'head');
     when(() => history.versionsSince(any(), any())).thenAnswer((_) async => 0);
 
@@ -119,41 +123,38 @@ void main() {
   });
 
   test(
-    'given two rules and one report when loading overviews then pending counts differ',
+    'given a stock icon shared with another project and a real one on the next platform when loading overviews then the real one is shown',
     () async {
-      when(() => tracker.getRules()).thenAnswer(
-        (_) async => const [
-          HarnessRuleEntity(
-            id: 'a',
-            title: 'A',
-            statement: '',
-            interpretation: '',
-          ),
-          HarnessRuleEntity(
-            id: 'b',
-            title: 'B',
-            statement: '',
-            interpretation: '',
-          ),
-        ],
-      );
-      when(() => tracker.getReports('a')).thenAnswer(
-        (_) async => const [
-          RuleReportEntity(
-            ruleId: 'a',
-            projectName: 'music_lib',
-            status: RuleReportStatusEnum.applied,
-            summary: '',
-            changes: [],
-          ),
-        ],
-      );
-      when(() => tracker.getReports('b')).thenAnswer((_) async => []);
+      const linuxIcon = 'linux/runner/resources/app_icon.png';
+      const androidIcon =
+          'android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png';
+      final stock = Uint8List.fromList([1, 2]);
+      when(
+        () => icons.iconCandidates(musicLib.path),
+      ).thenAnswer((_) async => [linuxIcon, androidIcon]);
+      when(
+        () => icons.iconCandidates(violin.path),
+      ).thenAnswer((_) async => [linuxIcon]);
+      when(() => icons.iconSize(any(), any())).thenAnswer((_) async => null);
+      when(() => icons.iconSize(any(), linuxIcon)).thenAnswer((_) async => 2);
+      when(
+        () => icons.readIcon(any(), linuxIcon),
+      ).thenAnswer((_) async => stock);
+      when(
+        () => icons.iconSize(musicLib.path, androidIcon),
+      ).thenAnswer((_) async => 1);
+      when(
+        () => icons.readIcon(musicLib.path, androidIcon),
+      ).thenAnswer((_) async => Uint8List.fromList([9]));
 
       final result = await repository.getProjectOverviews();
 
-      expect(result.isSuccess, isTrue);
-      expect(result.success.map((overview) => overview.pendingRules), [1, 2]);
+      final byName = {
+        for (final overview in result.success)
+          overview.project.name: overview.icon,
+      };
+      expect(byName['music_lib'], [9]);
+      expect(byName['violin_app'], isNull);
     },
   );
 
@@ -233,7 +234,6 @@ void main() {
   test(
     'given a group when creating a project then it is copied from the group setup with its layer',
     () async {
-      when(() => tracker.getRules()).thenAnswer((_) async => []);
       when(
         () => template.createFromTemplate(
           templateDirectory: any(named: 'templateDirectory'),
@@ -275,7 +275,7 @@ void main() {
   });
 
   test(
-    'given a group rule when loading overviews then only group members owe it',
+    'given a group member when loading overviews then its lineage follows the group',
     () async {
       when(() => tracker.getProjects()).thenAnswer(
         (_) async => const [
@@ -291,23 +291,8 @@ void main() {
           ),
         ],
       );
-      when(() => tracker.getRules()).thenAnswer(
-        (_) async => const [
-          HarnessRuleEntity(
-            id: 'a',
-            title: 'A',
-            statement: '',
-            interpretation: '',
-            scopeKind: RuleScopeKindEnum.group,
-            scopeId: 'music',
-          ),
-        ],
-      );
-      when(() => tracker.getReports('a')).thenAnswer((_) async => []);
-
       final result = await repository.getProjectOverviews();
 
-      expect(result.success.map((o) => o.pendingRules), [1, 0]);
       expect(result.success.first.lineage.group?.id, 'music');
       expect(result.success.first.lineage.setup?.id, 'app_template');
       expect(result.success.first.lineage.isOutdated, isTrue);

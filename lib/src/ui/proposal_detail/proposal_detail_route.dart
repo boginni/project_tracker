@@ -45,6 +45,7 @@ class ProposalDetailRoute extends AppRoute {
       controller: ProposalDetailController(
         AppDependencies.get(),
         AppDependencies.get(),
+        AppDependencies.get(),
         id: id,
         store: store,
         terminalController:

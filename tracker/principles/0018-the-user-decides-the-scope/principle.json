@@ -1,0 +1,11 @@
+{
+  "id": "0018-the-user-decides-the-scope",
+  "title": "You decide what changes",
+  "statement": "",
+  "explanation": "Claude doesn't start refactors, extract packages, commit or touch sensitive files on its own. It suggests them and lets you choose, and asks when it isn't sure. That way nothing changes that you didn't plan for.",
+  "implementation": "Sections **Existing code is the standard**, **Workspace packages**, **Don't touch without asking** and **Git**: suggest instead of doing, and commit only when asked.",
+  "status": "active",
+  "createdAt": "2026-12-08T00:00:00.000",
+  "group": "working-with-claude",
+  "importance": 90
+}

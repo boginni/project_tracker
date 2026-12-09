@@ -2,7 +2,6 @@ import 'package:app_l10n/app_l10n.dart';
 import 'package:custom_go_router/custom_go_router.dart';
 import 'package:flutter/material.dart';
 
-import '../../rule_detail/rule_detail_route.dart';
 import '../../version_detail/version_detail_route.dart';
 import '../components/proposal_detail_failure_component.dart';
 import '../components/proposal_detail_success_component.dart';
@@ -34,7 +33,14 @@ class _ProposalDetailPageState extends State<ProposalDetailPage> {
     );
   }
 
+  @override
+  void dispose() {
+    controller.stopWatchingChanges();
+    super.dispose();
+  }
+
   Future<void> init() async {
+    controller.startWatchingChanges();
     await controller.init();
   }
 
@@ -73,12 +79,22 @@ class _ProposalDetailPageState extends State<ProposalDetailPage> {
               ProposalDetailSuccessComponent(
                 detail: detail,
                 selection: controller.store.selection,
+                documentController: controller.store.documentController,
+                loadedDocument: controller.store.loadedDocument,
+                isEditing: controller.store.isEditing,
+                isSaving: controller.store.isSaving,
+                onRefineWithClaude: () => controller.refineWithClaude(
+                  title: context.l10n.claude,
+                ),
+                onMarkReady: controller.markReady,
+                onToggleEditing: controller.toggleEditing,
+                onSave: controller.saveDocument,
+                onDiscard: controller.discardEdits,
                 onToggleProject: controller.toggleProject,
                 onModeChanged: controller.setMode,
                 onStartAgents: () => controller.startAgents(
                   title: context.l10n.claude,
                 ),
-                onOpenRule: (id) => context.pushRoute(RuleDetailRoute(id: id)),
                 onOpenVersion: (hash) =>
                     context.pushRoute(VersionDetailRoute(hash: hash)),
                 onAskClaudeToApply: () => controller.askClaudeToApplyToLayer(

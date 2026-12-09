@@ -1,0 +1,11 @@
+{
+  "id": "0006-depend-on-interfaces",
+  "title": "Ask for what you need, don't go get it",
+  "statement": "",
+  "explanation": "A class should receive the things it works with through its constructor, typed as interfaces, instead of building them or grabbing them from somewhere global. Then you can see what it depends on at a glance, and swap any piece in a test.",
+  "implementation": "Sections **Layer rules** and **Dependency injection**: constructor parameters are interfaces, only routes use the service locator, and defaults come in through the constructor.",
+  "status": "active",
+  "createdAt": "2026-12-08T00:00:00.000",
+  "group": "easy-to-change",
+  "importance": 80
+}

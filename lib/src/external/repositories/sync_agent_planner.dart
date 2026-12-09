@@ -1,0 +1,105 @@
+import 'package:path/path.dart' as p;
+
+import '../../domain/dto/entities/sync_agent_entity.dart';
+import '../../domain/dto/entities/sync_project_entity.dart';
+import '../../domain/dto/entities/sync_run_entity.dart';
+import '../../domain/dto/entities/sync_target_entity.dart';
+import '../../domain/dto/enums/sync_mode_enum.dart';
+import '../../domain/dto/enums/sync_target_kind_enum.dart';
+
+class SyncAgentPlanner {
+  final SyncRunEntity sync;
+  final List<SyncProjectEntity> projects;
+  final String procedurePath;
+  final Map<String, String> groupDirectories;
+
+  const SyncAgentPlanner({
+    required this.sync,
+    required this.projects,
+    required this.procedurePath,
+    required this.groupDirectories,
+  });
+
+  List<SyncAgentEntity> plan() => [
+    for (final target in sync.targets) ?_agentFor(target),
+  ];
+
+  SyncAgentEntity? _agentFor(SyncTargetEntity target) {
+    final entries = projects
+        .where((entry) => target.projects.contains(entry.project.name))
+        .toList();
+
+    if (entries.isEmpty) {
+      return null;
+    }
+
+    switch (target.kind) {
+      case SyncTargetKindEnum.project:
+        final path = entries.single.project.path;
+
+        return SyncAgentEntity(
+          target: target,
+          workingDirectory: path,
+          filesLoadedAtStart: [p.join(path, 'CLAUDE.md')],
+          filesToldToRead: [procedurePath, ...entries.single.baseFiles],
+          prompt: _prompt(entries, groupId: null),
+        );
+      case SyncTargetKindEnum.group:
+        final groupDirectory = groupDirectories[target.id] ?? '';
+
+        return SyncAgentEntity(
+          target: target,
+          workingDirectory: groupDirectory,
+          addDirectories: [for (final entry in entries) entry.project.path],
+          filesLoadedAtStart: [p.join(groupDirectory, 'CLAUDE.md')],
+          filesToldToRead: {
+            procedurePath,
+            for (final entry in entries) ...[
+              p.join(entry.project.path, 'CLAUDE.md'),
+              ...entry.baseFiles,
+            ],
+          }.toList(),
+          prompt: _prompt(entries, groupId: target.id),
+        );
+    }
+  }
+
+  String _prompt(List<SyncProjectEntity> entries, {required String? groupId}) {
+    final who = groupId == null
+        ? 'this project'
+        : 'the ${entries.length} projects of the $groupId group below, one '
+              'after the other, in one session';
+    final projectLines = [
+      for (final entry in entries) _projectLine(entry),
+    ].join('\n');
+    final mode = switch (sync.mode) {
+      SyncModeEnum.audit =>
+        'Mode audit: check and report; change nothing but the report '
+            'and suggested CLAUDE.md files.',
+      SyncModeEnum.refactor =>
+        'Mode refactor: check and fix in one pass, as the procedure says; '
+            'leave the changes uncommitted.',
+    };
+    final group = groupId == null
+        ? ''
+        : '\nYou started in the group folder: its CLAUDE.md is about group '
+              'sessions and is not a guide here. Before judging each project, '
+              'read its own CLAUDE.md and what it points to, and judge it by '
+              "that alone, never by a sibling's or by the group's. When "
+              'several members break their own guides the same way, say so in '
+              'one line of their summaries.';
+
+    return 'Harness sync ${sync.id} for $who. You run unattended: a program '
+        'started you, nobody reads your messages or answers questions, so '
+        'never stop to ask. Follow $procedurePath exactly; the report file '
+        'is your only output.\n$projectLines\n$mode$group\nNever commit.';
+  }
+
+  static String _projectLine(SyncProjectEntity entry) {
+    final base = entry.baseFiles.isEmpty ? 'none' : entry.baseFiles.join(', ');
+
+    return '- ${entry.project.name} (${entry.project.path}): report '
+        '${entry.reportFilePath}; suggested CLAUDE.md '
+        '${entry.claudeMdSuggestionPath}; base $base';
+  }
+}

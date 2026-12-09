@@ -1,0 +1,11 @@
+{
+  "id": "0016-code-is-read-more-than-written",
+  "title": "Code is read far more than it is written",
+  "statement": "",
+  "explanation": "Someone reading the code should get what it does without decoding it. Names say exactly what things are, even if they're long. Tricky conditions get split into named parts. Files stay short, and the folder layout already explains the feature.",
+  "implementation": "Section **Readability**, which calls these the most important rules: clear names, simple logic over clever logic, short files.",
+  "status": "active",
+  "createdAt": "2026-12-08T00:00:00.000",
+  "group": "easy-to-read",
+  "importance": 95
+}

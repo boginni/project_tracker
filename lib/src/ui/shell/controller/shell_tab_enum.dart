@@ -1,8 +1,10 @@
 enum ShellTabEnum {
   projects,
   harness,
-  rules,
+  features,
+  principles,
   proposals,
+  syncs,
   versions,
   agents,
 }

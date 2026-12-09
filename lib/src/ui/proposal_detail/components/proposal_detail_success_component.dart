@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../domain/dto/entities/proposal_detail_entity.dart';
 import '../../../domain/dto/enums/fix_mode_enum.dart';
+import '../../../domain/dto/enums/proposal_status_enum.dart';
+import 'proposal_document_component.dart';
 import 'proposal_fixes_component.dart';
 import 'proposal_header_component.dart';
 
@@ -10,9 +12,17 @@ class ProposalDetailSuccessComponent extends StatelessWidget {
     super.key,
     required this.detail,
     required this.selection,
-    required this.onOpenRule,
+    required this.documentController,
+    required this.loadedDocument,
+    required this.isEditing,
+    required this.isSaving,
     required this.onOpenVersion,
     required this.onAskClaudeToApply,
+    required this.onRefineWithClaude,
+    required this.onMarkReady,
+    required this.onToggleEditing,
+    required this.onSave,
+    required this.onDiscard,
     required this.onToggleProject,
     required this.onModeChanged,
     required this.onStartAgents,
@@ -20,16 +30,23 @@ class ProposalDetailSuccessComponent extends StatelessWidget {
 
   final ProposalDetailEntity detail;
   final Map<String, FixModeEnum> selection;
+  final TextEditingController documentController;
+  final String? loadedDocument;
+  final bool isEditing;
+  final bool isSaving;
   final ValueSetter<String> onToggleProject;
   final void Function(String name, FixModeEnum mode) onModeChanged;
   final VoidCallback onStartAgents;
-  final ValueSetter<String> onOpenRule;
   final ValueSetter<String> onOpenVersion;
   final VoidCallback onAskClaudeToApply;
+  final VoidCallback onRefineWithClaude;
+  final VoidCallback onMarkReady;
+  final VoidCallback onToggleEditing;
+  final VoidCallback onSave;
+  final VoidCallback onDiscard;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final proposal = detail.proposal;
 
     return ListView(
@@ -37,35 +54,31 @@ class ProposalDetailSuccessComponent extends StatelessWidget {
       children: [
         ProposalHeaderComponent(
           proposal: proposal,
-          onOpenRule: onOpenRule,
           onOpenVersion: onOpenVersion,
           onAskClaudeToApply: onAskClaudeToApply,
+          onRefineWithClaude: onRefineWithClaude,
+          onMarkReady: onMarkReady,
         ),
         const SizedBox(height: 24),
-        ProposalFixesComponent(
-          projects: detail.projects,
-          selection: selection,
-          onToggle: onToggleProject,
-          onModeChanged: onModeChanged,
-          onStartAgents: onStartAgents,
-        ),
-        const SizedBox(height: 24),
-        DecoratedBox(
-          decoration: BoxDecoration(
-            color: theme.colorScheme.surfaceContainerLowest,
-            border: Border.all(color: theme.colorScheme.outlineVariant),
-            borderRadius: BorderRadius.circular(8),
+        if (proposal.status != ProposalStatusEnum.draft) ...[
+          ProposalFixesComponent(
+            projects: detail.projects,
+            selection: selection,
+            onToggle: onToggleProject,
+            onModeChanged: onModeChanged,
+            onStartAgents: onStartAgents,
           ),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: SelectableText(
-              proposal.document,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                fontFamily: 'monospace',
-                height: 1.5,
-              ),
-            ),
-          ),
+          const SizedBox(height: 24),
+        ],
+        ProposalDocumentComponent(
+          document: proposal.document,
+          documentController: documentController,
+          loadedDocument: loadedDocument,
+          isEditing: isEditing,
+          isSaving: isSaving,
+          onToggleEditing: onToggleEditing,
+          onSave: onSave,
+          onDiscard: onDiscard,
         ),
       ],
     );

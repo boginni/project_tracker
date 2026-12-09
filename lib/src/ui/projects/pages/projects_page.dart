@@ -62,6 +62,7 @@ class _ProjectsPageState extends State<ProjectsPage> {
       builder: (context) => AddProjectDialog(
         store: controller.addProjectStore,
         onSubmit: controller.addProject,
+        onBrowse: controller.pickProjectFolder,
       ),
     );
   }

@@ -1,0 +1,11 @@
+{
+  "id": "0005-io-stays-at-the-edge",
+  "title": "Files, network and devices stay at the edge",
+  "statement": "",
+  "explanation": "The business rules and the screens shouldn't care where data comes from. Only one outer layer talks to files, the network or the device. That keeps everything else easy to test with fakes, and lets you swap a service without touching the rest.",
+  "implementation": "Section **Layer rules**: only `external/` touches SDKs and I/O; `ui` never imports it. **Platform**: `dart:io` stays inside datasources.",
+  "status": "active",
+  "createdAt": "2026-12-08T00:00:00.000",
+  "group": "foundations",
+  "importance": 90
+}

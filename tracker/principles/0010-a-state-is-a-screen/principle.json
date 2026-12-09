@@ -1,0 +1,11 @@
+{
+  "id": "0010-a-state-is-a-screen",
+  "title": "Each state is one screen",
+  "statement": "",
+  "explanation": "A page has a few clear states, like loading, empty, error and loaded, and each one is a screen of its own. Data only exists in the state where it was loaded, so you never have to check whether something is still missing.",
+  "implementation": "Section **UI feature**: \"A state is a screen, not a variant.\" Every store starts in `initial`, and the page shows one component per state.",
+  "status": "active",
+  "createdAt": "2026-12-08T00:00:00.000",
+  "group": "how-screens-work",
+  "importance": 85
+}

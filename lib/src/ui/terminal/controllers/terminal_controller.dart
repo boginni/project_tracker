@@ -4,7 +4,10 @@ import 'package:error_handler_with_result/error_handler_with_result.dart';
 import '../../../domain/dto/params/start_agent_chat_params_entity.dart';
 import '../../../domain/dto/params/start_agent_terminal_params_entity.dart';
 import '../../../domain/dto/params/start_terminal_params_entity.dart';
+import '../../../domain/dto/entities/chat_settings_entity.dart';
+import '../../../domain/dto/enums/chat_permission_mode_enum.dart';
 import '../../../domain/repositories/agent_chat_repository.dart';
+import '../../../domain/repositories/chat_settings_repository.dart';
 import '../../../domain/repositories/terminal_repository.dart';
 import '../../agent_chat/controllers/agent_chat_controller.dart';
 import '../../agent_chat/controllers/agent_chat_store.dart';
@@ -12,10 +15,12 @@ import '../../agent_chat/controllers/agent_chat_store.dart';
 class TerminalController extends TerminalDockController<AgentChatStore> {
   final TerminalRepository repository;
   final AgentChatRepository chatRepository;
+  final ChatSettingsRepository chatSettingsRepository;
 
   const TerminalController(
     this.repository,
-    this.chatRepository, {
+    this.chatRepository,
+    this.chatSettingsRepository, {
     required super.store,
   });
 
@@ -75,11 +80,17 @@ class TerminalController extends TerminalDockController<AgentChatStore> {
     required String title,
     String? workingDirectory,
     String? resumeSessionId,
+    String? prompt,
   }) async {
+    final settings = await chatSettingsRepository.getChatSettings();
+    final permissionMode = settings.isSuccess
+        ? settings.success.permissionMode
+        : const ChatSettingsEntity().permissionMode;
     final result = await chatRepository.start(
       StartAgentChatParamsEntity(
         workingDirectory: workingDirectory,
         resumeSessionId: resumeSessionId,
+        permissionMode: permissionMode,
       ),
     );
 
@@ -92,8 +103,11 @@ class TerminalController extends TerminalDockController<AgentChatStore> {
       id: DateTime.now().microsecondsSinceEpoch.toString(),
       title: title,
       sessionId: resumeSessionId,
+    )..isAutoMode = permissionMode == ChatPermissionModeEnum.auto;
+    final chatController = AgentChatController(
+      chatSettingsRepository,
+      store: chat,
     );
-    final chatController = AgentChatController(store: chat);
 
     addTab(chat);
 
@@ -107,6 +121,11 @@ class TerminalController extends TerminalDockController<AgentChatStore> {
 
     chatController.attach(result.success);
 
+    if (prompt != null && prompt.isNotEmpty) {
+      chat.inputController.text = prompt;
+      chatController.send();
+    }
+
     if (history != null && history.isFailure) {
       history.failure.throwError();
     }
@@ -114,7 +133,7 @@ class TerminalController extends TerminalDockController<AgentChatStore> {
 
   void closeChat(String chatId) {
     if (removeTab(chatId) case final chat?) {
-      AgentChatController(store: chat).close();
+      AgentChatController(chatSettingsRepository, store: chat).close();
       chat.dispose();
     }
   }

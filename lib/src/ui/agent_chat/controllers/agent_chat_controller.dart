@@ -1,16 +1,22 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 
 import '../../../domain/dto/entities/chat_event_entity.dart';
 import '../../../domain/dto/entities/chat_permission_request_entity.dart';
+import '../../../domain/dto/entities/chat_settings_entity.dart';
+import '../../../domain/dto/enums/chat_permission_mode_enum.dart';
 import '../../../domain/repositories/agent_chat_repository.dart';
+import '../../../domain/repositories/chat_settings_repository.dart';
 import 'agent_chat_store.dart';
 import 'chat_entry.dart';
 import 'chat_transcript_reducer.dart';
 
 class AgentChatController {
+  final ChatSettingsRepository settingsRepository;
   final AgentChatStore store;
 
-  const AgentChatController({required this.store});
+  const AgentChatController(this.settingsRepository, {required this.store});
 
   static const _reducer = ChatTranscriptReducer();
 
@@ -82,6 +88,7 @@ class AgentChatController {
 
     if (allow && remember) {
       store.isAutoMode = true;
+      unawaited(_rememberMode(ChatPermissionModeEnum.auto));
     }
   }
 
@@ -96,6 +103,21 @@ class AgentChatController {
 
     connection.setAutoMode(enabled: enabled);
     store.isAutoMode = enabled;
+    unawaited(
+      _rememberMode(
+        enabled ? ChatPermissionModeEnum.auto : ChatPermissionModeEnum.ask,
+      ),
+    );
+  }
+
+  Future<void> _rememberMode(ChatPermissionModeEnum mode) async {
+    final result = await settingsRepository.saveChatSettings(
+      ChatSettingsEntity(permissionMode: mode),
+    );
+
+    if (result.isFailure) {
+      result.failure.throwError();
+    }
   }
 
   void toggleToolOutput(String toolUseId) {

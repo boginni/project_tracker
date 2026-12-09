@@ -1,0 +1,11 @@
+{
+  "id": "0023-clean-code",
+  "title": "Clean code",
+  "statement": "",
+  "explanation": "Code should be simple, honest and tidy: clear names, small functions and classes, no dead or clever code, and lints that keep the style consistent. It is the everyday craft that makes everything else readable.",
+  "implementation": "Sections **Readability** and **Code style**: clear names, simple logic, short files, and `analysis_options.yaml` for the rest.",
+  "status": "active",
+  "createdAt": "2026-12-09T00:00:00.000",
+  "group": "foundations",
+  "importance": 90
+}

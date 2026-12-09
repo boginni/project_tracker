@@ -1,0 +1,29 @@
+{
+  "groups": [
+    {
+      "id": "foundations",
+      "title": "Foundations",
+      "description": "The classic ideas of well-built software. Nothing here is special to these projects: it is what any solid app follows, and everything else builds on it."
+    },
+    {
+      "id": "easy-to-change",
+      "title": "Easy to change later",
+      "description": "Code is built so it can be pulled apart, moved or replaced without a fight."
+    },
+    {
+      "id": "how-screens-work",
+      "title": "How screens work",
+      "description": "How a page keeps what the user sees, loads its data and opens from anywhere."
+    },
+    {
+      "id": "easy-to-read",
+      "title": "Easy to read",
+      "description": "Code is read far more often than it is written, so it should explain itself."
+    },
+    {
+      "id": "working-with-claude",
+      "title": "Working with Claude",
+      "description": "How Claude behaves in a project: it learns from the code, checks its work and leaves the big decisions to you."
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "0002-audit-2026-12-08",
+  "mode": "audit",
+  "createdAt": "2026-12-08T21:30:36.185116",
+  "version": "cfb5f0d4f7586d8c4c4038e6c6a29b191276fdc2",
+  "targets": [
+    {
+      "kind": "group",
+      "id": "music",
+      "projects": [
+        "music_lib",
+        "music_transcriber",
+        "vaibe_piano",
+        "violin_app"
+      ]
+    }
+  ]
+}

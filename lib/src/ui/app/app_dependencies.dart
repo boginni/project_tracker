@@ -1,9 +1,13 @@
 import 'package:app_terminal/app_terminal.dart';
+import 'package:feature_file_picker/feature_file_picker.dart';
 import 'package:get_it/get_it.dart';
 import 'package:path/path.dart' as p;
 
 import '../../domain/environment.dart';
 import '../../domain/repositories/desktop_repository.dart';
+import '../../domain/repositories/alignment_repository.dart';
+import '../../domain/repositories/chat_settings_repository.dart';
+import '../../domain/repositories/feature_repository.dart';
 import '../../domain/repositories/agent_chat_repository.dart';
 import '../../domain/repositories/agent_repository.dart';
 import '../../domain/repositories/harness_history_repository.dart';
@@ -14,16 +18,25 @@ import '../../domain/repositories/project_run_repository.dart';
 import '../../domain/repositories/project_workspace_repository.dart';
 import '../../domain/repositories/proposal_repository.dart';
 import '../../domain/repositories/project_repository.dart';
-import '../../domain/repositories/rule_repository.dart';
+import '../../domain/repositories/principle_repository.dart';
+import '../../domain/repositories/sync_repository.dart';
 import '../../domain/repositories/terminal_repository.dart';
 import '../../domain/repositories/tracker_watch_repository.dart';
 import '../../external/datasources/desktop_datasource.dart';
+import '../../external/datasources/folder_picker_datasource.dart';
+import '../../external/datasources/alignment_datasource.dart';
+import '../../external/datasources/pubspec_datasource.dart';
+import '../../external/repositories/alignment_repository_impl.dart';
+import '../../external/repositories/chat_settings_repository_impl.dart';
+import '../../external/repositories/feature_repository_impl.dart';
+import '../../external/datasources/source_stats_datasource.dart';
 import '../../external/datasources/background_runner.dart';
 import '../../external/datasources/claude_chat_datasource.dart';
 import '../../external/datasources/claude_cli_datasource.dart';
 import '../../external/datasources/claude_datasource.dart';
 import '../../external/datasources/harness_datasource.dart';
 import '../../external/datasources/flutter_datasource.dart';
+import '../../external/datasources/project_icon_datasource.dart';
 import '../../external/datasources/git_datasource.dart';
 import '../../external/datasources/harness_preview_datasource.dart';
 import '../../external/datasources/harness_history_datasource.dart';
@@ -42,7 +55,8 @@ import '../../external/repositories/project_run_repository_impl.dart';
 import '../../external/repositories/project_workspace_repository_impl.dart';
 import '../../external/repositories/proposal_repository_impl.dart';
 import '../../external/repositories/project_repository_impl.dart';
-import '../../external/repositories/rule_repository_impl.dart';
+import '../../external/repositories/principle_repository_impl.dart';
+import '../../external/repositories/sync_repository_impl.dart';
 import '../../external/repositories/terminal_repository_impl.dart';
 import '../../external/repositories/tracker_watch_repository_impl.dart';
 import 'controllers/app_store.dart';
@@ -80,6 +94,14 @@ class AppDependencies {
     );
 
     i.registerFactory(
+      () => const ProjectIconDatasource(),
+    );
+
+    i.registerFactory(
+      () => const SourceStatsDatasource(),
+    );
+
+    i.registerFactory(
       () => const HarnessPreviewDatasource(Environment.trackerDirectory),
     );
 
@@ -90,19 +112,27 @@ class AppDependencies {
 
     i.registerFactory(() => const ClaudeCliDatasource());
 
-    i.registerFactory(
-      () => TemplateDatasource(
-        Environment.projectsDirectory.isNotEmpty
-            ? Environment.projectsDirectory
-            : p.dirname(p.dirname(p.absolute(Environment.trackerDirectory))),
-      ),
-    );
+    final projectsDirectory = Environment.projectsDirectory.isNotEmpty
+        ? Environment.projectsDirectory
+        : p.dirname(p.dirname(p.absolute(Environment.trackerDirectory)));
+
+    i.registerFactory(() => TemplateDatasource(projectsDirectory));
+
+    i.registerFactory<FilePicker>(() => const FileSelectorFilePicker());
+
+    i.registerFactory(() => FolderPickerDatasource(i.get(), projectsDirectory));
 
     i.registerFactory(
       () => const DesktopDatasource(Environment.androidStudioCommand),
     );
 
     i.registerFactory(() => const BackgroundRunner());
+
+    i.registerFactory(() => const PubspecDatasource());
+
+    i.registerFactory(
+      () => const AlignmentDatasource(Environment.trackerDirectory),
+    );
 
     i.registerFactory(
       () => const ClaudeChatDatasource(
@@ -140,6 +170,7 @@ class AppDependencies {
         i.get(),
         i.get(),
         i.get(),
+        i.get(),
       ),
     );
 
@@ -155,8 +186,8 @@ class AppDependencies {
       () => HarnessPreviewRepositoryImpl(i.get(), i.get(), i.get()),
     );
 
-    i.registerFactory<RuleRepository>(
-      () => RuleRepositoryImpl(i.get()),
+    i.registerFactory<PrincipleRepository>(
+      () => PrincipleRepositoryImpl(i.get(), i.get(), i.get()),
     );
 
     i.registerFactory<TrackerWatchRepository>(
@@ -175,6 +206,10 @@ class AppDependencies {
       () => ProposalRepositoryImpl(i.get()),
     );
 
+    i.registerFactory<SyncRepository>(
+      () => SyncRepositoryImpl(i.get(), i.get(), i.get(), i.get(), i.get()),
+    );
+
     i.registerFactory<ProjectWorkspaceRepository>(
       () => ProjectWorkspaceRepositoryImpl(
         i.get(),
@@ -189,8 +224,20 @@ class AppDependencies {
       () => AgentRepositoryImpl(i.get()),
     );
 
+    i.registerFactory<AlignmentRepository>(
+      () => AlignmentRepositoryImpl(i.get(), i.get(), i.get(), i.get()),
+    );
+
+    i.registerFactory<ChatSettingsRepository>(
+      () => ChatSettingsRepositoryImpl(i.get()),
+    );
+
+    i.registerFactory<FeatureRepository>(
+      () => FeatureRepositoryImpl(i.get(), i.get(), i.get()),
+    );
+
     i.registerFactory<DesktopRepository>(
-      () => DesktopRepositoryImpl(i.get()),
+      () => DesktopRepositoryImpl(i.get(), i.get()),
     );
 
     i.registerFactory<AgentChatRepository>(

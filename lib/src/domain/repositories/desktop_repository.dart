@@ -4,4 +4,6 @@ abstract interface class DesktopRepository {
   Future<Result<void>> openInAndroidStudio(String folder);
 
   Future<Result<void>> openFile(String path);
+
+  Future<Result<String?>> pickFolder();
 }

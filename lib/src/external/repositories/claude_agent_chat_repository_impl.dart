@@ -1,6 +1,7 @@
 import 'package:error_handler_with_result/error_handler_with_result.dart';
 
 import '../../domain/dto/entities/chat_event_entity.dart';
+import '../../domain/dto/enums/chat_permission_mode_enum.dart';
 import '../../domain/dto/params/start_agent_chat_params_entity.dart';
 import '../../domain/repositories/agent_chat_repository.dart';
 import '../datasources/background_runner.dart';
@@ -42,6 +43,7 @@ class ClaudeAgentChatRepositoryImpl implements AgentChatRepository {
       final process = await chatDatasource.start(
         workingDirectory: params.workingDirectory,
         resumeSessionId: params.resumeSessionId,
+        isAutoMode: params.permissionMode == ChatPermissionModeEnum.auto,
       );
 
       return Result.success(ClaudeChatConnection(process)..open());

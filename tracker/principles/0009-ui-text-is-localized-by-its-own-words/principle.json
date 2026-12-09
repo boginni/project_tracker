@@ -1,0 +1,11 @@
+{
+  "id": "0009-ui-text-is-localized-by-its-own-words",
+  "title": "Every text on screen is translatable, named after what it says",
+  "statement": "",
+  "explanation": "No text is typed directly into a widget, so the app can be translated. Each text's key is just its English words (`could_not_load_saved_items`), so you know what it shows without looking it up.",
+  "implementation": "Section **Workspace packages → Strings**: UI text goes in both `.arb` files, and keys are named after their English text.",
+  "status": "active",
+  "createdAt": "2026-12-08T00:00:00.000",
+  "group": "how-screens-work",
+  "importance": 60
+}

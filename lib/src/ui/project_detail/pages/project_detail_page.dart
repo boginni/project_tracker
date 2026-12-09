@@ -2,8 +2,6 @@ import 'package:app_l10n/app_l10n.dart';
 import 'package:custom_go_router/custom_go_router.dart';
 import 'package:flutter/material.dart';
 
-import '../../../domain/dto/entities/project_rule_status_entity.dart';
-import '../../rule_detail/rule_detail_route.dart';
 import '../../shell/shell_routes.dart';
 import '../components/project_detail_failure_component.dart';
 import '../components/project_detail_success_component.dart';
@@ -85,10 +83,6 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> {
     if (confirmed ?? false) {
       await controller.removeProject();
     }
-  }
-
-  Future<void> onTapRule(ProjectRuleStatusEntity status) async {
-    await context.pushRoute(RuleDetailRoute(id: status.rule.id));
   }
 
   @override
@@ -189,7 +183,6 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> {
                   ProjectDetailStoreSuccessState(:final detail) =>
                     ProjectDetailSuccessComponent(
                       detail: detail,
-                      onTapRule: onTapRule,
                       onOpenFile: controller.openFile,
                       onSetParent: controller.setParent,
                       expandedPaths: store.expandedPaths,

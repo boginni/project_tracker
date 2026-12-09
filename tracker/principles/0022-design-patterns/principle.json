@@ -1,0 +1,11 @@
+{
+  "id": "0022-design-patterns",
+  "title": "Known design patterns, used the same way everywhere",
+  "statement": "",
+  "explanation": "The project uses a handful of well-known patterns: repositories, dependency injection, a store and controller per screen (Cubit-style states), and typed routes. Using the same ones everywhere means any screen or feature reads like the others.",
+  "implementation": "Sections **Repository chain**, **UI feature**, **Routing** and **Dependency injection** each describe one of these patterns and how it is used here.",
+  "status": "active",
+  "createdAt": "2026-12-09T00:00:00.000",
+  "group": "foundations",
+  "importance": 70
+}

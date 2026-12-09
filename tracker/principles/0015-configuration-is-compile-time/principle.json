@@ -1,0 +1,11 @@
+{
+  "id": "0015-configuration-is-compile-time",
+  "title": "Settings are fixed when the app is built",
+  "statement": "",
+  "explanation": "All settings come from one place, filled in from an `.env` file when the app is built. Nothing reads settings in odd places while the app runs.",
+  "implementation": "Section **Configuration**: settings come from `Environment`, fed by `--dart-define-from-file=.env`.",
+  "status": "active",
+  "createdAt": "2026-12-08T00:00:00.000",
+  "group": "foundations",
+  "importance": 55
+}

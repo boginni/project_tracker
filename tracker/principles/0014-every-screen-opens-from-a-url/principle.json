@@ -1,0 +1,11 @@
+{
+  "id": "0014-every-screen-opens-from-a-url",
+  "title": "Every screen opens from a link",
+  "statement": "",
+  "explanation": "Like a web page, any screen can be opened from its address alone, with simple values such as an id. It loads its own data, and copes when the link is broken or incomplete.",
+  "implementation": "Section **Routing**: inputs are simple values in the URL, detail screens take an id, and missing or wrong parameters are expected.",
+  "status": "active",
+  "createdAt": "2026-12-08T00:00:00.000",
+  "group": "how-screens-work",
+  "importance": 75
+}

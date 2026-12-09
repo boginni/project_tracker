@@ -1,6 +1,6 @@
 import '../../../domain/dto/entities/harness_proposal_entity.dart';
 import '../../../domain/dto/enums/proposal_status_enum.dart';
-import '../../../domain/dto/enums/rule_scope_kind_enum.dart';
+import '../../../domain/dto/enums/harness_scope_kind_enum.dart';
 
 class HarnessProposalModel extends HarnessProposalEntity {
   const HarnessProposalModel({
@@ -12,7 +12,6 @@ class HarnessProposalModel extends HarnessProposalEntity {
     super.createdAt,
     super.scopeKind,
     super.scopeId,
-    super.ruleId,
     super.version,
   });
 
@@ -30,18 +29,18 @@ class HarnessProposalModel extends HarnessProposalEntity {
       id: id,
       title: json['title'] as String? ?? titleOf(document) ?? id,
       status: switch (json['status']) {
+        'draft' => ProposalStatusEnum.draft,
         'applied' => ProposalStatusEnum.applied,
         'rejected' => ProposalStatusEnum.rejected,
         _ => ProposalStatusEnum.open,
       },
       createdAt: DateTime.tryParse(json['createdAt'] as String? ?? ''),
       scopeKind: switch (scopeMap['kind']) {
-        'setup' => RuleScopeKindEnum.setup,
-        'group' => RuleScopeKindEnum.group,
-        _ => RuleScopeKindEnum.all,
+        'setup' => HarnessScopeKindEnum.setup,
+        'group' => HarnessScopeKindEnum.group,
+        _ => HarnessScopeKindEnum.all,
       },
       scopeId: scopeMap['id'] as String?,
-      ruleId: json['rule'] as String?,
       version: json['version'] as String?,
       documentPath: documentPath,
       document: document,
@@ -62,11 +61,12 @@ class HarnessProposalModel extends HarnessProposalEntity {
     required String id,
     required String title,
     required DateTime createdAt,
+    ProposalStatusEnum status = ProposalStatusEnum.open,
   }) {
     return {
       'id': id,
       'title': title,
-      'status': ProposalStatusEnum.open.name,
+      'status': status.name,
       'createdAt': createdAt.toIso8601String(),
     };
   }

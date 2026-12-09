@@ -1,0 +1,30 @@
+{
+  "project": "violin_app",
+  "mode": "audit",
+  "status": "done",
+  "verdict": "in_line",
+  "summary": "Layers, enum naming and l10n usage hold; the remaining gaps (spectrum controller/store subscriptions, home feature, no test/, the two analyzer warnings) are all on the CLAUDE.md refactor map and have not spread. Only two small slips beyond it.",
+  "deviations": [
+    {
+      "title": "Feature folders off the standard layout",
+      "severity": "minor",
+      "rule": "\"Layout per feature: `ui/<feature>/<feature>_routes.dart`, `controllers/`, `pages/`, `components/`\"",
+      "description": "shell uses controller/ and keeps its page at the feature root; spectrum keeps an l10n label extension at its root.",
+      "examples": [
+        "lib/src/ui/shell/controller/shell_controller.dart",
+        "lib/src/ui/shell/shell_page.dart",
+        "lib/src/ui/spectrum/pitch_class_label.dart"
+      ],
+      "fixed": false
+    },
+    {
+      "title": "Doc comment on AudioSampleBuffer",
+      "severity": "minor",
+      "rule": "\"No `///` doc comments or explanatory comments, except for something truly non-obvious\"",
+      "description": "A two-line /// comment describes what the class does.",
+      "examples": ["lib/src/external/datasources/audio_processing_datasource.dart"],
+      "fixed": false
+    }
+  ],
+  "updatedAt": "2026-12-08T22:30:00Z"
+}

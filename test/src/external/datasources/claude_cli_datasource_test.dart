@@ -33,7 +33,7 @@ void main() {
   );
 
   test(
-    'given a prompt, extra folders and a session id when building the command then each is passed and quoted',
+    'given a prompt, extra folders and a session id when building the command then each is passed and quoted, the prompt is kept apart from the folder list, and the agent runs in auto mode',
     () {
       expect(
         datasource.terminalCommand(
@@ -46,7 +46,8 @@ void main() {
         ),
         'CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1 '
         r"claude --model claude-opus-5-5 --name 'Bob'\''s task' "
-        "--session-id 'id-1' --add-dir '/p/a' 'fix the tests'",
+        '--permission-mode auto '
+        "--session-id 'id-1' --add-dir '/p/a' -- 'fix the tests'",
       );
     },
   );

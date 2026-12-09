@@ -6,9 +6,12 @@ import '../../domain/dto/entities/project_group_entity.dart';
 import '../../domain/dto/entities/proposal_detail_entity.dart';
 import '../../domain/dto/entities/proposal_project_entity.dart';
 import '../../domain/dto/entities/tracked_project_entity.dart';
-import '../../domain/dto/enums/rule_scope_kind_enum.dart';
+import '../../domain/dto/enums/harness_scope_kind_enum.dart';
 import '../../domain/dto/params/add_proposal_params_entity.dart';
+import '../../domain/dto/enums/proposal_status_enum.dart';
 import '../../domain/dto/params/request_fixes_params_entity.dart';
+import '../../domain/dto/params/save_proposal_document_params_entity.dart';
+import '../../domain/dto/params/write_proposal_params_entity.dart';
 import '../../domain/failures/tracker_failures.dart';
 import '../../domain/repositories/proposal_repository.dart';
 import '../datasources/tracker_datasource.dart';
@@ -94,6 +97,7 @@ class ProposalRepositoryImpl implements ProposalRepository {
 
     return ProposalDetailEntity(
       proposal: proposal,
+      templatePath: trackerDatasource.proposalTemplatePath,
       projects: [
         for (final project in projects)
           ProposalProjectEntity(
@@ -114,10 +118,10 @@ class ProposalRepositoryImpl implements ProposalRepository {
     final group = groups.where((g) => g.id == project.groupId).firstOrNull;
 
     return switch (proposal.scopeKind) {
-      RuleScopeKindEnum.all => true,
-      RuleScopeKindEnum.setup =>
+      HarnessScopeKindEnum.all => true,
+      HarnessScopeKindEnum.setup =>
         (group?.setupId ?? project.setupId) == proposal.scopeId,
-      RuleScopeKindEnum.group => project.groupId == proposal.scopeId,
+      HarnessScopeKindEnum.group => project.groupId == proposal.scopeId,
     };
   }
 
@@ -139,14 +143,10 @@ class ProposalRepositoryImpl implements ProposalRepository {
         );
       }
 
-      final existing = await trackerDatasource.getProposals();
-      final number = existing
-          .map((proposal) => int.tryParse(proposal.id.split('-').first) ?? 0)
-          .fold(0, (highest, value) => value > highest ? value : highest);
       final slug = _slug(
         p.basenameWithoutExtension(params.documentPath.trim()),
       );
-      final id = '${(number + 1).toString().padLeft(4, '0')}-$slug';
+      final id = await _nextId(slug);
 
       await trackerDatasource.saveNewProposal(
         id: id,
@@ -166,12 +166,98 @@ class ProposalRepositoryImpl implements ProposalRepository {
     }
   }
 
+  @override
+  Future<Result<HarnessProposalEntity>> writeProposal(
+    WriteProposalParamsEntity params,
+  ) async {
+    try {
+      final title = params.title.trim();
+      final id = await _nextId(_slug(title));
+      final date = DateTime.now().toIso8601String().substring(0, 10);
+
+      await trackerDatasource.saveNewProposal(
+        id: id,
+        title: title,
+        document: '# $title\n\n**Date:** $date\n\n',
+        status: ProposalStatusEnum.draft,
+      );
+
+      return await _saved(id);
+    } catch (e, s) {
+      return Result.failureFromCatch(e, s);
+    }
+  }
+
+  @override
+  Future<Result<HarnessProposalEntity>> saveDocument(
+    SaveProposalDocumentParamsEntity params,
+  ) async {
+    try {
+      if (await trackerDatasource.getProposal(params.id) == null) {
+        return Result.failure(
+          ProposalNotFoundFailure(params.id, StackTrace.current),
+        );
+      }
+
+      await trackerDatasource.saveProposalDocument(params.id, params.document);
+
+      if (HarnessProposalModel.titleOf(params.document) case final title?) {
+        await trackerDatasource.updateProposalJson(params.id, {
+          'title': title,
+        });
+      }
+
+      return await _saved(params.id);
+    } catch (e, s) {
+      return Result.failureFromCatch(e, s);
+    }
+  }
+
+  @override
+  Future<Result<HarnessProposalEntity>> markReady(String id) async {
+    try {
+      if (await trackerDatasource.getProposal(id) == null) {
+        return Result.failure(ProposalNotFoundFailure(id, StackTrace.current));
+      }
+
+      await trackerDatasource.updateProposalJson(id, {
+        'status': ProposalStatusEnum.open.name,
+      });
+
+      return await _saved(id);
+    } catch (e, s) {
+      return Result.failureFromCatch(e, s);
+    }
+  }
+
+  Future<Result<HarnessProposalEntity>> _saved(String id) async {
+    final saved = await trackerDatasource.getProposal(id);
+
+    if (saved == null) {
+      return Result.failure(ProposalNotFoundFailure(id, StackTrace.current));
+    }
+
+    return Result.success(saved);
+  }
+
+  Future<String> _nextId(String slug) async {
+    final existing = await trackerDatasource.getProposals();
+    final number = existing
+        .map((proposal) => int.tryParse(proposal.id.split('-').first) ?? 0)
+        .fold(0, (highest, value) => value > highest ? value : highest);
+
+    return '${(number + 1).toString().padLeft(4, '0')}-$slug';
+  }
+
   String _slug(String name) {
     final slug = name
         .toLowerCase()
         .replaceAll(RegExp('[^a-z0-9]+'), '-')
         .replaceAll(RegExp(r'^-+|-+$'), '');
+    final short = slug.length > 48
+        ? slug.substring(0, 48).replaceAll(RegExp(r'-+$'), '')
+        : slug;
 
-    return slug.isEmpty ? 'proposal' : slug;
+    return short.isEmpty ? 'proposal' : short;
   }
 }

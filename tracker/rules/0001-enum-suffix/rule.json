@@ -1,8 +1,0 @@
-{
-  "id": "0001-enum-suffix",
-  "title": "Enums end with Enum",
-  "statement": "enums will always have the sufix enum, like, ColorModeEnum... this is a simple and objective one",
-  "interpretation": "Every Dart enum type name ends with `Enum` (`ColorModeEnum`, not `ColorMode`), and its file is named after it (`color_mode_enum.dart`). Values keep their names (`ColorModeEnum.dark`). Applies to hand-written code; generated files are exempt. Non-compliant: `enum FixMode` in `fix_mode_enum.dart`; `enum ColorMode` in `color_mode.dart`.",
-  "createdAt": "2026-12-06T00:00:00.000",
-  "scope": { "kind": "all" }
-}

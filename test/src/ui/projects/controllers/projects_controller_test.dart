@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:project_tracker/src/domain/dto/entities/git_action_result_entity.dart';
+import 'package:project_tracker/src/domain/repositories/desktop_repository.dart';
 import 'package:project_tracker/src/domain/repositories/harness_layer_repository.dart';
 import 'package:project_tracker/src/domain/repositories/project_git_repository.dart';
 import 'package:project_tracker/src/domain/repositories/project_repository.dart';
@@ -27,6 +28,8 @@ class _MockRunRepository extends Mock implements ProjectRunRepository {}
 
 class _MockTerminalController extends Mock implements TerminalController {}
 
+class _MockDesktopRepository extends Mock implements DesktopRepository {}
+
 void main() {
   late _MockProjectRepository repository;
   late _MockGitRepository gitRepository;
@@ -46,6 +49,7 @@ void main() {
       _MockLayerRepository(),
       gitRepository,
       _MockRunRepository(),
+      _MockDesktopRepository(),
       store: store,
       addProjectStore: AddProjectStore(),
       newProjectStore: NewProjectStore(),

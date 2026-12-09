@@ -1,0 +1,11 @@
+{
+  "id": "0013-constructors-run-no-logic",
+  "title": "Creating an object does nothing else",
+  "statement": "",
+  "explanation": "Building an object should never start loading, listening or doing any work. That happens in a method you call on purpose, like `init()`. Then it's always clear when work starts, and creating an object in a test has no side effects.",
+  "implementation": "Section **UI feature**: \"Constructors run no logic\", in any kind of class.",
+  "status": "active",
+  "createdAt": "2026-12-08T00:00:00.000",
+  "group": "easy-to-change",
+  "importance": 70
+}

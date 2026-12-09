@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:project_tracker/src/domain/dto/entities/tracked_project_entity.dart';
-import 'package:project_tracker/src/domain/dto/enums/rule_report_status_enum.dart';
+import 'package:project_tracker/src/domain/dto/enums/principle_status_enum.dart';
 import 'package:project_tracker/src/external/datasources/tracker_datasource.dart';
 
 void main() {
@@ -26,8 +26,8 @@ void main() {
     'given an empty tracker when reading then nothing is returned',
     () async {
       expect(await datasource.getProjects(), isEmpty);
-      expect(await datasource.getRules(), isEmpty);
-      expect(await datasource.getReports('0001-x'), isEmpty);
+      expect(await datasource.getPrinciples(), isEmpty);
+      expect(await datasource.getPrinciple('0001-x'), isNull);
     },
   );
 
@@ -47,44 +47,31 @@ void main() {
     expect(projects.single.addedAt, DateTime.utc(2026, 12, 5));
   });
 
-  test('given rules and reports when reading then they are parsed', () async {
-    write(
-      'rules/0002-b/rule.json',
-      '{"id": "0002-b", "title": "B", "statement": "s", "interpretation": "i"}',
-    );
-    write(
-      'rules/0001-a/rule.json',
-      '{"title": "A", "statement": "enums end with _enum"}',
-    );
-    write(
-      'rules/0001-a/reports/music_lib.json',
-      '''
-{
-  "project": "music_lib",
-  "status": "already_covered",
-  "summary": "ok",
-  "changes": [{"file": "CLAUDE.md", "description": "added line"}],
-  "refactor": {"needed": true, "summary": "3 enums", "affectedFiles": 3, "examples": ["lib/a.dart"], "suggestion": "rename"}
-}
-''',
-    );
-    write(
-      'rules/0001-a/reports/violin_app.json',
-      '{"status": "weird", "refactor": {"needed": false}}',
-    );
+  test(
+    'given principles when reading then they are parsed leniently',
+    () async {
+      write(
+        'principles/0002-b/principle.json',
+        '{"id": "0002-b", "title": "B", "status": "inactive", '
+            '"scope": {"kind": "group", "id": "music"}, '
+            '"proposals": ["0001-x", 3]}',
+      );
+      write(
+        'principles/0001-a/principle.json',
+        '{"title": "A", "statement": "enums end with Enum", '
+            '"explanation": "e", "implementation": "i", "status": "weird"}',
+      );
+      write('principles/0003-c/notes.md', 'no principle.json');
 
-    final rules = await datasource.getRules();
-    final reports = await datasource.getReports('0001-a');
+      final principles = await datasource.getPrinciples();
 
-    expect(rules.map((rule) => rule.id), ['0001-a', '0002-b']);
-    expect(rules.first.title, 'A');
-    expect(reports.first.status, RuleReportStatusEnum.alreadyCovered);
-    expect(reports.first.changes.single.file, 'CLAUDE.md');
-    expect(reports.first.refactor?.affectedFiles, 3);
-    expect(reports.last.projectName, 'violin_app');
-    expect(reports.last.status, RuleReportStatusEnum.failed);
-    expect(reports.last.refactor, isNull);
-  });
+      expect(principles.map((principle) => principle.id), ['0001-a', '0002-b']);
+      expect(principles.first.title, 'A');
+      expect(principles.first.implementation, 'i');
+      expect(principles.first.status, PrincipleStatusEnum.active);
+      expect(principles.last.status, PrincipleStatusEnum.inactive);
+    },
+  );
 
   test(
     'given a file change when fingerprinting then the result differs',
@@ -92,7 +79,7 @@ void main() {
       write('projects.json', '{"projects": []}');
       final before = await datasource.fingerprint();
 
-      write('rules/0001-a/rule.json', '{}');
+      write('principles/0001-a/principle.json', '{}');
       final after = await datasource.fingerprint();
 
       expect(after, isNot(before));

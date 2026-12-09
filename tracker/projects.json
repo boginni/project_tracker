@@ -46,6 +46,23 @@
       "name": "network_midi_setup",
       "path": "/home/bfranca/StudioProjects/network_midi_setup",
       "addedAt": "2026-12-07T21:38:00.676779"
+    },
+    {
+      "name": "resource_monitor",
+      "path": "/home/bfranca/StudioProjects/resource_monitor",
+      "addedAt": "2026-12-09T00:21:25.137375"
+    },
+    {
+      "name": "human_activity_tracker",
+      "path": "/home/bfranca/StudioProjects/human_activity_tracker",
+      "addedAt": "2026-12-09T01:04:16.659968",
+      "setup": "app_template",
+      "harnessVersion": "cfb5f0d4f7586d8c4c4038e6c6a29b191276fdc2"
+    },
+    {
+      "name": "feature_support_lib",
+      "path": "/home/bfranca/StudioProjects/feature_support_lib",
+      "addedAt": "2026-12-09T01:06:24.252773"
     }
   ]
 }

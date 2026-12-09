@@ -16,11 +16,13 @@ class ProposalStatusChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return StatusChipWidget(
       label: switch (status) {
+        ProposalStatusEnum.draft => context.l10n.draft,
         ProposalStatusEnum.open => context.l10n.open,
         ProposalStatusEnum.applied => context.l10n.applied,
         ProposalStatusEnum.rejected => context.l10n.rejected,
       },
       tone: switch (status) {
+        ProposalStatusEnum.draft => StatusToneEnum.neutral,
         ProposalStatusEnum.open => StatusToneEnum.warning,
         ProposalStatusEnum.applied => StatusToneEnum.positive,
         ProposalStatusEnum.rejected => StatusToneEnum.neutral,

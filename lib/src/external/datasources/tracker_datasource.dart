@@ -3,21 +3,31 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
+import '../../domain/dto/entities/chat_settings_entity.dart';
+import '../../domain/dto/enums/chat_permission_mode_enum.dart';
+import '../../domain/dto/entities/principle_suggestion_entity.dart';
 import '../../domain/dto/entities/harness_proposal_entity.dart';
 import '../../domain/dto/enums/fix_mode_enum.dart';
-import '../../domain/dto/entities/harness_rule_entity.dart';
+import '../../domain/dto/enums/proposal_status_enum.dart';
+import '../../domain/dto/enums/sync_mode_enum.dart';
+import '../../domain/dto/entities/harness_principle_entity.dart';
 import '../../domain/dto/entities/harness_setup_entity.dart';
 import '../../domain/dto/entities/project_group_entity.dart';
 import '../../domain/dto/entities/proposal_fix_entity.dart';
-import '../../domain/dto/entities/rule_report_entity.dart';
 import '../../domain/dto/entities/run_settings_entity.dart';
+import '../../domain/dto/entities/sync_report_entity.dart';
+import '../../domain/dto/entities/sync_run_entity.dart';
 import '../../domain/dto/entities/tracked_project_entity.dart';
+import '../dto/models/principle_suggestion_model.dart';
 import '../dto/models/harness_proposal_model.dart';
-import '../dto/models/harness_rule_model.dart';
+import '../dto/models/harness_principle_model.dart';
+import '../dto/models/principle_group_model.dart';
+import '../../domain/dto/entities/principle_group_entity.dart';
 import '../dto/models/harness_setup_model.dart';
 import '../dto/models/project_group_model.dart';
 import '../dto/models/proposal_fix_model.dart';
-import '../dto/models/rule_report_model.dart';
+import '../dto/models/sync_report_model.dart';
+import '../dto/models/sync_run_model.dart';
 import '../dto/models/tracked_project_model.dart';
 
 class TrackerDatasource {
@@ -26,10 +36,6 @@ class TrackerDatasource {
   const TrackerDatasource(this.trackerDirectory);
 
   File get _projectsFile => File(p.join(trackerDirectory, 'projects.json'));
-
-  Directory get _rulesDirectory => Directory(
-    p.join(trackerDirectory, 'rules'),
-  );
 
   Future<List<TrackedProjectEntity>> getProjects() async {
     final file = _projectsFile;
@@ -63,50 +69,17 @@ class TrackerDatasource {
     );
   }
 
-  Future<List<HarnessRuleEntity>> getRules() async {
-    final directory = _rulesDirectory;
-
-    if (!directory.existsSync()) {
-      return [];
-    }
-
-    final ruleDirectories = directory.listSync().whereType<Directory>().toList()
-      ..sort((a, b) => a.path.compareTo(b.path));
-
+  Future<List<HarnessPrincipleEntity>> getPrinciples() async {
     return [
-      for (final ruleDirectory in ruleDirectories) ?_readRule(ruleDirectory),
+      for (final directory in _subdirectories('principles'))
+        ?_readPrinciple(directory),
     ];
   }
 
-  Future<HarnessRuleEntity?> getRule(String id) async {
-    return _readRule(Directory(p.join(_rulesDirectory.path, id)));
-  }
-
-  Future<List<RuleReportEntity>> getReports(String ruleId) async {
-    final directory = Directory(
-      p.join(_rulesDirectory.path, ruleId, 'reports'),
+  Future<HarnessPrincipleEntity?> getPrinciple(String id) async {
+    return _readPrinciple(
+      Directory(p.join(trackerDirectory, 'principles', id)),
     );
-
-    if (!directory.existsSync()) {
-      return [];
-    }
-
-    final files =
-        directory
-            .listSync()
-            .whereType<File>()
-            .where((file) => file.path.endsWith('.json'))
-            .toList()
-          ..sort((a, b) => a.path.compareTo(b.path));
-
-    return [
-      for (final file in files)
-        RuleReportModel.fromJson(
-          jsonDecode(file.readAsStringSync()) as Map<String, dynamic>,
-          ruleId: ruleId,
-          fallbackProjectName: p.basenameWithoutExtension(file.path),
-        ),
-    ];
   }
 
   File get _settingsFile => File(p.join(trackerDirectory, 'settings.json'));
@@ -121,11 +94,28 @@ class TrackerDatasource {
   }
 
   Future<void> saveSettings(RunSettingsEntity settings) async {
-    final file = _settingsFile;
-    file.parent.createSync(recursive: true);
-    file.writeAsStringSync(
-      '${const JsonEncoder.withIndent('  ').convert({'runDevice': settings.defaultDevice})}\n',
+    _updateSettings({'runDevice': settings.defaultDevice});
+  }
+
+  Future<ChatSettingsEntity> getChatSettings() async {
+    final json = _readJson(_settingsFile.path);
+
+    return ChatSettingsEntity(
+      permissionMode: json?['chatPermissionMode'] == 'auto'
+          ? ChatPermissionModeEnum.auto
+          : ChatPermissionModeEnum.ask,
     );
+  }
+
+  Future<void> saveChatSettings(ChatSettingsEntity settings) async {
+    _updateSettings({'chatPermissionMode': settings.permissionMode.name});
+  }
+
+  void _updateSettings(Map<String, dynamic> values) {
+    _writeJson(_settingsFile.path, {
+      ...?_readJson(_settingsFile.path),
+      ...values,
+    });
   }
 
   Future<List<HarnessSetupEntity>> getSetups() async {
@@ -205,6 +195,7 @@ class TrackerDatasource {
     required String id,
     required String title,
     required String document,
+    ProposalStatusEnum status = ProposalStatusEnum.open,
   }) async {
     final directory = p.join(trackerDirectory, 'proposals', id);
 
@@ -217,17 +208,29 @@ class TrackerDatasource {
         id: id,
         title: title,
         createdAt: DateTime.now(),
+        status: status,
       ),
     );
   }
 
-  String reportFilePath(String ruleId, String target) {
-    return p.normalize(
-      p.absolute(
-        p.join(_rulesDirectory.path, ruleId, 'reports', '$target.json'),
-      ),
-    );
+  Future<void> saveProposalDocument(String id, String document) async {
+    File(p.join(trackerDirectory, 'proposals', id, 'proposal.md'))
+      ..parent.createSync(recursive: true)
+      ..writeAsStringSync(document);
   }
+
+  Future<void> updateProposalJson(
+    String id,
+    Map<String, dynamic> fields,
+  ) async {
+    final path = p.join(trackerDirectory, 'proposals', id, 'proposal.json');
+
+    _writeJson(path, {...?_readJson(path), ...fields});
+  }
+
+  String get proposalTemplatePath => p.normalize(
+    p.absolute(p.join(trackerDirectory, 'proposals', 'TEMPLATE.md')),
+  );
 
   String fixFilePath(String proposalId, String project) {
     return p.normalize(
@@ -275,6 +278,159 @@ class TrackerDatasource {
         requestedAt: DateTime.now(),
       ),
     );
+  }
+
+  Future<void> savePrinciple(HarnessPrincipleEntity principle) async {
+    _writeJson(
+      p.join(trackerDirectory, 'principles', principle.id, 'principle.json'),
+      HarnessPrincipleModel.toJson(principle),
+    );
+  }
+
+  Future<List<PrincipleGroupEntity>> getPrincipleGroups() async {
+    final json = _readJson(_principleGroupsPath);
+    final groups = json?['groups'];
+
+    return [
+      if (groups is List<dynamic>)
+        for (final group in groups.whereType<Map<String, dynamic>>())
+          if (PrincipleGroupModel.fromJson(group) case final model
+              when model.id.isNotEmpty)
+            model,
+    ];
+  }
+
+  Future<void> savePrincipleGroups(List<PrincipleGroupEntity> groups) async {
+    _writeJson(_principleGroupsPath, {
+      'groups': [for (final group in groups) PrincipleGroupModel.toJson(group)],
+    });
+  }
+
+  String get _principleGroupsPath =>
+      p.join(trackerDirectory, 'principles', 'groups.json');
+
+  String principleFilePath(String id) => p.normalize(
+    p.absolute(p.join(trackerDirectory, 'principles', id, 'principle.json')),
+  );
+
+  String principleSuggestionPath(String id) => p.normalize(
+    p.absolute(p.join(trackerDirectory, 'principles', id, 'suggestion.json')),
+  );
+
+  String get principlesDirectory =>
+      p.normalize(p.absolute(p.join(trackerDirectory, 'principles')));
+
+  String get principleWritingRulesPath =>
+      p.join(principlesDirectory, 'WRITING.md');
+
+  String get repositoryDirectory =>
+      p.dirname(p.normalize(p.absolute(trackerDirectory)));
+
+  Future<PrincipleSuggestionEntity?> getPrincipleSuggestion(String id) async {
+    final json = _readJson(principleSuggestionPath(id));
+
+    return json == null ? null : PrincipleSuggestionModel.fromJson(json);
+  }
+
+  Future<void> deletePrincipleSuggestion(String id) async {
+    final file = File(principleSuggestionPath(id));
+
+    if (file.existsSync()) {
+      file.deleteSync();
+    }
+  }
+
+  Future<void> deletePrinciple(String id) async {
+    final directory = Directory(p.join(trackerDirectory, 'principles', id));
+
+    if (directory.existsSync()) {
+      directory.deleteSync(recursive: true);
+    }
+  }
+
+  String get syncProcedurePath => p.normalize(
+    p.absolute(p.join(trackerDirectory, 'syncs', 'PROCEDURE.md')),
+  );
+
+  Future<List<SyncRunEntity>> getSyncs() async {
+    return [
+      for (final directory in _subdirectories('syncs'))
+        if (_readJson(p.join(directory.path, 'sync.json')) case final json?)
+          SyncRunModel.fromJson(json, fallbackId: p.basename(directory.path)),
+    ];
+  }
+
+  Future<SyncRunEntity?> getSync(String id) async {
+    final json = _readJson(p.join(trackerDirectory, 'syncs', id, 'sync.json'));
+
+    return json == null ? null : SyncRunModel.fromJson(json, fallbackId: id);
+  }
+
+  Future<void> saveSync(SyncRunEntity sync) async {
+    _writeJson(
+      p.join(trackerDirectory, 'syncs', sync.id, 'sync.json'),
+      SyncRunModel.toJson(sync),
+    );
+  }
+
+  String syncReportFilePath(String syncId, String project) {
+    return p.normalize(
+      p.absolute(
+        p.join(trackerDirectory, 'syncs', syncId, 'reports', '$project.json'),
+      ),
+    );
+  }
+
+  String syncClaudeMdSuggestionPath(String syncId, String project) {
+    return p.normalize(
+      p.absolute(
+        p.join(trackerDirectory, 'syncs', syncId, 'claude_md', '$project.md'),
+      ),
+    );
+  }
+
+  Future<List<SyncReportEntity>> getSyncReports(String syncId) async {
+    final directory = Directory(
+      p.join(trackerDirectory, 'syncs', syncId, 'reports'),
+    );
+
+    if (!directory.existsSync()) {
+      return [];
+    }
+
+    return [
+      for (final file in directory.listSync().whereType<File>())
+        if (file.path.endsWith('.json'))
+          SyncReportModel.fromJson(
+            _readJson(file.path) ?? const {},
+            fallbackProject: p.basenameWithoutExtension(file.path),
+          ),
+    ];
+  }
+
+  Future<void> saveSyncReportRequest({
+    required String syncId,
+    required String project,
+    required SyncModeEnum mode,
+  }) async {
+    _writeJson(
+      syncReportFilePath(syncId, project),
+      SyncReportModel.requestJson(
+        project: project,
+        mode: mode,
+        requestedAt: DateTime.now(),
+      ),
+    );
+  }
+
+  Future<void> updateSyncReport(
+    String syncId,
+    String project,
+    Map<String, dynamic> fields,
+  ) async {
+    final path = syncReportFilePath(syncId, project);
+
+    _writeJson(path, {...?_readJson(path), ...fields});
   }
 
   Future<String> fingerprint() async {
@@ -344,15 +500,15 @@ class TrackerDatasource {
     );
   }
 
-  HarnessRuleEntity? _readRule(Directory directory) {
-    final file = File(p.join(directory.path, 'rule.json'));
+  HarnessPrincipleEntity? _readPrinciple(Directory directory) {
+    final json = _readJson(p.join(directory.path, 'principle.json'));
 
-    if (!file.existsSync()) {
+    if (json == null) {
       return null;
     }
 
-    return HarnessRuleModel.fromJson(
-      jsonDecode(file.readAsStringSync()) as Map<String, dynamic>,
+    return HarnessPrincipleModel.fromJson(
+      json,
       fallbackId: p.basename(directory.path),
     );
   }

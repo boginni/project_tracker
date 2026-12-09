@@ -1,0 +1,11 @@
+{
+  "id": "0019-verify-and-say-what-is-untested",
+  "title": "Check the work, and say what wasn't checked",
+  "statement": "",
+  "explanation": "A change is done when the analyzer and the tests pass, and Claude tells you which parts no test covers. Tests mirror the code, read like small stories (\"given… when… then…\") and never call a real backend.",
+  "implementation": "Sections **Commands** and **Tests**: verify with `flutter analyze` and the tests, and say when a change isn't covered.",
+  "status": "active",
+  "createdAt": "2026-12-08T00:00:00.000",
+  "group": "working-with-claude",
+  "importance": 85
+}

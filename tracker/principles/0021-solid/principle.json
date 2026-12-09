@@ -1,0 +1,11 @@
+{
+  "id": "0021-solid",
+  "title": "SOLID",
+  "statement": "",
+  "explanation": "Five habits that keep classes easy to change: each class has one job; you extend things instead of rewriting them; a replacement behaves like what it replaces; interfaces stay small; and code depends on interfaces, not on concrete classes.",
+  "implementation": "Seen across the file: small single-purpose classes (**Code style**), interface-typed constructor parameters (**Layer rules**), repositories behind abstract interfaces (**Repository chain**).",
+  "status": "active",
+  "createdAt": "2026-12-09T00:00:00.000",
+  "group": "foundations",
+  "importance": 85
+}

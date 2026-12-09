@@ -9,11 +9,21 @@ tracker/
   setups/<id>/setup.json              a setup: a template project whose CLAUDE.md is the main harness (layer 1)
   groups/<id>/group.json              a group of projects that follows one setup (layer 2)
   groups/<id>/CLAUDE.md               the group's harness layer, on top of its setup
-  rules/<id>/rule.json                one rule the user stated
-  rules/<id>/reports/<target>.json    what happened to that rule in one project or layer
+  principles/<id>/principle.json      a principle the main CLAUDE.md is built on (written in the app; only the alignment check reads it)
+  principles/<id>/suggestion.json     an agent's suggested rewrite of that principle, until the user applies or discards it
+  principles/groups.json              the groups principles are sorted into
+  principles/WRITING.md               how every principle is written; agents improving one follow it
+  alignments/PROCEDURE.md             how an alignment check judges CLAUDE.md against the principles
+  alignments/<id>/alignment.json      one alignment check: the setup whose CLAUDE.md is tested, and the principles
+  alignments/<id>/results/<principle>.json  that principle's verdict
+  proposals/TEMPLATE.md               the shape a finished proposal must have (read by the agent that writes or refines one)
   proposals/<id>/proposal.md          a change proposal: a document explaining a harness change (before, after, why)
   proposals/<id>/proposal.json        its status, scope and links
   proposals/<id>/fixes/<project>.json the fix requested from one project and its outcome
+  syncs/PROCEDURE.md                  what every sync agent does and the report format (agents read it)
+  syncs/<id>/sync.json                a sync run: its mode, targets and the harness version it checked against
+  syncs/<id>/reports/<project>.json   one project's result: verdict, coverage, deviations, refactor
+  syncs/<id>/claude_md/<project>.md   the project's CLAUDE.md as the agent suggests it, aligned with its base
   projects/<name>/goals.md            the project's goals (markdown, edited in the app; agents read it before each task)
   projects/<name>/reminders.json      the user's reminders for the project
   projects/<name>/tasks/<id>.json     one task: written by the app, finished by the agent that ran it
@@ -28,7 +38,7 @@ setup  (template project: its CLAUDE.md and .claude/ are the main harness; new p
  └─ project  (a project may also follow a setup directly)
 ```
 
-A project's harness = its setup's harness + its group's layer + what is specific to the project, merged by Claude (never a blind overwrite; see `.claude/skills/harness-sync`). Never nest deeper than this.
+Each project's `CLAUDE.md` stands alone (it never mentions its layers) and holds much the layers don't: its own features, rules and known flaws. Layers are where shared rules start; Claude carries each new or changed one into the projects, adapted to each (never a blind overwrite; see `.claude/skills/harness-sync`). Never nest deeper than this.
 
 ## setups/<id>/setup.json
 
@@ -64,7 +74,10 @@ Claude started in `groups/<id>/` with `--add-dir` for every member is a **group 
 
 ## settings.json
 
-`{ "runDevice": "linux" }`: the default device for **Run** (written by the app).
+`{ "runDevice": "linux", "chatPermissionMode": "auto" }`, written by the app, which keeps the keys it doesn't change:
+
+- `runDevice`: the default device for **Run**.
+- `chatPermissionMode`: `ask` (the default) or `auto`, how new chats start. Set on the **Settings** page, and saved whenever a chat switches auto mode or you answer **Always allow**.
 
 ## previews/<name>/ (a harness update preview)
 
@@ -82,7 +95,11 @@ A git repository next to `tracker/`, ignored by this repo. Every setup's templat
 
 ## proposals/<id>/
 
-A **change proposal** is a document the user (or Claude) wrote to explain a harness change: what the text said before, what it should say, and why the old text went wrong. It is the long-form record behind a change; a rule is the short form. `<id>` is `NNNN-kebab-slug`, numbered like rules. The app's **Add proposal** imports a `.md` file; when the user pastes or points to one and asks to store it, Claude copies it **verbatim** to `proposal.md` and writes `proposal.json`.
+A **change proposal** is a document the user (or Claude) wrote to explain a harness change: what the text said before, what it should say, and why the old text went wrong. It is the long-form plan behind a change. `<id>` is `NNNN-kebab-slug`, numbered after the highest existing one. Three ways in:
+
+- **Write a proposal** (app): creates `proposal.md` with only a `# <title>` heading and the date, and `proposal.json` with status `draft`. The user writes the idea in the app's editor (which saves `proposal.md`, and the `title` from its first `# ` heading).
+- **Refine with Claude** (app, drafts only): opens a chat asking Claude to validate the draft, find examples in the tracked projects and expand it to `proposals/TEMPLATE.md`, keeping the latest proposals' style (`.claude/skills/harness-proposal`). Claude rewrites `proposal.md`, may set `title` and `scope`, and leaves `status` as `draft`. **Mark as ready** sets it to `open`.
+- **Import a file** (app) copies a `.md` as an `open` proposal; when the user pastes or points to one and asks to store it, Claude copies it **verbatim** to `proposal.md` and writes `proposal.json`.
 
 ```json
 {
@@ -91,14 +108,13 @@ A **change proposal** is a document the user (or Claude) wrote to explain a harn
   "status": "open",
   "createdAt": "2026-12-06T00:00:00.000",
   "scope": { "kind": "setup", "id": "app_template" },
-  "rule": "0003-store-holds-controllers",
   "version": "<harness_history commit hash>"
 }
 ```
 
-- `status`: `open` (not applied yet), `applied` (its layer, i.e. the scope's setup template or group `CLAUDE.md`, now says it) or `rejected`. Unknown values read as `open`.
-- `scope`: the layer it targets, like a rule's. Projects in scope are listed first in the app, but any project can take the fix.
-- `rule`, `version` (optional): the rule it became, and the harness version that applied it to its layer. Only `proposal.md` is required: a missing `proposal.json` reads as an open proposal titled after the first `# ` heading.
+- `status`: `draft` (being written; no fixes yet), `open` (ready, not applied yet), `applied` (its layer, i.e. the scope's setup template or group `CLAUDE.md`, now says it) or `rejected`. Unknown values read as `open`.
+- `scope`: the layer it targets: `{ "kind": "all" }` (default), `{ "kind": "setup", "id": "app_template" }` or `{ "kind": "group", "id": "music" }`. Projects in scope are listed first in the app, but any project can take the fix.
+- `version` (optional): the harness version that applied it to its layer. Only `proposal.md` is required: a missing `proposal.json` reads as an open proposal titled after the first `# ` heading.
 
 ### fixes/<project>.json
 
@@ -110,6 +126,35 @@ Projects take a proposal's fix one by one, from the app: the user ticks projects
 
 - `mode`: `harness` (update the project's harness only, and record the code that would benefit from the fix in the project's `docs/harness/pending-fixes.md`) or `refactor` (update the harness, then refactor the code and verify with the analyzer and tests).
 - `status`: `requested`, `done` or `failed` (unknown values read as `failed`).
+
+## syncs/<id>/ (a harness sync)
+
+A **sync** checks whether each project's code respects its own `CLAUDE.md`: never the template's or the group's, and gaps the file already names are not deviations. It works like a proposal's fixes (pick projects, one agent each, a result per project), but where a proposal is a plan for one change, a sync checks the code against the whole guide. The app's **New sync** writes `sync.json` and a `requested` report per project, then starts one Claude agent per target: a project (in its folder) or a whole group (one agent in `groups/<id>/` with every selected member attached; slower, but it sees the group as a whole). Agents run unattended and in auto mode (nobody answers their questions); each follows `syncs/PROCEDURE.md` and overwrites its projects' reports. The procedure treats "in line, nothing to fix" as the expected outcome and counts a deviation only with a quoted guide line and files as evidence, so re-running a sync doesn't manufacture work. Results are kept: the user can start refactors from them later.
+
+`<id>` is `NNNN-<mode>-<date>` (`0003-audit-2026-12-08`).
+
+```json
+{
+  "id": "0003-audit-2026-12-08",
+  "mode": "audit",
+  "createdAt": "2026-12-08T09:00:00.000",
+  "version": "<harness_history head when it started>",
+  "targets": [
+    { "kind": "group", "id": "music", "projects": ["violin_app", "music_lib"] },
+    { "kind": "project", "id": "gamerpg", "projects": ["gamerpg"] }
+  ]
+}
+```
+
+- `mode`: `audit` (**Report only**: check and write the report; refactor later from it) or `refactor` (**Check and fix**: check and fix in one pass, uncommitted, which reads the code once and costs less than a report followed by a refactor). A sync never touches harness files.
+
+### syncs/<id>/reports/<project>.json
+
+Format and judgement rules: `syncs/PROCEDURE.md`. In short: `status` (`requested`, `done`, `failed`; unknown values read as `failed`), `verdict` (`in_line`, `drifting`, `out_of_line`; unknown reads as none), `summary`, `deviations` (`title`, `severity`: `fine` / `minor` / `major`, unknown reads as `minor`; `rule`: the guide text it breaks, quoted; `description`, `examples`, `fixed`), `coverage` (one entry per section of the project's `CLAUDE.md`: `section`, `result`: `followed` / `deviates` / `not_applicable` / `not_checked`, unknown reads as `not_checked`; `note`), `refactor` (as in the procedure), `claudeMdSummary` (what the suggested `CLAUDE.md` changes and why), `claudeMdStatus` (`pending`, `applied`, `discarded`; written by the app), `updatedAt`.
+
+**Suggested CLAUDE.md.** Every sync agent also writes `syncs/<id>/claude_md/<project>.md`: the project's complete `CLAUDE.md` with what changed in its setup and group brought in and adapted, the project's own text kept, and no mention of the template, group or tracker. It never writes the project's `CLAUDE.md` itself. The sync page shows it as a diff against the current file; **Apply** writes it to the project, marks the project synced at the sync's `version` and sets `claudeMdStatus` to `applied`; **Discard** sets `discarded`.
+
+**Refactor from a sync.** The app's **Refactor N projects** sets `refactorStatus` to `requested` in each chosen report and starts one agent per project, briefed by its report. The agent fixes `major` deviations (and cheap `minor` ones), leaves `fine` ones alone, verifies with the project's analyzer and tests, and then writes only `refactorStatus` (`done` or `failed`), `refactorSummary` and `updatedAt`. It never commits.
 
 ## projects/<name>/ (a project's work)
 
@@ -127,48 +172,46 @@ Not shown in the app for now (tasks, goals and reminders are hidden); the format
 - Task ids are `NNNN-kebab-slug`, numbered per project. `status`: `todo`, `running` (an agent has it; `sessionId` is its Claude session, started with `--session-id` so it can be resumed), `to_test` (the agent finished and wrote `summary` and `howToTest`) or `done` (the user tested it). Unknown values read as `todo`.
 - An agent finishing a task overwrites only `status`, `summary`, `howToTest` and `updatedAt`, and never commits.
 
-## rules/<id>/rule.json
+## principles/<id>/principle.json
 
-`<id>` is `NNNN-kebab-slug`, numbered after the highest existing one (`0001-enum-file-suffix`).
+A **principle** is one idea the main `CLAUDE.md` is built on: the source it is backed by. Principles are still in development: they are created and edited in the app (Principles tab) and they are **not** part of the harness. Only the alignment check (below) reads them; don't reference them from proposals, syncs or harness files.
 
-```json
-{
-  "id": "0001-enum-file-suffix",
-  "title": "Enum files end with _enum",
-  "statement": "when using enums, I want the file name to always end with _enum",
-  "interpretation": "Every Dart file that declares an enum is named <name>_enum.dart ...",
-  "createdAt": "2026-12-05T10:00:00.000",
-  "scope": { "kind": "group", "id": "music" }
-}
-```
-
-`scope` is optional: `{ "kind": "all" }` (default), `{ "kind": "setup", "id": "app_template" }` (that setup's harness, its groups and every project under it) or `{ "kind": "group", "id": "music" }` (that group's layer and its projects). Only projects in scope are pending.
-
-`statement` is the user's words, verbatim (append later refinements on new lines, prefixed with the date).
-
-## rules/<id>/reports/<target>.json
-
-`<target>` is a project name, or a layer: `@setup.<id>` (the setup's template CLAUDE.md) or `@group.<id>` (the group's CLAUDE.md). Same shape for both.
+`<id>` is `NNNN-kebab-slug`, numbered after the highest existing one.
 
 ```json
 {
-  "project": "music_lib",
-  "status": "applied",
-  "summary": "One line on what was done, or why not.",
-  "changes": [
-    { "file": "CLAUDE.md", "description": "Added the naming rule under Code style." }
-  ],
-  "refactor": {
-    "needed": true,
-    "summary": "4 enums live in files without the suffix.",
-    "affectedFiles": 4,
-    "examples": ["lib/src/domain/instrument.dart"],
-    "suggestion": "Rename the files and fix imports; mechanical, low risk."
-  },
-  "updatedAt": "2026-12-05T10:05:00.000"
+  "id": "0001-enum-suffix",
+  "title": "Enums end with Enum",
+  "statement": "enums will always have the sufix enum, like, ColorModeEnum",
+  "explanation": "Why the principle exists: what goes wrong without it, what it buys. Markdown.",
+  "implementation": "Where CLAUDE.md reflects it: section and quoted lines. Markdown.",
+  "exceptions": "When it is fine not to follow it. Markdown, often a few bullets; empty when there are none.",
+  "status": "active",
+  "createdAt": "2026-12-06T00:00:00.000",
+  "group": "easy-to-read",
+  "importance": 40
 }
 ```
 
-- `status`: `applied` (harness changed), `already_covered` (harness already said it), `not_applicable` (the rule's subject can't occur in this project), `failed` (couldn't finish; `summary` says why).
-- `refactor`: omit it, or set `"needed": false`, when existing code already complies.
-- A tracked project with no report for a rule shows as **pending**.
+- **Write it as `principles/WRITING.md` says**: plainly, for the user to agree with at a glance, each field doing only its own job. No legal or contract tone.
+- **Improve writing** (a button on a principle's page) starts an unattended agent that follows `WRITING.md` and writes `principles/<id>/suggestion.json`: the same text fields plus `summary` (what changed and why). It never edits `principle.json`. The page shows the suggestion as a diff; **Apply** copies its non-empty fields into `principle.json` (`exceptions` as given) and deletes it, **Discard** deletes it.
+- `statement`: the user's words, verbatim.
+- `group`: a group id from `groups.json`, or missing/empty for none (an unknown id reads as none).
+- `importance`: 0–100 (default 50). The app shows a label: up to 20 *Nice to have*, 40 *Helpful*, 60 *Important*, 80 *Very important*, above that *Essential*.
+- `status`: `active` or `inactive` (still being analysed). Unknown values read as `active`.
+
+`principles/groups.json` lists the groups, in display order:
+
+```json
+{ "groups": [ { "id": "foundations", "title": "Foundations", "description": "What these principles have in common, in a sentence or two." } ] }
+```
+
+Deleting a group leaves its principles in place, without a group.
+
+## alignments/<id>/
+
+An **alignment check** tests the main CLAUDE.md against the principles, like unit tests: each active principle is a test case, and the question is whether an agent that read only that CLAUDE.md would act the way the principle wants, exceptions included. It is report-only: nothing edits CLAUDE.md. **Check alignment** on the Principles tab shows exactly what the agent gets, then writes the run and starts one unattended agent following `alignments/PROCEDURE.md`.
+
+`alignment.json`: `id` (`NNNN-<setup>-<date>`), `setup` (the setup whose `CLAUDE.md` is tested; the oldest setup unless the user picks another), `claudeMd` (its path), `version` (`harness_history` head when it started), `createdAt`, `principles` (the active principle ids, most important first).
+
+`results/<principle>.json`: `principle`, `status` (`requested`, `done`, `failed`; unknown reads as `failed`), `verdict` (`aligned`, `weak`, `missing`, `confusing`, `misguided`; unknown reads as none), `summary`, `evidence` (quoted CLAUDE.md lines), `problems`, `suggestion` (the CLAUDE.md wording to add or change, markdown), `updatedAt`. The Principles tab shows the latest check's verdict on each principle.

@@ -1,5 +1,7 @@
 ## Unreleased
 
+- `TerminalSessionTab` is at most `maxWidth` wide (220 by default): a long title ends in an ellipsis, and the full title shows on hover.
+- Closing a session sends SIGHUP instead of SIGTERM: an interactive shell ignores SIGTERM, so the shell and whatever ran in it (a Claude agent) kept running after their tab closed.
 - Terminal dock moved in from the app: `TerminalDock`, `TerminalDockPanel`, `TerminalDockStore<T>` / `TerminalDockController<T>` (generic over the app's own `DockTab`s), `DockSectionEnum`, `TerminalSessionTab`, `TerminalResizeHandle`, `TerminalDockEmpty`, `FlutterRunControls`, `TerminalDockLabels`.
 - `PtyLauncher.startShell`: the user's login shell with an optional first command.
 - Input bar (`TerminalPane(showInputBar: true)`, state in `TerminalSession.inputController` / `inputFocusNode`): Enter sends the line, then Enter itself 30 ms later so TUIs don't read it as part of a paste; Shift+Enter adds a line (several lines go as one bracketed paste); ↑/↓ recall earlier inputs; Esc, and Ctrl+C on an empty box, go to the terminal. A `toolbar` slot above it takes app controls.

@@ -1,3 +1,4 @@
+import '../enums/claude_session_status_enum.dart';
 import 'claude_session_entity.dart';
 import 'token_usage_entity.dart';
 
@@ -15,4 +16,9 @@ class AgentEntity {
     this.lastActivityAt,
     this.contextTokens,
   });
+
+  bool get isIdle => switch (session.status) {
+    ClaudeSessionStatusEnum.busy || ClaudeSessionStatusEnum.waiting => false,
+    ClaudeSessionStatusEnum.idle || ClaudeSessionStatusEnum.unknown => true,
+  };
 }

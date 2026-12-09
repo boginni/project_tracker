@@ -5,21 +5,24 @@ import 'package:intl/intl.dart';
 
 import '../../../domain/dto/entities/harness_proposal_entity.dart';
 import '../../../domain/dto/enums/proposal_status_enum.dart';
-import '../../../domain/dto/enums/rule_scope_kind_enum.dart';
+import '../../../domain/dto/enums/harness_scope_kind_enum.dart';
+import 'proposal_detail_status_chip.dart';
 
 class ProposalHeaderComponent extends StatelessWidget {
   const ProposalHeaderComponent({
     super.key,
     required this.proposal,
-    required this.onOpenRule,
     required this.onOpenVersion,
     required this.onAskClaudeToApply,
+    required this.onRefineWithClaude,
+    required this.onMarkReady,
   });
 
   final HarnessProposalEntity proposal;
-  final ValueSetter<String> onOpenRule;
   final ValueSetter<String> onOpenVersion;
   final VoidCallback onAskClaudeToApply;
+  final VoidCallback onRefineWithClaude;
+  final VoidCallback onMarkReady;
 
   @override
   Widget build(BuildContext context) {
@@ -38,13 +41,14 @@ class ProposalHeaderComponent extends StatelessWidget {
           runSpacing: 8,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
+            ProposalDetailStatusChip(status: proposal.status),
             StatusChipWidget(
               label: switch (proposal.scopeKind) {
-                RuleScopeKindEnum.all => context.l10n.all_projects,
-                RuleScopeKindEnum.setup => context.l10n.setup_x(
+                HarnessScopeKindEnum.all => context.l10n.all_projects,
+                HarnessScopeKindEnum.setup => context.l10n.setup_x(
                   proposal.scopeId ?? '',
                 ),
-                RuleScopeKindEnum.group => context.l10n.group_x(
+                HarnessScopeKindEnum.group => context.l10n.group_x(
                   proposal.scopeId ?? '',
                 ),
               },
@@ -58,12 +62,6 @@ class ProposalHeaderComponent extends StatelessWidget {
                 ),
                 tone: StatusToneEnum.neutral,
               ),
-            if (proposal.ruleId case final ruleId?)
-              ActionChip(
-                avatar: const Icon(Icons.rule, size: 18),
-                label: Text(ruleId),
-                onPressed: () => onOpenRule(ruleId),
-              ),
             if (proposal.version case final version?)
               ActionChip(
                 avatar: const Icon(Icons.commit, size: 18),
@@ -74,6 +72,23 @@ class ProposalHeaderComponent extends StatelessWidget {
               ),
           ],
         ),
+        if (proposal.status == ProposalStatusEnum.draft)
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              FilledButton.icon(
+                onPressed: onRefineWithClaude,
+                icon: const Icon(Icons.auto_awesome),
+                label: Text(context.l10n.refine_with_claude),
+              ),
+              OutlinedButton.icon(
+                onPressed: onMarkReady,
+                icon: const Icon(Icons.task_alt),
+                label: Text(context.l10n.mark_as_ready),
+              ),
+            ],
+          ),
         if (proposal.status == ProposalStatusEnum.open)
           FilledButton.icon(
             onPressed: onAskClaudeToApply,

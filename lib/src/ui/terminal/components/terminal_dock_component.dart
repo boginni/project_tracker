@@ -67,7 +67,10 @@ class TerminalDockComponent extends StatelessWidget {
         ),
       ],
       tabBuilder: (context, chat) {
-        final chatController = AgentChatController(store: chat);
+        final chatController = AgentChatController(
+          controller.chatSettingsRepository,
+          store: chat,
+        );
 
         return AgentChatComponent(
           store: chat,

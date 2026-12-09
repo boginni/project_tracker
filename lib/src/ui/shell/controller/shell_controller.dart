@@ -4,10 +4,12 @@ import 'package:error_handler_with_result/error_handler_with_result.dart';
 
 import '../../../domain/repositories/tracker_watch_repository.dart';
 import '../../agents/controllers/agents_controller.dart';
+import '../../features/controllers/features_controller.dart';
 import '../../harness/controllers/harness_controller.dart';
 import '../../projects/controllers/projects_controller.dart';
+import '../../principles/controllers/principles_controller.dart';
 import '../../proposals/controllers/proposals_controller.dart';
-import '../../rules/controllers/rules_controller.dart';
+import '../../syncs/controllers/syncs_controller.dart';
 import '../../terminal/controllers/terminal_controller.dart';
 import '../../versions/controllers/versions_controller.dart';
 import 'shell_store.dart';
@@ -19,8 +21,10 @@ class ShellController {
   final AgentsController agentsController;
   final ProjectsController projectsController;
   final HarnessController harnessController;
-  final RulesController rulesController;
+  final FeaturesController featuresController;
+  final PrinciplesController principlesController;
   final ProposalsController proposalsController;
+  final SyncsController syncsController;
   final VersionsController versionsController;
   final TerminalController terminalController;
 
@@ -30,8 +34,10 @@ class ShellController {
     required this.agentsController,
     required this.projectsController,
     required this.harnessController,
-    required this.rulesController,
+    required this.featuresController,
+    required this.principlesController,
     required this.proposalsController,
+    required this.syncsController,
     required this.versionsController,
     required this.terminalController,
   });
@@ -67,9 +73,11 @@ class ShellController {
     await Future.wait([
       projectsController.refresh(),
       harnessController.refresh(),
-      rulesController.refresh(),
+      principlesController.refresh(),
       proposalsController.refresh(),
+      syncsController.refresh(),
       if (store.tab == ShellTabEnum.versions) versionsController.refresh(),
+      if (store.tab == ShellTabEnum.features) featuresController.refresh(),
     ]);
   }
 }

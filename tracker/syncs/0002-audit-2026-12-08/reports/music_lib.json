@@ -1,0 +1,30 @@
+{
+  "project": "music_lib",
+  "mode": "audit",
+  "status": "done",
+  "verdict": "in_line",
+  "summary": "Packages are complete, exportable and follow the store/controller and no-logic-constructor rules; only pitch_detection skips the three-layer structure and one test prints.",
+  "deviations": [
+    {
+      "title": "pitch_detection uses a flat layout, not domain/data/ui",
+      "severity": "minor",
+      "rule": "\"Structure, in three layers, as in music_synth\" (only sheet_music is named as predating it)",
+      "description": "lib/src holds detection/, entities/, filtering/, naming/, tracking/ instead of domain/entities and domain logic.",
+      "examples": [
+        "packages/pitch_detection/lib/src/detection/pitch_detector.dart",
+        "packages/pitch_detection/lib/src/tracking/pitch_note_tracker.dart",
+        "packages/pitch_detection/lib/src/entities/pitch_class_enum.dart"
+      ],
+      "fixed": false
+    },
+    {
+      "title": "print in a test",
+      "severity": "minor",
+      "rule": "\"Follow `analysis_options.yaml`\" (avoid_print: true)",
+      "description": "flutter analyze reports one avoid_print info.",
+      "examples": ["packages/music_synth/test/src/data/soundfont_synth_test.dart"],
+      "fixed": false
+    }
+  ],
+  "updatedAt": "2026-12-08T22:00:00Z"
+}

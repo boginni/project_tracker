@@ -37,9 +37,33 @@ class ProjectOverviewTile extends StatelessWidget {
       dense: true,
       onTap: onTap,
       contentPadding: const EdgeInsets.only(left: 4, right: 12),
-      leading: Checkbox(
-        value: isSelected,
-        onChanged: (_) => onToggleSelected(),
+      leading: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Checkbox(
+            value: isSelected,
+            onChanged: (_) => onToggleSelected(),
+          ),
+          SizedBox.square(
+            dimension: 28,
+            child: switch (overview.icon) {
+              final icon? => ClipRRect(
+                borderRadius: BorderRadius.circular(6),
+                child: Image.memory(
+                  icon,
+                  gaplessPlayback: true,
+                  filterQuality: FilterQuality.medium,
+                  errorBuilder: (context, error, stackTrace) =>
+                      const Icon(Icons.folder_outlined),
+                ),
+              ),
+              null => Icon(
+                Icons.folder_outlined,
+                color: colorScheme.onSurfaceVariant,
+              ),
+            },
+          ),
+        ],
       ),
       title: Text(overview.project.name, style: textTheme.titleSmall),
       subtitle: Wrap(
@@ -74,11 +98,6 @@ class ProjectOverviewTile extends StatelessWidget {
               icon: Icons.smart_toy_outlined,
               text: '${overview.liveAgents}',
               color: colorScheme.primary,
-            ),
-          if (overview.refactorsNeeded > 0)
-            _Info(
-              icon: Icons.construction,
-              text: '${overview.refactorsNeeded}',
             ),
         ],
       ),

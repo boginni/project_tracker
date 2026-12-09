@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_pty/flutter_pty.dart';
@@ -34,6 +35,7 @@ class PtyTerminalProcess implements TerminalProcess {
 
   @override
   void kill() {
-    pty.kill();
+    // An interactive shell ignores SIGTERM; SIGHUP, what a closing terminal sends, ends it and its jobs.
+    pty.kill(ProcessSignal.sighup);
   }
 }

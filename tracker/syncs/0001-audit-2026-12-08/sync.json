@@ -1,0 +1,31 @@
+{
+  "id": "0001-audit-2026-12-08",
+  "mode": "audit",
+  "createdAt": "2026-12-08T20:57:22.091501",
+  "version": "cfb5f0d4f7586d8c4c4038e6c6a29b191276fdc2",
+  "targets": [
+    {
+      "kind": "group",
+      "id": "music",
+      "projects": [
+        "music_lib",
+        "vaibe_piano",
+        "violin_app"
+      ]
+    },
+    {
+      "kind": "project",
+      "id": "project_tracker",
+      "projects": [
+        "project_tracker"
+      ]
+    },
+    {
+      "kind": "project",
+      "id": "smartpad",
+      "projects": [
+        "smartpad"
+      ]
+    }
+  ]
+}

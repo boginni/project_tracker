@@ -2,12 +2,16 @@ import 'package:custom_go_router/custom_go_router.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../settings/settings_route.dart';
+import '../alignment_detail/alignment_detail_route.dart';
 import '../project_detail/project_detail_route.dart';
 import '../proposal_detail/proposal_detail_route.dart';
-import '../rule_detail/rule_detail_route.dart';
+import '../new_sync/new_sync_route.dart';
+import '../principle_detail/principle_detail_route.dart';
 import '../shell/shell_routes.dart';
 import '../splash/splash_route.dart';
 import '../version_detail/version_detail_route.dart';
+import '../sync_detail/sync_detail_route.dart';
 
 class AppRoutes {
   AppRoutes();
@@ -31,13 +35,25 @@ class AppRoutes {
           config: ProjectDetailRouteConfig(),
         ),
         CustomGoRoute(
-          config: RuleDetailRouteConfig(),
+          config: PrincipleDetailRouteConfig(),
         ),
         CustomGoRoute(
           config: VersionDetailRouteConfig(),
         ),
         CustomGoRoute(
           config: ProposalDetailRouteConfig(),
+        ),
+        CustomGoRoute(
+          config: SyncDetailRouteConfig(),
+        ),
+        CustomGoRoute(
+          config: NewSyncRouteConfig(),
+        ),
+        CustomGoRoute(
+          config: AlignmentDetailRouteConfig(),
+        ),
+        CustomGoRoute(
+          config: SettingsRouteConfig(),
         ),
       ],
     );

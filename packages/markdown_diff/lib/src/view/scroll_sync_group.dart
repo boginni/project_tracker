@@ -1,0 +1,58 @@
+import 'package:flutter/widgets.dart';
+
+class ScrollSyncGroup {
+  final _controllers = <ScrollController>{};
+  double _fraction = 0;
+  bool _syncing = false;
+  bool enabled = true;
+
+  ScrollController create() {
+    late ScrollController controller;
+    controller = ScrollController(onAttach: (_) => _catchUp(controller))
+      ..addListener(() => _follow(controller));
+    _controllers.add(controller);
+    return controller;
+  }
+
+  void remove(ScrollController controller) {
+    _controllers.remove(controller);
+    controller.dispose();
+  }
+
+  void dispose() {
+    for (final controller in _controllers) {
+      controller.dispose();
+    }
+    _controllers.clear();
+  }
+
+  void _follow(ScrollController source) {
+    if (_syncing || !enabled || !source.hasClients) return;
+    final position = source.position;
+    if (!position.hasContentDimensions || position.maxScrollExtent <= 0) {
+      return;
+    }
+    _fraction = (position.pixels / position.maxScrollExtent).clamp(0.0, 1.0);
+    for (final controller in _controllers) {
+      if (controller != source) _jump(controller);
+    }
+  }
+
+  void _catchUp(ScrollController controller) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (enabled && _controllers.contains(controller)) _jump(controller);
+    });
+  }
+
+  void _jump(ScrollController controller) {
+    if (!controller.hasClients) return;
+    final position = controller.position;
+    if (!position.hasContentDimensions) return;
+    _syncing = true;
+    try {
+      controller.jumpTo(_fraction * position.maxScrollExtent);
+    } finally {
+      _syncing = false;
+    }
+  }
+}

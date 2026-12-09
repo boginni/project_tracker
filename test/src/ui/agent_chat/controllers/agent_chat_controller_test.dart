@@ -3,25 +3,42 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:project_tracker/src/domain/dto/entities/chat_event_entity.dart';
+import 'package:error_handler_with_result/error_handler_with_result.dart';
+import 'package:project_tracker/src/domain/dto/entities/chat_settings_entity.dart';
+import 'package:project_tracker/src/domain/dto/enums/chat_permission_mode_enum.dart';
 import 'package:project_tracker/src/domain/repositories/agent_chat_repository.dart';
+import 'package:project_tracker/src/domain/repositories/chat_settings_repository.dart';
 import 'package:project_tracker/src/ui/agent_chat/controllers/agent_chat_controller.dart';
 import 'package:project_tracker/src/ui/agent_chat/controllers/agent_chat_store.dart';
 import 'package:project_tracker/src/ui/agent_chat/controllers/chat_entry.dart';
 
 class _MockConnection extends Mock implements AgentChatConnection {}
 
+class _MockChatSettingsRepository extends Mock
+    implements ChatSettingsRepository {}
+
 void main() {
   late _MockConnection connection;
   late StreamController<ChatEventEntity> events;
   late AgentChatStore store;
   late AgentChatController controller;
+  late _MockChatSettingsRepository settingsRepository;
+
+  setUpAll(() => registerFallbackValue(const ChatSettingsEntity()));
 
   setUp(() {
     connection = _MockConnection();
     events = StreamController();
     when(() => connection.events).thenAnswer((_) => events.stream);
     store = AgentChatStore(id: '1', title: 'Chat');
-    controller = AgentChatController(store: store)..attach(connection);
+    settingsRepository = _MockChatSettingsRepository();
+    when(() => settingsRepository.saveChatSettings(any())).thenAnswer(
+      (invocation) async => Result.success(
+        invocation.positionalArguments.single as ChatSettingsEntity,
+      ),
+    );
+    controller = AgentChatController(settingsRepository, store: store)
+      ..attach(connection);
   });
 
   test(
@@ -68,6 +85,25 @@ void main() {
       controller.toggleAutoMode();
       expect(store.isAutoMode, isFalse);
       verify(() => connection.setAutoMode(enabled: false)).called(1);
+    },
+  );
+
+  test(
+    'given a chat when switching auto mode on and off then each choice is saved for new chats',
+    () async {
+      controller.toggleAutoMode();
+      controller.toggleAutoMode();
+      await Future<void>.delayed(Duration.zero);
+
+      final saved = verify(
+        () => settingsRepository.saveChatSettings(captureAny()),
+      ).captured.cast<ChatSettingsEntity>();
+      expect(saved.map((settings) => settings.permissionMode), [
+        ChatPermissionModeEnum.auto,
+        ChatPermissionModeEnum.ask,
+      ]);
+      verify(() => connection.setAutoMode(enabled: true)).called(1);
+      expect(store.isAutoMode, isFalse);
     },
   );
 }

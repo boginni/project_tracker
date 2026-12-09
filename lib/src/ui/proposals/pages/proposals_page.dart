@@ -8,6 +8,7 @@ import '../components/add_proposal_dialog.dart';
 import '../components/proposals_empty_component.dart';
 import '../components/proposals_failure_component.dart';
 import '../components/proposals_success_component.dart';
+import '../components/write_proposal_dialog.dart';
 import '../controllers/proposals_controller.dart';
 import '../controllers/proposals_store.dart';
 
@@ -45,6 +46,23 @@ class _ProposalsPageState extends State<ProposalsPage> {
     await controller.refresh();
   }
 
+  Future<void> onWriteProposal() async {
+    controller.startWriting();
+
+    final id = await showDialog<String>(
+      context: context,
+      builder: (context) => WriteProposalDialog(
+        store: controller.writeProposalStore,
+        onSubmit: controller.writeProposal,
+      ),
+    );
+
+    if (id != null && mounted) {
+      await context.pushRoute(ProposalDetailRoute(id: id));
+      await controller.refresh();
+    }
+  }
+
   Future<void> onAddProposal() async {
     controller.startAdding();
 
@@ -70,8 +88,14 @@ class _ProposalsPageState extends State<ProposalsPage> {
         actions: [
           TextButton.icon(
             onPressed: onAddProposal,
-            icon: const Icon(Icons.note_add_outlined),
-            label: Text(context.l10n.add_proposal),
+            icon: const Icon(Icons.file_open_outlined),
+            label: Text(context.l10n.import_a_file),
+          ),
+          const SizedBox(width: 8),
+          FilledButton.icon(
+            onPressed: onWriteProposal,
+            icon: const Icon(Icons.edit_note),
+            label: Text(context.l10n.write_a_proposal),
           ),
           const SizedBox(width: 8),
         ],

@@ -1,0 +1,38 @@
+{
+  "project": "music_transcriber",
+  "mode": "audit",
+  "status": "done",
+  "verdict": "in_line",
+  "summary": "Layers, const controllers, sealed stores starting in initial, literal l10n keys and enums all hold; analyze and ruff are clean. Two small store/widget slips; the CLAUDE.md still names ui/transcribe, which was split into project/sheet/analysis/transcription_setup.",
+  "deviations": [
+    {
+      "title": "Clip component keeps drag state in its State",
+      "severity": "minor",
+      "rule": "\"pages, components and dialogs keep no variables of their own\"",
+      "description": "_RecordingClipComponentState holds Duration? _dragFrom while dragging over the waveform.",
+      "examples": ["lib/src/ui/project/components/recording_clip_component.dart"],
+      "fixed": false
+    },
+    {
+      "title": "PlayerStore starts in empty, not initial",
+      "severity": "minor",
+      "rule": "\"A store with states always starts in `initial`\"",
+      "description": "PlayerStoreState has empty/loaded only and the store starts in empty.",
+      "examples": ["lib/src/ui/player/controllers/player_store.dart"],
+      "fixed": false
+    },
+    {
+      "title": "Features import player and server_status controllers and widgets",
+      "severity": "fine",
+      "rule": "\"no features reaching into each other's controllers, stores or components\"",
+      "description": "player and server_status act as child features passed in as child controllers, which the guide allows; their small widgets are reused alongside.",
+      "examples": [
+        "lib/src/ui/project/pages/project_page.dart",
+        "lib/src/ui/sheet/pages/sheet_page.dart",
+        "lib/src/ui/lab/pages/lab_page.dart"
+      ],
+      "fixed": false
+    }
+  ],
+  "updatedAt": "2026-12-08T22:10:00Z"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "0012-controllers-only-act",
+  "title": "Controllers act, stores remember",
+  "statement": "",
+  "explanation": "The controller does things (load, save, react to a tap) and the store holds the results. Because the controller keeps nothing itself, there is nothing in it that can get out of sync.",
+  "implementation": "Section **UI feature**: controllers are `const` and stateless, with no fields, timers or subscriptions of their own.",
+  "status": "active",
+  "createdAt": "2026-12-08T00:00:00.000",
+  "group": "how-screens-work",
+  "importance": 75
+}

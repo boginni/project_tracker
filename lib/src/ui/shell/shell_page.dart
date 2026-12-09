@@ -1,12 +1,16 @@
 import 'package:app_l10n/app_l10n.dart';
+import 'package:custom_go_router/custom_go_router.dart';
 import 'package:flutter/material.dart';
 
 import '../agents/pages/agents_page.dart';
+import '../settings/settings_route.dart';
+import '../features/pages/features_page.dart';
 import '../harness/pages/harness_page.dart';
 import '../proposals/pages/proposals_page.dart';
 import '../versions/pages/versions_page.dart';
 import '../projects/pages/projects_page.dart';
-import '../rules/pages/rules_page.dart';
+import '../principles/pages/principles_page.dart';
+import '../syncs/pages/syncs_page.dart';
 import 'controller/shell_controller.dart';
 import 'controller/shell_tab_enum.dart';
 
@@ -61,10 +65,21 @@ class _ShellPageState extends State<ShellPage> {
                     alignment: Alignment.bottomCenter,
                     child: Padding(
                       padding: const EdgeInsets.only(bottom: 16),
-                      child: IconButton(
-                        tooltip: '${context.l10n.terminals} (Ctrl+`)',
-                        onPressed: controller.toggleTerminals,
-                        icon: const Icon(Icons.terminal),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: 8,
+                        children: [
+                          IconButton(
+                            tooltip: context.l10n.settings,
+                            onPressed: () => context.pushRoute(SettingsRoute()),
+                            icon: const Icon(Icons.settings_outlined),
+                          ),
+                          IconButton(
+                            tooltip: '${context.l10n.terminals} (Ctrl+`)',
+                            onPressed: controller.toggleTerminals,
+                            icon: const Icon(Icons.terminal),
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -84,14 +99,24 @@ class _ShellPageState extends State<ShellPage> {
                     label: Text(context.l10n.harness),
                   ),
                   NavigationRailDestination(
-                    icon: const Icon(Icons.rule_outlined),
-                    selectedIcon: const Icon(Icons.rule),
-                    label: Text(context.l10n.rules),
+                    icon: const Icon(Icons.hub_outlined),
+                    selectedIcon: const Icon(Icons.hub),
+                    label: Text(context.l10n.features),
+                  ),
+                  NavigationRailDestination(
+                    icon: const Icon(Icons.lightbulb_outline),
+                    selectedIcon: const Icon(Icons.lightbulb),
+                    label: Text(context.l10n.principles),
                   ),
                   NavigationRailDestination(
                     icon: const Icon(Icons.description_outlined),
                     selectedIcon: const Icon(Icons.description),
                     label: Text(context.l10n.proposals),
+                  ),
+                  NavigationRailDestination(
+                    icon: const Icon(Icons.sync_alt_outlined),
+                    selectedIcon: const Icon(Icons.sync_alt),
+                    label: Text(context.l10n.sync),
                   ),
                   NavigationRailDestination(
                     icon: const Icon(Icons.history_outlined),
@@ -116,11 +141,17 @@ class _ShellPageState extends State<ShellPage> {
                     HarnessPage(
                       controller: controller.harnessController,
                     ),
-                    RulesPage(
-                      controller: controller.rulesController,
+                    FeaturesPage(
+                      controller: controller.featuresController,
+                    ),
+                    PrinciplesPage(
+                      controller: controller.principlesController,
                     ),
                     ProposalsPage(
                       controller: controller.proposalsController,
+                    ),
+                    SyncsPage(
+                      controller: controller.syncsController,
                     ),
                     VersionsPage(
                       controller: controller.versionsController,

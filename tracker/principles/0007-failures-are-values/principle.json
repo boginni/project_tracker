@@ -1,0 +1,11 @@
+{
+  "id": "0007-failures-are-values",
+  "title": "Errors are never swallowed",
+  "statement": "",
+  "explanation": "When something fails, it comes back as a result the caller has to look at, not an exception that slips by or gets silently caught. The screen then shows the error and reports it, so nothing breaks without anyone knowing.",
+  "implementation": "Section **Repository chain**: repositories turn every error into a `Result`. **UI feature**: on failure the store shows it and the error is rethrown to the global handler.",
+  "status": "active",
+  "createdAt": "2026-12-08T00:00:00.000",
+  "group": "foundations",
+  "importance": 80
+}

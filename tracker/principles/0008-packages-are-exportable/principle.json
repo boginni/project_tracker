@@ -1,0 +1,11 @@
+{
+  "id": "0008-packages-are-exportable",
+  "title": "Shared pieces can be moved to another project as is",
+  "statement": "",
+  "explanation": "Things that aren't specific to this app, like strings, assets, widgets or the terminal, live in packages. A package must work on its own so it can be copied into another project without dragging the app along.",
+  "implementation": "Section **Workspace packages**: each package is built to be exported as is, never imports the app, and comes with its own README and changelog.",
+  "status": "active",
+  "createdAt": "2026-12-08T00:00:00.000",
+  "group": "easy-to-change",
+  "importance": 65
+}

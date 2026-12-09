@@ -20,9 +20,29 @@ class ProjectHeaderComponent extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 8,
       children: [
-        Text(
-          detail.project.name,
-          style: Theme.of(context).textTheme.headlineSmall,
+        Row(
+          spacing: 12,
+          children: [
+            if (detail.icon case final icon?)
+              ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: Image.memory(
+                  icon,
+                  width: 48,
+                  height: 48,
+                  gaplessPlayback: true,
+                  filterQuality: FilterQuality.medium,
+                  errorBuilder: (context, error, stackTrace) =>
+                      const SizedBox.shrink(),
+                ),
+              ),
+            Flexible(
+              child: Text(
+                detail.project.name,
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
+            ),
+          ],
         ),
         SelectableText(
           detail.project.path,

@@ -5,9 +5,16 @@ import '../app/app_dependencies.dart';
 import '../agents/controllers/agents_controller.dart';
 import '../agents/controllers/agents_store.dart';
 import '../app/controllers/app_controller.dart';
+import '../features/controllers/features_controller.dart';
+import '../features/controllers/features_store.dart';
 import '../harness/controllers/harness_controller.dart';
 import '../harness/controllers/harness_store.dart';
 import '../harness/controllers/layer_form_store.dart';
+import '../principles/controllers/check_alignment_store.dart';
+import '../principles/controllers/new_principle_store.dart';
+import '../principles/controllers/principle_group_store.dart';
+import '../principles/controllers/principles_controller.dart';
+import '../principles/controllers/principles_store.dart';
 import '../projects/controllers/add_project_store.dart';
 import '../projects/controllers/commit_review_store.dart';
 import '../projects/controllers/new_project_store.dart';
@@ -17,8 +24,9 @@ import '../projects/controllers/quick_commit_store.dart';
 import '../proposals/controllers/add_proposal_store.dart';
 import '../proposals/controllers/proposals_controller.dart';
 import '../proposals/controllers/proposals_store.dart';
-import '../rules/controllers/rules_controller.dart';
-import '../rules/controllers/rules_store.dart';
+import '../proposals/controllers/write_proposal_store.dart';
+import '../syncs/controllers/syncs_controller.dart';
+import '../syncs/controllers/syncs_store.dart';
 import '../versions/controllers/commit_store.dart';
 import '../versions/controllers/versions_controller.dart';
 import '../versions/controllers/versions_store.dart';
@@ -67,9 +75,15 @@ class ShellRoute extends AppRoute {
   late final layerFormStore = LayerFormStore();
   late final terminalController =
       AppDependencies.get<AppController>().terminalController;
-  late final rulesStore = RulesStore();
+  late final principlesStore = PrinciplesStore();
+  late final newPrincipleStore = NewPrincipleStore();
+  late final principleGroupStore = PrincipleGroupStore();
+  late final checkAlignmentStore = CheckAlignmentStore();
   late final proposalsStore = ProposalsStore();
   late final addProposalStore = AddProposalStore();
+  late final writeProposalStore = WriteProposalStore();
+  late final syncsStore = SyncsStore();
+  late final featuresStore = FeaturesStore();
   late final versionsStore = VersionsStore();
   late final commitStore = CommitStore();
 
@@ -82,6 +96,7 @@ class ShellRoute extends AppRoute {
       terminalController: terminalController,
     ),
     projectsController: ProjectsController(
+      AppDependencies.get(),
       AppDependencies.get(),
       AppDependencies.get(),
       AppDependencies.get(),
@@ -101,14 +116,28 @@ class ShellRoute extends AppRoute {
       formStore: layerFormStore,
       terminalController: terminalController,
     ),
-    rulesController: RulesController(
+    principlesController: PrinciplesController(
       AppDependencies.get(),
-      store: rulesStore,
+      AppDependencies.get(),
+      store: principlesStore,
+      checkAlignmentStore: checkAlignmentStore,
+      terminalController: terminalController,
+      newPrincipleStore: newPrincipleStore,
+      groupStore: principleGroupStore,
     ),
     proposalsController: ProposalsController(
       AppDependencies.get(),
       store: proposalsStore,
       addProposalStore: addProposalStore,
+      writeProposalStore: writeProposalStore,
+    ),
+    featuresController: FeaturesController(
+      AppDependencies.get(),
+      store: featuresStore,
+    ),
+    syncsController: SyncsController(
+      AppDependencies.get(),
+      store: syncsStore,
     ),
     versionsController: VersionsController(
       AppDependencies.get(),

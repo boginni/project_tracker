@@ -1,0 +1,9 @@
+{
+  "project": "project_tracker",
+  "mode": "audit",
+  "status": "done",
+  "verdict": "in_line",
+  "summary": "Layers, repository chain, stores (sealed states starting in initial, field-only dialog stores), const controllers, typed routing, DI, enum naming, l10n parity and package edges all follow CLAUDE.md. No deviations found.",
+  "deviations": [],
+  "updatedAt": "2026-12-08T20:58:23-03:00"
+}

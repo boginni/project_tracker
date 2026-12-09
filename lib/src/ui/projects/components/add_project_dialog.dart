@@ -10,10 +10,12 @@ class AddProjectDialog extends StatelessWidget {
     super.key,
     required this.store,
     required this.onSubmit,
+    required this.onBrowse,
   });
 
   final AddProjectStore store;
   final VoidCallback onSubmit;
+  final VoidCallback onBrowse;
 
   String failureToString(BuildContext context, Failure failure) {
     return switch (failure) {
@@ -56,6 +58,11 @@ class AddProjectDialog extends StatelessWidget {
                 decoration: InputDecoration(
                   labelText: context.l10n.project_folder_path,
                   hintText: '~/StudioProjects/my_app',
+                  suffixIcon: IconButton(
+                    tooltip: context.l10n.choose_folder,
+                    onPressed: isLoading ? null : onBrowse,
+                    icon: const Icon(Icons.folder_open),
+                  ),
                   errorText: switch (store.failure) {
                     final failure? => failureToString(context, failure),
                     null => null,

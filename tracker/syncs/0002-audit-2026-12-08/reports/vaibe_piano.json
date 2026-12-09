@@ -1,0 +1,46 @@
+{
+  "project": "vaibe_piano",
+  "mode": "audit",
+  "status": "done",
+  "verdict": "in_line",
+  "summary": "Layers, const controllers, stores starting in initial, the synchronous hot path and enum naming hold; 233 tests pass. A few contained slips: the sound feature reads the play-along store, a domain entity imports Flutter, some components carry private helper widgets, and analyze is no longer clean.",
+  "deviations": [
+    {
+      "title": "Sound's instrument cards listen to PlayAlongStore",
+      "severity": "minor",
+      "rule": "\"The input, the sound, the instrument view and the play-along never know about each other\"",
+      "description": "SoundInstrumentCardsComponent takes the PlayAlongStore and switches on PlayAlongStoreReadyState instead of receiving the song's instruments as data.",
+      "examples": ["lib/src/ui/sound/components/sound_instrument_cards_component.dart"],
+      "fixed": false
+    },
+    {
+      "title": "Domain entity imports Flutter for setEquals",
+      "severity": "minor",
+      "rule": "\"`domain` never imports `external/`, `ui/` or Flutter.\"",
+      "description": "SongPlaceEntity imports package:flutter/foundation.dart; not the known SongEntity/sheet_music follow-up.",
+      "examples": ["lib/src/domain/dto/entities/play_along/song_place_entity.dart"],
+      "fixed": false
+    },
+    {
+      "title": "Private helper widgets inside component files",
+      "severity": "minor",
+      "rule": "\"Every section is a component in its own file under `components/`, one class per file\"",
+      "description": "Components declare extra private widget classes (_ControlRow, _PitchBend, _Rule, _Explanation, _CheckIcon).",
+      "examples": [
+        "lib/src/ui/sound/components/sound_controls_component.dart",
+        "lib/src/ui/devices/components/microphone_pitch_settings_component.dart",
+        "lib/src/ui/sound/components/sound_menu_component.dart"
+      ],
+      "fixed": false
+    },
+    {
+      "title": "flutter analyze not clean",
+      "severity": "minor",
+      "rule": "\"flutter analyze                 # clean today\"",
+      "description": "3 deprecated_member_use infos: flutter_soloud's biquadFilter, now biquadResonantFilter.",
+      "examples": ["lib/src/external/datasources/soloud_keys_datasource.dart"],
+      "fixed": false
+    }
+  ],
+  "updatedAt": "2026-12-08T22:20:00Z"
+}

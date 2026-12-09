@@ -1,0 +1,11 @@
+{
+  "id": "0004-duplicate-rather-than-couple",
+  "title": "Copy a little rather than tie things together",
+  "statement": "",
+  "explanation": "If two places need the same few lines, copying them is often better than a shared helper, because a shared helper ties both places together for good. Things that truly must have one source, like the error types or the design system, are shared on purpose, in a package.",
+  "implementation": "Section **Coupling and duplication**: duplicate rather than tie together, extract only with a real reason, and no feature reaching into another one's insides.",
+  "status": "active",
+  "createdAt": "2026-12-08T00:00:00.000",
+  "group": "easy-to-change",
+  "importance": 70
+}

@@ -1,0 +1,11 @@
+{
+  "id": "0003-built-to-come-apart",
+  "title": "Build it so it can come apart later",
+  "statement": "",
+  "explanation": "You rarely know at the start how a feature will grow. Small pieces that are handed what they need, and don't lean on other features, are the cheapest to change later. So when in doubt, build it so it can be taken apart.",
+  "implementation": "Section **Existing code is the standard**: \"Making later refactoring easy is the goal.\" Also **Coupling and duplication**: a page or feature should be easy to lift and copy elsewhere.",
+  "status": "active",
+  "createdAt": "2026-12-08T00:00:00.000",
+  "group": "easy-to-change",
+  "importance": 90
+}

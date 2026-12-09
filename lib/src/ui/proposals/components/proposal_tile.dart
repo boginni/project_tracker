@@ -41,12 +41,6 @@ class ProposalTile extends StatelessWidget {
                   ),
                   tone: StatusToneEnum.neutral,
                 ),
-              if (proposal.ruleId case final ruleId?)
-                StatusChipWidget(
-                  label: ruleId,
-                  tone: StatusToneEnum.neutral,
-                  icon: Icons.rule,
-                ),
             ],
           ),
         ),

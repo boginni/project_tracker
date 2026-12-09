@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:project_tracker/src/domain/dto/entities/tracked_project_entity.dart';
 import 'package:project_tracker/src/domain/dto/params/add_project_params_entity.dart';
+import 'package:project_tracker/src/domain/repositories/desktop_repository.dart';
 import 'package:project_tracker/src/domain/repositories/harness_layer_repository.dart';
 import 'package:project_tracker/src/domain/repositories/project_git_repository.dart';
 import 'package:project_tracker/src/domain/repositories/project_repository.dart';
@@ -29,6 +30,8 @@ class _MockProjectRunRepository extends Mock implements ProjectRunRepository {}
 
 class _MockTerminalController extends Mock implements TerminalController {}
 
+class _MockDesktopRepository extends Mock implements DesktopRepository {}
+
 void main() {
   setUpAll(() {
     registerFallbackValue(const AddProjectParamsEntity(path: ''));
@@ -36,14 +39,16 @@ void main() {
 
   Future<(ProjectsController, _MockProjectRepository)> pumpDialog(
     WidgetTester tester,
-    AddProjectStore store,
-  ) async {
+    AddProjectStore store, {
+    DesktopRepository? desktopRepository,
+  }) async {
     final repository = _MockProjectRepository();
     final controller = ProjectsController(
       repository,
       _MockHarnessLayerRepository(),
       _MockProjectGitRepository(),
       _MockProjectRunRepository(),
+      desktopRepository ?? _MockDesktopRepository(),
       store: ProjectsStore(),
       addProjectStore: store,
       newProjectStore: NewProjectStore(),
@@ -60,6 +65,7 @@ void main() {
           body: AddProjectDialog(
             store: store,
             onSubmit: controller.addProject,
+            onBrowse: controller.pickProjectFolder,
           ),
         ),
       ),
@@ -121,6 +127,24 @@ void main() {
               as AddProjectParamsEntity;
       expect(params.path, '/p/app');
       expect(store.isAdded, isTrue);
+    },
+  );
+
+  testWidgets(
+    'given a folder chosen in the picker when browsing then its path fills the field',
+    (tester) async {
+      final store = AddProjectStore();
+      final desktopRepository = _MockDesktopRepository();
+      when(desktopRepository.pickFolder).thenAnswer(
+        (_) async => const Result.success('/home/me/StudioProjects/music_lib'),
+      );
+      await pumpDialog(tester, store, desktopRepository: desktopRepository);
+
+      await tester.tap(find.byIcon(Icons.folder_open));
+      await tester.pump();
+
+      expect(store.pathController.text, '/home/me/StudioProjects/music_lib');
+      expect(find.text('/home/me/StudioProjects/music_lib'), findsOneWidget);
     },
   );
 }

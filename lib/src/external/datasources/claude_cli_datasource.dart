@@ -17,11 +17,15 @@ class ClaudeCliDatasource {
       else if (prompt == null)
         '-r',
       '--name ${_quote(params.name)}',
+      if (prompt != null) '--permission-mode auto',
       if (params.sessionId case final sessionId?)
         '--session-id ${_quote(sessionId)}',
       for (final directory in params.addDirectories)
         '--add-dir ${_quote(directory)}',
-      if (prompt != null) _quote(prompt.replaceAll(RegExp(r'\s+'), ' ').trim()),
+      if (prompt != null) ...[
+        '--',
+        _quote(prompt.replaceAll(RegExp(r'\s+'), ' ').trim()),
+      ],
     ].join(' ');
   }
 

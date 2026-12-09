@@ -5,7 +5,6 @@ import '../../domain/dto/entities/agents_overview_entity.dart';
 import '../../domain/dto/entities/claude_session_entity.dart';
 import '../../domain/dto/entities/token_usage_entity.dart';
 import '../../domain/dto/entities/usage_record_entity.dart';
-import '../../domain/dto/enums/claude_session_status_enum.dart';
 import '../../domain/repositories/agent_repository.dart';
 import '../datasources/claude_datasource.dart';
 import 'usage_summary_builder.dart';
@@ -84,15 +83,20 @@ class AgentRepositoryImpl implements AgentRepository {
       : records.reduce((a, b) => a.timestamp.isAfter(b.timestamp) ? a : b);
 
   int _byActivity(AgentEntity a, AgentEntity b) {
-    int rank(ClaudeSessionStatusEnum status) => switch (status) {
-      ClaudeSessionStatusEnum.busy => 0,
-      ClaudeSessionStatusEnum.waiting => 1,
-      ClaudeSessionStatusEnum.idle => 2,
-      ClaudeSessionStatusEnum.unknown => 3,
+    final byIdle = (a.isIdle ? 1 : 0).compareTo(b.isIdle ? 1 : 0);
+
+    if (byIdle != 0) {
+      return byIdle;
+    }
+
+    final aDate = a.lastActivityAt ?? a.session.startedAt;
+    final bDate = b.lastActivityAt ?? b.session.startedAt;
+
+    return switch ((aDate, bDate)) {
+      (final aDate?, final bDate?) => bDate.compareTo(aDate),
+      (null, _?) => 1,
+      (_?, null) => -1,
+      (null, null) => 0,
     };
-
-    final byStatus = rank(a.session.status).compareTo(rank(b.session.status));
-
-    return byStatus != 0 ? byStatus : b.usage.total.compareTo(a.usage.total);
   }
 }

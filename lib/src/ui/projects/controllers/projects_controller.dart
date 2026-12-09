@@ -5,6 +5,7 @@ import 'package:error_handler_with_result/error_handler_with_result.dart';
 import '../../../domain/dto/entities/project_overview_entity.dart';
 import '../../../domain/dto/params/add_project_params_entity.dart';
 import '../../../domain/dto/params/create_project_params_entity.dart';
+import '../../../domain/repositories/desktop_repository.dart';
 import '../../../domain/repositories/harness_layer_repository.dart';
 import '../../../domain/repositories/project_git_repository.dart';
 import '../../../domain/repositories/project_repository.dart';
@@ -22,6 +23,7 @@ class ProjectsController {
   final HarnessLayerRepository layerRepository;
   final ProjectGitRepository gitRepository;
   final ProjectRunRepository runRepository;
+  final DesktopRepository desktopRepository;
   final ProjectsStore store;
   final AddProjectStore addProjectStore;
   final NewProjectStore newProjectStore;
@@ -34,7 +36,8 @@ class ProjectsController {
     this.repository,
     this.layerRepository,
     this.gitRepository,
-    this.runRepository, {
+    this.runRepository,
+    this.desktopRepository, {
     required this.store,
     required this.addProjectStore,
     required this.newProjectStore,
@@ -327,6 +330,20 @@ class ProjectsController {
     addProjectStore.isSubmitting = false;
     addProjectStore.failure = null;
     addProjectStore.isAdded = false;
+  }
+
+  Future<void> pickProjectFolder() async {
+    final result = await desktopRepository.pickFolder();
+
+    if (result.isFailure) {
+      addProjectStore.failure = result.failure;
+      result.failure.throwError();
+    }
+
+    if (result.success case final folder?) {
+      addProjectStore.pathController.text = folder;
+      addProjectStore.failure = null;
+    }
   }
 
   Future<void> addProject() async {

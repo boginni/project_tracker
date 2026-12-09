@@ -30,6 +30,14 @@ class AgentsSuccessComponent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final agents = overview.agents;
+    final working = [
+      for (final agent in agents)
+        if (!agent.isIdle) agent,
+    ];
+    final idle = [
+      for (final agent in agents)
+        if (agent.isIdle) agent,
+    ];
 
     return CustomScrollView(
       slivers: [
@@ -47,41 +55,61 @@ class AgentsSuccessComponent extends StatelessWidget {
             hasScrollBody: false,
             child: Center(child: Text(context.l10n.no_live_claude_sessions)),
           )
-        else
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-            sliver: switch (viewMode) {
-              AgentsViewModeEnum.list => SliverList.list(
-                children: [
-                  for (final agent in agents)
-                    if (terminalSessionOf(agent) case final session)
-                      AgentTile(
-                        agent: agent,
-                        isInApp: session != null,
-                        onOpen: session == null ? null : () => onOpen(session),
-                      ),
-                ],
+        else ...[
+          _section(working),
+          if (idle.isNotEmpty) ...[
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+              sliver: SliverToBoxAdapter(
+                child: Row(
+                  spacing: 12,
+                  children: [
+                    Text(
+                      context.l10n.idle,
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
+                    const Expanded(child: Divider()),
+                  ],
+                ),
               ),
-              AgentsViewModeEnum.grid => SliverGrid.extent(
-                maxCrossAxisExtent: 720,
-                childAspectRatio: 1.5,
-                mainAxisSpacing: 8,
-                crossAxisSpacing: 8,
-                children: [
-                  for (final agent in agents)
-                    if (terminalSessionOf(agent) case final session)
-                      AgentCard(
-                        agent: agent,
-                        session: showLiveTerminals ? session : null,
-                        isShownInPanel:
-                            session != null && isShownInPanel(session),
-                        onOpen: session == null ? null : () => onOpen(session),
-                      ),
-                ],
-              ),
-            },
-          ),
+            ),
+            _section(idle),
+          ],
+        ],
       ],
     );
   }
+
+  Widget _section(List<AgentEntity> agents) => SliverPadding(
+    padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+    sliver: switch (viewMode) {
+      AgentsViewModeEnum.list => SliverList.list(
+        children: [
+          for (final agent in agents)
+            if (terminalSessionOf(agent) case final session)
+              AgentTile(
+                agent: agent,
+                isInApp: session != null,
+                onOpen: session == null ? null : () => onOpen(session),
+              ),
+        ],
+      ),
+      AgentsViewModeEnum.grid => SliverGrid.extent(
+        maxCrossAxisExtent: 720,
+        childAspectRatio: 1.5,
+        mainAxisSpacing: 8,
+        crossAxisSpacing: 8,
+        children: [
+          for (final agent in agents)
+            if (terminalSessionOf(agent) case final session)
+              AgentCard(
+                agent: agent,
+                session: showLiveTerminals ? session : null,
+                isShownInPanel: session != null && isShownInPanel(session),
+                onOpen: session == null ? null : () => onOpen(session),
+              ),
+        ],
+      ),
+    },
+  );
 }

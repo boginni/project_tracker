@@ -1,0 +1,11 @@
+{
+  "id": "0024-test-add-new-principle",
+  "title": "test add new principle",
+  "statement": "This is not a principle, i will just test how it will interact",
+  "explanation": "It exists just to see how this feature is works",
+  "implementation": "Nowhere, but lets pretend it does, \n\nin the ## Principles section\nthe code must follow quality principles",
+  "status": "inactive",
+  "group": null,
+  "importance": 50,
+  "createdAt": "2026-12-09T03:07:45.522392"
+}

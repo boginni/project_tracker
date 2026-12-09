@@ -34,10 +34,17 @@ dependencies:
   app_terminal:
     path: packages/app_terminal
 
+  markdown_diff:
+    path: packages/markdown_diff
+
+  feature_file_picker:
+    path: ../feature_support_lib/packages/feature_file_picker
+
   cupertino_icons: ^1.0.8
   google_fonts: ^8.0.2
   get_it: ^9.2.1
   path: ^1.9.0
+  yaml: ^3.1.3
   flutter_markdown_plus: ^1.0.12
 
 dev_dependencies:

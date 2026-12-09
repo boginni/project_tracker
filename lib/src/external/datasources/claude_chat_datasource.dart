@@ -41,6 +41,7 @@ class ClaudeChatDatasource {
   Future<ClaudeChatProcess> start({
     String? workingDirectory,
     String? resumeSessionId,
+    bool isAutoMode = false,
   }) async {
     final directory =
         workingDirectory ?? p.dirname(p.absolute(trackerDirectory));
@@ -65,6 +66,7 @@ class ClaudeChatDatasource {
         ClaudeCliDatasource.model,
         '--disallowedTools',
         'AskUserQuestion',
+        if (isAutoMode) ...['--permission-mode', 'auto'],
         if (resumeSessionId != null) ...['--resume', resumeSessionId],
       ],
       workingDirectory: directory,

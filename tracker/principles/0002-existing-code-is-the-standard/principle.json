@@ -1,0 +1,11 @@
+{
+  "id": "0002-existing-code-is-the-standard",
+  "title": "Learn from the code that's already there",
+  "statement": "",
+  "explanation": "Claude picks up most of its habits from the code around it, so the existing code is the real example to follow. But some old code has known problems; those are listed so they don't get copied. When something doesn't fit, Claude says so instead of quietly working around it.",
+  "implementation": "Section **Existing code is the standard**: the hand-written base is the reference, known gaps are listed, and when a pattern doesn't fit Claude points it out.",
+  "status": "active",
+  "createdAt": "2026-12-08T00:00:00.000",
+  "group": "working-with-claude",
+  "importance": 85
+}

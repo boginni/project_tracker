@@ -1,13 +1,12 @@
+import 'dart:typed_data';
+
 import 'package:error_handler_with_result/error_handler_with_result.dart';
 
 import '../../domain/dto/entities/base_comparison_entity.dart';
 import '../../domain/dto/entities/harness_preview_entity.dart';
-import '../../domain/dto/entities/harness_rule_entity.dart';
 import '../../domain/dto/entities/project_detail_entity.dart';
 import '../../domain/dto/entities/project_lineage_entity.dart';
 import '../../domain/dto/entities/project_overview_entity.dart';
-import '../../domain/dto/entities/project_rule_status_entity.dart';
-import '../../domain/dto/entities/rule_report_entity.dart';
 import '../../domain/dto/entities/tracked_project_entity.dart';
 import '../../domain/dto/params/add_project_params_entity.dart';
 import '../../domain/dto/params/create_project_params_entity.dart';
@@ -22,6 +21,7 @@ import '../datasources/harness_datasource.dart';
 import '../datasources/harness_preview_datasource.dart';
 import '../datasources/harness_history_datasource.dart';
 import '../datasources/template_datasource.dart';
+import '../datasources/project_icon_datasource.dart';
 import '../datasources/tracker_datasource.dart';
 import 'base_comparison_builder.dart';
 import 'harness_tree_builder.dart';
@@ -35,6 +35,7 @@ class ProjectRepositoryImpl implements ProjectRepository {
   final ClaudeDatasource claudeDatasource;
   final FlutterDatasource flutterDatasource;
   final HarnessPreviewDatasource previewDatasource;
+  final ProjectIconDatasource iconDatasource;
   final BackgroundRunner backgroundRunner;
 
   const ProjectRepositoryImpl(
@@ -46,6 +47,7 @@ class ProjectRepositoryImpl implements ProjectRepository {
     this.claudeDatasource,
     this.flutterDatasource,
     this.previewDatasource,
+    this.iconDatasource,
     this.backgroundRunner,
   );
 
@@ -96,6 +98,7 @@ class ProjectRepositoryImpl implements ProjectRepository {
     ClaudeDatasource(''),
     flutterDatasource,
     previewDatasource,
+    iconDatasource,
     backgroundRunner,
   );
 
@@ -116,19 +119,15 @@ class ProjectRepositoryImpl implements ProjectRepository {
   ) async {
     final projects = await trackerDatasource.getProjects();
     final tree = await _treeBuilder.build(projects);
-    final rules = await trackerDatasource.getRules();
-    final reports = [
-      for (final rule in rules) ...await trackerDatasource.getReports(rule.id),
-    ];
+    final iconDirectories = await _iconComparisonDirectories(projects);
 
     return [
       for (final project in projects)
         await _toOverview(
           project,
           await _treeBuilder.lineageOf(project, tree),
-          rules,
-          reports,
           sessionDirectories,
+          iconDirectories,
         ),
     ];
   }
@@ -166,20 +165,6 @@ class ProjectRepositoryImpl implements ProjectRepository {
 
     final tree = await _treeBuilder.build(projects);
     final lineage = await _treeBuilder.lineageOf(project, tree);
-    final rules = await trackerDatasource.getRules();
-    final statuses = <ProjectRuleStatusEntity>[];
-
-    for (final rule in rules) {
-      final reports = await trackerDatasource.getReports(rule.id);
-      final report = reports
-          .where((report) => report.projectName == name)
-          .firstOrNull;
-
-      if (report != null || _applies(rule, project, lineage)) {
-        statuses.add(ProjectRuleStatusEntity(rule: rule, report: report));
-      }
-    }
-
     final projectFiles = harnessDatasource.harnessFilesByRelativePath(
       project.path,
     );
@@ -187,11 +172,14 @@ class ProjectRepositoryImpl implements ProjectRepository {
     return ProjectDetailEntity(
       project: project,
       harness: await harnessDatasource.getHarness(project.path),
-      rules: statuses,
       lineage: lineage,
       tree: tree,
       baseComparison: await _baseComparison(lineage, projectFiles),
       preview: await _preview(project.name, projectFiles),
+      icon: await _icon(project.path, [
+        for (final directory in await _iconComparisonDirectories(projects))
+          if (directory != project.path) directory,
+      ]),
     );
   }
 
@@ -343,33 +331,15 @@ class ProjectRepositoryImpl implements ProjectRepository {
     }
   }
 
-  bool _applies(
-    HarnessRuleEntity rule,
-    TrackedProjectEntity project,
-    ProjectLineageEntity lineage,
-  ) {
-    return rule.appliesTo(
-      setupId: lineage.setup?.id,
-      groupId: lineage.group?.id,
-    );
-  }
-
   Future<ProjectOverviewEntity> _toOverview(
     TrackedProjectEntity project,
     ProjectLineageEntity lineage,
-    List<HarnessRuleEntity> rules,
-    List<RuleReportEntity> reports,
     List<String> sessionDirectories,
+    List<String> iconDirectories,
   ) async {
-    final projectReports = reports
-        .where((report) => report.projectName == project.name)
-        .toList();
-    final reportedRules = {for (final report in projectReports) report.ruleId};
-
     return ProjectOverviewEntity(
       project: project,
       harness: await harnessDatasource.getHarness(project.path),
-      reports: projectReports,
       lineage: lineage,
       workingTree: await gitDatasource.workingTree(project.path),
       liveAgents: sessionDirectories
@@ -380,14 +350,78 @@ class ProjectRepositoryImpl implements ProjectRepository {
           )
           .length,
       isFlutterProject: flutterDatasource.isFlutterProject(project.path),
-      pendingRules: rules
-          .where(
-            (rule) =>
-                !reportedRules.contains(rule.id) &&
-                _applies(rule, project, lineage),
-          )
-          .length,
+      icon: await _icon(project.path, [
+        for (final directory in iconDirectories)
+          if (directory != project.path) directory,
+      ]),
     );
+  }
+
+  Future<Uint8List?> _icon(
+    String projectPath,
+    List<String> otherDirectories,
+  ) async {
+    for (final relative in await iconDatasource.iconCandidates(projectPath)) {
+      final isStock = await _isSharedWithAnother(
+        projectPath,
+        relative,
+        otherDirectories,
+      );
+
+      if (!isStock) {
+        return iconDatasource.readIcon(projectPath, relative);
+      }
+    }
+
+    return null;
+  }
+
+  Future<bool> _isSharedWithAnother(
+    String projectPath,
+    String relative,
+    List<String> otherDirectories,
+  ) async {
+    final size = await iconDatasource.iconSize(projectPath, relative);
+    Uint8List? bytes;
+
+    for (final other in otherDirectories) {
+      final hasSameSize =
+          await iconDatasource.iconSize(other, relative) == size;
+
+      if (!hasSameSize) {
+        continue;
+      }
+
+      bytes ??= await iconDatasource.readIcon(projectPath, relative);
+
+      if (_sameBytes(bytes, await iconDatasource.readIcon(other, relative))) {
+        return true;
+      }
+    }
+
+    return false;
+  }
+
+  Future<List<String>> _iconComparisonDirectories(
+    List<TrackedProjectEntity> projects,
+  ) async => [
+    for (final project in projects) project.path,
+    for (final setup in await trackerDatasource.getSetups())
+      setup.templateDirectory,
+  ];
+
+  static bool _sameBytes(Uint8List a, Uint8List b) {
+    if (a.length != b.length) {
+      return false;
+    }
+
+    for (var index = 0; index < a.length; index++) {
+      if (a[index] != b[index]) {
+        return false;
+      }
+    }
+
+    return true;
   }
 
   Future<BaseComparisonEntity?> _baseComparison(

@@ -1,0 +1,4 @@
+enum SyncTargetKindEnum {
+  project,
+  group,
+}

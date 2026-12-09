@@ -1,0 +1,11 @@
+{
+  "id": "0017-code-explains-itself",
+  "title": "Good names instead of comments",
+  "statement": "",
+  "explanation": "Comments go out of date and usually repeat what a good name already says. So comments are kept for the truly surprising: a workaround, a quirk, a number that was measured.",
+  "implementation": "Section **Code style**: no doc comments or explanatory comments, except for something truly non-obvious.",
+  "status": "active",
+  "createdAt": "2026-12-08T00:00:00.000",
+  "group": "easy-to-read",
+  "importance": 70
+}

@@ -20,6 +20,7 @@ void main() {
         terminalController: TerminalController(
           AppDependencies.get(),
           AppDependencies.get(),
+          AppDependencies.get(),
           store: TerminalDockStore(),
         ),
       ),

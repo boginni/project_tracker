@@ -1,0 +1,17 @@
+name: markdown_diff
+description: "Line diffs of markdown documents: a Myers differ, unchanged-line folding, and side-by-side or unified views that render the markdown or show its source"
+version: 0.1.0
+publish_to: 'none'
+
+environment:
+  sdk: ^3.11.0
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter

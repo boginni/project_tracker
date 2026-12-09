@@ -1,0 +1,71 @@
+{
+  "project": "smartpad",
+  "mode": "audit",
+  "status": "done",
+  "verdict": "drifting",
+  "summary": "Controllers, stores, routing, DI, packages and migrations follow CLAUDE.md. Both majors are in the layer rules: presenter imports data/ widely, and geolocator/permission_handler types and static calls leak into domain and presenter.",
+  "deviations": [
+    {
+      "title": "Presenter imports data/ across features",
+      "severity": "major",
+      "rule": "\"presenter imports only domain and workspace packages, never data/\"",
+      "description": "~55 presenter files import data/models (mostly because domain repos return them), plus data/extensions, data/architecture failures and DatabaseWrapper.",
+      "examples": [
+        "lib/src/presenter/shell/routes/roteiro/controller/roteiro_store.dart",
+        "lib/src/presenter/shell/routes/account/controller/account_controller.dart",
+        "lib/src/presenter/shell/routes/pdv_fotos/controller/pdv_fotos_controller.dart",
+        "lib/src/presenter/auth/routes/sign_in/pages/sign_in_page.dart",
+        "lib/src/presenter/shell/routes/listagem_pdv/pages/listagem_pdv_page.dart"
+      ],
+      "fixed": false
+    },
+    {
+      "title": "Geolocator/permission_handler outside data",
+      "severity": "major",
+      "rule": "\"data ... is the only layer touching SDKs ... Static/singleton SDK calls go behind a class in data/wrappers/\"",
+      "description": "Position/PermissionStatus in domain contracts and entities; Geolocator.distanceBetween called in two controllers; 14 presenter/domain files import the SDKs.",
+      "examples": [
+        "lib/src/domain/repositories/geolocation_repository.dart",
+        "lib/src/domain/repositories/permission_repository.dart",
+        "lib/src/domain/entities/pdv_visita_submit_entity.dart",
+        "lib/src/presenter/shell/routes/pdv_atividade/controller/pdv_atividade_controller.dart",
+        "lib/src/presenter/shell/routes/pdv_visita_cancelada/controller/pdv_visita_cancelada_controller.dart"
+      ],
+      "fixed": false
+    },
+    {
+      "title": "Selected tab held by DefaultTabController",
+      "severity": "minor",
+      "rule": "\"The store holds all state ... selected tab\"",
+      "description": "Tabbed pages keep the selected tab in a widget DefaultTabController instead of a store-owned TabController.",
+      "examples": [
+        "lib/src/presenter/shell/routes/pdv_fotos/pages/pdv_fotos_page.dart",
+        "lib/src/presenter/shell/routes/pdv_pesquisa/pages/pdv_pesquisa_page_success_state.dart",
+        "lib/src/presenter/shell/routes/pdv_fotos/components/pdv_fotos_relacao_dialog.dart",
+        "lib/src/presenter/dev_tools/routes/sync_status/pages/sync_status_page_success_state.dart"
+      ],
+      "fixed": false
+    },
+    {
+      "title": "Crashlytics guarded by platform check in presenter",
+      "severity": "minor",
+      "rule": "\"Guard Firebase with Environment.isFirebaseSupported()\"",
+      "description": "AppWidget calls FirebaseCrashlytics directly behind defaultTargetPlatform == android.",
+      "examples": ["lib/src/presenter/core/app_widget.dart"],
+      "fixed": false
+    }
+  ],
+  "refactor": {
+    "needed": true,
+    "summary": "Move data/models used by domain contracts to domain/entities or smartpad_models, and wrap geolocator/permission types behind domain types.",
+    "affectedFiles": 70,
+    "examples": [
+      "lib/src/data/models/roteiro_pdv_model.dart",
+      "lib/src/domain/repositories/geolocation_repository.dart",
+      "lib/src/domain/repositories/permission_repository.dart",
+      "lib/src/presenter/shell/routes/pdv_atividade/controller/pdv_atividade_controller.dart"
+    ],
+    "suggestion": "Do it model by model (roteiro_pdv_model first, 19 importers); add domain position/permission types plus a distance method in the geolocation repo. Mechanical import moves, low-medium risk, no tests."
+  },
+  "updatedAt": "2026-12-08T21:30:00-03:00"
+}
