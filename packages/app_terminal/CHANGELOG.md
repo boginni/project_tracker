@@ -1,5 +1,9 @@
 ## Unreleased
 
+- **Breaking:** `TerminalDockView`, which wrapped the app, is gone. `TerminalDockOverlayView` replaces it: it goes in an `OverlayEntry` above the pages, so the dock never lays them out again. It covers the right of the page instead of narrowing it, and the app sets the toggle shortcut itself.
+- Dragging the dock's edge rebuilds only its width (`TerminalDockStore.panelWidthListenable`); the store no longer notifies for it.
+- The terminal's right-click menu is a `MenuAnchor`, so it opens above the dock and needs no `Navigator`.
+- The dock's header wraps when the panel is narrow instead of overflowing.
 - **Breaking:** names follow `architecture_lints`: `TerminalDockLabels` → `TerminalDockLabelsEntity`, `TerminalPaneLabels` → `TerminalPaneLabelsEntity`, `FlutterRunControls` → `FlutterRunControlsComponent`, `TerminalDockEmpty` → `TerminalDockEmptyComponent`, `TerminalDockPanel` → `TerminalDockPanelView`, `TerminalResizeHandle` → `TerminalResizeHandleWidget`, `TerminalSessionTab` → `TerminalSessionTabWidget`, `TerminalPane` → `TerminalPaneView`, `TerminalDock` → `TerminalDockView`, `PtyLauncher` → `PtyDatasource`.
 - The dock's section picker and tab strip are widgets of their own (`TerminalDockSectionField`, `TerminalDockTabsView`).
 - `TerminalSessionTab` is at most `maxWidth` wide (220 by default): a long title ends in an ellipsis, and the full title shows on hover.

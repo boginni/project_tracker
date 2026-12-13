@@ -7,7 +7,7 @@ export 'src/dock/terminal_dock_controller.dart';
 export 'src/dock/terminal_dock_labels_entity.dart';
 export 'src/dock/terminal_dock_store.dart';
 export 'src/dock/view/flutter_run_controls_component.dart';
-export 'src/dock/view/terminal_dock_view.dart';
+export 'src/dock/view/terminal_dock_overlay_view.dart';
 export 'src/dock/view/terminal_dock_empty_component.dart';
 export 'src/dock/view/terminal_dock_panel_view.dart';
 export 'src/dock/view/terminal_dock_section_field.dart';

@@ -12,11 +12,9 @@ class TerminalDockPage extends StatelessWidget {
   const TerminalDockPage({
     super.key,
     required this.controller,
-    required this.child,
   });
 
   final TerminalController controller;
-  final Widget child;
 
   Future<void> onNewTerminal(BuildContext context) {
     return controller.openSession(title: context.l10n.shell);
@@ -32,7 +30,7 @@ class TerminalDockPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return TerminalDockView<AgentChatStore>(
+    return TerminalDockOverlayView<AgentChatStore>(
       controller: controller,
       labels: terminalDockLabels(context),
       tabIcon: Icons.forum_outlined,
@@ -83,7 +81,6 @@ class TerminalDockPage extends StatelessWidget {
           onToggleAutoMode: chatController.toggleAutoMode,
         );
       },
-      child: child,
     );
   }
 }

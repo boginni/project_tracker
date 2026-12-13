@@ -1,12 +1,10 @@
 import 'package:app_l10n/app_l10n.dart';
 import 'package:custom_go_router/custom_go_router.dart';
+import 'package:feature_git/feature_git.dart';
+import 'package:feature_git_components/feature_git_components.dart';
 import 'package:flutter/material.dart';
 
-import '../../../domain/dto/entities/git_action_result_entity.dart';
 import '../../../domain/dto/entities/project_overview_entity.dart';
-import '../controllers/commit_mode_enum.dart';
-import 'git_results_banner_widget.dart';
-import 'project_bulk_actions_component.dart';
 import 'project_overview_tile.dart';
 import 'projects_group_header_widget.dart';
 
@@ -20,12 +18,16 @@ class ProjectsSuccessComponent extends StatelessWidget {
     required this.selection,
     required this.isBusy,
     required this.gitResults,
+    required this.gitTexts,
     required this.onTap,
     required this.onToggleSelected,
     required this.onToggleGroup,
     required this.onClearSelection,
     required this.onFetch,
-    required this.onCommit,
+    required this.onReviewCommits,
+    required this.onCommitWithOneMessage,
+    required this.onCommitWithClaude,
+    required this.onPush,
     required this.onRun,
     required this.onDismissResults,
   });
@@ -37,12 +39,16 @@ class ProjectsSuccessComponent extends StatelessWidget {
   final Set<String> selection;
   final bool isBusy;
   final List<GitActionResultEntity> gitResults;
+  final GitTextsEntity gitTexts;
   final ValueSetter<ProjectOverviewEntity> onTap;
   final ValueSetter<String> onToggleSelected;
   final ValueSetter<List<String>> onToggleGroup;
   final VoidCallback onClearSelection;
   final VoidCallback onFetch;
-  final ValueSetter<CommitModeEnum> onCommit;
+  final VoidCallback onReviewCommits;
+  final VoidCallback onCommitWithOneMessage;
+  final VoidCallback onCommitWithClaude;
+  final VoidCallback onPush;
   final VoidCallback onRun;
   final VoidCallback onDismissResults;
 
@@ -73,17 +79,36 @@ class ProjectsSuccessComponent extends StatelessWidget {
             children: [
               header,
               if (selection.isNotEmpty)
-                ProjectBulkActionsComponent(
+                GitBulkActionsBar(
                   count: selection.length,
                   isBusy: isBusy,
-                  onFetch: onFetch,
-                  onCommit: onCommit,
-                  onRun: onRun,
+                  texts: gitTexts,
                   onClear: onClearSelection,
+                  onFetch: onFetch,
+                  onReviewCommits: onReviewCommits,
+                  onCommitWithOneMessage: onCommitWithOneMessage,
+                  onPush: onPush,
+                  extraCommitOptions: [
+                    CommitOptionEntity(
+                      icon: Icons.auto_awesome,
+                      title: context.l10n.claude_commits_each,
+                      description:
+                          context.l10n.one_agent_per_project_writes_messages,
+                      onSelected: onCommitWithClaude,
+                    ),
+                  ],
+                  trailing: [
+                    IconButton(
+                      tooltip: context.l10n.run,
+                      onPressed: onRun,
+                      icon: const Icon(Icons.play_arrow),
+                    ),
+                  ],
                 ),
               if (gitResults.isNotEmpty)
                 GitResultsBannerWidget(
                   results: gitResults,
+                  texts: gitTexts,
                   onDismiss: onDismissResults,
                 ),
               Expanded(

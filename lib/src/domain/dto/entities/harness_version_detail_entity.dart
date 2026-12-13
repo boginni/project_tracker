@@ -1,10 +1,11 @@
+import 'package:feature_git/feature_git.dart';
+
 import 'affected_project_entity.dart';
-import 'harness_file_diff_entity.dart';
 import 'harness_version_entity.dart';
 
 class HarnessVersionDetailEntity {
   final HarnessVersionEntity version;
-  final List<HarnessFileDiffEntity> diffs;
+  final List<FileDiffEntity> diffs;
   final List<AffectedProjectEntity> affectedProjects;
   final String historyDirectory;
 

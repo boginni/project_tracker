@@ -408,5 +408,13 @@
     "system_theme": "Sistema",
     "light_theme": "Claro",
     "dark_theme": "Escuro",
-    "claude_md_of_x": "{name} · CLAUDE.md"
+    "claude_md_of_x": "{name} · CLAUDE.md",
+    "push": "Push",
+    "review_and_push": "Revisar e fazer push",
+    "nothing_to_push": "Nada para enviar",
+    "no_remote_to_push_to": "Nenhum remoto para enviar",
+    "not_on_a_branch": "Fora de uma branch",
+    "x_more_commits": "{x, plural, =1{Mais 1 commit} other{Mais {x} commits}}",
+    "publishes_this_branch_to_x": "Publica esta branch em {x}",
+    "push_x_projects": "{x, plural, =1{Fazer push de 1 projeto} other{Fazer push de {x} projetos}}"
 }

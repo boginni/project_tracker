@@ -1,17 +1,16 @@
 import 'dart:async';
 
 import 'package:error_handler_with_result/error_handler_with_result.dart';
+import 'package:feature_git/feature_git.dart';
+import 'package:feature_git_components/feature_git_components.dart';
 
 import '../../../domain/dto/entities/project_overview_entity.dart';
-import '../../../domain/repositories/project_git_repository.dart';
 import '../../../domain/repositories/project_repository.dart';
 import '../../../domain/repositories/project_run_repository.dart';
 import '../../project_detail/project_detail_route.dart';
 import '../../terminal/controllers/terminal_controller.dart';
-import 'commit_review_store.dart';
 import 'project_creation_controller.dart';
 import 'projects_store.dart';
-import 'quick_commit_store.dart';
 
 const _commitPrompt =
     'Commit the uncommitted work in this repository. Read git status and '
@@ -23,12 +22,13 @@ const _commitPrompt =
 
 class ProjectsController {
   final ProjectRepository repository;
-  final ProjectGitRepository gitRepository;
+  final GitOperationsRepository gitRepository;
   final ProjectRunRepository runRepository;
   final ProjectsStore store;
   final ProjectCreationController creationController;
-  final QuickCommitStore quickCommitStore;
-  final CommitReviewStore commitReviewStore;
+  final QuickCommitController quickCommitController;
+  final CommitReviewController commitReviewController;
+  final PushReviewController pushReviewController;
   final TerminalController terminalController;
   final String? initialProject;
 
@@ -38,8 +38,9 @@ class ProjectsController {
     this.runRepository, {
     required this.store,
     required this.creationController,
-    required this.quickCommitStore,
-    required this.commitReviewStore,
+    required this.quickCommitController,
+    required this.commitReviewController,
+    required this.pushReviewController,
     required this.terminalController,
     this.initialProject,
   });
@@ -116,7 +117,7 @@ class ProjectsController {
 
   Future<void> fetchSelected() async {
     store.isBusy = true;
-    final result = await gitRepository.fetch(store.selection.toList());
+    final result = await gitRepository.fetch(store.selectedRepositories);
 
     store.isBusy = false;
 
@@ -145,104 +146,15 @@ class ProjectsController {
   }
 
   void startQuickCommit() {
-    quickCommitStore.messageController.clear();
-    quickCommitStore.projectNames = store.selection.toList()..sort();
-    quickCommitStore.isSubmitting = false;
-    quickCommitStore.results = null;
-  }
-
-  Future<void> quickCommit() async {
-    if (quickCommitStore.isSubmitting ||
-        !(quickCommitStore.formKey.currentState?.validate() ?? false)) {
-      return;
-    }
-
-    final message = quickCommitStore.messageController.text;
-
-    quickCommitStore.isSubmitting = true;
-    final result = await gitRepository.commitAll({
-      for (final name in quickCommitStore.projectNames) name: message,
-    });
-
-    quickCommitStore.isSubmitting = false;
-
-    if (result.isFailure) {
-      result.failure.throwError();
-    }
-
-    quickCommitStore.results = result.success;
-    await refresh();
+    quickCommitController.start(store.selectedRepositories);
   }
 
   Future<void> startCommitReview() async {
-    for (final controller in commitReviewStore.messageControllers.values) {
-      controller.clear();
-    }
-
-    commitReviewStore.expandedPaths = {};
-    commitReviewStore.results = [];
-    commitReviewStore.isCommitting = false;
-    await loadCommitReview(store.selection.toList()..sort());
+    await commitReviewController.start(store.selectedRepositories);
   }
 
-  Future<void> loadCommitReview(List<String> names) async {
-    commitReviewStore.state = CommitReviewStoreState.loading();
-    final result = await gitRepository.getChanges(names);
-
-    if (result.isFailure) {
-      commitReviewStore.state = CommitReviewStoreState.failure(result.failure);
-      result.failure.throwError();
-    }
-
-    commitReviewStore.state = CommitReviewStoreState.success(result.success);
-  }
-
-  void toggleReviewPath(String key) {
-    final expanded = {...commitReviewStore.expandedPaths};
-
-    if (!expanded.remove(key)) {
-      expanded.add(key);
-    }
-
-    commitReviewStore.expandedPaths = expanded;
-  }
-
-  Future<void> commitReviewed() async {
-    final state = commitReviewStore.state;
-
-    if (commitReviewStore.isCommitting ||
-        state is! CommitReviewStoreSuccessState) {
-      return;
-    }
-
-    final messages = {
-      for (final changes in state.changes)
-        if (changes.hasChanges)
-          changes.project.name: commitReviewStore
-              .messageControllerOf(changes.project.name)
-              .text,
-    };
-
-    commitReviewStore.isCommitting = true;
-    final result = await gitRepository.commitAll(messages);
-
-    commitReviewStore.isCommitting = false;
-
-    if (result.isFailure) {
-      result.failure.throwError();
-    }
-
-    for (final committed in result.success.where(
-      (result) => result.isSuccess,
-    )) {
-      commitReviewStore.messageControllerOf(committed.projectName).clear();
-    }
-
-    commitReviewStore.results = result.success;
-    await loadCommitReview([
-      for (final changes in state.changes) changes.project.name,
-    ]);
-    await refresh();
+  Future<void> startPushReview() async {
+    await pushReviewController.start(store.selectedRepositories);
   }
 
   Future<void> runSelected({required String title}) async {

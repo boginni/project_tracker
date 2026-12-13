@@ -1,10 +1,9 @@
+import 'package:feature_git/feature_git.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:project_tracker/src/domain/dto/entities/harness_file_diff_entity.dart';
-import 'package:project_tracker/src/domain/dto/enums/file_change_kind_enum.dart';
 import 'package:project_tracker/src/ui/project_detail/entities/change_folder_entity.dart';
 
 void main() {
-  HarnessFileDiffEntity file(String path) => HarnessFileDiffEntity(
+  FileDiffEntity file(String path) => FileDiffEntity(
     path: path,
     kind: FileChangeKindEnum.modified,
     lines: const [],

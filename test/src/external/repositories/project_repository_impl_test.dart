@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:feature_git/feature_git.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:project_tracker/src/domain/dto/entities/project_harness_entity.dart';
@@ -14,7 +15,6 @@ import 'package:project_tracker/src/domain/dto/params/set_project_parent_params_
 import 'package:project_tracker/src/external/datasources/isolate_datasource.dart';
 import 'package:project_tracker/src/external/datasources/claude_datasource.dart';
 import 'package:project_tracker/src/external/datasources/flutter_datasource.dart';
-import 'package:project_tracker/src/external/datasources/git_datasource.dart';
 import 'package:project_tracker/src/external/datasources/harness_comparison_datasource.dart';
 import 'package:project_tracker/src/external/datasources/harness_datasource.dart';
 import 'package:project_tracker/src/external/datasources/harness_preview_datasource.dart';

@@ -1,4 +1,6 @@
 import 'dart:typed_data';
+
+import 'package:feature_git/feature_git.dart';
 import '../../domain/dto/entities/base_comparison_entity.dart';
 import '../../domain/dto/entities/harness_preview_entity.dart';
 import '../../domain/dto/entities/project_detail_entity.dart';
@@ -7,7 +9,6 @@ import '../../domain/dto/entities/project_overview_entity.dart';
 import '../../domain/dto/entities/tracked_project_entity.dart';
 import 'isolate_datasource.dart';
 import 'flutter_datasource.dart';
-import 'git_datasource.dart';
 import 'harness_datasource.dart';
 import 'harness_preview_datasource.dart';
 import 'project_icon_datasource.dart';

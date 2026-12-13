@@ -1,29 +1,27 @@
-import 'package:app_l10n/app_l10n.dart';
 import 'package:error_handler_with_result/error_handler_with_result.dart';
-import 'package:flutter/material.dart';
+import 'package:feature_git/feature_git.dart';
+import 'package:feature_git_components/feature_git_components.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:project_tracker/src/domain/dto/entities/git_action_result_entity.dart';
+import 'package:project_tracker/src/domain/dto/entities/project_harness_entity.dart';
+import 'package:project_tracker/src/domain/dto/entities/project_overview_entity.dart';
+import 'package:project_tracker/src/domain/dto/entities/tracked_project_entity.dart';
 import 'package:project_tracker/src/domain/repositories/desktop_repository.dart';
 import 'package:project_tracker/src/domain/repositories/harness_layer_repository.dart';
-import 'package:project_tracker/src/domain/repositories/project_git_repository.dart';
 import 'package:project_tracker/src/domain/repositories/project_repository.dart';
 import 'package:project_tracker/src/domain/repositories/project_run_repository.dart';
-import 'package:project_tracker/src/ui/projects/components/quick_commit_dialog.dart';
 import 'package:project_tracker/src/ui/projects/controllers/add_project_store.dart';
-import 'package:project_tracker/src/ui/projects/controllers/commit_review_store.dart';
 import 'package:project_tracker/src/ui/projects/controllers/new_project_store.dart';
 import 'package:project_tracker/src/ui/projects/controllers/project_creation_controller.dart';
 import 'package:project_tracker/src/ui/projects/controllers/projects_controller.dart';
 import 'package:project_tracker/src/ui/projects/controllers/projects_store.dart';
-import 'package:project_tracker/src/ui/projects/controllers/quick_commit_store.dart';
 import 'package:project_tracker/src/ui/terminal/controllers/terminal_controller.dart';
 
 class _MockProjectRepository extends Mock implements ProjectRepository {}
 
 class _MockLayerRepository extends Mock implements HarnessLayerRepository {}
 
-class _MockGitRepository extends Mock implements ProjectGitRepository {}
+class _MockGitRepository extends Mock implements GitOperationsRepository {}
 
 class _MockRunRepository extends Mock implements ProjectRunRepository {}
 
@@ -35,16 +33,14 @@ void main() {
   late _MockProjectRepository repository;
   late _MockGitRepository gitRepository;
   late ProjectsStore store;
-  late QuickCommitStore quickCommitStore;
+  late PushReviewStore pushReviewStore;
   late ProjectsController controller;
-
-  setUpAll(() => registerFallbackValue(<String, String>{}));
 
   setUp(() {
     repository = _MockProjectRepository();
     gitRepository = _MockGitRepository();
     store = ProjectsStore();
-    quickCommitStore = QuickCommitStore();
+    pushReviewStore = PushReviewStore();
     controller = ProjectsController(
       repository,
       gitRepository,
@@ -57,8 +53,18 @@ void main() {
         addProjectStore: AddProjectStore(),
         newProjectStore: NewProjectStore(),
       ),
-      quickCommitStore: quickCommitStore,
-      commitReviewStore: CommitReviewStore(),
+      quickCommitController: QuickCommitController(
+        gitRepository,
+        store: QuickCommitStore(),
+      ),
+      commitReviewController: CommitReviewController(
+        gitRepository,
+        store: CommitReviewStore(),
+      ),
+      pushReviewController: PushReviewController(
+        gitRepository,
+        store: pushReviewStore,
+      ),
       terminalController: _MockTerminalController(),
     );
     when(
@@ -93,37 +99,40 @@ void main() {
     },
   );
 
-  testWidgets(
-    'given selected projects when committing with one message then every project gets it',
-    (tester) async {
-      when(() => gitRepository.commitAll(any())).thenAnswer(
-        (_) async => const Result.success([
-          GitActionResultEntity(projectName: 'a', isSuccess: true, output: ''),
-          GitActionResultEntity(projectName: 'b', isSuccess: true, output: ''),
-        ]),
-      );
-      store.selection = {'b', 'a'};
-      controller.startQuickCommit();
-      await tester.pumpWidget(
-        MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: QuickCommitDialog(
-              store: quickCommitStore,
-              onSubmit: controller.quickCommit,
-            ),
+  test(
+    'given selected projects when reviewing a push then only their folders are read',
+    () async {
+      const overviews = [
+        ProjectOverviewEntity(
+          project: TrackedProjectEntity(name: 'a', path: '/code/a'),
+          harness: ProjectHarnessEntity(
+            folderExists: true,
+            isGitRepository: true,
+            files: [],
           ),
         ),
-      );
+        ProjectOverviewEntity(
+          project: TrackedProjectEntity(name: 'b', path: '/code/b'),
+          harness: ProjectHarnessEntity(
+            folderExists: true,
+            isGitRepository: true,
+            files: [],
+          ),
+        ),
+      ];
 
-      await tester.enterText(find.byType(TextFormField), 'Bump deps');
-      await controller.quickCommit();
+      when(
+        () => gitRepository.getUnpushedCommits(any()),
+      ).thenAnswer((_) async => const Result.success([]));
+      store
+        ..state = ProjectsStoreState.success(overviews)
+        ..selection = {'b'};
 
-      verify(
-        () => gitRepository.commitAll({'a': 'Bump deps', 'b': 'Bump deps'}),
-      ).called(1);
-      expect(quickCommitStore.results, hasLength(2));
+      await controller.startPushReview();
+
+      expect(pushReviewStore.reviewedRepositories.single.name, 'b');
+      expect(pushReviewStore.reviewedRepositories.single.path, '/code/b');
+      expect(pushReviewStore.state, isA<PushReviewStoreSuccessState>());
     },
   );
 }

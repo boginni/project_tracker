@@ -1,9 +1,9 @@
-import 'harness_file_diff_entity.dart';
+import 'package:feature_git/feature_git.dart';
 
 class BaseComparisonEntity {
   final String baseName;
   final String baseDirectory;
-  final List<HarnessFileDiffEntity> differences;
+  final List<FileDiffEntity> differences;
 
   const BaseComparisonEntity({
     required this.baseName,

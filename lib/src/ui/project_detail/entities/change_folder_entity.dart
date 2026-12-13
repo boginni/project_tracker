@@ -1,4 +1,4 @@
-import '../../../domain/dto/entities/harness_file_diff_entity.dart';
+import 'package:feature_git/feature_git.dart';
 
 /// Changed files by folder. A folder that only holds another is shown with it,
 /// as one.
@@ -6,7 +6,7 @@ class ChangeFolderEntity {
   final String name;
   final String path;
   final List<ChangeFolderEntity> folders;
-  final List<HarnessFileDiffEntity> files;
+  final List<FileDiffEntity> files;
 
   const ChangeFolderEntity({
     required this.name,
@@ -28,13 +28,13 @@ class ChangeFolderEntity {
 }
 
 ChangeFolderEntity changeFolderOf(
-  List<HarnessFileDiffEntity> diffs, {
+  List<FileDiffEntity> diffs, {
   String name = '',
   String path = '',
 }) {
   final depth = path.isEmpty ? 0 : path.split('/').length;
-  final files = <HarnessFileDiffEntity>[];
-  final diffsByFolder = <String, List<HarnessFileDiffEntity>>{};
+  final files = <FileDiffEntity>[];
+  final diffsByFolder = <String, List<FileDiffEntity>>{};
 
   for (final diff in diffs) {
     final segments = diff.path.split('/');

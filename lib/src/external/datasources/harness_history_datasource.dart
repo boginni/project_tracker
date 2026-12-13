@@ -1,10 +1,9 @@
 import 'dart:io';
 
+import 'package:feature_git/feature_git.dart';
 import 'package:path/path.dart' as p;
 
-import '../../domain/dto/entities/harness_file_diff_entity.dart';
 import '../../domain/dto/entities/harness_version_entity.dart';
-import '../formats/git_diff_format.dart';
 import '../formats/harness_version_format.dart';
 
 const _mirroredFolders = ['setups', 'groups', 'projects'];
@@ -54,7 +53,7 @@ class HarnessHistoryDatasource {
     return result.exitCode == 0 ? (result.stdout as String).trim() : null;
   }
 
-  Future<List<HarnessFileDiffEntity>> pendingChanges() async {
+  Future<List<FileDiffEntity>> pendingChanges() async {
     return const GitDiffFormat().parse(
       await _runGit(['diff', '--cached', '--no-color', '--no-renames']),
     );
@@ -107,7 +106,7 @@ class HarnessHistoryDatasource {
         .firstOrNull;
   }
 
-  Future<List<HarnessFileDiffEntity>> versionDiff(String hash) async {
+  Future<List<FileDiffEntity>> versionDiff(String hash) async {
     return const GitDiffFormat().parse(
       await _runGit(['show', '--no-color', '--no-renames', '--format=', hash]),
     );

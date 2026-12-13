@@ -1,4 +1,5 @@
 import 'package:app_terminal/app_terminal.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -163,34 +164,142 @@ void main() {
     },
   );
 
-  testWidgets(
-    'given an empty dock when it is open then the empty state shows the labels and app actions',
-    (tester) async {
-      store.isOpen = true;
+  group('overlay', () {
+    late int pageLayouts;
+
+    Future<void> pumpDock(WidgetTester tester) async {
+      final navigatorKey = GlobalKey<NavigatorState>();
+      pageLayouts = 0;
 
       await tester.pumpWidget(
         MaterialApp(
+          navigatorKey: navigatorKey,
           home: Scaffold(
-            body: TerminalDockView<_FakeTab>(
-              controller: controller,
-              tabBuilder: (context, tab) => Text(tab.title),
-              onCloseTab: controller.removeTab,
-              emptyActions: [
-                TextButton(onPressed: () {}, child: const Text('New one')),
-              ],
-              child: const SizedBox(),
+            body: LayoutBuilder(
+              builder: (context, constraints) {
+                pageLayouts++;
+
+                return Align(
+                  alignment: Alignment.topLeft,
+                  child: TextButton(
+                    onPressed: () => showDialog<void>(
+                      context: context,
+                      builder: (context) => const Text('A dialog'),
+                    ),
+                    child: const Text('Page button'),
+                  ),
+                );
+              },
             ),
           ),
         ),
       );
 
-      expect(find.text('No terminals open'), findsOneWidget);
-      expect(find.text('New one'), findsOneWidget);
-
-      controller.addTab(const _FakeTab('t1', 'My chat'));
+      final entry = OverlayEntry(
+        builder: (context) => TerminalDockOverlayView<_FakeTab>(
+          controller: controller,
+          tabBuilder: (context, tab) => Text(tab.title),
+          onCloseTab: controller.removeTab,
+          emptyActions: [
+            TextButton(onPressed: () {}, child: const Text('New one')),
+          ],
+        ),
+      );
+      addTearDown(() {
+        entry
+          ..remove()
+          ..dispose();
+      });
+      navigatorKey.currentState!.overlay!.insert(entry);
       await tester.pump();
+    }
 
-      expect(find.text('My chat'), findsNWidgets(2));
-    },
-  );
+    testWidgets(
+      'given an empty dock when it is open then the empty state shows the labels and app actions',
+      (tester) async {
+        await pumpDock(tester);
+        expect(find.text('No terminals open'), findsNothing);
+
+        controller.togglePanel();
+        await tester.pump();
+
+        expect(find.text('No terminals open'), findsOneWidget);
+        expect(find.text('New one'), findsOneWidget);
+
+        controller.addTab(const _FakeTab('t1', 'My chat'));
+        await tester.pump();
+
+        expect(find.text('My chat'), findsNWidgets(2));
+      },
+    );
+
+    testWidgets(
+      'given a page when the dock opens, resizes and closes then the page is never laid out again',
+      (tester) async {
+        await pumpDock(tester);
+        final layouts = pageLayouts;
+
+        controller.togglePanel();
+        await tester.pump();
+        final panel = find.byType(TerminalDockPanelView<_FakeTab>);
+        final width = tester.getSize(panel).width;
+
+        await tester.drag(
+          find.byType(TerminalResizeHandleWidget),
+          const Offset(100, 0),
+        );
+        await tester.pump();
+        expect(tester.getSize(panel).width, lessThan(width));
+
+        controller.togglePanel();
+        await tester.pump();
+
+        expect(pageLayouts, layouts);
+      },
+    );
+
+    testWidgets(
+      'given an open dock when the page beside it is used then it answers and the dock stays on top',
+      (tester) async {
+        await pumpDock(tester);
+        controller
+          ..resizePanel(-10000)
+          ..togglePanel();
+        await tester.pump();
+
+        await tester.tap(find.text('Page button'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('A dialog'), findsOneWidget);
+        expect(find.text('New one').hitTestable(), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'given a session in the dock when right-clicking it then its menu opens above the dock',
+      (tester) async {
+        await pumpDock(tester);
+        final session = controller.addSession(title: 'Shell', process: process);
+        await tester.pump();
+
+        await tester.tap(
+          find.byType(TerminalPaneView),
+          buttons: kSecondaryButton,
+          kind: PointerDeviceKind.mouse,
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Select all').hitTestable(), findsOneWidget);
+
+        await tester.tap(find.text('Select all'));
+        await tester.pumpAndSettle();
+
+        expect(session.hasSelection, isTrue);
+        expect(find.text('Select all'), findsNothing);
+
+        await controller.closeSession(session.id);
+        await tester.pump();
+      },
+    );
+  });
 }

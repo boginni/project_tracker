@@ -1,9 +1,7 @@
 import 'package:app_l10n/app_l10n.dart';
+import 'package:feature_git/feature_git.dart';
 import 'package:flutter/material.dart';
 
-import '../../../domain/dto/entities/harness_file_diff_entity.dart';
-import '../../../domain/dto/entities/working_tree_entity.dart';
-import '../../../domain/dto/enums/file_change_kind_enum.dart';
 import '../entities/change_folder_entity.dart';
 import 'change_folder_widget.dart';
 import 'file_change_tile.dart';
@@ -22,7 +20,7 @@ class WorkingTreeComponent extends StatelessWidget {
   });
 
   final WorkingTreeEntity? workingTree;
-  final List<HarnessFileDiffEntity> diffs;
+  final List<FileDiffEntity> diffs;
   final Set<String> expandedPaths;
   final Set<String> collapsedFolders;
   final bool showsFolders;
@@ -38,7 +36,7 @@ class WorkingTreeComponent extends StatelessWidget {
     final untracked = [
       for (final file in workingTree?.files ?? const [])
         if (!diffPaths.contains(file.path))
-          HarnessFileDiffEntity(
+          FileDiffEntity(
             path: file.path,
             kind: FileChangeKindEnum.added,
             lines: const [],

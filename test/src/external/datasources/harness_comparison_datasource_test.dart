@@ -1,8 +1,7 @@
 import 'dart:io';
 
+import 'package:feature_git/feature_git.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:project_tracker/src/domain/dto/enums/file_change_kind_enum.dart';
-import 'package:project_tracker/src/external/datasources/git_datasource.dart';
 import 'package:project_tracker/src/external/datasources/harness_comparison_datasource.dart';
 
 void main() {

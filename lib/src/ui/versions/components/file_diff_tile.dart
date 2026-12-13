@@ -1,9 +1,6 @@
 import 'package:app_design_system/app_design_system.dart';
+import 'package:feature_git/feature_git.dart';
 import 'package:flutter/material.dart';
-
-import '../../../domain/dto/entities/harness_file_diff_entity.dart';
-import '../../../domain/dto/enums/diff_line_kind_enum.dart';
-import '../../../domain/dto/enums/file_change_kind_enum.dart';
 
 class FileDiffTile extends StatelessWidget {
   const FileDiffTile({
@@ -13,7 +10,7 @@ class FileDiffTile extends StatelessWidget {
     required this.onToggle,
   });
 
-  final HarnessFileDiffEntity diff;
+  final FileDiffEntity diff;
   final bool isExpanded;
   final VoidCallback onToggle;
 

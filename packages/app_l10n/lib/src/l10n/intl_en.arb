@@ -551,5 +551,16 @@
     "light_theme": "Light",
     "dark_theme": "Dark",
     "claude_md_of_x": "{name} · CLAUDE.md",
-    "@claude_md_of_x": {"placeholders": {"name": {"type": "String"}}}
+    "@claude_md_of_x": {"placeholders": {"name": {"type": "String"}}},
+    "push": "Push",
+    "review_and_push": "Review and push",
+    "nothing_to_push": "Nothing to push",
+    "no_remote_to_push_to": "No remote to push to",
+    "not_on_a_branch": "Not on a branch",
+    "x_more_commits": "{x, plural, =1{1 more commit} other{{x} more commits}}",
+    "@x_more_commits": {"placeholders": {"x": {"type": "int"}}},
+    "publishes_this_branch_to_x": "Publishes this branch to {x}",
+    "@publishes_this_branch_to_x": {"placeholders": {"x": {"type": "String"}}},
+    "push_x_projects": "{x, plural, =1{Push 1 project} other{Push {x} projects}}",
+    "@push_x_projects": {"placeholders": {"x": {"type": "int"}}}
 }

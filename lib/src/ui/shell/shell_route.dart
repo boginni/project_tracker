@@ -1,4 +1,5 @@
 import 'package:custom_go_router/custom_go_router.dart';
+import 'package:feature_git_components/feature_git_components.dart';
 import 'package:flutter/material.dart';
 
 import '../app/app_dependencies.dart';
@@ -16,12 +17,10 @@ import '../principles/controllers/principle_group_store.dart';
 import '../principles/controllers/principles_controller.dart';
 import '../principles/controllers/principles_store.dart';
 import '../projects/controllers/add_project_store.dart';
-import '../projects/controllers/commit_review_store.dart';
 import '../projects/controllers/new_project_store.dart';
 import '../projects/controllers/project_creation_controller.dart';
 import '../projects/controllers/projects_controller.dart';
 import '../projects/controllers/projects_store.dart';
-import '../projects/controllers/quick_commit_store.dart';
 import '../proposals/controllers/add_proposal_store.dart';
 import '../proposals/controllers/proposals_controller.dart';
 import '../proposals/controllers/proposals_store.dart';
@@ -72,6 +71,7 @@ class ShellRoute extends AppRoute {
   late final newProjectStore = NewProjectStore();
   late final quickCommitStore = QuickCommitStore();
   late final commitReviewStore = CommitReviewStore();
+  late final pushReviewStore = PushReviewStore();
   late final harnessStore = HarnessStore();
   late final layerFormStore = LayerFormStore();
   late final terminalController =
@@ -108,8 +108,18 @@ class ShellRoute extends AppRoute {
         addProjectStore: addProjectStore,
         newProjectStore: newProjectStore,
       ),
-      quickCommitStore: quickCommitStore,
-      commitReviewStore: commitReviewStore,
+      quickCommitController: QuickCommitController(
+        AppDependencies.get(),
+        store: quickCommitStore,
+      ),
+      commitReviewController: CommitReviewController(
+        AppDependencies.get(),
+        store: commitReviewStore,
+      ),
+      pushReviewController: PushReviewController(
+        AppDependencies.get(),
+        store: pushReviewStore,
+      ),
       terminalController: terminalController,
       initialProject: project,
     ),

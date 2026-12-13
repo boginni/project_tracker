@@ -1,10 +1,10 @@
 import 'package:app_design_system/app_design_system.dart';
+import 'package:feature_git/feature_git.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../domain/dto/entities/harness_version_detail_entity.dart';
 import '../../../domain/dto/entities/tracked_project_entity.dart';
-import '../../../domain/dto/enums/diff_line_kind_enum.dart';
 import 'affected_projects_component.dart';
 
 class VersionDetailSuccessComponent extends StatelessWidget {

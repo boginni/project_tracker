@@ -47,10 +47,10 @@ class TerminalPaneView extends StatelessWidget {
         const SelectAllTextIntent(SelectionChangedCause.keyboard),
   };
 
-  void onPointerDown(BuildContext context, PointerDownEvent event) {
+  void onPointerDown(MenuController menu, PointerDownEvent event) {
     if (event.kind == PointerDeviceKind.mouse &&
         event.buttons & kSecondaryMouseButton != 0) {
-      unawaited(showContextMenu(context, event.position));
+      menu.open(position: event.localPosition);
     }
   }
 
@@ -62,33 +62,6 @@ class TerminalPaneView extends StatelessWidget {
     }
   }
 
-  Future<void> showContextMenu(BuildContext context, Offset position) async {
-    final action = await showMenu<VoidCallback>(
-      context: context,
-      position: RelativeRect.fromLTRB(
-        position.dx,
-        position.dy,
-        position.dx,
-        position.dy,
-      ),
-      items: [
-        PopupMenuItem(
-          value: () => unawaited(session.copySelection()),
-          enabled: session.hasSelection,
-          child: Text(labels.copy),
-        ),
-        if (!readOnly)
-          PopupMenuItem(
-            value: () => unawaited(session.pasteFromClipboard()),
-            child: Text(labels.paste),
-          ),
-        PopupMenuItem(value: session.selectAll, child: Text(labels.selectAll)),
-      ],
-    );
-
-    action?.call();
-  }
-
   @override
   Widget build(BuildContext context) {
     final view = Actions(
@@ -97,9 +70,40 @@ class TerminalPaneView extends StatelessWidget {
           onInvoke: (_) => session.copySelection(),
         ),
       },
-      child: Listener(
-        onPointerDown: (event) => onPointerDown(context, event),
-        onPointerUp: onPointerUp,
+      child: ListenableBuilder(
+        listenable: session.viewController,
+        builder: (context, terminalView) {
+          return MenuAnchor(
+            menuChildren: [
+              MenuItemButton(
+                requestFocusOnHover: false,
+                onPressed: session.hasSelection
+                    ? () => unawaited(session.copySelection())
+                    : null,
+                child: Text(labels.copy),
+              ),
+              if (!readOnly)
+                MenuItemButton(
+                  requestFocusOnHover: false,
+                  onPressed: () => unawaited(session.pasteFromClipboard()),
+                  child: Text(labels.paste),
+                ),
+              MenuItemButton(
+                requestFocusOnHover: false,
+                onPressed: session.selectAll,
+                child: Text(labels.selectAll),
+              ),
+            ],
+            builder: (context, menu, child) {
+              return Listener(
+                onPointerDown: (event) => onPointerDown(menu, event),
+                onPointerUp: onPointerUp,
+                child: child,
+              );
+            },
+            child: terminalView,
+          );
+        },
         child: TerminalView(
           session.terminal,
           controller: session.viewController,

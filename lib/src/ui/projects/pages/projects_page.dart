@@ -1,19 +1,18 @@
 import 'dart:async';
 
 import 'package:app_l10n/app_l10n.dart';
+import 'package:feature_git_components/feature_git_components.dart';
 import 'package:flutter/material.dart';
 
 import '../../../domain/dto/entities/project_overview_entity.dart';
+import '../../git/app_git_texts.dart';
 import '../components/add_project_dialog.dart';
-import '../components/commit_review_dialog.dart';
 import '../components/default_device_menu_widget.dart';
 import '../components/new_project_dialog.dart';
 import '../components/projects_empty_component.dart';
 import '../components/projects_failure_component.dart';
 import '../components/projects_list_header_component.dart';
 import '../components/projects_success_component.dart';
-import '../components/quick_commit_dialog.dart';
-import '../controllers/commit_mode_enum.dart';
 import '../controllers/projects_controller.dart';
 import '../controllers/projects_store.dart';
 
@@ -94,34 +93,35 @@ class _ProjectsPageState extends State<ProjectsPage> {
     controller.selectProject(overview.project.name);
   }
 
-  Future<void> onCommit(CommitModeEnum mode) async {
-    switch (mode) {
-      case CommitModeEnum.review:
-        unawaited(controller.startCommitReview());
-        await showDialog<void>(
-          context: context,
-          builder: (context) {
-            return CommitReviewDialog(
-              store: controller.commitReviewStore,
-              onTogglePath: controller.toggleReviewPath,
-              onCommit: controller.commitReviewed,
-            );
-          },
-        );
-      case CommitModeEnum.oneMessage:
-        controller.startQuickCommit();
-        await showDialog<void>(
-          context: context,
-          builder: (context) {
-            return QuickCommitDialog(
-              store: controller.quickCommitStore,
-              onSubmit: controller.quickCommit,
-            );
-          },
-        );
-      case CommitModeEnum.claude:
-        await controller.commitSelectedWithClaude(title: context.l10n.commit);
-    }
+  Future<void> onReviewCommits() async {
+    unawaited(controller.startCommitReview());
+    await context.showCommitReview(
+      controller.commitReviewController,
+      texts: getAppGitTexts(context),
+    );
+    await controller.refresh();
+  }
+
+  Future<void> onCommitWithOneMessage() async {
+    controller.startQuickCommit();
+    await context.showQuickCommit(
+      controller.quickCommitController,
+      texts: getAppGitTexts(context),
+    );
+    await controller.refresh();
+  }
+
+  Future<void> onCommitWithClaude() async {
+    await controller.commitSelectedWithClaude(title: context.l10n.commit);
+  }
+
+  Future<void> onPush() async {
+    unawaited(controller.startPushReview());
+    await context.showPushReview(
+      controller.pushReviewController,
+      texts: getAppGitTexts(context),
+    );
+    await controller.refresh();
   }
 
   @override
@@ -162,12 +162,16 @@ class _ProjectsPageState extends State<ProjectsPage> {
                 selection: store.selection,
                 isBusy: store.isBusy,
                 gitResults: store.gitResults,
+                gitTexts: getAppGitTexts(context),
                 onTap: onTapProject,
                 onToggleSelected: controller.toggleSelection,
                 onToggleGroup: controller.toggleGroupSelection,
                 onClearSelection: controller.clearSelection,
                 onFetch: controller.fetchSelected,
-                onCommit: onCommit,
+                onReviewCommits: onReviewCommits,
+                onCommitWithOneMessage: onCommitWithOneMessage,
+                onCommitWithClaude: onCommitWithClaude,
+                onPush: onPush,
                 onRun: () => controller.runSelected(title: context.l10n.run),
                 onDismissResults: controller.dismissGitResults,
               ),

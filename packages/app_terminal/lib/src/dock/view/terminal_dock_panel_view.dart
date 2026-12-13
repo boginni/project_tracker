@@ -47,7 +47,9 @@ class TerminalDockPanelView<T extends DockTab> extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(8, 8, 0, 0),
-          child: Row(
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               TerminalDockSectionField(
                 section: section,
@@ -56,12 +58,16 @@ class TerminalDockPanelView<T extends DockTab> extends StatelessWidget {
                 onSelected: controller.selectSection,
                 labels: labels,
               ),
-              const Spacer(),
-              ...actions,
-              IconButton(
-                tooltip: labels.hideTerminals,
-                onPressed: controller.togglePanel,
-                icon: const Icon(Icons.keyboard_double_arrow_right),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ...actions,
+                  IconButton(
+                    tooltip: labels.hideTerminals,
+                    onPressed: controller.togglePanel,
+                    icon: const Icon(Icons.keyboard_double_arrow_right),
+                  ),
+                ],
               ),
             ],
           ),

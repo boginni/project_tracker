@@ -1,7 +1,7 @@
 import 'package:app_l10n/app_l10n.dart';
+import 'package:feature_git/feature_git.dart';
 import 'package:flutter/material.dart';
 
-import '../../../domain/dto/entities/harness_file_diff_entity.dart';
 import '../controllers/commit_store.dart';
 import 'file_diff_tile.dart';
 
@@ -15,7 +15,7 @@ class PendingChangesComponent extends StatelessWidget {
     required this.onCommit,
   });
 
-  final List<HarnessFileDiffEntity> changes;
+  final List<FileDiffEntity> changes;
   final Set<String> expandedPaths;
   final CommitStore commitStore;
   final ValueSetter<String> onToggleFile;

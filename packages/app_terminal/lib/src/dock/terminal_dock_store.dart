@@ -21,7 +21,7 @@ class TerminalDockStore<T extends DockTab> extends ChangeNotifier
   final Map<DockSectionEnum, String> _activeIds = {};
   DockSectionEnum _section = DockSectionEnum.agents;
   bool _isOpen = false;
-  double _panelWidth = 640;
+  final ValueNotifier<double> _panelWidth = ValueNotifier(640);
   Object? _failure;
 
   List<TerminalSession> get sessions => List.unmodifiable(_sessions);
@@ -52,7 +52,11 @@ class TerminalDockStore<T extends DockTab> extends ChangeNotifier
 
   bool get isOpen => _isOpen;
 
-  double get panelWidth => _panelWidth;
+  double get panelWidth => _panelWidth.value;
+
+  /// Apart from the store's own notifications, so dragging the edge doesn't
+  /// rebuild the terminal on every pointer move.
+  ValueListenable<double> get panelWidthListenable => _panelWidth;
 
   Object? get failure => _failure;
 
@@ -66,8 +70,7 @@ class TerminalDockStore<T extends DockTab> extends ChangeNotifier
   }
 
   set panelWidth(double value) {
-    _panelWidth = value.clamp(minPanelWidth, maxPanelWidth);
-    notifyListeners();
+    _panelWidth.value = value.clamp(minPanelWidth, maxPanelWidth);
   }
 
   set failure(Object? value) {
@@ -149,5 +152,11 @@ class TerminalDockStore<T extends DockTab> extends ChangeNotifier
   void markExited(String sessionId, int exitCode) {
     _exitCodes[sessionId] = exitCode;
     notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _panelWidth.dispose();
+    super.dispose();
   }
 }

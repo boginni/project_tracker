@@ -189,6 +189,20 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  feature_git:
+    dependency: "direct main"
+    description:
+      path: "../feature_lib/packages/feature_git"
+      relative: true
+    source: path
+    version: "0.1.0"
+  feature_git_components:
+    dependency: "direct main"
+    description:
+      path: "../feature_lib/packages/feature_git_components"
+      relative: true
+    source: path
+    version: "0.1.0"
   feature_settings:
     dependency: "direct main"
     description:

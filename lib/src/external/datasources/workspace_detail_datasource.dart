@@ -1,6 +1,7 @@
+import 'package:feature_git/feature_git.dart';
+
 import '../../domain/dto/entities/project_workspace_entity.dart';
 import 'isolate_datasource.dart';
-import 'git_datasource.dart';
 import 'project_workspace_datasource.dart';
 import 'tracker_datasource.dart';
 

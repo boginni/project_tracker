@@ -49,6 +49,12 @@ dependencies:
   feature_settings_components:
     path: ../feature_lib/packages/feature_settings_components
 
+  feature_git:
+    path: ../feature_lib/packages/feature_git
+
+  feature_git_components:
+    path: ../feature_lib/packages/feature_git_components
+
   cupertino_icons: ^1.0.8
   google_fonts: ^8.0.2
   get_it: ^9.2.1

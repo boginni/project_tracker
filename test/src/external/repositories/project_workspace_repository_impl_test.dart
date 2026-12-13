@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:feature_git/feature_git.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:project_tracker/src/domain/dto/entities/project_task_entity.dart';
@@ -9,7 +10,6 @@ import 'package:project_tracker/src/domain/dto/params/add_task_params_entity.dar
 import 'package:project_tracker/src/domain/failures/tracker_failures.dart';
 import 'package:project_tracker/src/external/datasources/isolate_datasource.dart';
 import 'package:project_tracker/src/external/datasources/claude_datasource.dart';
-import 'package:project_tracker/src/external/datasources/git_datasource.dart';
 import 'package:project_tracker/src/external/datasources/project_workspace_datasource.dart';
 import 'package:project_tracker/src/external/datasources/tracker_datasource.dart';
 import 'package:project_tracker/src/external/datasources/workspace_detail_datasource.dart';

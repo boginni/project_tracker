@@ -1,3 +1,4 @@
+import 'package:feature_git/feature_git.dart';
 import 'package:feature_settings/feature_settings.dart';
 import 'package:app_terminal/app_terminal.dart';
 import 'package:feature_custom_file_picker/feature_custom_file_picker.dart';
@@ -14,7 +15,6 @@ import '../../domain/repositories/agent_repository.dart';
 import '../../domain/repositories/harness_history_repository.dart';
 import '../../domain/repositories/harness_layer_repository.dart';
 import '../../domain/repositories/harness_preview_repository.dart';
-import '../../domain/repositories/project_git_repository.dart';
 import '../../domain/repositories/project_run_repository.dart';
 import '../../domain/repositories/project_workspace_repository.dart';
 import '../../domain/repositories/proposal_repository.dart';
@@ -41,14 +41,12 @@ import '../../external/datasources/feature_map_datasource.dart';
 import '../../external/datasources/harness_datasource.dart';
 import '../../external/datasources/flutter_datasource.dart';
 import '../../external/datasources/project_icon_datasource.dart';
-import '../../external/datasources/git_datasource.dart';
 import '../../external/datasources/harness_comparison_datasource.dart';
 import '../../external/datasources/harness_preview_datasource.dart';
 import '../../external/datasources/harness_history_datasource.dart';
 import '../../external/datasources/harness_snapshot_datasource.dart';
 import '../../external/datasources/harness_tree_datasource.dart';
 import '../../external/datasources/principle_detail_datasource.dart';
-import '../../external/datasources/project_changes_datasource.dart';
 import '../../external/datasources/project_overview_datasource.dart';
 import '../../external/datasources/project_workspace_datasource.dart';
 import '../../external/datasources/proposal_detail_datasource.dart';
@@ -65,7 +63,6 @@ import '../../external/repositories/agent_repository_impl.dart';
 import '../../external/repositories/harness_history_repository_impl.dart';
 import '../../external/repositories/harness_layer_repository_impl.dart';
 import '../../external/repositories/harness_preview_repository_impl.dart';
-import '../../external/repositories/project_git_repository_impl.dart';
 import '../../external/repositories/project_run_repository_impl.dart';
 import '../../external/repositories/project_workspace_repository_impl.dart';
 import '../../external/repositories/proposal_repository_impl.dart';
@@ -230,7 +227,7 @@ class AppDependencies {
       () => ProposalDetailDatasource(i.get(), i.get()),
     );
     i.registerFactory(
-      () => ProjectChangesDatasource(i.get(), i.get(), i.get()),
+      () => RepositoriesDatasource(i.get()),
     );
     i.registerFactory(
       () => FeatureMapDatasource(i.get(), i.get(), i.get()),
@@ -251,8 +248,8 @@ class AppDependencies {
       ),
     );
 
-    i.registerFactory<ProjectGitRepository>(
-      () => ProjectGitRepositoryImpl(
+    i.registerFactory<GitOperationsRepository>(
+      () => GitOperationsRepositoryImpl(
         i.get(),
         i.get(),
       ),

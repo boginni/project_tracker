@@ -1,10 +1,10 @@
+import 'package:feature_git/feature_git.dart';
+
 import '../enums/task_status_enum.dart';
-import 'harness_file_diff_entity.dart';
 import 'project_session_entity.dart';
 import 'project_task_entity.dart';
 import 'reminder_entity.dart';
 import 'tracked_project_entity.dart';
-import 'working_tree_entity.dart';
 
 class ProjectWorkspaceEntity {
   final TrackedProjectEntity project;
@@ -14,7 +14,7 @@ class ProjectWorkspaceEntity {
   final List<ProjectTaskEntity> tasks;
   final WorkingTreeEntity? workingTree;
   final List<ProjectSessionEntity> sessions;
-  final List<HarnessFileDiffEntity> diffs;
+  final List<FileDiffEntity> diffs;
 
   const ProjectWorkspaceEntity({
     required this.project,

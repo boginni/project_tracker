@@ -8,7 +8,7 @@ Embedded terminals for Flutter desktop apps, on top of [`xterm`](https://pub.dev
 | `PtyDatasource.start` → `PtyTerminalProcess` | A real PTY (`flutter_pty`), with `TERM=xterm-256color` and truecolor. Linux, macOS and Windows; the native library only loads in a desktop build. `startShell` runs the user's `$SHELL -l` (default `/bin/bash`) and types an optional first command. |
 | `TerminalSession` | One terminal: owns the xterm `Terminal`, its selection and scroll controllers and the output pipeline. A `ChangeNotifier` (it notifies when output pauses or resumes). |
 | `TerminalPaneView` | The view of a session: selection, copy/paste, context menu, a banner while output is paused, a jump-to-bottom button. |
-| `TerminalDockView` | A resizable side panel around the app (Ctrl+\` toggles it) with two sections (`DockSectionEnum`: agents and runs), each with its own tabs and selected tab. A session added with a `runCommand` goes to runs and gets `FlutterRunControlsComponent` (hot reload, restart, DevTools, quit, run again). |
+| `TerminalDockOverlayView` | A resizable panel over the right side of the app, for an `OverlayEntry`, with two sections (`DockSectionEnum`: agents and runs), each with its own tabs and selected tab. A session added with a `runCommand` goes to runs and gets `FlutterRunControlsComponent` (hot reload, restart, DevTools, quit, run again). |
 | `TerminalDockStore<T>` / `TerminalDockController<T>` | The dock's state (sessions, exit codes, sections, width, last failure) and its operations. `T` is the app's own tab type (`DockTab`: `id`, `title`), e.g. a chat: the dock lists it in agents and shows it through `tabBuilder`. Extend the controller to add the app's ways of opening sessions. |
 | `SynchronizedOutputBuffer` | Splits output into what can be shown and what belongs to an unfinished synchronized update. |
 
@@ -24,22 +24,27 @@ TerminalPaneView(session: session, autofocus: true);
 session.close(); // kills the process and disposes the session
 ```
 
-A dock around the whole app (in `MaterialApp.builder`, so sessions survive navigation):
+A dock over the whole app. Insert it once in the root navigator's overlay, after the first frame; don't wrap the pages in it, so opening, resizing or printing in the dock never lays a page out again. Sessions live in the store, so they survive navigation:
 
 ```dart
 final controller = TerminalDockController<MyTab>(store: TerminalDockStore());
 
-TerminalDockView<MyTab>(
-  controller: controller,
-  tabBuilder: (context, tab) => MyTabView(tab),
-  onCloseTab: controller.removeTab,
-  actions: [IconButton(onPressed: openShell, icon: const Icon(Icons.add))],
-  emptyActions: [OutlinedButton(onPressed: openShell, child: const Text('New terminal'))],
-  child: child,
+final entry = OverlayEntry(
+  builder: (context) => TerminalDockOverlayView<MyTab>(
+    controller: controller,
+    tabBuilder: (context, tab) => MyTabView(tab),
+    onCloseTab: controller.removeTab,
+    actions: [IconButton(onPressed: openShell, icon: const Icon(Icons.add))],
+    emptyActions: [OutlinedButton(onPressed: openShell, child: const Text('New terminal'))],
+  ),
 );
+
+navigatorKey.currentState!.overlay!.insert(entry);
 
 controller.addSession(title: 'Shell', process: const PtyDatasource().startShell());
 ```
+
+The app picks the shortcut, e.g. in `MaterialApp.shortcuts`: `VoidCallbackIntent(controller.togglePanel)`. Routes (dialogs, `showMenu`) open below the entry, so menus inside `tabBuilder` should use `MenuAnchor`.
 
 ## What it adds over a bare `TerminalView`
 

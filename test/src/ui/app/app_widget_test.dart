@@ -1,0 +1,96 @@
+import 'package:app_terminal/app_terminal.dart';
+import 'package:feature_settings/feature_settings.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:project_tracker/src/domain/repositories/agent_chat_repository.dart';
+import 'package:project_tracker/src/domain/repositories/terminal_repository.dart';
+import 'package:project_tracker/src/domain/settings/project_tracker_settings.dart';
+import 'package:project_tracker/src/ui/agent_chat/controllers/agent_chat_store.dart';
+import 'package:project_tracker/src/ui/app/app_routes.dart';
+import 'package:project_tracker/src/ui/app/app_widget.dart';
+import 'package:project_tracker/src/ui/app/controllers/app_controller.dart';
+import 'package:project_tracker/src/ui/terminal/controllers/terminal_controller.dart';
+
+class _MockTerminalRepository extends Mock implements TerminalRepository {}
+
+class _MockAgentChatRepository extends Mock implements AgentChatRepository {}
+
+class _FakeAppRoutes extends AppRoutes {
+  @override
+  late final GoRouter routes = GoRouter(
+    navigatorKey: navigatorKey,
+    routes: [
+      GoRoute(path: '/', builder: (context, state) => const _Page('first')),
+      GoRoute(
+        path: '/second',
+        builder: (context, state) => const _Page('second'),
+      ),
+    ],
+  );
+}
+
+class _Page extends StatelessWidget {
+  const _Page(this.name);
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context) =>
+      Scaffold(body: Focus(autofocus: true, child: Text(name)));
+}
+
+void main() {
+  testWidgets(
+    'given the app when pressing Ctrl+` and navigating then the dock toggles and stays open across pages',
+    (tester) async {
+      final settings = Settings(
+        InMemorySettingsDatasource(),
+        plugins: const [AppearanceSettings(), ProjectTrackerSettings()],
+      );
+      final routes = _FakeAppRoutes();
+      final store = TerminalDockStore<AgentChatStore>();
+      final dock = find.byIcon(Icons.keyboard_double_arrow_right);
+
+      Future<void> pressShortcut() async {
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+        await tester.sendKeyEvent(LogicalKeyboardKey.backquote);
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+        await tester.pump();
+      }
+
+      await settings.load();
+      await tester.pumpWidget(
+        AppWidget(
+          controller: AppController(
+            settings,
+            appRoutes: routes,
+            terminalController: TerminalController(
+              _MockTerminalRepository(),
+              _MockAgentChatRepository(),
+              settings,
+              store: store,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(dock, findsNothing);
+
+      await pressShortcut();
+      expect(dock.hitTestable(), findsOneWidget);
+
+      routes.routes.go('/second');
+      await tester.pumpAndSettle();
+      expect(find.text('second'), findsOneWidget);
+      expect(dock.hitTestable(), findsOneWidget);
+
+      await pressShortcut();
+      expect(dock, findsNothing);
+
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+}

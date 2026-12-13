@@ -1,9 +1,10 @@
 import 'dart:typed_data';
 
+import 'package:feature_git/feature_git.dart';
+
 import 'project_harness_entity.dart';
 import 'project_lineage_entity.dart';
 import 'tracked_project_entity.dart';
-import 'working_tree_entity.dart';
 
 class ProjectOverviewEntity {
   final TrackedProjectEntity project;
