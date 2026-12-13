@@ -3,61 +3,76 @@ import 'dart:typed_data';
 
 import 'package:path/path.dart' as p;
 
+const _androidDensities = [
+  'xxxhdpi',
+  'xxhdpi',
+  'xhdpi',
+  'hdpi',
+  'mdpi',
+];
+
+const _rasterExtensions = ['.png', '.webp', '.jpg', '.jpeg'];
+
+const _skippedLinuxFolders = {'flutter', 'build', 'ephemeral'};
+
 class ProjectIconDatasource {
   const ProjectIconDatasource();
 
-  static const _androidDensities = [
-    'xxxhdpi',
-    'xxhdpi',
-    'xhdpi',
-    'hdpi',
-    'mdpi',
-  ];
-  static const _rasterExtensions = ['.png', '.webp', '.jpg', '.jpeg'];
-  static const _skippedLinuxFolders = {'flutter', 'build', 'ephemeral'};
-
   Future<List<String>> iconCandidates(String projectPath) async {
+    final candidates = [
+      'icon.png',
+      ...await _linuxIcons(projectPath),
+      ...await _androidIcons(projectPath),
+      ...await _appIconSet(projectPath, p.join('macos', 'Runner')),
+      ...await _appIconSet(projectPath, p.join('ios', 'Runner')),
+      p.join('web', 'icons', 'Icon-512.png'),
+      p.join('web', 'icons', 'Icon-192.png'),
+      p.join('web', 'favicon.png'),
+      p.join('windows', 'runner', 'resources', 'app_icon.ico'),
+    ];
+
     return [
-      for (final relative in [
-        'icon.png',
-        ..._linuxIcons(projectPath),
-        ..._androidIcons(projectPath),
-        ..._appIconSet(projectPath, p.join('macos', 'Runner')),
-        ..._appIconSet(projectPath, p.join('ios', 'Runner')),
-        p.join('web', 'icons', 'Icon-512.png'),
-        p.join('web', 'icons', 'Icon-192.png'),
-        p.join('web', 'favicon.png'),
-        p.join('windows', 'runner', 'resources', 'app_icon.ico'),
-      ])
-        if (File(p.join(projectPath, relative)).existsSync()) relative,
+      for (final relative in candidates)
+        if (await File(p.join(projectPath, relative)).exists()) relative,
     ];
   }
 
   Future<int?> iconSize(String projectPath, String relativePath) async {
     final file = File(p.join(projectPath, relativePath));
 
-    return file.existsSync() ? file.lengthSync() : null;
+    return await file.exists() ? await file.length() : null;
   }
 
   Future<Uint8List> readIcon(String projectPath, String relativePath) {
     return File(p.join(projectPath, relativePath)).readAsBytes();
   }
 
-  List<String> _linuxIcons(String projectPath) {
+  /// Windows' .ico is left out: Flutter can't draw it.
+  Future<Uint8List?> readFirstIcon(String projectPath) async {
+    for (final relative in await iconCandidates(projectPath)) {
+      if (p.extension(relative) != '.ico') {
+        return readIcon(projectPath, relative);
+      }
+    }
+
+    return null;
+  }
+
+  Future<List<String>> _linuxIcons(String projectPath) async {
     final linux = Directory(p.join(projectPath, 'linux'));
 
-    if (!linux.existsSync()) {
+    if (!await linux.exists()) {
       return const [];
     }
 
     final images = <File>[];
 
-    void scan(Directory directory) {
-      for (final entity in directory.listSync(followLinks: false)) {
+    Future<void> scan(Directory directory) async {
+      await for (final entity in directory.list(followLinks: false)) {
         final name = p.basename(entity.path);
 
         if (entity is Directory && !_skippedLinuxFolders.contains(name)) {
-          scan(entity);
+          await scan(entity);
         } else if (entity is File &&
             _rasterExtensions.contains(p.extension(name).toLowerCase())) {
           images.add(entity);
@@ -65,7 +80,7 @@ class ProjectIconDatasource {
       }
     }
 
-    scan(linux);
+    await scan(linux);
 
     int rank(File file) {
       final name = p.basenameWithoutExtension(file.path).toLowerCase();
@@ -77,10 +92,16 @@ class ProjectIconDatasource {
           : 2;
     }
 
-    images.sort((a, b) {
-      final byRank = rank(a).compareTo(rank(b));
+    final sizes = {
+      for (final image in images) image.path: await image.length(),
+    };
 
-      return byRank != 0 ? byRank : b.lengthSync().compareTo(a.lengthSync());
+    images.sort((image, otherImage) {
+      final byRank = rank(image).compareTo(rank(otherImage));
+
+      return byRank != 0
+          ? byRank
+          : sizes[otherImage.path]!.compareTo(sizes[image.path]!);
     });
 
     return [
@@ -88,13 +109,13 @@ class ProjectIconDatasource {
     ];
   }
 
-  List<String> _androidIcons(String projectPath) {
+  Future<List<String>> _androidIcons(String projectPath) async {
     final main = p.join('android', 'app', 'src', 'main');
     final manifest = File(p.join(projectPath, main, 'AndroidManifest.xml'));
-    final declared = manifest.existsSync()
+    final declared = await manifest.exists()
         ? RegExp(
             r'android:icon="@(mipmap|drawable)/([\w.]+)"',
-          ).firstMatch(manifest.readAsStringSync())
+          ).firstMatch(await manifest.readAsString())
         : null;
     final folder = declared?.group(1) ?? 'mipmap';
     final name = declared?.group(2) ?? 'ic_launcher';
@@ -106,22 +127,28 @@ class ProjectIconDatasource {
     ];
   }
 
-  List<String> _appIconSet(String projectPath, String runner) {
+  Future<List<String>> _appIconSet(String projectPath, String runner) async {
     final set = Directory(
       p.join(projectPath, runner, 'Assets.xcassets', 'AppIcon.appiconset'),
     );
 
-    if (!set.existsSync()) {
+    if (!await set.exists()) {
       return const [];
     }
 
-    final images =
-        set
-            .listSync()
-            .whereType<File>()
-            .where((file) => p.extension(file.path).toLowerCase() == '.png')
-            .toList()
-          ..sort((a, b) => b.lengthSync().compareTo(a.lengthSync()));
+    final images = <File>[];
+
+    await for (final entity in set.list()) {
+      if (entity is File && p.extension(entity.path).toLowerCase() == '.png') {
+        images.add(entity);
+      }
+    }
+
+    final sizes = {
+      for (final image in images) image.path: await image.length(),
+    };
+
+    images.sort((a, b) => sizes[b.path]!.compareTo(sizes[a.path]!));
 
     return [
       for (final image in images) p.relative(image.path, from: projectPath),

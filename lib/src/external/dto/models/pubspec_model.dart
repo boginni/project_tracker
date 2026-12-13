@@ -21,9 +21,9 @@ class PubspecModel {
     final map = yaml is YamlMap ? yaml : YamlMap();
 
     return PubspecModel(
-      name: _string(map['name']),
-      version: _string(map['version']),
-      description: _string(map['description']),
+      name: _trimmedText(map['name']),
+      version: _trimmedText(map['version']),
+      description: _trimmedText(map['description']),
       directory: directory,
       pathDependencies: [
         for (final section in ['dependencies', 'dev_dependencies'])
@@ -37,5 +37,6 @@ class PubspecModel {
     );
   }
 
-  static String _string(Object? value) => value is String ? value.trim() : '';
+  static String _trimmedText(Object? value) =>
+      value is String ? value.trim() : '';
 }

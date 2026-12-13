@@ -5,8 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../domain/dto/entities/agent_entity.dart';
 import '../../../domain/dto/entities/agents_overview_entity.dart';
 import '../controllers/agents_view_mode_enum.dart';
-import 'agent_card.dart';
-import 'agent_tile.dart';
+import 'agents_list_component.dart';
 import 'usage_summary_component.dart';
 
 class AgentsSuccessComponent extends StatelessWidget {
@@ -56,7 +55,14 @@ class AgentsSuccessComponent extends StatelessWidget {
             child: Center(child: Text(context.l10n.no_live_claude_sessions)),
           )
         else ...[
-          _section(working),
+          AgentsListComponent(
+            agents: working,
+            viewMode: viewMode,
+            showLiveTerminals: showLiveTerminals,
+            terminalSessionOf: terminalSessionOf,
+            isShownInPanel: isShownInPanel,
+            onOpen: onOpen,
+          ),
           if (idle.isNotEmpty) ...[
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
@@ -73,43 +79,17 @@ class AgentsSuccessComponent extends StatelessWidget {
                 ),
               ),
             ),
-            _section(idle),
+            AgentsListComponent(
+              agents: idle,
+              viewMode: viewMode,
+              showLiveTerminals: showLiveTerminals,
+              terminalSessionOf: terminalSessionOf,
+              isShownInPanel: isShownInPanel,
+              onOpen: onOpen,
+            ),
           ],
         ],
       ],
     );
   }
-
-  Widget _section(List<AgentEntity> agents) => SliverPadding(
-    padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-    sliver: switch (viewMode) {
-      AgentsViewModeEnum.list => SliverList.list(
-        children: [
-          for (final agent in agents)
-            if (terminalSessionOf(agent) case final session)
-              AgentTile(
-                agent: agent,
-                isInApp: session != null,
-                onOpen: session == null ? null : () => onOpen(session),
-              ),
-        ],
-      ),
-      AgentsViewModeEnum.grid => SliverGrid.extent(
-        maxCrossAxisExtent: 720,
-        childAspectRatio: 1.5,
-        mainAxisSpacing: 8,
-        crossAxisSpacing: 8,
-        children: [
-          for (final agent in agents)
-            if (terminalSessionOf(agent) case final session)
-              AgentCard(
-                agent: agent,
-                session: showLiveTerminals ? session : null,
-                isShownInPanel: session != null && isShownInPanel(session),
-                onOpen: session == null ? null : () => onOpen(session),
-              ),
-        ],
-      ),
-    },
-  );
 }

@@ -8,8 +8,8 @@ class FolderPickerDatasource {
 
   const FolderPickerDatasource(this.picker, this.projectsDirectory);
 
-  Future<String?> pickFolder() => picker.pickDirectory(
-    initialDirectory: Directory(projectsDirectory).existsSync()
+  Future<String?> pickFolder() async => picker.pickDirectory(
+    initialDirectory: (await Directory(projectsDirectory).exists())
         ? projectsDirectory
         : null,
   );

@@ -1,0 +1,16 @@
+{
+  "principle": "0018-the-user-decides-the-scope",
+  "status": "done",
+  "verdict": "aligned",
+  "summary": "An agent would suggest refactors and new packages instead of doing them, leave secrets and the version alone, commit only when asked, and knows the one thing it may do unasked (moving its own strings to l10n).",
+  "evidence": [
+    "**Existing code is the standard** › \"Don't start unrequested refactors. Suggest them and let the user decide.\"",
+    "**Workspace packages** › \"Don't extract new packages unasked. Suggest it when it clearly fits.\"",
+    "**Don't touch without asking** › \"`.env` and any secrets or signing files (`key.properties`, `*.jks`).\" / \"Version in `pubspec.yaml`.\"",
+    "**Git** › \"**Commit only when the current request asks for it.**\"",
+    "**UI feature** › \"When unsure, ask.\""
+  ],
+  "problems": [],
+  "suggestion": "",
+  "updatedAt": "2026-12-10T23:34:04"
+}

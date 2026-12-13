@@ -13,6 +13,7 @@ class ProjectWorkspaceStore extends ChangeNotifier
   Set<String> _expandedPaths = {};
   Set<String> _collapsedFolders = {};
   var _showsFolders = true;
+  var _showsAgentRuns = false;
 
   ProjectWorkspaceStoreState get state => _state;
 
@@ -39,6 +40,13 @@ class ProjectWorkspaceStore extends ChangeNotifier
 
   set showsFolders(bool value) {
     _showsFolders = value;
+    notifyListeners();
+  }
+
+  bool get showsAgentRuns => _showsAgentRuns;
+
+  set showsAgentRuns(bool value) {
+    _showsAgentRuns = value;
     notifyListeners();
   }
 

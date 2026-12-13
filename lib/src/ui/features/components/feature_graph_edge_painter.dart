@@ -1,16 +1,6 @@
 import 'package:flutter/material.dart';
 
-class FeatureGraphEdge {
-  const FeatureGraphEdge({
-    required this.from,
-    required this.to,
-    required this.isHighlighted,
-  });
-
-  final Offset from;
-  final Offset to;
-  final bool isHighlighted;
-}
+import '../entities/feature_graph_edge_entity.dart';
 
 class FeatureGraphEdgePainter extends CustomPainter {
   const FeatureGraphEdgePainter({
@@ -20,7 +10,7 @@ class FeatureGraphEdgePainter extends CustomPainter {
     required this.isFocused,
   });
 
-  final List<FeatureGraphEdge> edges;
+  final List<FeatureGraphEdgeEntity> edges;
   final Color color;
   final Color highlightColor;
   final bool isFocused;

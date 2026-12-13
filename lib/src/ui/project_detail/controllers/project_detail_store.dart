@@ -76,7 +76,7 @@ sealed class ProjectDetailStoreState {
   factory ProjectDetailStoreState.success(ProjectDetailEntity detail) =
       ProjectDetailStoreSuccessState;
 
-  factory ProjectDetailStoreState.removed() = ProjectDetailStoreRemovedState;
+  factory ProjectDetailStoreState.empty() = ProjectDetailStoreEmptyState;
 }
 
 class ProjectDetailStoreInitialState extends ProjectDetailStoreState {
@@ -99,6 +99,6 @@ class ProjectDetailStoreSuccessState extends ProjectDetailStoreState {
   final ProjectDetailEntity detail;
 }
 
-class ProjectDetailStoreRemovedState extends ProjectDetailStoreState {
-  const ProjectDetailStoreRemovedState();
+class ProjectDetailStoreEmptyState extends ProjectDetailStoreState {
+  const ProjectDetailStoreEmptyState();
 }

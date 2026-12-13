@@ -2,29 +2,30 @@ import 'package:error_handler_with_result/error_handler_with_result.dart';
 
 import '../../domain/dto/entities/agent_entity.dart';
 import '../../domain/dto/entities/agents_overview_entity.dart';
-import '../../domain/dto/entities/claude_session_entity.dart';
-import '../../domain/dto/entities/token_usage_entity.dart';
 import '../../domain/dto/entities/usage_record_entity.dart';
 import '../../domain/repositories/agent_repository.dart';
 import '../datasources/claude_datasource.dart';
-import 'usage_summary_builder.dart';
+import '../formats/usage_summary_format.dart';
 
 class AgentRepositoryImpl implements AgentRepository {
   final ClaudeDatasource claudeDatasource;
+  final Duration pollInterval;
 
-  const AgentRepositoryImpl(this.claudeDatasource);
-
-  static const pollInterval = Duration(seconds: 4);
+  const AgentRepositoryImpl(
+    this.claudeDatasource, {
+    this.pollInterval = const Duration(seconds: 4),
+  });
 
   @override
   Stream<Result<AgentsOverviewEntity>> watchOverview() async* {
     while (true) {
-      yield await _overview();
+      yield await getOverview();
       await Future<void>.delayed(pollInterval);
     }
   }
 
-  Future<Result<AgentsOverviewEntity>> _overview() async {
+  @override
+  Future<Result<AgentsOverviewEntity>> getOverview() async {
     try {
       final now = DateTime.now();
       final records = await claudeDatasource.usageRecords(
@@ -39,64 +40,20 @@ class AgentRepositoryImpl implements AgentRepository {
 
       final agents = [
         for (final session in sessions)
-          _agent(session, bySession[session.sessionId] ?? const []),
-      ]..sort(_byActivity);
+          AgentEntity.fromUsage(
+            session,
+            bySession[session.sessionId] ?? const [],
+          ),
+      ]..sort((agent, otherAgent) => agent.compareByActivity(otherAgent));
 
       return Result.success(
         AgentsOverviewEntity(
           agents: agents,
-          summary: const UsageSummaryBuilder().build(records, now),
+          summary: const UsageSummaryFormat().summarize(records, now),
         ),
       );
     } catch (e, s) {
       return Result.failureFromCatch(e, s);
     }
-  }
-
-  AgentEntity _agent(
-    ClaudeSessionEntity session,
-    List<UsageRecordEntity> records,
-  ) {
-    final last = _latest(records);
-    final lastMain = _latest([
-      for (final record in records)
-        if (!record.isSidechain) record,
-    ]);
-    final context = lastMain?.usage;
-
-    return AgentEntity(
-      session: session,
-      usage: records.fold(
-        TokenUsageEntity.zero,
-        (sum, record) => sum + record.usage,
-      ),
-      model: last?.model,
-      lastActivityAt: last?.timestamp,
-      contextTokens: context == null
-          ? null
-          : context.input + context.cacheCreation + context.cacheRead,
-    );
-  }
-
-  UsageRecordEntity? _latest(List<UsageRecordEntity> records) => records.isEmpty
-      ? null
-      : records.reduce((a, b) => a.timestamp.isAfter(b.timestamp) ? a : b);
-
-  int _byActivity(AgentEntity a, AgentEntity b) {
-    final byIdle = (a.isIdle ? 1 : 0).compareTo(b.isIdle ? 1 : 0);
-
-    if (byIdle != 0) {
-      return byIdle;
-    }
-
-    final aDate = a.lastActivityAt ?? a.session.startedAt;
-    final bDate = b.lastActivityAt ?? b.session.startedAt;
-
-    return switch ((aDate, bDate)) {
-      (final aDate?, final bDate?) => bDate.compareTo(aDate),
-      (null, _?) => 1,
-      (_?, null) => -1,
-      (null, null) => 0,
-    };
   }
 }

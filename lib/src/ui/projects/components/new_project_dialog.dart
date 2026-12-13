@@ -2,9 +2,9 @@ import 'package:app_l10n/app_l10n.dart';
 import 'package:error_handler_with_result/error_handler_with_result.dart';
 import 'package:flutter/material.dart';
 
-import '../../../domain/dto/entities/harness_tree_entity.dart';
 import '../../../domain/failures/tracker_failures.dart';
 import '../controllers/new_project_store.dart';
+import 'new_project_form_component.dart';
 
 class NewProjectDialog extends StatelessWidget {
   const NewProjectDialog({
@@ -18,20 +18,6 @@ class NewProjectDialog extends StatelessWidget {
   final ValueChanged<String?> onParentChanged;
   final VoidCallback onSubmit;
 
-  String? nameValidator(BuildContext context, String? value) {
-    final name = value?.trim() ?? '';
-
-    if (name.isEmpty) {
-      return context.l10n.name_cannot_be_empty;
-    }
-
-    if (!RegExp(r'^[a-z][a-z0-9_]*$').hasMatch(name)) {
-      return context.l10n.use_lowercase_letters_digits_underscore;
-    }
-
-    return null;
-  }
-
   String failureToString(BuildContext context, Failure failure) {
     return switch (failure) {
       ProjectAlreadyTrackedFailure(:final name) =>
@@ -43,60 +29,6 @@ class NewProjectDialog extends StatelessWidget {
         context.l10n.use_lowercase_letters_digits_underscore,
       _ => failure.toString(),
     };
-  }
-
-  List<DropdownMenuItem<String>> parentItems(HarnessTreeEntity tree) {
-    return [
-      for (final node in tree.setups) ...[
-        DropdownMenuItem(
-          value: 'setup:${node.setup.id}',
-          child: Text(node.setup.name),
-        ),
-        for (final group in node.groups)
-          DropdownMenuItem(
-            value: 'group:${group.group.id}',
-            child: Text('${node.setup.name} › ${group.group.name}'),
-          ),
-      ],
-    ];
-  }
-
-  Widget buildForm(BuildContext context, NewProjectStoreSuccessState state) {
-    final submitFailure = state.submitFailure;
-
-    return Form(
-      key: store.formKey,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 16,
-        children: [
-          TextFormField(
-            controller: store.nameController,
-            autofocus: true,
-            enabled: !state.isSubmitting,
-            validator: (value) => nameValidator(context, value),
-            decoration: InputDecoration(
-              labelText: context.l10n.project_name,
-              hintText: 'my_app',
-              errorText: submitFailure == null
-                  ? null
-                  : failureToString(context, submitFailure),
-            ),
-          ),
-          DropdownButtonFormField<String>(
-            initialValue: store.parent,
-            decoration: InputDecoration(
-              labelText: context.l10n.based_on,
-            ),
-            validator: (value) =>
-                value == null ? context.l10n.choose_a_setup_or_group : null,
-            items: parentItems(state.tree),
-            onChanged: state.isSubmitting ? null : onParentChanged,
-          ),
-          if (state.isSubmitting) const LinearProgressIndicator(),
-        ],
-      ),
-    );
   }
 
   @override
@@ -120,6 +52,7 @@ class NewProjectDialog extends StatelessWidget {
           NewProjectStoreSuccessState(:final isSubmitting) => isSubmitting,
           _ => false,
         };
+
         final canSubmit = state is NewProjectStoreSuccessState && !isSubmitting;
 
         return AlertDialog(
@@ -136,7 +69,15 @@ class NewProjectDialog extends StatelessWidget {
                 height: 120,
                 child: Center(child: Text(failureToString(context, failure))),
               ),
-              NewProjectStoreSuccessState() => buildForm(context, state),
+              NewProjectStoreSuccessState(:final submitFailure) =>
+                NewProjectFormComponent(
+                  store: store,
+                  state: state,
+                  submitError: submitFailure == null
+                      ? null
+                      : failureToString(context, submitFailure),
+                  onParentChanged: onParentChanged,
+                ),
             },
           ),
           actions: [

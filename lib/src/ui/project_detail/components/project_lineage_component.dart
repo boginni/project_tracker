@@ -90,13 +90,13 @@ class ProjectLineageComponent extends StatelessWidget {
             if (setup != null)
               ActionChip(
                 avatar: const Icon(Icons.description_outlined, size: 18),
-                label: Text('${setup.name} · CLAUDE.md'),
+                label: Text(context.l10n.claude_md_of_x(setup.name)),
                 onPressed: () => onOpenFile(setup.claudeMdPath),
               ),
             if (group != null)
               ActionChip(
                 avatar: const Icon(Icons.description_outlined, size: 18),
-                label: Text('${group.name} · CLAUDE.md'),
+                label: Text(context.l10n.claude_md_of_x(group.name)),
                 onPressed: () => onOpenFile(group.claudeMdPath),
               ),
           ],

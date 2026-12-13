@@ -5,6 +5,7 @@ class ProjectSessionEntity {
   final String firstPrompt;
   final DateTime? lastActivityAt;
   final bool isLive;
+  final bool isAgentRun;
   final int? parentPid;
   final int? contextTokens;
 
@@ -15,6 +16,7 @@ class ProjectSessionEntity {
     this.firstPrompt = '',
     this.lastActivityAt,
     this.isLive = false,
+    this.isAgentRun = false,
     this.parentPid,
     this.contextTokens,
   });

@@ -120,13 +120,13 @@ class TerminalDockStore<T extends DockTab> extends ChangeNotifier
       return;
     }
 
-    final next =
+    final nextId =
         sessionsIn(section).lastOrNull?.id ?? tabsIn(section).lastOrNull?.id;
 
-    if (next == null) {
+    if (nextId == null) {
       _activeIds.remove(section);
     } else {
-      _activeIds[section] = next;
+      _activeIds[section] = nextId;
     }
   }
 

@@ -57,8 +57,10 @@ class RenderTerminal extends RenderBox with RelayoutWhenSystemFontsChangeMixin {
   Terminal _terminal;
   set terminal(Terminal terminal) {
     if (_terminal == terminal) return;
+
     if (attached) _terminal.removeListener(_onTerminalChange);
     _terminal = terminal;
+
     if (attached) _terminal.addListener(_onTerminalChange);
     _resizeTerminalIfNeeded();
     markNeedsLayout();
@@ -67,8 +69,10 @@ class RenderTerminal extends RenderBox with RelayoutWhenSystemFontsChangeMixin {
   TerminalController _controller;
   set controller(TerminalController controller) {
     if (_controller == controller) return;
+
     if (attached) _controller.removeListener(_onControllerUpdate);
     _controller = controller;
+
     if (attached) _controller.addListener(_onControllerUpdate);
     markNeedsLayout();
   }
@@ -76,8 +80,10 @@ class RenderTerminal extends RenderBox with RelayoutWhenSystemFontsChangeMixin {
   ViewportOffset _offset;
   set offset(ViewportOffset value) {
     if (value == _offset) return;
+
     if (attached) _offset.removeListener(_onScroll);
     _offset = value;
+
     if (attached) _offset.addListener(_onScroll);
     markNeedsLayout();
   }
@@ -117,8 +123,10 @@ class RenderTerminal extends RenderBox with RelayoutWhenSystemFontsChangeMixin {
   FocusNode _focusNode;
   set focusNode(FocusNode value) {
     if (value == _focusNode) return;
+
     if (attached) _focusNode.removeListener(_onFocusChange);
     _focusNode = value;
+
     if (attached) _focusNode.addListener(_onFocusChange);
     markNeedsPaint();
   }
@@ -242,6 +250,7 @@ class RenderTerminal extends RenderBox with RelayoutWhenSystemFontsChangeMixin {
     final col = cellOffset.x;
     final x = col * _painter.cellSize.width;
     final y = row * _painter.cellSize.height;
+
     return Offset(x + _padding.left, y + _padding.top - _scrollOffset);
   }
 
@@ -251,6 +260,7 @@ class RenderTerminal extends RenderBox with RelayoutWhenSystemFontsChangeMixin {
     final y = offset.dy - _padding.top + _scrollOffset;
     final row = y ~/ _painter.cellSize.height;
     final col = x ~/ _painter.cellSize.width;
+
     return CellOffset(
       col.clamp(0, _terminal.viewWidth - 1),
       row.clamp(0, _terminal.buffer.lines.length - 1),
@@ -261,7 +271,9 @@ class RenderTerminal extends RenderBox with RelayoutWhenSystemFontsChangeMixin {
   void selectWord(Offset from, [Offset? to]) {
     final fromOffset = getCellOffset(from);
     final fromBoundary = _terminal.buffer.getWordBoundary(fromOffset);
+
     if (fromBoundary == null) return;
+
     if (to == null) {
       _controller.setSelection(
         _terminal.buffer.createAnchorFromOffset(fromBoundary.begin),
@@ -271,8 +283,10 @@ class RenderTerminal extends RenderBox with RelayoutWhenSystemFontsChangeMixin {
     } else {
       final toOffset = getCellOffset(to);
       final toBoundary = _terminal.buffer.getWordBoundary(toOffset);
+
       if (toBoundary == null) return;
       final range = fromBoundary.merge(toBoundary);
+
       _controller.setSelection(
         _terminal.buffer.createAnchorFromOffset(range.begin),
         _terminal.buffer.createAnchorFromOffset(range.end),
@@ -285,6 +299,7 @@ class RenderTerminal extends RenderBox with RelayoutWhenSystemFontsChangeMixin {
   /// least one cell is selected even if [from] and [to] are same.
   void selectCharacters(Offset from, [Offset? to]) {
     final fromPosition = getCellOffset(from);
+
     if (to == null) {
       _controller.setSelection(
         _terminal.buffer.createAnchorFromOffset(fromPosition),
@@ -292,9 +307,11 @@ class RenderTerminal extends RenderBox with RelayoutWhenSystemFontsChangeMixin {
       );
     } else {
       var toPosition = getCellOffset(to);
+
       if (toPosition.x >= fromPosition.x) {
         toPosition = CellOffset(toPosition.x + 1, toPosition.y);
       }
+
       _controller.setSelection(
         _terminal.buffer.createAnchorFromOffset(fromPosition),
         _terminal.buffer.createAnchorFromOffset(toPosition),
@@ -309,6 +326,7 @@ class RenderTerminal extends RenderBox with RelayoutWhenSystemFontsChangeMixin {
     Offset offset,
   ) {
     final position = getCellOffset(offset);
+
     return _terminal.mouseInput(button, buttonState, position);
   }
 
@@ -462,6 +480,7 @@ class RenderTerminal extends RenderBox with RelayoutWhenSystemFontsChangeMixin {
   /// [offset]. [offset] is usually the cursor position.
   void _paintComposingText(Canvas canvas, Offset offset) {
     final composingText = _composingText;
+
     if (composingText == null) {
       return;
     }
@@ -473,6 +492,7 @@ class RenderTerminal extends RenderBox with RelayoutWhenSystemFontsChangeMixin {
     );
 
     final builder = ParagraphBuilder(style.getParagraphStyle());
+
     builder.addPlaceholder(
       offset.dx,
       _painter.cellSize.height,
@@ -484,6 +504,7 @@ class RenderTerminal extends RenderBox with RelayoutWhenSystemFontsChangeMixin {
     builder.addText(composingText);
 
     final paragraph = builder.build();
+
     paragraph.layout(ParagraphConstraints(width: size.width));
 
     canvas.drawParagraph(paragraph, Offset(0, offset.dy));

@@ -24,4 +24,20 @@ class ProjectTaskEntity {
     this.createdAt,
     this.updatedAt,
   });
+
+  ProjectTaskEntity withStatus(
+    TaskStatusEnum status, {
+    required String? sessionId,
+  }) => ProjectTaskEntity(
+    id: id,
+    title: title,
+    filePath: filePath,
+    description: description,
+    status: status,
+    sessionId: sessionId,
+    summary: summary,
+    howToTest: howToTest,
+    createdAt: createdAt,
+    updatedAt: DateTime.now(),
+  );
 }

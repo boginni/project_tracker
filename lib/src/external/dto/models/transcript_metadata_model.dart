@@ -1,4 +1,4 @@
-import 'dart:convert';
+import '../../formats/json_object_format.dart';
 
 class TranscriptMetadataModel {
   final String sessionId;
@@ -70,15 +70,9 @@ class TranscriptMetadataModel {
   }
 
   TranscriptMetadataModel _withLine(String line) {
-    final Object? json;
+    final json = const JsonObjectFormat().tryRead(line);
 
-    try {
-      json = jsonDecode(line);
-    } on FormatException {
-      return this;
-    }
-
-    if (json is! Map<String, dynamic>) {
+    if (json == null) {
       return this;
     }
 
@@ -96,7 +90,7 @@ class TranscriptMetadataModel {
       aiTitle: json['type'] == 'ai-title'
           ? json['aiTitle'] as String? ?? aiTitle
           : aiTitle,
-      firstPrompt: firstPrompt.isNotEmpty ? firstPrompt : _prompt(json),
+      firstPrompt: firstPrompt.isNotEmpty ? firstPrompt : _promptOf(json),
       lastActivityAt:
           timestamp != null &&
               (lastActivityAt == null || timestamp.isAfter(lastActivityAt))
@@ -128,7 +122,7 @@ class TranscriptMetadataModel {
     return total > 0 ? total : null;
   }
 
-  static String _prompt(Map<String, dynamic> json) {
+  static String _promptOf(Map<String, dynamic> json) {
     if (json['type'] != 'user' ||
         json['isSidechain'] == true ||
         json['isMeta'] == true) {
@@ -147,6 +141,7 @@ class TranscriptMetadataModel {
             .join(' '),
       _ => '',
     };
+
     final trimmed = text.trim();
 
     return trimmed.startsWith('<') ? '' : trimmed;

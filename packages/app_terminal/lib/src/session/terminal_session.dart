@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -6,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'package:xterm/xterm.dart' as xterm;
 
 import '../process/terminal_process.dart';
+import '../records/terminal_size_record.dart';
 import 'synchronized_output_buffer.dart';
 
 class TerminalSession extends ChangeNotifier {
@@ -46,7 +48,7 @@ class TerminalSession extends ChangeNotifier {
   StreamSubscription<String>? _outputSubscription;
   Timer? _synchronizedUpdateTimer;
   Timer? _resizeTimer;
-  (int, int)? _sentSize;
+  TerminalSizeRecord? _sentSize;
   String? _pendingPress;
   var _isFlushScheduled = false;
   var _isPaused = false;
@@ -66,7 +68,7 @@ class TerminalSession extends ChangeNotifier {
   void start({required void Function(int exitCode) onExit}) {
     terminal.onOutput = send;
     terminal.onResize = (columns, rows, pixelWidth, pixelHeight) =>
-        _resize(columns, rows);
+        _resizeProcess(columns, rows);
     viewController.addListener(_onSelectionChanged);
     _outputSubscription = process.output.listen(_onOutput);
     unawaited(process.exitCode.then(onExit));
@@ -93,6 +95,7 @@ class TerminalSession extends ChangeNotifier {
 
   void sendInput() {
     final text = inputController.text;
+
     inputController.clear();
     _historyIndex = null;
     _flushSubmit();
@@ -128,16 +131,21 @@ class TerminalSession extends ChangeNotifier {
       return;
     }
 
-    final last = _inputHistory.length - 1;
-    final index = switch ((_historyIndex, older)) {
-      (null, true) => last,
-      (null, false) => null,
-      (final current?, true) => current > 0 ? current - 1 : 0,
-      (final current?, false) => current < last ? current + 1 : null,
-    };
+    final newestIndex = _inputHistory.length - 1;
+    final shownIndex = _historyIndex;
+    final int? index;
+
+    if (older) {
+      index = shownIndex == null ? newestIndex : math.max(shownIndex - 1, 0);
+    } else {
+      index = shownIndex == null || shownIndex == newestIndex
+          ? null
+          : shownIndex + 1;
+    }
 
     _historyIndex = index;
     final text = index == null ? '' : _inputHistory[index];
+
     inputController.value = TextEditingValue(
       text: text,
       selection: TextSelection.collapsed(offset: text.length),
@@ -194,6 +202,7 @@ class TerminalSession extends ChangeNotifier {
 
   String? get selectedText {
     final selection = viewController.selection;
+
     return selection == null ? null : _textOf(selection);
   }
 
@@ -281,11 +290,11 @@ class TerminalSession extends ChangeNotifier {
     _isFlushScheduled = true;
     scheduleFlush(() {
       _isFlushScheduled = false;
-      _flush();
+      _flushOutput();
     });
   }
 
-  void _flush() {
+  void _flushOutput() {
     if (_isPaused) {
       return;
     }
@@ -323,7 +332,7 @@ class TerminalSession extends ChangeNotifier {
     }
   }
 
-  void _resize(int columns, int rows) {
+  void _resizeProcess(int columns, int rows) {
     _resizeTimer?.cancel();
 
     if (_sentSize == null) {
@@ -335,11 +344,13 @@ class TerminalSession extends ChangeNotifier {
   }
 
   void _sendSize(int columns, int rows) {
-    if (_sentSize == (columns, rows)) {
+    final size = TerminalSizeRecord(columns: columns, rows: rows);
+
+    if (_sentSize == size) {
       return;
     }
 
-    _sentSize = (columns, rows);
+    _sentSize = size;
     process.resize(columns: columns, rows: rows);
   }
 

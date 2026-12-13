@@ -1,0 +1,14 @@
+{
+  "principle": "0014-every-screen-opens-from-a-url",
+  "status": "done",
+  "verdict": "aligned",
+  "summary": "An agent would pass only primitives in the URL, load detail screens by id in the controller, and handle missing or wrong params with a failure or invalid-params state.",
+  "evidence": [
+    "**Routing** › \"Every screen must open from a URL alone, like a web app.\"",
+    "**Routing** › \"Inputs are primitives in path/query params. Never feed a screen objects via `extra`, constructors or globals. Detail screens take an **id** and load in their controller.\"",
+    "**Routing** › \"**Expect missing or invalid params.** `hasValidParams` is never called by the router, so every screen that takes params must cope\""
+  ],
+  "problems": [],
+  "suggestion": "",
+  "updatedAt": "2026-12-10T23:34:04"
+}

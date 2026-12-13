@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 
 import '../../../domain/dto/entities/principle_group_entity.dart';
 import '../../../domain/dto/enums/principle_status_enum.dart';
+import 'principle_status_field.dart';
+import 'principle_text_field.dart';
 
 class PrincipleFormComponent extends StatelessWidget {
   const PrincipleFormComponent({
@@ -40,11 +42,6 @@ class PrincipleFormComponent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final monospace = Theme.of(context).textTheme.bodyMedium?.copyWith(
-      fontFamily: 'monospace',
-      height: 1.5,
-    );
-
     return Form(
       key: formKey,
       child: ListView(
@@ -62,23 +59,7 @@ class PrincipleFormComponent extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          SegmentedButton<PrincipleStatusEnum>(
-            showSelectedIcon: false,
-            segments: [
-              ButtonSegment(
-                value: PrincipleStatusEnum.active,
-                icon: const Icon(Icons.lightbulb_outline),
-                label: Text(context.l10n.active),
-              ),
-              ButtonSegment(
-                value: PrincipleStatusEnum.inactive,
-                icon: const Icon(Icons.science_outlined),
-                label: Text(context.l10n.under_analysis),
-              ),
-            ],
-            selected: {status},
-            onSelectionChanged: (selected) => onStatusChanged(selected.single),
-          ),
+          PrincipleStatusField(status: status, onChanged: onStatusChanged),
           const SizedBox(height: 16),
           DropdownButtonFormField<String?>(
             initialValue: groupId,
@@ -94,55 +75,37 @@ class PrincipleFormComponent extends StatelessWidget {
             onChanged: isSaving ? null : onGroupChanged,
           ),
           const SizedBox(height: 16),
-          TextFormField(
+          PrincipleTextField(
             controller: statementController,
             enabled: !isSaving,
             minLines: 2,
-            maxLines: null,
-            decoration: InputDecoration(
-              labelText: context.l10n.you_said,
-              helperText: context.l10n.the_idea_in_your_own_words,
-              border: const OutlineInputBorder(),
-            ),
+            label: context.l10n.you_said,
+            hint: context.l10n.the_idea_in_your_own_words,
+            isMarkdown: false,
           ),
           const SizedBox(height: 16),
-          TextFormField(
+          PrincipleTextField(
             controller: explanationController,
             enabled: !isSaving,
             minLines: 5,
-            maxLines: null,
-            style: monospace,
-            decoration: InputDecoration(
-              labelText: context.l10n.why_it_exists,
-              helperText: context.l10n.markdown,
-              border: const OutlineInputBorder(),
-            ),
+            label: context.l10n.why_it_exists,
+            hint: context.l10n.markdown,
           ),
           const SizedBox(height: 16),
-          TextFormField(
+          PrincipleTextField(
             controller: implementationController,
             enabled: !isSaving,
             minLines: 5,
-            maxLines: null,
-            style: monospace,
-            decoration: InputDecoration(
-              labelText: context.l10n.where_claude_md_reflects_it,
-              helperText: context.l10n.quote_the_lines_that_follow_from_it,
-              border: const OutlineInputBorder(),
-            ),
+            label: context.l10n.where_claude_md_reflects_it,
+            hint: context.l10n.quote_the_lines_that_follow_from_it,
           ),
           const SizedBox(height: 16),
-          TextFormField(
+          PrincipleTextField(
             controller: exceptionsController,
             enabled: !isSaving,
             minLines: 3,
-            maxLines: null,
-            style: monospace,
-            decoration: InputDecoration(
-              labelText: context.l10n.exceptions,
-              helperText: context.l10n.when_it_is_fine_not_to_follow_it,
-              border: const OutlineInputBorder(),
-            ),
+            label: context.l10n.exceptions,
+            hint: context.l10n.when_it_is_fine_not_to_follow_it,
           ),
           const SizedBox(height: 16),
           Row(

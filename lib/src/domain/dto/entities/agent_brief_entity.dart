@@ -4,6 +4,7 @@ class AgentBriefEntity {
   final List<String> filesLoadedAtStart;
   final List<String> filesToldToRead;
   final String prompt;
+  final String? sessionId;
 
   const AgentBriefEntity({
     required this.workingDirectory,
@@ -11,5 +12,6 @@ class AgentBriefEntity {
     this.addDirectories = const [],
     this.filesLoadedAtStart = const [],
     this.filesToldToRead = const [],
+    this.sessionId,
   });
 }

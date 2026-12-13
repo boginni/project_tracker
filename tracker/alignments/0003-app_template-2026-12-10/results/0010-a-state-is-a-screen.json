@@ -1,0 +1,18 @@
+{
+  "principle": "0010-a-state-is-a-screen",
+  "status": "done",
+  "verdict": "confusing",
+  "summary": "The rule itself is clear, but the description of `initial` as \"an empty form\", together with the known gap about `HomeStore`, can lead an agent to give a form page an `initial` and a `success` state that both show the same form, which the next paragraph forbids.",
+  "evidence": [
+    "**UI feature** › \"**A store with states always starts in `initial`** (`XStoreState _state = XStoreState.initial();`), the page before the controller has acted: an empty form, or a blank frame on a page that loads on open.\"",
+    "**UI feature** › \"Never split one screen into several states that build the same component with small changes ... Two states that build the same component are one state.\"",
+    "**UI feature** › \"A page with a single screen has fields only, no sealed state\"",
+    "**Existing code is the standard** › \"`HomeStore` starts in `success` (its idle form is `initial`)\""
+  ],
+  "problems": [
+    "On a form page (like the shortener form), an agent reads \"initial = an empty form\" and the `HomeStore` note, and adds `initial` (empty form) and `success` (the same form after submit) that build the same component, instead of fields with `isSubmitting` as the single-screen rule asks.",
+    "An agent can't tell whether a page that is only a form is a \"page with a single screen\" (fields only) or a store that starts in `initial` (an empty form): the two paragraphs point different ways."
+  ],
+  "suggestion": "In **UI feature**, drop \"an empty form\" from the `initial` rule and say how forms fit:\n\n> **A store with states always starts in `initial`** (`XStoreState _state = XStoreState.initial();`), the page before the controller has acted: a blank frame on a page that loads on open. ... A form that is the whole page is a single screen: fields only (`isSubmitting`, `failure`), no sealed state.\n\nAnd in **Existing code is the standard**, say why `HomeStore` is a gap in terms of that rule (e.g. \"`HomeStore` starts in `success`, not `initial`\").",
+  "updatedAt": "2026-12-10T23:34:04"
+}

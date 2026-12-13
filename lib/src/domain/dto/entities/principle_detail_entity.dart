@@ -28,15 +28,15 @@ class PrincipleDetailEntity {
       Object.hash(principle, suggestion, Object.hashAll(groups));
 
   static bool _sameGroups(
-    List<PrincipleGroupEntity> a,
-    List<PrincipleGroupEntity> b,
+    List<PrincipleGroupEntity> groups,
+    List<PrincipleGroupEntity> otherGroups,
   ) {
-    if (a.length != b.length) {
+    if (groups.length != otherGroups.length) {
       return false;
     }
 
-    for (var i = 0; i < a.length; i++) {
-      if (a[i] != b[i]) {
+    for (var i = 0; i < groups.length; i++) {
+      if (groups[i] != otherGroups[i]) {
         return false;
       }
     }

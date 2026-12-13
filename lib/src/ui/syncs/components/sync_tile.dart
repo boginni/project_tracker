@@ -22,7 +22,8 @@ class SyncTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final locale = Localizations.localeOf(context).toLanguageTag();
     final sync = detail.sync;
-    final running = detail.countWithStatus(SyncReportStatusEnum.requested);
+    final running = detail.runningCount;
+    final stopped = detail.stoppedCount;
     final failed = detail.countWithStatus(SyncReportStatusEnum.failed);
     final inLine = detail.countOf(SyncVerdictEnum.inLine);
     final drifting = detail.countOf(SyncVerdictEnum.drifting);
@@ -78,6 +79,12 @@ class SyncTile extends StatelessWidget {
                 StatusChipWidget(
                   label: context.l10n.x_out_of_line(outOfLine),
                   tone: StatusToneEnum.negative,
+                ),
+              if (stopped > 0)
+                StatusChipWidget(
+                  label: context.l10n.x_stopped(stopped),
+                  tone: StatusToneEnum.negative,
+                  icon: Icons.error_outline,
                 ),
               if (failed > 0)
                 StatusChipWidget(

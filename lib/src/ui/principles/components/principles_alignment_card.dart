@@ -4,7 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../../../domain/dto/entities/principle_alignment_summary_entity.dart';
 import '../../../domain/dto/enums/alignment_verdict_enum.dart';
-import 'principle_alignment_chip.dart';
+import 'principle_alignment_widget.dart';
 
 class PrinciplesAlignmentCard extends StatelessWidget {
   const PrinciplesAlignmentCard({
@@ -43,7 +43,7 @@ class PrinciplesAlignmentCard extends StatelessWidget {
                     spacing: 4,
                     children: [
                       Text('$count'),
-                      PrincipleAlignmentChip(verdict: verdict),
+                      PrincipleAlignmentWidget(verdict: verdict),
                     ],
                   ),
             ],

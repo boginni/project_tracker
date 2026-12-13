@@ -56,6 +56,7 @@ class AlignmentDetailController {
 
     if (id == null || id.isEmpty) {
       final failure = AlignmentNotFoundFailure('', StackTrace.current);
+
       store.state = AlignmentDetailStoreState.failure(failure);
       failure.throwError();
     }

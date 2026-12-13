@@ -8,6 +8,7 @@ import '../controllers/commit_mode_enum.dart';
 import 'git_results_banner_widget.dart';
 import 'project_bulk_actions_component.dart';
 import 'project_overview_tile.dart';
+import 'projects_group_header_widget.dart';
 
 class ProjectsSuccessComponent extends StatelessWidget {
   const ProjectsSuccessComponent({
@@ -56,6 +57,7 @@ class ProjectsSuccessComponent extends StatelessWidget {
           overview.lineage.group?.name ??
           overview.lineage.setup?.name ??
           context.l10n.other_projects;
+
       (sections[key] ??= []).add(overview);
     }
 
@@ -90,9 +92,11 @@ class ProjectsSuccessComponent extends StatelessWidget {
                   children: [
                     for (final MapEntry(key: title, value: members)
                         in sections.entries) ...[
-                      _SectionHeader(
+                      ProjectsGroupHeaderWidget(
                         title: title,
-                        names: [for (final m in members) m.project.name],
+                        names: [
+                          for (final member in members) member.project.name,
+                        ],
                         selection: selection,
                         onToggle: onToggleGroup,
                       ),
@@ -125,48 +129,6 @@ class ProjectsSuccessComponent extends StatelessWidget {
                 ),
         ),
       ],
-    );
-  }
-}
-
-class _SectionHeader extends StatelessWidget {
-  const _SectionHeader({
-    required this.title,
-    required this.names,
-    required this.selection,
-    required this.onToggle,
-  });
-
-  final String title;
-  final List<String> names;
-  final Set<String> selection;
-  final ValueSetter<List<String>> onToggle;
-
-  @override
-  Widget build(BuildContext context) {
-    final selected = names.where(selection.contains).length;
-
-    return Padding(
-      padding: const EdgeInsets.only(left: 4, top: 12),
-      child: Row(
-        children: [
-          Checkbox(
-            tristate: true,
-            value: selected == 0
-                ? false
-                : selected == names.length
-                ? true
-                : null,
-            onChanged: (_) => onToggle(names),
-          ),
-          Text(
-            title,
-            style: Theme.of(context).textTheme.labelLarge?.copyWith(
-              color: Theme.of(context).colorScheme.primary,
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

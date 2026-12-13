@@ -18,7 +18,9 @@ class SyncsSuccessComponent extends StatelessWidget {
     return ListView.separated(
       padding: const EdgeInsets.all(16),
       itemCount: syncs.length,
-      separatorBuilder: (context, index) => const SizedBox(height: 8),
+      separatorBuilder: (context, index) {
+        return const SizedBox(height: 8);
+      },
       itemBuilder: (context, index) {
         final detail = syncs[index];
 

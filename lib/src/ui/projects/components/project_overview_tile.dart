@@ -1,7 +1,9 @@
+import 'package:app_design_system/app_design_system.dart';
 import 'package:app_l10n/app_l10n.dart';
 import 'package:flutter/material.dart';
 
 import '../../../domain/dto/entities/project_overview_entity.dart';
+import 'project_fact_widget.dart';
 
 class ProjectOverviewTile extends StatelessWidget {
   const ProjectOverviewTile({
@@ -49,12 +51,13 @@ class ProjectOverviewTile extends StatelessWidget {
             child: switch (overview.icon) {
               final icon? => ClipRRect(
                 borderRadius: BorderRadius.circular(6),
-                child: Image.memory(
-                  icon,
+                child: Image(
+                  image: BytesImage(icon),
                   gaplessPlayback: true,
                   filterQuality: FilterQuality.medium,
-                  errorBuilder: (context, error, stackTrace) =>
-                      const Icon(Icons.folder_outlined),
+                  errorBuilder: (context, error, stackTrace) {
+                    return const Icon(Icons.folder_outlined);
+                  },
                 ),
               ),
               null => Icon(
@@ -71,60 +74,39 @@ class ProjectOverviewTile extends StatelessWidget {
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           if (warning != null)
-            _Info(
+            ProjectFactWidget(
               icon: Icons.warning_amber,
               text: warning,
               color: colorScheme.error,
             ),
           if (tree != null) ...[
-            _Info(icon: Icons.commit, text: tree.branch),
+            ProjectFactWidget(icon: Icons.commit, text: tree.branch),
             if (tree.files.isNotEmpty)
-              _Info(
+              ProjectFactWidget(
                 icon: Icons.edit_note,
                 text: context.l10n.x_changed(tree.files.length),
                 color: colorScheme.tertiary,
               ),
             if (tree.ahead > 0)
-              _Info(icon: Icons.arrow_upward, text: '${tree.ahead}'),
+              ProjectFactWidget(
+                icon: Icons.arrow_upward,
+                text: '${tree.ahead}',
+              ),
             if (tree.behind > 0)
-              _Info(
+              ProjectFactWidget(
                 icon: Icons.arrow_downward,
                 text: '${tree.behind}',
                 color: colorScheme.error,
               ),
           ],
           if (overview.liveAgents > 0)
-            _Info(
+            ProjectFactWidget(
               icon: Icons.smart_toy_outlined,
               text: '${overview.liveAgents}',
               color: colorScheme.primary,
             ),
         ],
       ),
-    );
-  }
-}
-
-class _Info extends StatelessWidget {
-  const _Info({required this.icon, required this.text, this.color});
-
-  final IconData icon;
-  final String text;
-  final Color? color;
-
-  @override
-  Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.labelSmall?.copyWith(
-      color: color,
-    );
-
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      spacing: 2,
-      children: [
-        Icon(icon, size: 14, color: color),
-        Text(text, style: style),
-      ],
     );
   }
 }

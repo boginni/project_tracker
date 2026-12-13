@@ -7,11 +7,13 @@ import 'package:project_tracker/src/domain/dto/entities/tracked_project_entity.d
 import 'package:project_tracker/src/domain/dto/enums/task_status_enum.dart';
 import 'package:project_tracker/src/domain/dto/params/add_task_params_entity.dart';
 import 'package:project_tracker/src/domain/failures/tracker_failures.dart';
-import 'package:project_tracker/src/external/datasources/background_runner.dart';
+import 'package:project_tracker/src/external/datasources/isolate_datasource.dart';
 import 'package:project_tracker/src/external/datasources/claude_datasource.dart';
 import 'package:project_tracker/src/external/datasources/git_datasource.dart';
 import 'package:project_tracker/src/external/datasources/project_workspace_datasource.dart';
 import 'package:project_tracker/src/external/datasources/tracker_datasource.dart';
+import 'package:project_tracker/src/external/datasources/workspace_detail_datasource.dart';
+import 'package:project_tracker/src/external/dto/models/transcript_metadata_model.dart';
 import 'package:project_tracker/src/external/repositories/project_workspace_repository_impl.dart';
 
 class _MockTrackerDatasource extends Mock implements TrackerDatasource {}
@@ -26,6 +28,8 @@ class _MockClaudeDatasource extends Mock implements ClaudeDatasource {}
 void main() {
   late _MockTrackerDatasource tracker;
   late _MockWorkspaceDatasource workspace;
+  late _MockGitDatasource git;
+  late _MockClaudeDatasource claude;
   late ProjectWorkspaceRepositoryImpl repository;
 
   ProjectTaskEntity task(String id, {TaskStatusEnum? status}) =>
@@ -41,12 +45,18 @@ void main() {
   setUp(() {
     tracker = _MockTrackerDatasource();
     workspace = _MockWorkspaceDatasource();
+    git = _MockGitDatasource();
+    claude = _MockClaudeDatasource();
     repository = ProjectWorkspaceRepositoryImpl(
       tracker,
       workspace,
-      _MockGitDatasource(),
-      _MockClaudeDatasource(),
-      const _InlineRunner(),
+      claude,
+      WorkspaceDetailDatasource(
+        tracker,
+        workspace,
+        git,
+        const _InlineIsolateDatasource(),
+      ),
     );
     when(() => workspace.saveTask(any(), any())).thenAnswer((_) async {});
     when(
@@ -101,18 +111,68 @@ void main() {
   });
 
   test('given an untracked project when loading then it fails', () async {
-    when(() => tracker.getProjects()).thenAnswer(
-      (_) async => const [TrackedProjectEntity(name: 'other', path: '/p/o')],
-    );
+    when(() => tracker.getProject('app')).thenAnswer((_) async => null);
 
     final result = await repository.getWorkspace('app');
 
     expect(result.failure, isA<ProjectNotFoundFailure>());
   });
+
+  test(
+    'given saved, named, old and user sessions when loading then agent runs are told apart from conversations',
+    () async {
+      when(() => tracker.getProject('app')).thenAnswer(
+        (_) async => const TrackedProjectEntity(name: 'app', path: '/p/app'),
+      );
+      when(
+        () => tracker.getAgentSessionIds(),
+      ).thenAnswer((_) async => {'saved'});
+      when(() => git.workingTree('/p/app')).thenAnswer((_) async => null);
+      when(() => workspace.getTasks('app')).thenAnswer((_) async => []);
+      when(() => workspace.getGoals('app')).thenAnswer((_) async => '');
+      when(() => workspace.goalsFilePath('app')).thenReturn('/t/goals.md');
+      when(() => workspace.getReminders('app')).thenAnswer((_) async => []);
+      when(() => claude.liveSessions()).thenAnswer((_) async => []);
+      when(
+        () => claude.projectTranscripts(
+          '/p/app',
+          limit: any(named: 'limit'),
+          countsToLimit: any(named: 'countsToLimit'),
+        ),
+      ).thenAnswer(
+        (_) async => const [
+          TranscriptMetadataModel(sessionId: 'saved', firstPrompt: 'x'),
+          TranscriptMetadataModel(
+            sessionId: 'named',
+            customTitle: '[agent] app · Commit',
+          ),
+          TranscriptMetadataModel(
+            sessionId: 'old',
+            firstPrompt: 'Harness fix from proposal 0002-x. Read it',
+          ),
+          TranscriptMetadataModel(
+            sessionId: 'mine',
+            firstPrompt: 'harness the tuner',
+          ),
+        ],
+      );
+
+      final sessions = (await repository.getWorkspace('app')).success.sessions;
+
+      expect(
+        {for (final session in sessions) session.sessionId: session.isAgentRun},
+        {'mine': false, 'saved': true, 'named': true, 'old': true},
+      );
+      expect(
+        sessions.firstWhere((s) => s.sessionId == 'named').title,
+        'app · Commit',
+      );
+    },
+  );
 }
 
-class _InlineRunner implements BackgroundRunner {
-  const _InlineRunner();
+class _InlineIsolateDatasource implements IsolateDatasource {
+  const _InlineIsolateDatasource();
 
   @override
   Future<T> run<T>(FutureOr<T> Function() work) async => work();

@@ -62,11 +62,13 @@ class RunButtonWidget extends StatelessWidget {
                   child: Text('${option.name} (${option.id})'),
                 ),
           ],
-          builder: (context, menu, child) => IconButton(
-            tooltip: context.l10n.choose_device,
-            onPressed: () => menu.isOpen ? menu.close() : menu.open(),
-            icon: const Icon(Icons.arrow_drop_down),
-          ),
+          builder: (context, menu, child) {
+            return IconButton(
+              tooltip: context.l10n.choose_device,
+              onPressed: () => menu.isOpen ? menu.close() : menu.open(),
+              icon: const Icon(Icons.arrow_drop_down),
+            );
+          },
         ),
       ],
     );

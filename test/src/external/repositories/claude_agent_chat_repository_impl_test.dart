@@ -1,33 +1,39 @@
 import 'dart:async';
+import 'package:error_handler_with_result/error_handler_with_result.dart';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:project_tracker/src/domain/dto/entities/chat_block_entity.dart';
 import 'package:project_tracker/src/domain/dto/entities/chat_event_entity.dart';
-import 'package:project_tracker/src/external/datasources/claude_chat_datasource.dart';
-import 'package:project_tracker/src/external/repositories/claude_agent_chat_repository_impl.dart';
+import 'package:project_tracker/src/external/channels/claude_chat_channel.dart';
+import 'package:project_tracker/src/external/datasources/claude_process_datasource.dart';
 
-class _MockClaudeChatProcess extends Mock implements ClaudeChatProcess {}
+class _MockClaudeProcessDatasource extends Mock
+    implements ClaudeProcessDatasource {}
 
 void main() {
-  late _MockClaudeChatProcess process;
+  late _MockClaudeProcessDatasource process;
   late StreamController<Map<String, dynamic>> messages;
   late List<Map<String, Object?>> written;
-  late ClaudeChatConnection connection;
+  late ClaudeChatChannel connection;
 
   setUp(() {
-    process = _MockClaudeChatProcess();
+    process = _MockClaudeProcessDatasource();
     messages = StreamController();
     written = [];
     when(() => process.messages).thenAnswer((_) => messages.stream);
     when(() => process.exitCode).thenAnswer((_) async => 0);
     when(() => process.errorOutput).thenAnswer((_) async => '');
     when(() => process.write(any())).thenAnswer(
-      (invocation) => written.add(
-        invocation.positionalArguments.single as Map<String, Object?>,
-      ),
+      (invocation) {
+        written.add(
+          invocation.positionalArguments.single as Map<String, Object?>,
+        );
+
+        return const Result.success();
+      },
     );
-    connection = ClaudeChatConnection(process)..open();
+    connection = ClaudeChatChannel(process)..open();
   });
 
   test(

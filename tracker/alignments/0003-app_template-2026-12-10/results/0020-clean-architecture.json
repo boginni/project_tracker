@@ -1,0 +1,18 @@
+{
+  "principle": "0020-clean-architecture",
+  "status": "done",
+  "verdict": "misguided",
+  "summary": "An agent would keep the import rules between `domain`, `external` and `ui`, but it would put business logic in repository implementations under `external/`, not in `domain`, because CLAUDE.md says repositories own it and places their implementations there.",
+  "evidence": [
+    "**Layer rules** › \"`ui` imports only `domain` and workspace packages, never `external/`.\" / \"`domain` never imports `external/` or `ui/`.\"",
+    "**Repository chain** › \"external/repositories/x_repository_impl.dart  try { return Result.success(await datasource.m()); } ...\"",
+    "**Repository chain** › \"**Repositories own business logic and composition** and may combine many datasources into one object.\"",
+    "**Repository chain** › \"Entities and params live in `domain/dto/entities` and `domain/dto/params`\""
+  ],
+  "problems": [
+    "The principle says `domain` holds the rules and `external` talks to the outside world. CLAUDE.md never says `domain` holds rules; it gives it only entities, params, contracts and failures, and sends \"business logic\" to `external/repositories`. An agent writing a validation or calculation puts it in a `*RepositoryImpl` in `external/`, the outer layer, so the core rules end up depending on the layer that does I/O.",
+    "Nothing tells the agent what `domain` is for, so the \"one job per layer\" split of the principle is left to guessing."
+  ],
+  "suggestion": "In **Layer rules**, add a first line that gives each layer its job, and settle where rules live:\n\n> - `domain` holds the vocabulary and the rules: entities, params, failures, repository contracts, and pure business rules that need no I/O (a validation, a calculation) as plain classes. `external` talks to the outside world: datasources do the I/O and repository implementations compose them, calling the domain's rules. `ui` shows things.\n\nIf putting the logic in repository implementations is intended, say so here instead (and update the principle to match), so the two stop pointing different ways.",
+  "updatedAt": "2026-12-10T23:34:04"
+}

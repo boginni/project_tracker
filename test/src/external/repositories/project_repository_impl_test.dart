@@ -11,16 +11,19 @@ import 'package:project_tracker/src/domain/dto/entities/harness_setup_entity.dar
 import 'package:project_tracker/src/domain/dto/entities/project_group_entity.dart';
 import 'package:project_tracker/src/domain/dto/params/create_project_params_entity.dart';
 import 'package:project_tracker/src/domain/dto/params/set_project_parent_params_entity.dart';
-import 'package:project_tracker/src/external/datasources/background_runner.dart';
+import 'package:project_tracker/src/external/datasources/isolate_datasource.dart';
 import 'package:project_tracker/src/external/datasources/claude_datasource.dart';
 import 'package:project_tracker/src/external/datasources/flutter_datasource.dart';
 import 'package:project_tracker/src/external/datasources/git_datasource.dart';
+import 'package:project_tracker/src/external/datasources/harness_comparison_datasource.dart';
 import 'package:project_tracker/src/external/datasources/harness_datasource.dart';
 import 'package:project_tracker/src/external/datasources/harness_preview_datasource.dart';
 import 'package:project_tracker/src/external/datasources/harness_history_datasource.dart';
+import 'package:project_tracker/src/external/datasources/harness_tree_datasource.dart';
 import 'package:project_tracker/src/external/datasources/template_datasource.dart';
 import 'package:project_tracker/src/external/datasources/tracker_datasource.dart';
 import 'package:project_tracker/src/external/datasources/project_icon_datasource.dart';
+import 'package:project_tracker/src/external/datasources/project_overview_datasource.dart';
 import 'package:project_tracker/src/external/repositories/project_repository_impl.dart';
 
 class MockTrackerDatasource extends Mock implements TrackerDatasource {}
@@ -96,16 +99,33 @@ void main() {
       harness,
       template,
       history,
-      git,
       claude,
-      flutter,
-      preview,
-      icons,
-      const _InlineRunner(),
+      HarnessTreeDatasource(
+        tracker,
+        harness,
+        history,
+      ),
+      ProjectOverviewDatasource(
+        tracker,
+        harness,
+        git,
+        flutter,
+        preview,
+        icons,
+        HarnessTreeDatasource(
+          tracker,
+          harness,
+          history,
+        ),
+        HarnessComparisonDatasource(
+          git,
+        ),
+        const _InlineIsolateDatasource(),
+      ),
     );
     when(() => git.workingTree(any())).thenAnswer((_) async => null);
     when(claude.liveSessions).thenAnswer((_) async => []);
-    when(() => flutter.isFlutterProject(any())).thenReturn(false);
+    when(() => flutter.isFlutterProject(any())).thenAnswer((_) async => false);
     when(() => preview.status(any())).thenAnswer((_) async => null);
     when(() => icons.iconCandidates(any())).thenAnswer((_) async => []);
     when(() => history.head()).thenAnswer((_) async => 'head');
@@ -113,7 +133,7 @@ void main() {
 
     when(() => tracker.getSetups()).thenAnswer((_) async => [setup]);
     when(() => tracker.getGroups()).thenAnswer((_) async => [music]);
-    when(() => harness.modifiedAt(any())).thenReturn(null);
+    when(() => harness.modifiedAt(any())).thenAnswer((_) async => null);
 
     when(
       () => tracker.getProjects(),
@@ -161,7 +181,9 @@ void main() {
   test(
     'given a missing folder when adding then it fails with folder not found',
     () async {
-      when(() => harness.resolveProjectFolder(any())).thenReturn(null);
+      when(
+        () => harness.resolveProjectFolder(any()),
+      ).thenAnswer((_) async => null);
 
       final result = await repository.addProject(
         const AddProjectParamsEntity(path: '/nope'),
@@ -177,7 +199,7 @@ void main() {
     () async {
       when(
         () => harness.resolveProjectFolder(any()),
-      ).thenReturn('/other/music_lib');
+      ).thenAnswer((_) async => '/other/music_lib');
       when(() => harness.projectName(any())).thenReturn('music_lib');
 
       final result = await repository.addProject(
@@ -191,7 +213,9 @@ void main() {
   test(
     'given a new folder when adding then it is saved after the others',
     () async {
-      when(() => harness.resolveProjectFolder(any())).thenReturn('/p/gamerpg');
+      when(
+        () => harness.resolveProjectFolder(any()),
+      ).thenAnswer((_) async => '/p/gamerpg');
       when(() => harness.projectName(any())).thenReturn('gamerpg');
 
       final result = await repository.addProject(
@@ -318,8 +342,8 @@ void main() {
   );
 }
 
-class _InlineRunner implements BackgroundRunner {
-  const _InlineRunner();
+class _InlineIsolateDatasource implements IsolateDatasource {
+  const _InlineIsolateDatasource();
 
   @override
   Future<T> run<T>(FutureOr<T> Function() work) async => work();

@@ -4,8 +4,8 @@ import 'package:flutter/widgets.dart';
 
 import 'terminal_pane_labels_builder.dart';
 
-TerminalDockLabels terminalDockLabels(BuildContext context) =>
-    TerminalDockLabels(
+TerminalDockLabelsEntity terminalDockLabels(BuildContext context) =>
+    TerminalDockLabelsEntity(
       pane: terminalPaneLabels(context),
       agents: context.l10n.agents,
       runs: context.l10n.runs,

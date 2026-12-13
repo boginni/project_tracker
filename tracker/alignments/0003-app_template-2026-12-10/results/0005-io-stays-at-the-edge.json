@@ -1,0 +1,14 @@
+{
+  "principle": "0005-io-stays-at-the-edge",
+  "status": "done",
+  "verdict": "aligned",
+  "summary": "An agent would keep every file, network, platform and SDK call in `external/` datasources; three sections say so, including that `dart:io` types never leak out.",
+  "evidence": [
+    "**Layer rules** › \"`external` implements domain contracts and is the only layer touching SDKs and I/O (Dio, file system, platform channels, clipboard…). Static/singleton SDK calls go behind a class.\"",
+    "**Platform** › \"`dart:io` and platform-specific code are allowed **only inside `external/` datasources**; platform checks and `dart:io` types never leak into `domain` or `ui`.\"",
+    "**Repository chain** › \"**Datasources are the backend:** all I/O (HTTP, files, local storage, SDKs) happens there and nowhere else.\""
+  ],
+  "problems": [],
+  "suggestion": "",
+  "updatedAt": "2026-12-10T23:34:04"
+}

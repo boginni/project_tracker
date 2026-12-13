@@ -95,6 +95,7 @@ class _TerminalGestureHandlerState extends State<TerminalGestureHandler> {
   }) {
     // Check if the terminal should and can handle the tap down event.
     var handled = false;
+
     if (_shouldSendTapEvent) {
       handled = renderTerminal.mouseEvent(
         button,
@@ -102,6 +103,7 @@ class _TerminalGestureHandlerState extends State<TerminalGestureHandler> {
         details.localPosition,
       );
     }
+
     // If the event was not handled by the terminal, use the supplied callback.
     if (!handled || forceCallback) {
       callback?.call(details);
@@ -116,6 +118,7 @@ class _TerminalGestureHandlerState extends State<TerminalGestureHandler> {
   }) {
     // Check if the terminal should and can handle the tap up event.
     var handled = false;
+
     if (_shouldSendTapEvent) {
       handled = renderTerminal.mouseEvent(
         button,
@@ -123,6 +126,7 @@ class _TerminalGestureHandlerState extends State<TerminalGestureHandler> {
         details.localPosition,
       );
     }
+
     // If the event was not handled by the terminal, use the supplied callback.
     if (!handled || forceCallback) {
       callback?.call(details);

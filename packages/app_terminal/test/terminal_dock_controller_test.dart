@@ -171,7 +171,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
-            body: TerminalDock<_FakeTab>(
+            body: TerminalDockView<_FakeTab>(
               controller: controller,
               tabBuilder: (context, tab) => Text(tab.title),
               onCloseTab: controller.removeTab,

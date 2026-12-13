@@ -1,0 +1,14 @@
+{
+  "principle": "0006-depend-on-interfaces",
+  "status": "done",
+  "verdict": "aligned",
+  "summary": "An agent would take dependencies through the constructor, typed as interfaces, resolve them only in routes, and pass defaults as constructor parameters.",
+  "evidence": [
+    "**Layer rules** › \"Constructor parameters are interface types, never `*Impl`.\"",
+    "**Dependency injection** › \"**Only routes use a service locator.** ... Deeper dependencies are passed through constructors from the route.\"",
+    "**Dependency injection** › \"**Defaults come through the constructor, not from statics.** A value a class uses that could ever vary ... is a constructor parameter with a default (`this.pageSize = 20`)\""
+  ],
+  "problems": [],
+  "suggestion": "",
+  "updatedAt": "2026-12-10T23:34:04"
+}

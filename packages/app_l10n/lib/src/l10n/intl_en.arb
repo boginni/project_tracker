@@ -268,6 +268,22 @@
     "jump_to_bottom": "Jump to bottom",
     "x_context": "{x} context",
     "show_as_folders": "Show as folders",
+    "agent_runs_x": "Agent runs ({x})",
+    "@agent_runs_x": {
+        "placeholders": {
+            "x": {
+                "type": "int"
+            }
+        }
+    },
+    "x_open_now": "{x} open now",
+    "@x_open_now": {
+        "placeholders": {
+            "x": {
+                "type": "int"
+            }
+        }
+    },
     "show_as_list": "Show as list",
     "runs": "Runs",
     "no_runs_yet_hint": "No runs yet. Use Run on a project to start flutter run here.",
@@ -495,8 +511,45 @@
     "x_active_principles_are_checked": "The {x} active principles are checked, one result each. Principles under analysis are skipped.",
     "settings": "Settings",
     "chats": "Chats",
-    "permissions_for_new_chats": "Permissions for new chats",
     "ask_before_acting": "Ask before acting",
-    "chats_ask_before_using_a_tool": "New chats ask before using a tool. Switching auto mode in a chat, or answering Always allow, changes this for the next ones.",
-    "chats_start_in_auto_mode": "New chats start in auto mode and don't ask for permission. Switching it off in a chat changes this for the next ones."
+    "permissions_for_new_claude_sessions": "Permissions for new Claude sessions, in chats and terminals",
+    "new_sessions_ask_before_using_a_tool": "New chats and Claude terminals ask before using a tool. Switching auto mode in a chat, or answering Always allow, changes this for the next ones.",
+    "new_sessions_start_in_auto_mode": "New chats and Claude terminals start in auto mode and don't ask for permission. Switching it off in a chat changes this for the next ones.",
+    "agent_stopped": "Agent stopped",
+    "never_started": "Never started",
+    "not_running": "Not running",
+    "x_stopped": "{x} stopped",
+    "agent_ended_before_writing_its_results": "The agent ended before writing its results. Start it again.",
+    "agent_never_started_start_again": "The agent never started. Start it again.",
+    "no_agent_recorded_for_this_run": "No agent is recorded for this run, so it isn't running. Start it again.",
+    "agent_waiting_in_its_terminal": "The agent is waiting in its terminal and hasn't written its results yet.",
+  "home_folder": "Home",
+  "desktop": "Desktop",
+  "documents": "Documents",
+  "downloads": "Downloads",
+  "music": "Music",
+  "pictures": "Pictures",
+  "videos": "Videos",
+  "select_folder": "Select folder",
+  "search_this_folder": "Search this folder",
+  "up_one_folder": "Up one folder",
+  "show_hidden_files": "Show hidden files",
+  "new_folder": "New folder",
+  "folder_name": "Folder name",
+  "could_not_create_the_folder": "Could not create the folder",
+  "file_name": "File name",
+  "replace": "Replace",
+  "nothing_to_pick_here": "Nothing to pick here",
+  "could_not_open_this_folder": "Could not open this folder",
+  "open_the_file": "Open",
+    "appearance": "Appearance",
+    "theme": "Theme",
+    "language": "Language",
+    "system_language": "System language",
+    "could_not_load_or_save_settings": "Could not load or save the settings",
+    "system_theme": "System",
+    "light_theme": "Light",
+    "dark_theme": "Dark",
+    "claude_md_of_x": "{name} · CLAUDE.md",
+    "@claude_md_of_x": {"placeholders": {"name": {"type": "String"}}}
 }

@@ -1,0 +1,33 @@
+{
+  "id": "0002-app_template-2026-12-10",
+  "setup": "app_template",
+  "claudeMd": "/home/bfranca/StudioProjects/app_template/CLAUDE.md",
+  "version": "cfb5f0d4f7586d8c4c4038e6c6a29b191276fdc2",
+  "createdAt": "2026-12-10T17:05:43.459321",
+  "principles": [
+    "0016-code-is-read-more-than-written",
+    "0020-clean-architecture",
+    "0003-built-to-come-apart",
+    "0005-io-stays-at-the-edge",
+    "0018-the-user-decides-the-scope",
+    "0023-clean-code",
+    "0002-existing-code-is-the-standard",
+    "0010-a-state-is-a-screen",
+    "0011-the-store-holds-all-state",
+    "0019-verify-and-say-what-is-untested",
+    "0021-solid",
+    "0006-depend-on-interfaces",
+    "0007-failures-are-values",
+    "0012-controllers-only-act",
+    "0014-every-screen-opens-from-a-url",
+    "0004-duplicate-rather-than-couple",
+    "0013-constructors-run-no-logic",
+    "0017-code-explains-itself",
+    "0022-design-patterns",
+    "0008-packages-are-exportable",
+    "0009-ui-text-is-localized-by-its-own-words",
+    "0015-configuration-is-compile-time",
+    "0001-enum-suffix"
+  ],
+  "sessionId": "47ff0a26-a376-43f5-a55e-3a97b9d0847a"
+}

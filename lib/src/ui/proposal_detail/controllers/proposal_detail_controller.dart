@@ -16,6 +16,8 @@ import '../../../domain/repositories/tracker_watch_repository.dart';
 import '../../terminal/controllers/terminal_controller.dart';
 import 'proposal_detail_store.dart';
 
+const pendingFixesFile = 'docs/harness/pending-fixes.md';
+
 class ProposalDetailController {
   final ProposalRepository repository;
   final DesktopRepository desktopRepository;
@@ -32,8 +34,6 @@ class ProposalDetailController {
     required this.store,
     required this.terminalController,
   });
-
-  static const pendingFixesFile = 'docs/harness/pending-fixes.md';
 
   Future<void> init() async {
     if (store.state is ProposalDetailStoreInitialState) {
@@ -75,6 +75,7 @@ class ProposalDetailController {
 
     if (id == null || id.isEmpty) {
       final failure = ProposalNotFoundFailure('', StackTrace.current);
+
       store.state = ProposalDetailStoreState.failure(failure);
       failure.throwError();
     }
@@ -86,10 +87,10 @@ class ProposalDetailController {
       result.failure.throwError();
     }
 
-    _show(result.success);
+    _showDetail(result.success);
   }
 
-  void _show(ProposalDetailEntity detail) {
+  void _showDetail(ProposalDetailEntity detail) {
     final document = detail.proposal.document;
     final hasUnsavedChanges =
         store.loadedDocument != null &&
@@ -244,8 +245,9 @@ class ProposalDetailController {
     }
 
     final detail = result.success;
+
     store.selection = {};
-    _show(detail);
+    _showDetail(detail);
 
     for (final entry in detail.projects) {
       if (selection[entry.project.name] case final mode?) {
@@ -287,6 +289,7 @@ class ProposalDetailController {
             'Record anything you leave undone in $pendingFixesFile under a '
             'section for ${proposal.id}.',
     };
+
     final report =
         'Finally overwrite ${entry.fixFilePath} with JSON: {"project": '
         '"$name", "mode": "${mode.name}", "status": "done" or "failed", '

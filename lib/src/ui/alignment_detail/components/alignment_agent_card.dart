@@ -1,3 +1,4 @@
+import 'package:app_design_system/app_design_system.dart';
 import 'package:app_l10n/app_l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
@@ -22,18 +23,7 @@ class AlignmentAgentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final agent = detail.agent;
-    const monospace = TextStyle(fontFamily: 'monospace', fontSize: 12.5);
-
-    Widget section(String label, List<String> lines) => Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 4,
-      children: [
-        Text(label, style: theme.textTheme.labelLarge),
-        for (final line in lines) SelectableText(line, style: monospace),
-      ],
-    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -60,27 +50,24 @@ class AlignmentAgentCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: 12,
                     children: [
-                      section(context.l10n.starts_in, [agent.workingDirectory]),
+                      LabeledLinesWidget(
+                        label: context.l10n.starts_in,
+                        lines: [agent.workingDirectory],
+                      ),
                       if (agent.filesLoadedAtStart.isNotEmpty)
-                        section(
-                          context.l10n.loaded_at_start,
-                          agent.filesLoadedAtStart,
+                        LabeledLinesWidget(
+                          label: context.l10n.loaded_at_start,
+                          lines: agent.filesLoadedAtStart,
                         ),
-                      section(context.l10n.told_to_read, agent.filesToldToRead),
+                      LabeledLinesWidget(
+                        label: context.l10n.told_to_read,
+                        lines: agent.filesToldToRead,
+                      ),
                       Text(
                         context.l10n.instructions,
-                        style: theme.textTheme.labelLarge,
+                        style: Theme.of(context).textTheme.labelLarge,
                       ),
-                      DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: theme.colorScheme.surfaceContainerHighest,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(12),
-                          child: SelectableText(agent.prompt, style: monospace),
-                        ),
-                      ),
+                      CodeBlockWidget(text: agent.prompt),
                     ],
                   ),
                 ),

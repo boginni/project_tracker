@@ -1,5 +1,7 @@
 import '../enums/proposal_status_enum.dart';
 import '../enums/harness_scope_kind_enum.dart';
+import 'project_group_entity.dart';
+import 'tracked_project_entity.dart';
 
 class HarnessProposalEntity {
   final String id;
@@ -23,4 +25,20 @@ class HarnessProposalEntity {
     this.scopeId,
     this.version,
   });
+
+  bool appliesTo(
+    TrackedProjectEntity project,
+    List<ProjectGroupEntity> groups,
+  ) {
+    final group = groups
+        .where((group) => group.id == project.groupId)
+        .firstOrNull;
+
+    return switch (scopeKind) {
+      HarnessScopeKindEnum.all => true,
+      HarnessScopeKindEnum.setup =>
+        (group?.setupId ?? project.setupId) == scopeId,
+      HarnessScopeKindEnum.group => project.groupId == scopeId,
+    };
+  }
 }

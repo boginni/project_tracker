@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:project_tracker/src/domain/dto/enums/chat_permission_mode_enum.dart';
 import 'package:project_tracker/src/domain/dto/params/start_agent_terminal_params_entity.dart';
 import 'package:project_tracker/src/external/datasources/claude_cli_datasource.dart';
+import 'package:project_tracker/src/external/settings/claude_settings.dart';
 
 void main() {
   const datasource = ClaudeCliDatasource();
@@ -13,6 +15,21 @@ void main() {
           const StartAgentTerminalParamsEntity(name: 'music_lib · Claude'),
         ),
         "claude --model claude-opus-5-5 -r --name 'music_lib · Claude'",
+      );
+    },
+  );
+
+  test(
+    'given auto mode saved when opening Claude without a prompt then it starts in auto mode',
+    () {
+      expect(
+        datasource.terminalCommand(
+          const StartAgentTerminalParamsEntity(
+            name: 'app',
+            permissionMode: ChatPermissionModeEnum.auto,
+          ),
+        ),
+        "claude --model claude-opus-5-5 -r --name 'app' --permission-mode auto",
       );
     },
   );
@@ -33,7 +50,7 @@ void main() {
   );
 
   test(
-    'given a prompt, extra folders and a session id when building the command then each is passed and quoted, the prompt is kept apart from the folder list, and the agent runs in auto mode',
+    'given a prompt, extra folders and a session id when building the command then each is passed and quoted, the prompt is read from the environment after the folder list, and the agent runs in auto mode',
     () {
       expect(
         datasource.terminalCommand(
@@ -45,9 +62,35 @@ void main() {
           ),
         ),
         'CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1 '
-        r"claude --model claude-opus-5-5 --name 'Bob'\''s task' "
+        r"claude --model claude-opus-5-5 --name '[agent] Bob'\''s task' "
         '--permission-mode auto '
-        "--session-id 'id-1' --add-dir '/p/a' -- 'fix the tests'",
+        "--session-id 'id-1' --add-dir '/p/a' "
+        r'-- "$PROJECT_TRACKER_AGENT_PROMPT"',
+      );
+    },
+  );
+
+  test(
+    'given a prompt longer than the terminal line buffer when building the command then the prompt goes in the environment, whole, and the typed command stays short',
+    () {
+      final prompt = 'check principle\n${'x' * 20000}\n';
+      final params = StartAgentTerminalParamsEntity(name: 'a', prompt: prompt);
+
+      expect(datasource.terminalCommand(params).length, lessThan(200));
+      expect(datasource.terminalEnvironment(params), {
+        agentPromptVariable: prompt.trim(),
+      });
+    },
+  );
+
+  test(
+    'given no prompt when building the environment then it is empty',
+    () {
+      expect(
+        datasource.terminalEnvironment(
+          const StartAgentTerminalParamsEntity(name: 'a'),
+        ),
+        isEmpty,
       );
     },
   );

@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:project_tracker/src/external/datasources/isolate_datasource.dart';
 import 'package:project_tracker/src/domain/dto/enums/fix_mode_enum.dart';
 import 'package:project_tracker/src/domain/dto/enums/fix_status_enum.dart';
 import 'package:project_tracker/src/domain/dto/enums/proposal_status_enum.dart';
@@ -11,6 +13,7 @@ import 'package:project_tracker/src/domain/dto/params/request_fixes_params_entit
 import 'package:project_tracker/src/domain/dto/params/save_proposal_document_params_entity.dart';
 import 'package:project_tracker/src/domain/dto/params/write_proposal_params_entity.dart';
 import 'package:project_tracker/src/domain/failures/tracker_failures.dart';
+import 'package:project_tracker/src/external/datasources/proposal_detail_datasource.dart';
 import 'package:project_tracker/src/external/datasources/tracker_datasource.dart';
 import 'package:project_tracker/src/external/repositories/proposal_repository_impl.dart';
 
@@ -28,7 +31,13 @@ void main() {
   setUp(() {
     sandbox = Directory.systemTemp.createTempSync('proposal_repository_test');
     tracker = p.join(sandbox.path, 'tracker');
-    repository = ProposalRepositoryImpl(TrackerDatasource(tracker));
+    repository = ProposalRepositoryImpl(
+      TrackerDatasource(tracker),
+      ProposalDetailDatasource(
+        TrackerDatasource(tracker),
+        const _InlineIsolateDatasource(),
+      ),
+    );
 
     write('projects.json', {
       'projects': [
@@ -196,4 +205,11 @@ void main() {
       );
     },
   );
+}
+
+class _InlineIsolateDatasource implements IsolateDatasource {
+  const _InlineIsolateDatasource();
+
+  @override
+  Future<T> run<T>(FutureOr<T> Function() work) async => work();
 }

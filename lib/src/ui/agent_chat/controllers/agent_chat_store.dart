@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:app_terminal/app_terminal.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../../domain/channels/agent_chat_channel.dart';
 import '../../../domain/dto/entities/chat_event_entity.dart';
-import '../../../domain/repositories/agent_chat_repository.dart';
-import 'chat_entry.dart';
+import '../entities/chat_entry_entity.dart';
 
 class AgentChatStore extends ChangeNotifier implements DockTab {
   AgentChatStore({required this.id, required this.title, this.sessionId});
@@ -17,10 +17,10 @@ class AgentChatStore extends ChangeNotifier implements DockTab {
   final inputController = TextEditingController();
   final scrollController = ScrollController();
   String? sessionId;
-  AgentChatConnection? connection;
+  AgentChatChannel? connection;
   StreamSubscription<ChatEventEntity>? subscription;
 
-  List<ChatEntry> _entries = const [];
+  List<ChatEntryEntity> _entries = const [];
   bool _isBusy = false;
   bool _isClosed = false;
   bool _isAutoMode = false;
@@ -50,9 +50,9 @@ class AgentChatStore extends ChangeNotifier implements DockTab {
     notifyListeners();
   }
 
-  List<ChatEntry> get entries => _entries;
+  List<ChatEntryEntity> get entries => _entries;
 
-  set entries(List<ChatEntry> value) {
+  set entries(List<ChatEntryEntity> value) {
     _entries = value;
     notifyListeners();
   }

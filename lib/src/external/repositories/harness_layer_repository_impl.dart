@@ -8,30 +8,25 @@ import '../../domain/dto/params/create_setup_params_entity.dart';
 import '../../domain/failures/tracker_failures.dart';
 import '../../domain/repositories/harness_layer_repository.dart';
 import '../datasources/harness_datasource.dart';
-import '../datasources/harness_history_datasource.dart';
 import '../datasources/tracker_datasource.dart';
-import 'harness_tree_builder.dart';
+import '../datasources/harness_tree_datasource.dart';
 
 class HarnessLayerRepositoryImpl implements HarnessLayerRepository {
   final TrackerDatasource trackerDatasource;
   final HarnessDatasource harnessDatasource;
-  final HarnessHistoryDatasource historyDatasource;
+  final HarnessTreeDatasource treeDatasource;
 
   const HarnessLayerRepositoryImpl(
     this.trackerDatasource,
     this.harnessDatasource,
-    this.historyDatasource,
+    this.treeDatasource,
   );
 
   @override
   Future<Result<HarnessTreeEntity>> getTree() async {
     try {
       return Result.success(
-        await HarnessTreeBuilder(
-          trackerDatasource,
-          harnessDatasource,
-          historyDatasource,
-        ).build(),
+        await treeDatasource.readTree(),
       );
     } catch (e, s) {
       return Result.failureFromCatch(e, s);
@@ -43,7 +38,7 @@ class HarnessLayerRepositoryImpl implements HarnessLayerRepository {
     CreateSetupParamsEntity params,
   ) async {
     try {
-      final folder = harnessDatasource.resolveProjectFolder(
+      final folder = await harnessDatasource.resolveProjectFolder(
         params.templateDirectory,
       );
 

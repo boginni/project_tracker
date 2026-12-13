@@ -2,7 +2,6 @@ import 'package:error_handler_with_result/error_handler_with_result.dart';
 import 'package:path/path.dart' as p;
 
 import '../../domain/dto/entities/harness_preview_request_entity.dart';
-import '../../domain/dto/entities/tracked_project_entity.dart';
 import '../../domain/dto/enums/preview_status_enum.dart';
 import '../../domain/failures/tracker_failures.dart';
 import '../../domain/repositories/harness_preview_repository.dart';
@@ -26,7 +25,7 @@ class HarnessPreviewRepositoryImpl implements HarnessPreviewRepository {
     String projectName,
   ) async {
     try {
-      final project = await _project(projectName);
+      final project = await trackerDatasource.getProject(projectName);
 
       if (project == null) {
         return Result.failure(
@@ -83,7 +82,7 @@ class HarnessPreviewRepositoryImpl implements HarnessPreviewRepository {
         );
       }
 
-      if (status?.$1 != PreviewStatusEnum.done) {
+      if (status?.status != PreviewStatusEnum.done) {
         return Result.failure(
           PreviewNotReadyFailure(projectName, StackTrace.current),
         );
@@ -91,9 +90,12 @@ class HarnessPreviewRepositoryImpl implements HarnessPreviewRepository {
 
       await previewDatasource.apply(projectName, project.path);
       final head = await historyDatasource.head();
+
       await trackerDatasource.saveProjects([
-        for (final other in projects)
-          other.name == projectName ? other.withHarnessVersion(head) : other,
+        for (final trackedProject in projects)
+          trackedProject.name == projectName
+              ? trackedProject.withHarnessVersion(head)
+              : trackedProject,
       ]);
       await previewDatasource.discard(projectName);
 
@@ -112,11 +114,5 @@ class HarnessPreviewRepositoryImpl implements HarnessPreviewRepository {
     } catch (e, s) {
       return Result.failureFromCatch(e, s);
     }
-  }
-
-  Future<TrackedProjectEntity?> _project(String projectName) async {
-    final projects = await trackerDatasource.getProjects();
-
-    return projects.where((project) => project.name == projectName).firstOrNull;
   }
 }

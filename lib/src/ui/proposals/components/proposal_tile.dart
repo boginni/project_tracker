@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../domain/dto/entities/harness_proposal_entity.dart';
-import 'proposal_status_chip.dart';
+import 'proposal_status_widget.dart';
 
 class ProposalTile extends StatelessWidget {
   const ProposalTile({
@@ -33,7 +33,7 @@ class ProposalTile extends StatelessWidget {
             spacing: 8,
             runSpacing: 8,
             children: [
-              ProposalStatusChip(status: proposal.status),
+              ProposalStatusWidget(status: proposal.status),
               if (proposal.createdAt case final createdAt?)
                 StatusChipWidget(
                   label: context.l10n.created_x(

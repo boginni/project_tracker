@@ -4,8 +4,8 @@ import 'package:intl/intl.dart';
 import 'package:path/path.dart' as p;
 
 import '../../../domain/dto/entities/agent_entity.dart';
-import 'agent_status_chip.dart';
-import 'token_count_text.dart';
+import 'agent_status_widget.dart';
+import 'token_count_widget.dart';
 
 class AgentTile extends StatelessWidget {
   const AgentTile({
@@ -30,14 +30,14 @@ class AgentTile extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: ListTile(
         onTap: onOpen,
-        leading: AgentStatusChip(status: session.status),
+        leading: AgentStatusWidget(status: session.status),
         title: Text(session.name),
         subtitle: Text(
           [
             p.basename(session.workingDirectory),
             ?agent.model,
-            if (agent.lastActivityAt case final last?)
-              context.l10n.last_activity_x(time.format(last)),
+            if (agent.lastActivityAt case final activityAt?)
+              context.l10n.last_activity_x(time.format(activityAt)),
             if (agent.contextTokens case final tokens?)
               context.l10n.x_context(
                 NumberFormat.compact(
@@ -51,7 +51,7 @@ class AgentTile extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           spacing: 8,
           children: [
-            TokenCountText(
+            TokenCountWidget(
               usage: agent.usage,
               style: Theme.of(context).textTheme.titleMedium,
             ),

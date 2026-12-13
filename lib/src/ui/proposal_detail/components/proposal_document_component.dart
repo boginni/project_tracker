@@ -2,6 +2,9 @@ import 'package:app_l10n/app_l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 
+import '../formats/markdown_blocks_format.dart';
+import 'proposal_toolbar_component.dart';
+
 class ProposalDocumentComponent extends StatelessWidget {
   const ProposalDocumentComponent({
     super.key,
@@ -27,101 +30,76 @@ class ProposalDocumentComponent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final styleSheet = MarkdownStyleSheet.fromTheme(theme).copyWith(
+      code: const TextStyle(fontFamily: 'monospace', fontSize: 12.5),
+    );
 
-    return DecoratedBox(
+    return DecoratedSliver(
       decoration: BoxDecoration(
         color: theme.colorScheme.surfaceContainerLowest,
         border: Border.all(color: theme.colorScheme.outlineVariant),
         borderRadius: BorderRadius.circular(8),
       ),
-      child: Padding(
+      sliver: SliverPadding(
         padding: const EdgeInsets.all(16),
-        child: ListenableBuilder(
+        sliver: ListenableBuilder(
           listenable: documentController,
           builder: (context, child) {
             final hasUnsavedChanges =
                 loadedDocument != null &&
                 documentController.text != loadedDocument;
+            final blocks = isEditing
+                ? const <String>[]
+                : const MarkdownBlocksFormat().split(
+                    hasUnsavedChanges ? documentController.text : document,
+                  );
 
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 12,
-              children: [
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    SegmentedButton<bool>(
-                      showSelectedIcon: false,
-                      segments: [
-                        ButtonSegment(
-                          value: false,
-                          icon: const Icon(Icons.visibility_outlined),
-                          label: Text(context.l10n.preview),
-                        ),
-                        ButtonSegment(
-                          value: true,
-                          icon: const Icon(Icons.edit_outlined),
-                          label: Text(context.l10n.edit),
-                        ),
-                      ],
-                      selected: {isEditing},
-                      onSelectionChanged: (_) => onToggleEditing(),
+            return SliverMainAxisGroup(
+              slivers: [
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: ProposalToolbarComponent(
+                      isEditing: isEditing,
+                      isSaving: isSaving,
+                      hasUnsavedChanges: hasUnsavedChanges,
+                      onToggleEditing: onToggleEditing,
+                      onSave: onSave,
+                      onDiscard: onDiscard,
                     ),
-                    if (hasUnsavedChanges)
-                      Wrap(
-                        spacing: 8,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          Text(
-                            context.l10n.unsaved_changes,
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              color: theme.colorScheme.tertiary,
-                            ),
-                          ),
-                          TextButton(
-                            onPressed: isSaving ? null : onDiscard,
-                            child: Text(context.l10n.discard),
-                          ),
-                          FilledButton.icon(
-                            onPressed: isSaving ? null : onSave,
-                            icon: const Icon(Icons.save_outlined),
-                            label: Text(context.l10n.save),
-                          ),
-                        ],
-                      ),
-                  ],
+                  ),
                 ),
                 if (isEditing)
-                  TextField(
-                    controller: documentController,
-                    maxLines: null,
-                    minLines: 18,
-                    keyboardType: TextInputType.multiline,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      fontFamily: 'monospace',
-                      height: 1.5,
-                    ),
-                    decoration: InputDecoration(
-                      border: const OutlineInputBorder(),
-                      hintText: context.l10n.write_the_idea_in_your_own_words,
-                      hintMaxLines: 6,
+                  SliverToBoxAdapter(
+                    child: TextField(
+                      controller: documentController,
+                      maxLines: null,
+                      minLines: 18,
+                      keyboardType: TextInputType.multiline,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontFamily: 'monospace',
+                        height: 1.5,
+                      ),
+                      decoration: InputDecoration(
+                        border: const OutlineInputBorder(),
+                        hintText: context.l10n.write_the_idea_in_your_own_words,
+                        hintMaxLines: 6,
+                      ),
                     ),
                   )
                 else
-                  MarkdownBody(
-                    data: hasUnsavedChanges
-                        ? documentController.text
-                        : document,
-                    selectable: true,
-                    styleSheet: MarkdownStyleSheet.fromTheme(theme).copyWith(
-                      code: const TextStyle(
-                        fontFamily: 'monospace',
-                        fontSize: 12.5,
-                      ),
-                    ),
+                  SliverList.builder(
+                    itemCount: blocks.length,
+                    itemBuilder: (context, index) {
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: MarkdownBody(
+                          data: blocks[index],
+                          selectable: true,
+                          styleSheet: styleSheet,
+                        ),
+                      );
+                    },
                   ),
               ],
             );

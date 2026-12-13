@@ -59,7 +59,7 @@ class SyncReportModel extends SyncReportEntity {
               },
               rule: item['rule'] as String? ?? '',
               description: item['description'] as String? ?? '',
-              examples: _strings(item['examples']),
+              examples: _textList(item['examples']),
               isFixed: item['fixed'] == true,
             ),
       ],
@@ -83,7 +83,7 @@ class SyncReportModel extends SyncReportEntity {
         'discarded' => ClaudeMdSuggestionStatusEnum.discarded,
         _ => ClaudeMdSuggestionStatusEnum.pending,
       },
-      refactor: _refactor(json['refactor']),
+      refactor: _refactorNeed(json['refactor']),
       refactorStatus: switch (json['refactorStatus']) {
         'requested' => FixStatusEnum.requested,
         'done' => FixStatusEnum.done,
@@ -109,7 +109,7 @@ class SyncReportModel extends SyncReportEntity {
     };
   }
 
-  static RefactorNeedEntity? _refactor(Object? value) {
+  static RefactorNeedEntity? _refactorNeed(Object? value) {
     if (value is! Map<String, dynamic> || value['needed'] == false) {
       return null;
     }
@@ -117,11 +117,11 @@ class SyncReportModel extends SyncReportEntity {
     return RefactorNeedEntity(
       summary: value['summary'] as String? ?? '',
       affectedFiles: (value['affectedFiles'] as num?)?.toInt() ?? 0,
-      examples: _strings(value['examples']),
+      examples: _textList(value['examples']),
       suggestion: value['suggestion'] as String? ?? '',
     );
   }
 
-  static List<String> _strings(Object? value) =>
+  static List<String> _textList(Object? value) =>
       value is List ? value.whereType<String>().toList() : const [];
 }

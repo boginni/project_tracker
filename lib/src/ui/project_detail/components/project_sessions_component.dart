@@ -1,35 +1,36 @@
-import 'package:app_design_system/app_design_system.dart';
 import 'package:app_l10n/app_l10n.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../../../domain/dto/entities/project_session_entity.dart';
+import 'project_session_tile.dart';
 
 class ProjectSessionsComponent extends StatelessWidget {
   const ProjectSessionsComponent({
     super.key,
     required this.sessions,
     required this.sessionsInApp,
+    required this.showsAgentRuns,
+    required this.onToggleShowsAgentRuns,
     required this.onShow,
     required this.onResume,
   });
 
   final List<ProjectSessionEntity> sessions;
   final Set<String> sessionsInApp;
+  final bool showsAgentRuns;
+  final VoidCallback onToggleShowsAgentRuns;
   final ValueSetter<ProjectSessionEntity> onShow;
   final ValueSetter<ProjectSessionEntity> onResume;
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final format = DateFormat.MMMd(
-      Localizations.localeOf(context).toLanguageTag(),
-    ).add_Hm();
-    final compact = NumberFormat.compact(
-      locale: Localizations.localeOf(context).toLanguageTag(),
-    );
-    final sorted = [...sessions]
-      ..sort((a, b) => (a.isLive == b.isLive) ? 0 : (a.isLive ? -1 : 1));
+    final sorted = [
+      ...sessions.where((session) => session.isLive),
+      ...sessions.where((session) => !session.isLive),
+    ];
+    final conversations = sorted.where((session) => !session.isAgentRun);
+    final agentRuns = sorted.where((session) => session.isAgentRun);
+    final running = agentRuns.where((session) => session.isLive).length;
 
     return Card(
       child: Padding(
@@ -38,51 +39,42 @@ class ProjectSessionsComponent extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 4,
           children: [
-            Text(context.l10n.claude_sessions, style: textTheme.titleMedium),
-            if (sessions.isEmpty) Text(context.l10n.no_sessions_yet),
-            for (final session in sorted)
+            Text(
+              context.l10n.claude_sessions,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            if (conversations.isEmpty) Text(context.l10n.no_sessions_yet),
+            for (final session in conversations)
+              ProjectSessionTile(
+                key: ValueKey(session.sessionId),
+                session: session,
+                isInApp: sessionsInApp.contains(session.sessionId),
+                onShow: () => onShow(session),
+                onResume: () => onResume(session),
+              ),
+            if (agentRuns.isNotEmpty)
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 dense: true,
-                leading: Icon(
-                  session.isLive ? Icons.smart_toy : Icons.history,
-                  color: session.isLive
-                      ? Theme.of(context).colorScheme.primary
-                      : null,
+                leading: const Icon(Icons.precision_manufacturing_outlined),
+                title: Text(context.l10n.agent_runs_x(agentRuns.length)),
+                subtitle: running == 0
+                    ? null
+                    : Text(context.l10n.x_open_now(running)),
+                trailing: Icon(
+                  showsAgentRuns ? Icons.expand_less : Icons.expand_more,
                 ),
-                title: Text(
-                  session.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                subtitle: Text(
-                  [
-                    if (session.lastActivityAt case final at?)
-                      format.format(at.toLocal()),
-                    if (session.contextTokens case final tokens?)
-                      context.l10n.x_context(compact.format(tokens)),
-                    if (session.firstPrompt.isNotEmpty &&
-                        session.firstPrompt != session.title)
-                      session.firstPrompt,
-                  ].join(' · '),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                trailing: !session.isLive
-                    ? TextButton(
-                        onPressed: () => onResume(session),
-                        child: Text(context.l10n.resume),
-                      )
-                    : sessionsInApp.contains(session.sessionId)
-                    ? FilledButton.tonal(
-                        onPressed: () => onShow(session),
-                        child: Text(context.l10n.show),
-                      )
-                    : StatusChipWidget(
-                        label: context.l10n.live_outside_the_app,
-                        tone: StatusToneEnum.neutral,
-                      ),
+                onTap: onToggleShowsAgentRuns,
               ),
+            if (showsAgentRuns)
+              for (final session in agentRuns)
+                ProjectSessionTile(
+                  key: ValueKey(session.sessionId),
+                  session: session,
+                  isInApp: sessionsInApp.contains(session.sessionId),
+                  onShow: () => onShow(session),
+                  onResume: () => onResume(session),
+                ),
           ],
         ),
       ),

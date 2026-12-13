@@ -17,7 +17,7 @@ dependencies:
   intl: any
 
   custom_go_router:
-    path: packages/custom_go_router
+    path: ../feature_support_lib/packages/custom_go_router
 
   app_assets:
     path: packages/app_assets
@@ -26,7 +26,7 @@ dependencies:
     path: packages/app_l10n
 
   error_handler_with_result:
-    path: packages/error_handler_with_result
+    path: ../feature_support_lib/packages/error_handler_with_result
 
   app_design_system:
     path: packages/app_design_system
@@ -40,6 +40,15 @@ dependencies:
   feature_file_picker:
     path: ../feature_support_lib/packages/feature_file_picker
 
+  feature_custom_file_picker:
+    path: ../feature_support_lib/packages/feature_custom_file_picker
+
+  feature_settings:
+    path: ../feature_lib/packages/feature_settings
+
+  feature_settings_components:
+    path: ../feature_lib/packages/feature_settings_components
+
   cupertino_icons: ^1.0.8
   google_fonts: ^8.0.2
   get_it: ^9.2.1
@@ -47,6 +56,7 @@ dependencies:
   yaml: ^3.1.3
   flutter_markdown_plus: ^1.0.12
 
+  go_router: any
 dev_dependencies:
   flutter_test:
     sdk: flutter

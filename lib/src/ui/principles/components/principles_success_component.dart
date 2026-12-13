@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import '../../../domain/dto/entities/harness_principle_entity.dart';
 import '../../../domain/dto/entities/principle_catalog_entity.dart';
 import '../../../domain/dto/entities/principle_group_entity.dart';
-import 'principle_group_header.dart';
-import 'principle_tile.dart';
+import 'principle_group_component.dart';
+import 'principle_group_header_widget.dart';
 import 'principles_alignment_card.dart';
 
 class PrinciplesSuccessComponent extends StatelessWidget {
@@ -28,31 +28,6 @@ class PrinciplesSuccessComponent extends StatelessWidget {
   Widget build(BuildContext context) {
     final ungrouped = catalog.principlesIn(null);
 
-    Widget section({
-      required Widget? header,
-      required List<HarnessPrincipleEntity> principles,
-    }) => SliverMainAxisGroup(
-      slivers: [
-        if (header != null) SliverToBoxAdapter(child: header),
-        SliverList.builder(
-          itemCount: principles.length,
-          itemBuilder: (context, index) {
-            final principle = principles[index];
-
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: PrincipleTile(
-                key: ValueKey(principle.id),
-                principle: principle,
-                alignment: catalog.alignment?.verdicts[principle.id],
-                onTap: () => onTap(principle),
-              ),
-            );
-          },
-        ),
-      ],
-    );
-
     return CustomScrollView(
       slivers: [
         SliverPadding(
@@ -67,8 +42,10 @@ class PrinciplesSuccessComponent extends StatelessWidget {
                   ),
                 ),
               for (final group in catalog.groups)
-                section(
-                  header: PrincipleGroupHeader(
+                PrincipleGroupComponent(
+                  verdicts: catalog.alignment?.verdicts ?? const {},
+                  onTap: onTap,
+                  header: PrincipleGroupHeaderWidget(
                     title: group.title,
                     description: group.description,
                     onEdit: () => onEditGroup(group),
@@ -77,10 +54,12 @@ class PrinciplesSuccessComponent extends StatelessWidget {
                   principles: catalog.principlesIn(group.id),
                 ),
               if (ungrouped.isNotEmpty)
-                section(
+                PrincipleGroupComponent(
+                  verdicts: catalog.alignment?.verdicts ?? const {},
+                  onTap: onTap,
                   header: catalog.groups.isEmpty
                       ? null
-                      : PrincipleGroupHeader(
+                      : PrincipleGroupHeaderWidget(
                           title: context.l10n.no_group,
                           description: '',
                         ),

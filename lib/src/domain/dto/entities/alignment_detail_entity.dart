@@ -1,3 +1,4 @@
+import '../enums/agent_session_status_enum.dart';
 import '../enums/alignment_result_status_enum.dart';
 import '../enums/alignment_verdict_enum.dart';
 import 'agent_brief_entity.dart';
@@ -10,6 +11,7 @@ class AlignmentDetailEntity {
   final String procedurePath;
   final String procedure;
   final AgentBriefEntity agent;
+  final AgentSessionStatusEnum? agentStatus;
 
   const AlignmentDetailEntity({
     required this.run,
@@ -17,6 +19,7 @@ class AlignmentDetailEntity {
     required this.procedurePath,
     required this.procedure,
     required this.agent,
+    this.agentStatus,
   });
 
   int countOf(AlignmentVerdictEnum verdict) => entries
@@ -34,6 +37,8 @@ class AlignmentDetailEntity {
             entry.result?.status == AlignmentResultStatusEnum.requested,
       )
       .length;
+
+  bool get isAgentStopped => pending > 0 && (agentStatus?.isStopped ?? false);
 
   int get failed => entries
       .where(

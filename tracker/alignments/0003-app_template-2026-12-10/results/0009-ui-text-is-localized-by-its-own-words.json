@@ -1,0 +1,13 @@
+{
+  "principle": "0009-ui-text-is-localized-by-its-own-words",
+  "status": "done",
+  "verdict": "aligned",
+  "summary": "An agent would put every UI string in both `.arb` files and name its key after the English words, with examples for plain, variable and long texts and a warning against prefixed legacy keys.",
+  "evidence": [
+    "**Workspace packages** › \"UI text goes in **both** `packages/app_l10n/lib/src/l10n/intl_en.arb` and `intl_pt.arb` via `context.l10n.<key>` (no hard-coded strings)\"",
+    "**Strings (l10n)** › \"Name each key after its English text, written out literally in snake_case ... \\\"Could not load saved items\\\" → `could_not_load_saved_items`, not `library_load_error`.\""
+  ],
+  "problems": [],
+  "suggestion": "",
+  "updatedAt": "2026-12-10T23:34:04"
+}

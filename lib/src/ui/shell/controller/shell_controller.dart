@@ -42,8 +42,15 @@ class ShellController {
     required this.terminalController,
   });
 
+  void init() {
+    store.open(store.tab);
+    startWatchingChanges();
+  }
+
   void selectTab(ShellTabEnum tab) {
-    store.tab = tab;
+    store
+      ..tab = tab
+      ..open(tab);
   }
 
   void toggleTerminals() {
@@ -70,12 +77,18 @@ class ShellController {
   }
 
   Future<void> refresh() async {
+    final openedTabs = store.openedTabs;
+
     await Future.wait([
-      projectsController.refresh(),
-      harnessController.refresh(),
-      principlesController.refresh(),
-      proposalsController.refresh(),
-      syncsController.refresh(),
+      if (openedTabs.contains(ShellTabEnum.projects))
+        projectsController.refresh(),
+      if (openedTabs.contains(ShellTabEnum.harness))
+        harnessController.refresh(),
+      if (openedTabs.contains(ShellTabEnum.principles))
+        principlesController.refresh(),
+      if (openedTabs.contains(ShellTabEnum.proposals))
+        proposalsController.refresh(),
+      if (openedTabs.contains(ShellTabEnum.syncs)) syncsController.refresh(),
       if (store.tab == ShellTabEnum.versions) versionsController.refresh(),
       if (store.tab == ShellTabEnum.features) featuresController.refresh(),
     ]);

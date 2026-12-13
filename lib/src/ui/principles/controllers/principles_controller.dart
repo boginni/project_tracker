@@ -118,11 +118,13 @@ class PrinciplesController {
     }
 
     final agent = result.success.agent;
+
     await terminalController.openClaude(
       title: title,
       workingDirectory: agent.workingDirectory,
       addDirectories: agent.addDirectories,
       prompt: agent.prompt,
+      sessionId: agent.sessionId,
     );
     checkAlignmentStore.startedId = result.success.run.id;
     await refresh();

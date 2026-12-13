@@ -6,7 +6,7 @@ import '../../../domain/dto/entities/agent_entity.dart';
 import '../../../domain/dto/entities/token_usage_entity.dart';
 import '../../../domain/dto/entities/usage_summary_entity.dart';
 import '../../../domain/dto/enums/claude_session_status_enum.dart';
-import 'token_count_text.dart';
+import 'usage_card.dart';
 
 class UsageSummaryComponent extends StatelessWidget {
   const UsageSummaryComponent({
@@ -36,7 +36,7 @@ class UsageSummaryComponent extends StatelessWidget {
           spacing: 12,
           runSpacing: 12,
           children: [
-            _UsageCard(
+            UsageCard(
               label: window == null
                   ? context.l10n.no_active_window
                   : context.l10n.window_x_to_y(
@@ -46,12 +46,12 @@ class UsageSummaryComponent extends StatelessWidget {
               usage: window?.usage ?? TokenUsageEntity.zero,
               emphasized: true,
             ),
-            _UsageCard(
+            UsageCard(
               label: context.l10n.last_hour,
               usage: summary.lastHour,
             ),
-            _UsageCard(label: context.l10n.today, usage: summary.today),
-            _UsageCard(
+            UsageCard(label: context.l10n.today, usage: summary.today),
+            UsageCard(
               label: context.l10n.last_7_days,
               usage: summary.lastSevenDays,
             ),
@@ -81,38 +81,6 @@ class UsageSummaryComponent extends StatelessWidget {
           style: Theme.of(context).textTheme.bodySmall,
         ),
       ],
-    );
-  }
-}
-
-class _UsageCard extends StatelessWidget {
-  const _UsageCard({
-    required this.label,
-    required this.usage,
-    this.emphasized = false,
-  });
-
-  final String label;
-  final TokenUsageEntity usage;
-  final bool emphasized;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Card(
-      color: emphasized ? theme.colorScheme.primaryContainer : null,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 4,
-          children: [
-            Text(label, style: theme.textTheme.labelMedium),
-            TokenCountText(usage: usage, style: theme.textTheme.titleLarge),
-          ],
-        ),
-      ),
     );
   }
 }

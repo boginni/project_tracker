@@ -36,6 +36,7 @@ class VersionDetailController {
 
     if (hash == null || hash.isEmpty) {
       final failure = VersionNotFoundFailure('', StackTrace.current);
+
       store.state = VersionDetailStoreState.failure(failure);
       failure.throwError();
     }

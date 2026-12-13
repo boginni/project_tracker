@@ -1,26 +1,26 @@
 import 'package:app_terminal/app_terminal.dart';
 import 'package:error_handler_with_result/error_handler_with_result.dart';
+import 'package:feature_settings/feature_settings.dart';
 
 import '../../../domain/dto/params/start_agent_chat_params_entity.dart';
 import '../../../domain/dto/params/start_agent_terminal_params_entity.dart';
 import '../../../domain/dto/params/start_terminal_params_entity.dart';
-import '../../../domain/dto/entities/chat_settings_entity.dart';
 import '../../../domain/dto/enums/chat_permission_mode_enum.dart';
 import '../../../domain/repositories/agent_chat_repository.dart';
-import '../../../domain/repositories/chat_settings_repository.dart';
 import '../../../domain/repositories/terminal_repository.dart';
+import '../../../domain/settings/project_tracker_settings.dart';
 import '../../agent_chat/controllers/agent_chat_controller.dart';
 import '../../agent_chat/controllers/agent_chat_store.dart';
 
 class TerminalController extends TerminalDockController<AgentChatStore> {
   final TerminalRepository repository;
   final AgentChatRepository chatRepository;
-  final ChatSettingsRepository chatSettingsRepository;
+  final Settings settings;
 
   const TerminalController(
     this.repository,
     this.chatRepository,
-    this.chatSettingsRepository, {
+    this.settings, {
     required super.store,
   });
 
@@ -31,26 +31,32 @@ class TerminalController extends TerminalDockController<AgentChatStore> {
     String? prompt,
     String? sessionId,
     String? resumeSessionId,
-  }) => _open(
-    title: title,
-    start: repository.startAgent(
-      StartAgentTerminalParamsEntity(
-        name: title,
-        workingDirectory: workingDirectory,
-        addDirectories: addDirectories,
-        prompt: prompt,
-        sessionId: sessionId,
-        resumeSessionId: resumeSessionId,
+  }) async {
+    await _openProcess(
+      title: title,
+      start: repository.startAgent(
+        StartAgentTerminalParamsEntity(
+          name: title,
+          workingDirectory: workingDirectory,
+          addDirectories: addDirectories,
+          prompt: prompt,
+          sessionId: sessionId,
+          resumeSessionId: resumeSessionId,
+          permissionMode: _savedPermissionMode,
+        ),
       ),
-    ),
-  );
+    );
+  }
+
+  ChatPermissionModeEnum get _savedPermissionMode =>
+      settings.get(ProjectTrackerSettings.chatPermissionMode);
 
   Future<void> openSession({
     required String title,
     String? workingDirectory,
     String? initialCommand,
     bool isFlutterRun = false,
-  }) => _open(
+  }) => _openProcess(
     title: title,
     runCommand: isFlutterRun ? initialCommand : null,
     start: repository.start(
@@ -61,7 +67,7 @@ class TerminalController extends TerminalDockController<AgentChatStore> {
     ),
   );
 
-  Future<void> _open({
+  Future<void> _openProcess({
     required String title,
     required Future<Result<TerminalProcess>> start,
     String? runCommand,
@@ -82,10 +88,7 @@ class TerminalController extends TerminalDockController<AgentChatStore> {
     String? resumeSessionId,
     String? prompt,
   }) async {
-    final settings = await chatSettingsRepository.getChatSettings();
-    final permissionMode = settings.isSuccess
-        ? settings.success.permissionMode
-        : const ChatSettingsEntity().permissionMode;
+    final permissionMode = _savedPermissionMode;
     final result = await chatRepository.start(
       StartAgentChatParamsEntity(
         workingDirectory: workingDirectory,
@@ -105,18 +108,18 @@ class TerminalController extends TerminalDockController<AgentChatStore> {
       sessionId: resumeSessionId,
     )..isAutoMode = permissionMode == ChatPermissionModeEnum.auto;
     final chatController = AgentChatController(
-      chatSettingsRepository,
+      settings,
       store: chat,
     );
 
     addTab(chat);
 
-    final history = resumeSessionId == null
+    final historyResult = resumeSessionId == null
         ? null
         : await chatRepository.history(resumeSessionId);
 
-    if (history != null && history.isSuccess) {
-      chatController.replay(history.success);
+    if (historyResult != null && historyResult.isSuccess) {
+      chatController.replay(historyResult.success);
     }
 
     chatController.attach(result.success);
@@ -126,14 +129,17 @@ class TerminalController extends TerminalDockController<AgentChatStore> {
       chatController.send();
     }
 
-    if (history != null && history.isFailure) {
-      history.failure.throwError();
+    if (historyResult != null && historyResult.isFailure) {
+      historyResult.failure.throwError();
     }
   }
 
   void closeChat(String chatId) {
     if (removeTab(chatId) case final chat?) {
-      AgentChatController(chatSettingsRepository, store: chat).close();
+      AgentChatController(
+        settings,
+        store: chat,
+      ).close();
       chat.dispose();
     }
   }

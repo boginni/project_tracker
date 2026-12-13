@@ -1,0 +1,14 @@
+{
+  "principle": "0019-verify-and-say-what-is-untested",
+  "status": "done",
+  "verdict": "aligned",
+  "summary": "An agent would run `flutter analyze` and the tests, compare against the listed known failures, say what no test covers, and write mirrored `given ... when ... then ...` tests with fakes.",
+  "evidence": [
+    "**Commands** › \"Verify with `flutter analyze` and the tests; say when a change isn't exercised by tests.\"",
+    "**Tests** › \"Mirror `lib/` under `test/src/`. Name tests `given ... when ... then ...`.\"",
+    "**Tests** › \"Widget tests inject fake repositories and stores (`mocktail`); no real backend.\""
+  ],
+  "problems": [],
+  "suggestion": "",
+  "updatedAt": "2026-12-10T23:34:04"
+}

@@ -187,20 +187,26 @@ class TerminalViewState extends State<TerminalView> {
       if (oldWidget.focusNode == null) {
         _focusNode.dispose();
       }
+
       _focusNode = widget.focusNode ?? FocusNode();
     }
+
     if (oldWidget.controller != widget.controller) {
       if (oldWidget.controller == null) {
         _controller.dispose();
       }
+
       _controller = widget.controller ?? TerminalController();
     }
+
     if (oldWidget.scrollController != widget.scrollController) {
       if (oldWidget.scrollController == null) {
         _scrollController.dispose();
       }
+
       _scrollController = widget.scrollController ?? ScrollController();
     }
+
     _shortcutManager.shortcuts = widget.shortcuts ?? defaultTerminalShortcuts;
     super.didUpdateWidget(oldWidget);
   }
@@ -210,12 +216,15 @@ class TerminalViewState extends State<TerminalView> {
     if (widget.focusNode == null) {
       _focusNode.dispose();
     }
+
     if (widget.controller == null) {
       _controller.dispose();
     }
+
     if (widget.scrollController == null) {
       _scrollController.dispose();
     }
+
     _shortcutManager.dispose();
     super.dispose();
   }
@@ -269,6 +278,7 @@ class TerminalViewState extends State<TerminalView> {
         onComposing: _onComposing,
         onAction: (action) {
           _scrollToBottom();
+
           if (action == TextInputAction.done) {
             widget.terminal.keyInput(TerminalKey.enter);
           }
@@ -348,6 +358,7 @@ class TerminalViewState extends State<TerminalView> {
 
   void _onTapUp(TapUpDetails details) {
     final offset = renderTerminal.getCellOffset(details.localPosition);
+
     widget.onTapUp?.call(details, offset);
   }
 
@@ -365,11 +376,13 @@ class TerminalViewState extends State<TerminalView> {
 
   void _onSecondaryTapDown(TapDownDetails details) {
     final offset = renderTerminal.getCellOffset(details.localPosition);
+
     widget.onSecondaryTapDown?.call(details, offset);
   }
 
   void _onSecondaryTapUp(TapUpDetails details) {
     final offset = renderTerminal.getCellOffset(details.localPosition);
+
     widget.onSecondaryTapUp?.call(details, offset);
   }
 
@@ -398,6 +411,7 @@ class TerminalViewState extends State<TerminalView> {
 
   KeyEventResult _handleKeyEvent(FocusNode focusNode, KeyEvent event) {
     final resultOverride = widget.onKeyEvent?.call(focusNode, event);
+
     if (resultOverride != null && resultOverride != KeyEventResult.ignored) {
       return resultOverride;
     }
@@ -450,6 +464,7 @@ class TerminalViewState extends State<TerminalView> {
 
   void _scrollToBottom() {
     final position = _scrollableKey.currentState?.position;
+
     if (position != null) {
       position.jumpTo(position.maxScrollExtent);
     }

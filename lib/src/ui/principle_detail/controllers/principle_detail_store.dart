@@ -16,7 +16,7 @@ class PrincipleDetailStore extends ChangeNotifier
   final implementationController = TextEditingController();
   final exceptionsController = TextEditingController();
   final formKey = GlobalKey<FormState>();
-  final suggestionDiffController = MarkdownDiffController();
+  final suggestionDiffController = MarkdownDiffStore();
   StreamSubscription<Result<void>>? changesSubscription;
 
   PrincipleDetailStoreState _state = PrincipleDetailStoreState.initial();
@@ -99,8 +99,7 @@ sealed class PrincipleDetailStoreState {
   factory PrincipleDetailStoreState.success(PrincipleDetailEntity detail) =
       PrincipleDetailStoreSuccessState;
 
-  factory PrincipleDetailStoreState.deleted() =
-      PrincipleDetailStoreDeletedState;
+  factory PrincipleDetailStoreState.empty() = PrincipleDetailStoreEmptyState;
 }
 
 class PrincipleDetailStoreInitialState extends PrincipleDetailStoreState {
@@ -123,6 +122,6 @@ class PrincipleDetailStoreSuccessState extends PrincipleDetailStoreState {
   final PrincipleDetailEntity detail;
 }
 
-class PrincipleDetailStoreDeletedState extends PrincipleDetailStoreState {
-  const PrincipleDetailStoreDeletedState();
+class PrincipleDetailStoreEmptyState extends PrincipleDetailStoreState {
+  const PrincipleDetailStoreEmptyState();
 }

@@ -1,0 +1,13 @@
+{
+  "principle": "0007-failures-are-values",
+  "status": "done",
+  "verdict": "aligned",
+  "summary": "An agent would turn every error into a `Result` in the repository, show the failure state and rethrow it to the global handler; the code shape is given literally.",
+  "evidence": [
+    "**Repository chain** › \"`try { return Result.success(await datasource.m()); } catch (e, s) { return Result.failureFromCatch(e, s); }`\"",
+    "**UI feature** › \"On failure: `store.state = XStoreState.failure(result.failure); result.failure.throwError();`. Never swallow errors; the global handler reports them.\""
+  ],
+  "problems": [],
+  "suggestion": "",
+  "updatedAt": "2026-12-10T23:34:04"
+}

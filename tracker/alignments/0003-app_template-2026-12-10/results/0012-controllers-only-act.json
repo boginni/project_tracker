@@ -1,0 +1,17 @@
+{
+  "principle": "0012-controllers-only-act",
+  "status": "done",
+  "verdict": "confusing",
+  "summary": "An agent would keep controllers const and stateless, but CLAUDE.md says they set `store.state` \"and nothing else\", while plain store fields and subscriptions have to be set or held by someone; it doesn't say who.",
+  "evidence": [
+    "**UI feature** › \"**Controllers are `const`, stateless plain classes** (`HomeController`): only `final` injected dependencies ... No mutable fields, `late`, caches, flags, timers or subscriptions. They set `store.state` and nothing else UI-related.\"",
+    "**UI feature** › \"**Plain fields sit next to the states** ... for what exists whatever the state is: the selected tab, a filter, form controllers.\"",
+    "**UI feature** › \"The store holds all state ... and any controller (`TextEditingController`, `ScrollController`, ...) needed to restore the widget\""
+  ],
+  "problems": [
+    "\"They set `store.state` and nothing else\" reads as if controllers may not change the store's plain fields (selected tab, filter) or reset its form controllers, so an agent may change those from the widget instead.",
+    "Subscriptions and timers are banned from controllers, but the store's list doesn't mention them, so an agent that needs a stream subscription has no place for it and may keep it in the page's `State`."
+  ],
+  "suggestion": "In **UI feature**, change the controller rule to:\n\n> No mutable fields, `late`, caches, flags, timers or subscriptions of their own: those live in the store (`store.subscription`). They set the store's state, fields and subscriptions, and read and reset its form controllers on submit; nothing else UI-related.\n\nAnd add \"subscriptions and timers\" to the list in **The store holds all state**.",
+  "updatedAt": "2026-12-10T23:34:04"
+}

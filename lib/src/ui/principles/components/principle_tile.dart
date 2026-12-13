@@ -6,8 +6,8 @@ import 'package:intl/intl.dart';
 import '../../../domain/dto/entities/harness_principle_entity.dart';
 import '../../../domain/dto/enums/principle_status_enum.dart';
 import '../../../domain/dto/enums/alignment_verdict_enum.dart';
-import 'principle_alignment_chip.dart';
-import 'principle_importance_text.dart';
+import 'principle_alignment_widget.dart';
+import 'principle_importance_widget.dart';
 
 class PrincipleTile extends StatelessWidget {
   const PrincipleTile({
@@ -53,7 +53,7 @@ class PrincipleTile extends StatelessWidget {
                 runSpacing: 8,
                 children: [
                   if (alignment case final alignment?)
-                    PrincipleAlignmentChip(verdict: alignment),
+                    PrincipleAlignmentWidget(verdict: alignment),
                   if (!isActive)
                     StatusChipWidget(
                       label: context.l10n.under_analysis,
@@ -76,7 +76,7 @@ class PrincipleTile extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           spacing: 8,
           children: [
-            PrincipleImportanceText(
+            PrincipleImportanceWidget(
               importance: principle.importance,
               style: Theme.of(context).textTheme.labelLarge,
             ),

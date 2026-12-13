@@ -68,7 +68,7 @@ class ProjectDetailController {
   }
 
   Future<void> refresh() async {
-    if (store.state is ProjectDetailStoreRemovedState) {
+    if (store.state is ProjectDetailStoreEmptyState) {
       return;
     }
 
@@ -76,6 +76,7 @@ class ProjectDetailController {
 
     if (name == null || name.isEmpty) {
       final failure = ProjectNotFoundFailure('', StackTrace.current);
+
       store.state = ProjectDetailStoreState.failure(failure);
       failure.throwError();
     }
@@ -322,6 +323,6 @@ class ProjectDetailController {
       result.failure.throwError();
     }
 
-    store.state = ProjectDetailStoreState.removed();
+    store.state = ProjectDetailStoreState.empty();
   }
 }

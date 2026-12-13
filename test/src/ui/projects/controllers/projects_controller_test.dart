@@ -13,6 +13,7 @@ import 'package:project_tracker/src/ui/projects/components/quick_commit_dialog.d
 import 'package:project_tracker/src/ui/projects/controllers/add_project_store.dart';
 import 'package:project_tracker/src/ui/projects/controllers/commit_review_store.dart';
 import 'package:project_tracker/src/ui/projects/controllers/new_project_store.dart';
+import 'package:project_tracker/src/ui/projects/controllers/project_creation_controller.dart';
 import 'package:project_tracker/src/ui/projects/controllers/projects_controller.dart';
 import 'package:project_tracker/src/ui/projects/controllers/projects_store.dart';
 import 'package:project_tracker/src/ui/projects/controllers/quick_commit_store.dart';
@@ -46,13 +47,16 @@ void main() {
     quickCommitStore = QuickCommitStore();
     controller = ProjectsController(
       repository,
-      _MockLayerRepository(),
       gitRepository,
       _MockRunRepository(),
-      _MockDesktopRepository(),
       store: store,
-      addProjectStore: AddProjectStore(),
-      newProjectStore: NewProjectStore(),
+      creationController: ProjectCreationController(
+        repository,
+        _MockLayerRepository(),
+        _MockDesktopRepository(),
+        addProjectStore: AddProjectStore(),
+        newProjectStore: NewProjectStore(),
+      ),
       quickCommitStore: quickCommitStore,
       commitReviewStore: CommitReviewStore(),
       terminalController: _MockTerminalController(),
@@ -102,8 +106,8 @@ void main() {
       controller.startQuickCommit();
       await tester.pumpWidget(
         MaterialApp(
-          localizationsDelegates: AppL10n.localizationsDelegates,
-          supportedLocales: AppL10n.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: QuickCommitDialog(
               store: quickCommitStore,

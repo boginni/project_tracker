@@ -4,69 +4,70 @@ import 'package:path/path.dart' as p;
 
 import '../../domain/dto/entities/harness_file_diff_entity.dart';
 import '../../domain/dto/entities/harness_version_entity.dart';
-import '../dto/models/git_diff_model.dart';
-import '../dto/models/harness_version_model.dart';
+import '../formats/git_diff_format.dart';
+import '../formats/harness_version_format.dart';
+
+const _mirroredFolders = ['setups', 'groups', 'projects'];
 
 class HarnessHistoryDatasource {
   final String historyDirectory;
 
   const HarnessHistoryDatasource(this.historyDirectory);
 
-  static const _mirroredFolders = ['setups', 'groups', 'projects'];
-
   Future<void> ensureRepository() async {
-    if (Directory(p.join(historyDirectory, '.git')).existsSync()) {
+    if (await Directory(p.join(historyDirectory, '.git')).exists()) {
       return;
     }
 
-    Directory(historyDirectory).createSync(recursive: true);
-    await _git(['init', '-q']);
+    await Directory(historyDirectory).create(recursive: true);
+    await _runGit(['init', '-q']);
   }
 
   Future<void> mirror(Map<String, String> sourceByTarget) async {
     for (final folder in _mirroredFolders) {
       final directory = Directory(p.join(historyDirectory, folder));
 
-      if (directory.existsSync()) {
-        directory.deleteSync(recursive: true);
+      if (await directory.exists()) {
+        await directory.delete(recursive: true);
       }
     }
 
     for (final MapEntry(key: target, value: source) in sourceByTarget.entries) {
       final file = File(source);
 
-      if (!file.existsSync()) {
+      if (!(await file.exists())) {
         continue;
       }
 
       final destination = File(p.join(historyDirectory, target));
-      destination.parent.createSync(recursive: true);
-      file.copySync(destination.path);
+
+      await destination.parent.create(recursive: true);
+      await file.copy(destination.path);
     }
 
-    await _git(['add', '-A']);
+    await _runGit(['add', '-A']);
   }
 
   Future<String?> head() async {
-    final result = await _run(['rev-parse', '--verify', '-q', 'HEAD']);
+    final result = await _tryGit(['rev-parse', '--verify', '-q', 'HEAD']);
 
     return result.exitCode == 0 ? (result.stdout as String).trim() : null;
   }
 
   Future<List<HarnessFileDiffEntity>> pendingChanges() async {
-    return GitDiffModel.parse(
-      await _git(['diff', '--cached', '--no-color', '--no-renames']),
+    return const GitDiffFormat().parse(
+      await _runGit(['diff', '--cached', '--no-color', '--no-renames']),
     );
   }
 
   Future<String?> commit(String message) async {
-    final staged = await _run(['diff', '--cached', '--quiet']);
+    final staged = await _tryGit(['diff', '--cached', '--quiet']);
 
     if (staged.exitCode == 0 && await head() != null) {
       return null;
     }
 
-    await _git(['commit', '-q', '--allow-empty', '-m', message]);
+    await _runGit(['commit', '-q', '--allow-empty', '-m', message]);
 
     return head();
   }
@@ -76,22 +77,22 @@ class HarnessHistoryDatasource {
       return [];
     }
 
-    return HarnessVersionModel.parseLog(
-      await _git([
+    return const HarnessVersionFormat().parseLog(
+      await _runGit([
         'log',
         '-n',
         '$limit',
-        '--format=${HarnessVersionModel.format}',
+        '--format=${HarnessVersionFormat.format}',
         '--name-only',
       ]),
     );
   }
 
   Future<HarnessVersionEntity?> version(String hash) async {
-    final result = await _run([
+    final result = await _tryGit([
       'log',
       '-1',
-      '--format=${HarnessVersionModel.format}',
+      '--format=${HarnessVersionFormat.format}',
       '--name-only',
       hash,
       '--',
@@ -101,20 +102,22 @@ class HarnessHistoryDatasource {
       return null;
     }
 
-    return HarnessVersionModel.parseLog(result.stdout as String).firstOrNull;
+    return const HarnessVersionFormat()
+        .parseLog(result.stdout as String)
+        .firstOrNull;
   }
 
   Future<List<HarnessFileDiffEntity>> versionDiff(String hash) async {
-    return GitDiffModel.parse(
-      await _git(['show', '--no-color', '--no-renames', '--format=', hash]),
+    return const GitDiffFormat().parse(
+      await _runGit(['show', '--no-color', '--no-renames', '--format=', hash]),
     );
   }
 
-  Future<int?> versionsSince(String from, List<String> paths) async {
-    final result = await _run([
+  Future<int?> versionsSince(String oldVersion, List<String> paths) async {
+    final result = await _tryGit([
       'rev-list',
       '--count',
-      '$from..HEAD',
+      '$oldVersion..HEAD',
       '--',
       ...paths,
     ]);
@@ -127,7 +130,7 @@ class HarnessHistoryDatasource {
   }
 
   Future<bool> isAncestor(String ancestor, String descendant) async {
-    final result = await _run([
+    final result = await _tryGit([
       'merge-base',
       '--is-ancestor',
       ancestor,
@@ -137,8 +140,8 @@ class HarnessHistoryDatasource {
     return result.exitCode == 0;
   }
 
-  Future<ProcessResult> _run(List<String> arguments) async {
-    if (!Directory(historyDirectory).existsSync()) {
+  Future<ProcessResult> _tryGit(List<String> arguments) async {
+    if (!(await Directory(historyDirectory).exists())) {
       return ProcessResult(0, 128, '', 'no history repository');
     }
 
@@ -149,8 +152,8 @@ class HarnessHistoryDatasource {
     );
   }
 
-  Future<String> _git(List<String> arguments) async {
-    final result = await _run(arguments);
+  Future<String> _runGit(List<String> arguments) async {
+    final result = await _tryGit(arguments);
 
     if (result.exitCode != 0) {
       throw ProcessException(

@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:path/path.dart' as p;
 import 'package:project_tracker/src/domain/dto/entities/sync_target_entity.dart';
+import 'package:project_tracker/src/domain/dto/enums/agent_session_status_enum.dart';
 import 'package:project_tracker/src/domain/dto/enums/fix_status_enum.dart';
 import 'package:project_tracker/src/domain/dto/enums/sync_mode_enum.dart';
 import 'package:project_tracker/src/domain/dto/enums/sync_report_status_enum.dart';
@@ -16,10 +17,12 @@ import 'package:project_tracker/src/domain/dto/params/start_sync_params_entity.d
 import 'package:project_tracker/src/domain/failures/tracker_failures.dart';
 import 'package:project_tracker/src/domain/dto/enums/claude_md_suggestion_status_enum.dart';
 import 'package:project_tracker/src/domain/dto/params/sync_project_params_entity.dart';
-import 'package:project_tracker/src/external/datasources/background_runner.dart';
+import 'package:project_tracker/src/external/datasources/agent_session_datasource.dart';
+import 'package:project_tracker/src/external/datasources/isolate_datasource.dart';
 import 'package:project_tracker/src/external/datasources/harness_datasource.dart';
 import 'package:project_tracker/src/external/datasources/harness_history_datasource.dart';
 import 'package:project_tracker/src/external/datasources/source_stats_datasource.dart';
+import 'package:project_tracker/src/external/datasources/sync_detail_datasource.dart';
 import 'package:project_tracker/src/external/datasources/tracker_datasource.dart';
 import 'package:project_tracker/src/external/repositories/sync_repository_impl.dart';
 
@@ -27,8 +30,8 @@ class _MockHistory extends Mock implements HarnessHistoryDatasource {}
 
 class _MockSourceStats extends Mock implements SourceStatsDatasource {}
 
-class _InlineRunner implements BackgroundRunner {
-  const _InlineRunner();
+class _InlineIsolateDatasource implements IsolateDatasource {
+  const _InlineIsolateDatasource();
 
   @override
   Future<T> run<T>(FutureOr<T> Function() work) async => work();
@@ -59,9 +62,14 @@ void main() {
     repository = SyncRepositoryImpl(
       TrackerDatasource(tracker),
       history,
-      sourceStats,
       const HarnessDatasource(),
-      const _InlineRunner(),
+      AgentSessionDatasource('$tracker/claude'),
+      SyncDetailDatasource(
+        TrackerDatasource(tracker),
+        sourceStats,
+        AgentSessionDatasource('$tracker/claude'),
+        const _InlineIsolateDatasource(),
+      ),
     );
 
     write('projects.json', {
@@ -183,6 +191,66 @@ void main() {
       );
       expect(detail.groupDirectories.keys, ['music']);
       expect(detail.procedurePath, endsWith('syncs/PROCEDURE.md'));
+    },
+  );
+
+  test(
+    'given a started sync when loading it then each agent has a saved session id and, while starting, counts as working',
+    () async {
+      final started = await repository.startSync(
+        const StartSyncParamsEntity(
+          mode: SyncModeEnum.audit,
+          targets: [
+            SyncTargetEntity(
+              kind: SyncTargetKindEnum.project,
+              id: 'violin_app',
+              projects: ['violin_app'],
+            ),
+          ],
+        ),
+      );
+
+      final agent = started.success.agents.single;
+      expect(agent.sessionId, matches(RegExp('^[0-9a-f]{8}-[0-9a-f]{4}-4')));
+      expect(agent.sessionStatus, AgentSessionStatusEnum.working);
+      expect(
+        started.success.projects.single.agentStatus,
+        AgentSessionStatusEnum.working,
+      );
+
+      final saved = await repository.getSyncDetail(started.success.sync.id);
+      expect(saved.success.sync.targets.single.sessionId, agent.sessionId);
+    },
+  );
+
+  test(
+    'given an old sync with no session recorded and a report still requested when loading it then the agent is not running',
+    () async {
+      write('syncs/0001-audit-old/sync.json', {
+        'id': '0001-audit-old',
+        'mode': 'audit',
+        'createdAt': '2026-01-01T00:00:00.000',
+        'targets': [
+          {
+            'kind': 'project',
+            'id': 'violin_app',
+            'projects': ['violin_app'],
+          },
+        ],
+      });
+      write('syncs/0001-audit-old/reports/violin_app.json', {
+        'project': 'violin_app',
+        'status': 'requested',
+      });
+
+      final detail = (await repository.getSyncDetail('0001-audit-old')).success;
+
+      expect(
+        detail.projects.single.agentStatus,
+        AgentSessionStatusEnum.untracked,
+      );
+      expect(detail.stoppedCount, 1);
+      expect(detail.runningCount, 0);
     },
   );
 

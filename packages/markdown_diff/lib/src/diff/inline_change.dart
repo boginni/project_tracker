@@ -1,28 +1,36 @@
-({List<String> left, List<String> right}) inlineChange(
-  String left,
-  String right,
-) {
+import 'dart:math' as math;
+
+import 'inline_parts_entity.dart';
+
+/// What changed inside a line, between the start and the end both texts share.
+InlinePartsEntity inlineChange(String oldLine, String newLine) {
+  final shortestLength = math.min(oldLine.length, newLine.length);
   var start = 0;
-  final minLen = left.length < right.length ? left.length : right.length;
-  while (start < minLen && left[start] == right[start]) {
+
+  while (start < shortestLength && oldLine[start] == newLine[start]) {
     start++;
   }
-  var endL = left.length;
-  var endR = right.length;
-  while (endL > start && endR > start && left[endL - 1] == right[endR - 1]) {
-    endL--;
-    endR--;
+
+  var oldEnd = oldLine.length;
+  var newEnd = newLine.length;
+
+  while (oldEnd > start &&
+      newEnd > start &&
+      oldLine[oldEnd - 1] == newLine[newEnd - 1]) {
+    oldEnd--;
+    newEnd--;
   }
-  return (
-    left: [
-      left.substring(0, start),
-      left.substring(start, endL),
-      left.substring(endL),
+
+  return InlinePartsEntity(
+    oldParts: [
+      oldLine.substring(0, start),
+      oldLine.substring(start, oldEnd),
+      oldLine.substring(oldEnd),
     ],
-    right: [
-      right.substring(0, start),
-      right.substring(start, endR),
-      right.substring(endR),
+    newParts: [
+      newLine.substring(0, start),
+      newLine.substring(start, newEnd),
+      newLine.substring(newEnd),
     ],
   );
 }

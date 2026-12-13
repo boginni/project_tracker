@@ -1,3 +1,5 @@
+import '../enums/chat_permission_mode_enum.dart';
+
 class StartAgentTerminalParamsEntity {
   final String name;
   final String? workingDirectory;
@@ -5,6 +7,7 @@ class StartAgentTerminalParamsEntity {
   final String? prompt;
   final String? sessionId;
   final String? resumeSessionId;
+  final ChatPermissionModeEnum permissionMode;
 
   const StartAgentTerminalParamsEntity({
     required this.name,
@@ -13,5 +16,19 @@ class StartAgentTerminalParamsEntity {
     this.prompt,
     this.sessionId,
     this.resumeSessionId,
+    this.permissionMode = ChatPermissionModeEnum.ask,
   });
+
+  bool get isAgentRun => prompt != null;
+
+  StartAgentTerminalParamsEntity withSessionId(String sessionId) =>
+      StartAgentTerminalParamsEntity(
+        name: name,
+        workingDirectory: workingDirectory,
+        addDirectories: addDirectories,
+        prompt: prompt,
+        sessionId: sessionId,
+        resumeSessionId: resumeSessionId,
+        permissionMode: permissionMode,
+      );
 }

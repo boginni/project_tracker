@@ -7,7 +7,7 @@ import '../../domain/dto/params/start_terminal_params_entity.dart';
 import '../../domain/failures/tracker_failures.dart';
 
 class TerminalDatasource {
-  final PtyLauncher launcher;
+  final PtyDatasource launcher;
   final String trackerDirectory;
 
   const TerminalDatasource(this.launcher, this.trackerDirectory);
@@ -16,13 +16,14 @@ class TerminalDatasource {
     final workingDirectory =
         params.workingDirectory ?? p.dirname(p.absolute(trackerDirectory));
 
-    if (!Directory(workingDirectory).existsSync()) {
+    if (!(await Directory(workingDirectory).exists())) {
       throw ProjectFolderNotFoundFailure(workingDirectory, StackTrace.current);
     }
 
     return launcher.startShell(
       workingDirectory: workingDirectory,
       initialCommand: params.initialCommand,
+      environment: params.environment,
     );
   }
 }

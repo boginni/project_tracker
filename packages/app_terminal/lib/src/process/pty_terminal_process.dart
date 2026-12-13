@@ -33,9 +33,10 @@ class PtyTerminalProcess implements TerminalProcess {
     pty.resize(rows, columns);
   }
 
+  /// With SIGHUP, what a closing terminal sends: it ends an interactive shell
+  /// and its jobs, while SIGTERM is ignored.
   @override
   void kill() {
-    // An interactive shell ignores SIGTERM; SIGHUP, what a closing terminal sends, ends it and its jobs.
     pty.kill(ProcessSignal.sighup);
   }
 }

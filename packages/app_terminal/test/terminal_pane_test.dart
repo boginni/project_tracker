@@ -20,7 +20,7 @@ void main() {
           body: SizedBox(
             width: 640,
             height: 400,
-            child: TerminalPane(session: session, showInputBar: true),
+            child: TerminalPaneView(session: session, showInputBar: true),
           ),
         ),
       ),
@@ -42,7 +42,7 @@ void main() {
 
       final pointer = TestPointer(1, PointerDeviceKind.mouse);
       await tester.sendEventToBinding(
-        pointer.hover(tester.getCenter(find.byType(TerminalPane))),
+        pointer.hover(tester.getCenter(find.byType(TerminalPaneView))),
       );
       await tester.sendEventToBinding(pointer.scroll(const Offset(0, -60)));
       await tester.pumpAndSettle();
@@ -62,7 +62,8 @@ void main() {
       );
 
       final start =
-          tester.getTopLeft(find.byType(TerminalPane)) + const Offset(12, 12);
+          tester.getTopLeft(find.byType(TerminalPaneView)) +
+          const Offset(12, 12);
       final drag = await tester.startGesture(
         start,
         kind: PointerDeviceKind.mouse,
@@ -107,7 +108,7 @@ void main() {
       null,
       kSecondaryButton,
     );
-    final center = tester.getCenter(find.byType(TerminalPane));
+    final center = tester.getCenter(find.byType(TerminalPaneView));
     await tester.sendEventToBinding(pointer.down(center));
     await tester.sendEventToBinding(pointer.up());
     await tester.pumpAndSettle();
@@ -124,7 +125,7 @@ void main() {
 
       final view = tester.renderObject(
         find.descendant(
-          of: find.byType(TerminalPane),
+          of: find.byType(TerminalPaneView),
           matching: find.byWidgetPredicate(
             (widget) => widget.runtimeType.toString() == '_TerminalView',
           ),

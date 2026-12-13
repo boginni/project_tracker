@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:project_tracker/src/domain/dto/entities/chat_block_entity.dart';
 import 'package:project_tracker/src/domain/dto/entities/chat_event_entity.dart';
-import 'package:project_tracker/src/external/dto/models/claude_transcript_model.dart';
+import 'package:project_tracker/src/external/formats/claude_transcript_format.dart';
 
 void main() {
   test(
@@ -67,7 +67,7 @@ void main() {
         },
       ].map(jsonEncode).toList()..add('not json');
 
-      final events = ClaudeTranscriptModel.toEvents(lines);
+      final events = const ClaudeTranscriptFormat().toEvents(lines);
 
       expect(events, hasLength(5));
       expect((events[0] as ChatUserMessageEventEntity).text, 'Run the tests');

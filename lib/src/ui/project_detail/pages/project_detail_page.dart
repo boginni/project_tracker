@@ -2,18 +2,17 @@ import 'package:app_l10n/app_l10n.dart';
 import 'package:custom_go_router/custom_go_router.dart';
 import 'package:flutter/material.dart';
 
-import '../../shell/shell_routes.dart';
+import '../../shell/shell_route.dart';
 import '../components/project_detail_failure_component.dart';
 import '../components/project_detail_success_component.dart';
-import '../components/project_workspace_failure_component.dart';
-import '../components/project_workspace_success_component.dart';
+import '../components/project_section_bar.dart';
 import '../components/remove_project_dialog.dart';
 import '../components/run_button_widget.dart';
 import '../controllers/project_detail_controller.dart';
 import '../controllers/project_detail_store.dart';
 import '../controllers/project_section_enum.dart';
 import '../controllers/project_workspace_controller.dart';
-import '../controllers/project_workspace_store.dart';
+import 'project_workspace_page.dart';
 
 class ProjectDetailPage extends StatefulWidget {
   const ProjectDetailPage({
@@ -63,7 +62,7 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> {
   }
 
   void onStoreChanged() {
-    if (store.state is! ProjectDetailStoreRemovedState || !mounted) {
+    if (store.state is! ProjectDetailStoreEmptyState || !mounted) {
       return;
     }
 
@@ -75,9 +74,11 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> {
   Future<void> onRemove() async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => RemoveProjectDialog(
-        projectName: controller.name ?? '',
-      ),
+      builder: (context) {
+        return RemoveProjectDialog(
+          projectName: controller.name ?? '',
+        );
+      },
     );
 
     if (confirmed ?? false) {
@@ -142,36 +143,19 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> {
             ],
             bottom: PreferredSize(
               preferredSize: const Size.fromHeight(56),
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: SegmentedButton<ProjectSectionEnum>(
-                  showSelectedIcon: false,
-                  segments: [
-                    ButtonSegment(
-                      value: ProjectSectionEnum.overview,
-                      icon: const Icon(Icons.dashboard_outlined),
-                      label: Text(context.l10n.overview),
-                    ),
-                    ButtonSegment(
-                      value: ProjectSectionEnum.harness,
-                      icon: const Icon(Icons.rule),
-                      label: Text(context.l10n.harness),
-                    ),
-                  ],
-                  selected: {store.section},
-                  onSelectionChanged: (selected) =>
-                      controller.selectSection(selected.single),
-                ),
+              child: ProjectSectionBar(
+                section: store.section,
+                onSelected: controller.selectSection,
               ),
             ),
           ),
           body:
               store.section == ProjectSectionEnum.overview &&
-                  state is! ProjectDetailStoreRemovedState
-              ? buildWorkspace()
+                  state is! ProjectDetailStoreEmptyState
+              ? ProjectWorkspacePage(controller: workspaceController)
               : switch (state) {
                   ProjectDetailStoreInitialState() ||
-                  ProjectDetailStoreRemovedState() => const Offstage(),
+                  ProjectDetailStoreEmptyState() => const Offstage(),
                   ProjectDetailStoreLoadingState() => const Center(
                     child: CircularProgressIndicator(),
                   ),
@@ -195,42 +179,6 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> {
                     ),
                 },
         );
-      },
-    );
-  }
-
-  Widget buildWorkspace() {
-    final workspaceStore = workspaceController.store;
-
-    return ValueListenableBuilder(
-      valueListenable: workspaceStore,
-      builder: (context, state, child) {
-        return switch (state) {
-          ProjectWorkspaceStoreInitialState() => const Offstage(),
-          ProjectWorkspaceStoreLoadingState() => const Center(
-            child: CircularProgressIndicator(),
-          ),
-          ProjectWorkspaceStoreFailureState(:final failure) =>
-            ProjectWorkspaceFailureComponent(
-              failure: failure,
-              onRetry: workspaceController.retry,
-            ),
-          ProjectWorkspaceStoreSuccessState(:final workspace) =>
-            ProjectWorkspaceSuccessComponent(
-              workspace: workspace,
-              expandedPaths: workspaceStore.expandedPaths,
-              collapsedFolders: workspaceStore.collapsedFolders,
-              showsFolders: workspaceStore.showsFolders,
-              sessionsInApp: workspaceController.sessionsShownInApp(
-                workspace.sessions,
-              ),
-              onTogglePath: workspaceController.togglePath,
-              onToggleFolder: workspaceController.toggleFolder,
-              onToggleShowsFolders: workspaceController.toggleShowsFolders,
-              onShowSession: workspaceController.showSession,
-              onResumeSession: workspaceController.resumeSession,
-            ),
-        };
       },
     );
   }

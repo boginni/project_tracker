@@ -17,11 +17,11 @@ class PrincipleSuggestionComponent extends StatelessWidget {
 
   final HarnessPrincipleEntity principle;
   final PrincipleSuggestionEntity suggestion;
-  final MarkdownDiffController diffController;
+  final MarkdownDiffStore diffController;
   final VoidCallback onApply;
   final VoidCallback onDiscard;
 
-  String _document(
+  String _documentOf(
     BuildContext context, {
     required String title,
     required String statement,
@@ -43,8 +43,8 @@ class PrincipleSuggestionComponent extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    String orCurrent(String suggested, String current) =>
-        suggested.trim().isEmpty ? current : suggested;
+    String orCurrent(String suggestedText, String currentText) =>
+        suggestedText.trim().isEmpty ? currentText : suggestedText;
 
     return Card(
       margin: EdgeInsets.zero,
@@ -67,7 +67,7 @@ class PrincipleSuggestionComponent extends StatelessWidget {
             if (suggestion.summary.isNotEmpty)
               SelectableText(suggestion.summary),
             MarkdownSplitDiffView(
-              oldText: _document(
+              oldText: _documentOf(
                 context,
                 title: principle.title,
                 statement: principle.statement,
@@ -75,7 +75,7 @@ class PrincipleSuggestionComponent extends StatelessWidget {
                 implementation: principle.implementation,
                 exceptions: principle.exceptions,
               ),
-              newText: _document(
+              newText: _documentOf(
                 context,
                 title: orCurrent(suggestion.title, principle.title),
                 statement: orCurrent(suggestion.statement, principle.statement),
@@ -92,7 +92,7 @@ class PrincipleSuggestionComponent extends StatelessWidget {
               controller: diffController,
               oldTitle: context.l10n.current,
               newTitle: context.l10n.suggested,
-              labels: MarkdownDiffLabels(
+              labels: MarkdownDiffLabelsEntity(
                 rendered: context.l10n.rendered,
                 source: context.l10n.source,
                 changesOnly: context.l10n.changes_only,

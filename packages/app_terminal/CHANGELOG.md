@@ -1,5 +1,7 @@
 ## Unreleased
 
+- **Breaking:** names follow `architecture_lints`: `TerminalDockLabels` → `TerminalDockLabelsEntity`, `TerminalPaneLabels` → `TerminalPaneLabelsEntity`, `FlutterRunControls` → `FlutterRunControlsComponent`, `TerminalDockEmpty` → `TerminalDockEmptyComponent`, `TerminalDockPanel` → `TerminalDockPanelView`, `TerminalResizeHandle` → `TerminalResizeHandleWidget`, `TerminalSessionTab` → `TerminalSessionTabWidget`, `TerminalPane` → `TerminalPaneView`, `TerminalDock` → `TerminalDockView`, `PtyLauncher` → `PtyDatasource`.
+- The dock's section picker and tab strip are widgets of their own (`TerminalDockSectionField`, `TerminalDockTabsView`).
 - `TerminalSessionTab` is at most `maxWidth` wide (220 by default): a long title ends in an ellipsis, and the full title shows on hover.
 - Closing a session sends SIGHUP instead of SIGTERM: an interactive shell ignores SIGTERM, so the shell and whatever ran in it (a Claude agent) kept running after their tab closed.
 - Terminal dock moved in from the app: `TerminalDock`, `TerminalDockPanel`, `TerminalDockStore<T>` / `TerminalDockController<T>` (generic over the app's own `DockTab`s), `DockSectionEnum`, `TerminalSessionTab`, `TerminalResizeHandle`, `TerminalDockEmpty`, `FlutterRunControls`, `TerminalDockLabels`.

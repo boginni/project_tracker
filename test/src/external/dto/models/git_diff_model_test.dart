@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:project_tracker/src/domain/dto/enums/diff_line_kind_enum.dart';
 import 'package:project_tracker/src/domain/dto/enums/file_change_kind_enum.dart';
-import 'package:project_tracker/src/external/dto/models/git_diff_model.dart';
+import 'package:project_tracker/src/external/formats/git_diff_format.dart';
 
 void main() {
   test(
@@ -25,7 +25,7 @@ index 0000000..3333333
 +--- not a header
 ''';
 
-      final diffs = GitDiffModel.parse(output);
+      final diffs = const GitDiffFormat().parse(output);
 
       expect(diffs.map((diff) => diff.path), [
         'setups/app/CLAUDE.md',

@@ -1,9 +1,14 @@
 export 'src/atoms/custom_font_builder.dart';
 export 'src/atoms/inverse_brightness_builder.dart';
 export 'src/atoms/rainbow_theme_builder.dart';
-export 'src/atoms/place_holder_image.dart';
+export 'src/atoms/place_holder_image_widget.dart';
 export 'src/atoms/favicon_widget.dart';
 export 'src/atoms/status_chip_widget.dart';
 export 'src/atoms/status_tone_enum.dart';
 export 'src/atoms/code_diff_line_type_enum.dart';
+export 'src/atoms/code_diff_line_entity.dart';
 export 'src/atoms/code_diff_widget.dart';
+export 'src/atoms/bytes_image.dart';
+export 'src/atoms/theme_registry_widget.dart';
+export 'src/atoms/code_block_widget.dart';
+export 'src/atoms/labeled_lines_widget.dart';

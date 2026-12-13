@@ -42,7 +42,7 @@ class SyncDetailSuccessComponent extends StatelessWidget {
   final ValueSetter<String> onToggleAgent;
   final VoidCallback onToggleProcedure;
   final ValueSetter<String> onOpenFile;
-  final Map<String, MarkdownDiffController> claudeMdDiffControllers;
+  final Map<String, MarkdownDiffStore> claudeMdDiffControllers;
   final ValueSetter<String> onApplyClaudeMd;
   final ValueSetter<String> onDiscardClaudeMd;
 

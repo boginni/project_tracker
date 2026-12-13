@@ -15,6 +15,7 @@ class SynchronizedOutputBuffer {
 
   void add(String chunk) {
     var data = _carry + chunk;
+
     _carry = '';
 
     while (data.isNotEmpty) {
@@ -23,6 +24,7 @@ class SynchronizedOutputBuffer {
 
       if (index == -1) {
         final partial = _partialMarkerLength(data, marker);
+
         _target.write(data.substring(0, data.length - partial));
         _carry = data.substring(data.length - partial);
         return;
@@ -42,16 +44,20 @@ class SynchronizedOutputBuffer {
 
   String takeReady() {
     final text = _ready.toString();
+
     _ready.clear();
+
     return text;
   }
 
   String takeAll() {
     final text = '$_ready$_held$_carry';
+
     _ready.clear();
     _held.clear();
     _carry = '';
     _isHolding = false;
+
     return text;
   }
 

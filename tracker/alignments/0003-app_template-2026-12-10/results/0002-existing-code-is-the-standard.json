@@ -1,0 +1,14 @@
+{
+  "principle": "0002-existing-code-is-the-standard",
+  "status": "done",
+  "verdict": "aligned",
+  "summary": "An agent would copy the patterns of the hand-written base, avoid the listed gaps and speak up when a pattern doesn't fit; the section names the reference folders and the gaps one by one.",
+  "evidence": [
+    "**Existing code is the standard** › \"The hand-written base (`ui/app`, `ui/shell`, `ui/home`, `ui/history`, `ui/splash`, `domain`, `external`, and `packages/`) is the reference.\"",
+    "**Existing code is the standard** › \"Known gaps: `ui/history` imports `ui/home/controllers/shorten_history_store.dart`; `HomeStore` starts in `success` ... Follow the rules, not these gaps, and fix them when asked.\"",
+    "**Existing code is the standard** › \"When a pattern conflicts with these rules or doesn't fit the need, point it out instead of quietly repeating or diverging from it.\""
+  ],
+  "problems": [],
+  "suggestion": "",
+  "updatedAt": "2026-12-10T23:34:04"
+}

@@ -1,0 +1,14 @@
+{
+  "principle": "0011-the-store-holds-all-state",
+  "status": "done",
+  "verdict": "aligned",
+  "summary": "An agent would keep typed text, tabs, filters, expanded items and scroll and text controllers in the store, with pages and components holding no variables, and would know the one small-widget exception.",
+  "evidence": [
+    "**UI feature** › \"**The store holds all state** that affects what the user sees or submits: data, form values, tabs, filters, toggles, expanded items, and any controller (`TextEditingController`, `ScrollController`, `AnimationController`, `FocusNode`, form keys…) needed to restore the widget as the user left it ... pages and components keep no variables of their own.\"",
+    "**UI feature** › \"**A small widget may keep a controller that only animates what the store already says.**\"",
+    "**UI feature** › \"**Per-item state goes in nested stores.**\""
+  ],
+  "problems": [],
+  "suggestion": "",
+  "updatedAt": "2026-12-10T23:34:04"
+}

@@ -1,3 +1,4 @@
 {
-  "runDevice": "linux"
+  "runDevice": "linux",
+  "chatPermissionMode": "auto"
 }

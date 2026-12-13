@@ -77,7 +77,12 @@ Claude started in `groups/<id>/` with `--add-dir` for every member is a **group 
 `{ "runDevice": "linux", "chatPermissionMode": "auto" }`, written by the app, which keeps the keys it doesn't change:
 
 - `runDevice`: the default device for **Run**.
-- `chatPermissionMode`: `ask` (the default) or `auto`, how new chats start. Set on the **Settings** page, and saved whenever a chat switches auto mode or you answer **Always allow**.
+- `themeMode` (`system`, `light`, `dark`) and `language` (`en`, `pt`; missing follows the system): the app's look, set on the **Settings** page.
+- `chatPermissionMode`: `ask` (the default) or `auto`, how new chats and Claude terminals start (agents the app starts with a task always run in `auto`). Set on the **Settings** page, and saved whenever a chat switches auto mode or you answer **Always allow**.
+
+## agent_sessions.json
+
+`{ "sessions": [{ "id": "<Claude session id>", "name": "music · Sync", "startedAt": "..." }] }`, appended by the app each time it starts an agent with a task. The project page lists these sessions under **Agent runs**, apart from the user's own conversations. Their names in Claude Code start with `[agent]`.
 
 ## previews/<name>/ (a harness update preview)
 
@@ -140,13 +145,14 @@ A **sync** checks whether each project's code respects its own `CLAUDE.md`: neve
   "createdAt": "2026-12-08T09:00:00.000",
   "version": "<harness_history head when it started>",
   "targets": [
-    { "kind": "group", "id": "music", "projects": ["violin_app", "music_lib"] },
-    { "kind": "project", "id": "gamerpg", "projects": ["gamerpg"] }
+    { "kind": "group", "id": "music", "projects": ["violin_app", "music_lib"], "sessionId": "<uuid>" },
+    { "kind": "project", "id": "gamerpg", "projects": ["gamerpg"], "sessionId": "<uuid>" }
   ]
 }
 ```
 
 - `mode`: `audit` (**Report only**: check and write the report; refactor later from it) or `refactor` (**Check and fix**: check and fix in one pass, uncommitted, which reads the code once and costs less than a report followed by a refactor). A sync never touches harness files.
+- `sessionId` (written by the app): the Claude session the target's agent was started with (`--session-id`). While a report is still `requested`, the app checks that session in `~/.claude`: working, waiting (alive but idle), ended (a transcript but no live process: it stopped before writing its report), or never started (no trace two minutes after the start). Targets without one (older runs) read as not running.
 
 ### syncs/<id>/reports/<project>.json
 
@@ -212,6 +218,6 @@ Deleting a group leaves its principles in place, without a group.
 
 An **alignment check** tests the main CLAUDE.md against the principles, like unit tests: each active principle is a test case, and the question is whether an agent that read only that CLAUDE.md would act the way the principle wants, exceptions included. It is report-only: nothing edits CLAUDE.md. **Check alignment** on the Principles tab shows exactly what the agent gets, then writes the run and starts one unattended agent following `alignments/PROCEDURE.md`.
 
-`alignment.json`: `id` (`NNNN-<setup>-<date>`), `setup` (the setup whose `CLAUDE.md` is tested; the oldest setup unless the user picks another), `claudeMd` (its path), `version` (`harness_history` head when it started), `createdAt`, `principles` (the active principle ids, most important first).
+`alignment.json`: `id` (`NNNN-<setup>-<date>`), `setup` (the setup whose `CLAUDE.md` is tested; the oldest setup unless the user picks another), `claudeMd` (its path), `version` (`harness_history` head when it started), `createdAt`, `principles` (the active principle ids, most important first), `sessionId` (the agent's Claude session, checked the same way as a sync target's while results are still `requested`).
 
 `results/<principle>.json`: `principle`, `status` (`requested`, `done`, `failed`; unknown reads as `failed`), `verdict` (`aligned`, `weak`, `missing`, `confusing`, `misguided`; unknown reads as none), `summary`, `evidence` (quoted CLAUDE.md lines), `problems`, `suggestion` (the CLAUDE.md wording to add or change, markdown), `updatedAt`. The Principles tab shows the latest check's verdict on each principle.

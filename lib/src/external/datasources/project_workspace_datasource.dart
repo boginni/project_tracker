@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
@@ -8,24 +7,25 @@ import '../../domain/dto/entities/project_task_entity.dart';
 import '../../domain/dto/entities/reminder_entity.dart';
 import '../dto/models/project_task_model.dart';
 import '../dto/models/reminder_model.dart';
+import '../formats/json_object_format.dart';
 
 class ProjectWorkspaceDatasource {
   final String trackerDirectory;
 
   const ProjectWorkspaceDatasource(this.trackerDirectory);
 
-  Directory _directory(String projectName) => Directory(
+  Directory _workspaceDirectory(String projectName) => Directory(
     p.normalize(p.absolute(p.join(trackerDirectory, 'projects', projectName))),
   );
 
   File _goalsFile(String projectName) =>
-      File(p.join(_directory(projectName).path, 'goals.md'));
+      File(p.join(_workspaceDirectory(projectName).path, 'goals.md'));
 
   File _remindersFile(String projectName) =>
-      File(p.join(_directory(projectName).path, 'reminders.json'));
+      File(p.join(_workspaceDirectory(projectName).path, 'reminders.json'));
 
   Directory _tasksDirectory(String projectName) =>
-      Directory(p.join(_directory(projectName).path, 'tasks'));
+      Directory(p.join(_workspaceDirectory(projectName).path, 'tasks'));
 
   String goalsFilePath(String projectName) => _goalsFile(projectName).path;
 
@@ -35,17 +35,18 @@ class ProjectWorkspaceDatasource {
   Future<String> getGoals(String projectName) async {
     final file = _goalsFile(projectName);
 
-    return file.existsSync() ? file.readAsStringSync() : '';
+    return (await file.exists()) ? (await file.readAsString()) : '';
   }
 
   Future<void> saveGoals(String projectName, String goals) async {
     final file = _goalsFile(projectName);
-    file.parent.createSync(recursive: true);
-    file.writeAsStringSync(goals.trim().isEmpty ? '' : '${goals.trim()}\n');
+
+    await file.parent.create(recursive: true);
+    await file.writeAsString(goals.trim().isEmpty ? '' : '${goals.trim()}\n');
   }
 
   Future<List<ReminderEntity>> getReminders(String projectName) async {
-    final json = _readJson(_remindersFile(projectName));
+    final json = await _readJson(_remindersFile(projectName));
     final reminders = json?['reminders'];
 
     if (reminders is! List<dynamic>) {
@@ -62,7 +63,7 @@ class ProjectWorkspaceDatasource {
     String projectName,
     List<ReminderEntity> reminders,
   ) async {
-    _writeJson(_remindersFile(projectName), {
+    await _writeJson(_remindersFile(projectName), {
       'reminders': [
         for (final reminder in reminders) ReminderModel.toJson(reminder),
       ],
@@ -72,13 +73,12 @@ class ProjectWorkspaceDatasource {
   Future<List<ProjectTaskEntity>> getTasks(String projectName) async {
     final directory = _tasksDirectory(projectName);
 
-    if (!directory.existsSync()) {
+    if (!(await directory.exists())) {
       return [];
     }
 
     final files =
-        directory
-            .listSync()
+        (await directory.list().toList())
             .whereType<File>()
             .where((file) => file.path.endsWith('.json'))
             .toList()
@@ -86,7 +86,7 @@ class ProjectWorkspaceDatasource {
 
     return [
       for (final file in files)
-        if (_readJson(file) case final json?)
+        if (await _readJson(file) case final json?)
           ProjectTaskModel.fromJson(
             json,
             fallbackId: p.basenameWithoutExtension(file.path),
@@ -96,7 +96,7 @@ class ProjectWorkspaceDatasource {
   }
 
   Future<void> saveTask(String projectName, ProjectTaskEntity task) async {
-    _writeJson(
+    await _writeJson(
       File(taskFilePath(projectName, task.id)),
       ProjectTaskModel.toJson(task),
     );
@@ -105,14 +105,15 @@ class ProjectWorkspaceDatasource {
   Future<void> deleteTask(String projectName, String taskId) async {
     final file = File(taskFilePath(projectName, taskId));
 
-    if (file.existsSync()) {
-      file.deleteSync();
+    if (await file.exists()) {
+      await file.delete();
     }
   }
 
   String newSessionId() {
     final random = Random.secure();
     final bytes = List<int>.generate(16, (_) => random.nextInt(256));
+
     bytes[6] = (bytes[6] & 0x0f) | 0x40;
     bytes[8] = (bytes[8] & 0x3f) | 0x80;
     final hex = bytes
@@ -123,24 +124,16 @@ class ProjectWorkspaceDatasource {
         '${hex.substring(12, 16)}-${hex.substring(16, 20)}-${hex.substring(20)}';
   }
 
-  Map<String, dynamic>? _readJson(File file) {
-    if (!file.existsSync()) {
+  Future<Map<String, dynamic>?> _readJson(File file) async {
+    if (!(await file.exists())) {
       return null;
     }
 
-    try {
-      final json = jsonDecode(file.readAsStringSync());
-
-      return json is Map<String, dynamic> ? json : null;
-    } on FormatException {
-      return null;
-    }
+    return const JsonObjectFormat().tryRead(await file.readAsString());
   }
 
-  void _writeJson(File file, Map<String, dynamic> json) {
-    file.parent.createSync(recursive: true);
-    file.writeAsStringSync(
-      '${const JsonEncoder.withIndent('  ').convert(json)}\n',
-    );
+  Future<void> _writeJson(File file, Map<String, dynamic> json) async {
+    await file.parent.create(recursive: true);
+    await file.writeAsString(const JsonObjectFormat().write(json));
   }
 }

@@ -12,10 +12,12 @@ class ProjectWorkspaceSuccessComponent extends StatelessWidget {
     required this.expandedPaths,
     required this.collapsedFolders,
     required this.showsFolders,
+    required this.showsAgentRuns,
     required this.sessionsInApp,
     required this.onTogglePath,
     required this.onToggleFolder,
     required this.onToggleShowsFolders,
+    required this.onToggleShowsAgentRuns,
     required this.onShowSession,
     required this.onResumeSession,
   });
@@ -24,10 +26,12 @@ class ProjectWorkspaceSuccessComponent extends StatelessWidget {
   final Set<String> expandedPaths;
   final Set<String> collapsedFolders;
   final bool showsFolders;
+  final bool showsAgentRuns;
   final Set<String> sessionsInApp;
   final ValueSetter<String> onTogglePath;
   final ValueSetter<String> onToggleFolder;
   final VoidCallback onToggleShowsFolders;
+  final VoidCallback onToggleShowsAgentRuns;
   final ValueSetter<ProjectSessionEntity> onShowSession;
   final ValueSetter<ProjectSessionEntity> onResumeSession;
 
@@ -39,6 +43,8 @@ class ProjectWorkspaceSuccessComponent extends StatelessWidget {
         ProjectSessionsComponent(
           sessions: workspace.sessions,
           sessionsInApp: sessionsInApp,
+          showsAgentRuns: showsAgentRuns,
+          onToggleShowsAgentRuns: onToggleShowsAgentRuns,
           onShow: onShowSession,
           onResume: onResumeSession,
         ),

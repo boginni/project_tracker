@@ -37,6 +37,7 @@ class SyncRunModel extends SyncRunEntity {
                 if (target['projects'] case final List<dynamic> projects)
                   ...projects.whereType<String>(),
               ],
+              sessionId: target['sessionId'] as String?,
             ),
       ],
     );
@@ -54,6 +55,7 @@ class SyncRunModel extends SyncRunEntity {
             'kind': target.kind.name,
             'id': target.id,
             'projects': target.projects,
+            'sessionId': ?target.sessionId,
           },
       ],
     };

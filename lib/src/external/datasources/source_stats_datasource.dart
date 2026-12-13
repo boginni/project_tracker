@@ -2,34 +2,34 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
+const _sourceExtensions = {
+  '.dart',
+  '.kt',
+  '.kts',
+  '.java',
+  '.swift',
+  '.m',
+  '.ts',
+  '.tsx',
+  '.js',
+  '.jsx',
+  '.py',
+  '.go',
+  '.rs',
+  '.c',
+  '.cc',
+  '.cpp',
+  '.h',
+  '.hpp',
+  '.cs',
+};
+
+final _generatedFile = RegExp(
+  r'\.(g|freezed|mocks|gr|config|pb|pbenum|pbjson)\.dart$',
+);
+
 class SourceStatsDatasource {
   const SourceStatsDatasource();
-
-  static const _extensions = {
-    '.dart',
-    '.kt',
-    '.kts',
-    '.java',
-    '.swift',
-    '.m',
-    '.ts',
-    '.tsx',
-    '.js',
-    '.jsx',
-    '.py',
-    '.go',
-    '.rs',
-    '.c',
-    '.cc',
-    '.cpp',
-    '.h',
-    '.hpp',
-    '.cs',
-  };
-
-  static final _generated = RegExp(
-    r'\.(g|freezed|mocks|gr|config|pb|pbenum|pbjson)\.dart$',
-  );
 
   Future<int> countSourceLines(String projectPath) async {
     var lines = 0;
@@ -37,11 +37,11 @@ class SourceStatsDatasource {
     for (final relativePath in await _sourceFiles(projectPath)) {
       final file = File(p.join(projectPath, relativePath));
 
-      if (!file.existsSync()) {
+      if (!(await file.exists())) {
         continue;
       }
 
-      final bytes = file.readAsBytesSync();
+      final bytes = await file.readAsBytes();
 
       for (final byte in bytes) {
         if (byte == 10) {
@@ -54,7 +54,7 @@ class SourceStatsDatasource {
   }
 
   Future<List<String>> _sourceFiles(String projectPath) async {
-    if (!Directory(projectPath).existsSync()) {
+    if (!(await Directory(projectPath).exists())) {
       return [];
     }
 
@@ -66,16 +66,16 @@ class SourceStatsDatasource {
     final files = result.exitCode == 0
         ? '${result.stdout}'.split('\n')
         : [
-            for (final entity in Directory(
+            for (final entity in (await Directory(
               projectPath,
-            ).listSync(recursive: true, followLinks: false))
+            ).list(recursive: true, followLinks: false).toList()))
               if (entity is File) p.relative(entity.path, from: projectPath),
           ];
 
     return [
       for (final path in files)
-        if (_extensions.contains(p.extension(path)) &&
-            !_generated.hasMatch(path) &&
+        if (_sourceExtensions.contains(p.extension(path)) &&
+            !_generatedFile.hasMatch(path) &&
             !path.startsWith('build/') &&
             !path.contains('/.dart_tool/'))
           path,

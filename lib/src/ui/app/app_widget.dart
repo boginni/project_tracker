@@ -1,11 +1,13 @@
-import 'package:flutter/material.dart';
+import 'dart:ui' show AppExitResponse;
 import 'package:app_design_system/app_design_system.dart';
+
+import 'package:flutter/material.dart';
 import 'package:app_l10n/app_l10n.dart';
 
-import '../terminal/components/terminal_dock_component.dart';
-import 'app_dependencies.dart';
+import '../terminal/pages/terminal_dock_page.dart';
 import 'controllers/app_controller.dart';
-import 'material_theme.dart';
+import 'extensions/theme_data_extensions.dart';
+import 'extensions/appearance_settings_extensions.dart';
 
 class AppWidget extends StatefulWidget {
   const AppWidget({
@@ -20,12 +22,15 @@ class AppWidget extends StatefulWidget {
 }
 
 class _AppWidgetState extends State<AppWidget> {
-  final theme = const MaterialTheme();
+  late final AppLifecycleListener lifecycle;
 
   @override
   void initState() {
     super.initState();
-    AppDependencies.registerSingleton(widget.controller);
+    lifecycle = AppLifecycleListener(
+      onHide: widget.controller.saveSettings,
+      onExitRequested: onExitRequested,
+    );
     WidgetsBinding.instance.addPostFrameCallback(
       (timeStamp) {
         init();
@@ -35,36 +40,49 @@ class _AppWidgetState extends State<AppWidget> {
 
   void init() {}
 
-  ThemeData get lightTheme => theme.getTheme(
-    ThemeData.light(useMaterial3: true),
-  );
+  Future<AppExitResponse> onExitRequested() async {
+    await widget.controller.saveSettings();
 
-  ThemeData get darkTheme => theme.getTheme(
-    ThemeData.dark(useMaterial3: true),
-  );
+    return AppExitResponse.exit;
+  }
+
+  @override
+  void dispose() {
+    lifecycle.dispose();
+    super.dispose();
+  }
+
+  ThemeData get lightTheme =>
+      ThemeData.light(useMaterial3: true).withAppTheme();
+
+  ThemeData get darkTheme => ThemeData.dark(useMaterial3: true).withAppTheme();
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder(
-      valueListenable: widget.controller.store,
-      builder: (context, value, child) {
+    final settings = widget.controller.settings;
+
+    return StreamBuilder(
+      stream: settings.changes,
+      builder: (context, snapshot) {
         return MaterialApp.router(
           title: 'Project Tracker',
-          locale: value.locale,
+          locale: settings.locale,
           theme: lightTheme,
           darkTheme: darkTheme,
-          themeMode: value.themeMode,
-          supportedLocales: AppL10n.supportedLocales,
-          localizationsDelegates: AppL10n.localizationsDelegates,
+          themeMode: settings.themeMode,
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
           routerConfig: widget.controller.appRoutes.routes,
-          builder: (context, child) => ThemeRegistry(
-            lightTheme: lightTheme,
-            darkTheme: darkTheme,
-            child: TerminalDockComponent(
-              controller: widget.controller.terminalController,
-              child: child ?? const Offstage(),
-            ),
-          ),
+          builder: (context, child) {
+            return ThemeRegistryWidget(
+              lightTheme: lightTheme,
+              darkTheme: darkTheme,
+              child: TerminalDockPage(
+                controller: widget.controller.terminalController,
+                child: child ?? const Offstage(),
+              ),
+            );
+          },
         );
       },
     );

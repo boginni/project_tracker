@@ -5,26 +5,27 @@ import 'package:path/path.dart' as p;
 import '../../domain/dto/entities/harness_file_entity.dart';
 import '../../domain/dto/entities/project_harness_entity.dart';
 
+const _rootHarnessFiles = [
+  'CLAUDE.md',
+  'AGENTS.md',
+  'analysis_options.yaml',
+];
+
 class HarnessDatasource {
   const HarnessDatasource();
 
-  static const _rootHarnessFiles = [
-    'CLAUDE.md',
-    'AGENTS.md',
-    'analysis_options.yaml',
-  ];
-
-  String? resolveProjectFolder(String path) {
+  Future<String?> resolveProjectFolder(String path) async {
     var expanded = path.trim();
 
     if (expanded == '~' || expanded.startsWith('~/')) {
       final home = Platform.environment['HOME'] ?? '';
+
       expanded = home + expanded.substring(1);
     }
 
     final normalized = p.normalize(p.absolute(expanded));
 
-    if (!Directory(normalized).existsSync()) {
+    if (!(await Directory(normalized).exists())) {
       return null;
     }
 
@@ -38,37 +39,40 @@ class HarnessDatasource {
     String relativePath,
     String content,
   ) async {
-    File(p.join(projectPath, relativePath))
-      ..parent.createSync(recursive: true)
-      ..writeAsStringSync(content);
+    final file = File(p.join(projectPath, relativePath));
+
+    await file.parent.create(recursive: true);
+    await file.writeAsString(content);
   }
 
-  Map<String, String> harnessFilesByRelativePath(String projectPath) {
-    if (!Directory(projectPath).existsSync()) {
+  Future<Map<String, String>> harnessFilesByRelativePath(
+    String projectPath,
+  ) async {
+    if (!(await Directory(projectPath).exists())) {
       return {};
     }
 
     return {
-      for (final file in _listHarnessFiles(projectPath))
+      for (final file in await _listHarnessFiles(projectPath))
         if (p.basename(file.path) != 'settings.local.json')
           p.relative(file.path, from: projectPath): file.path,
     };
   }
 
-  DateTime? modifiedAt(String path) {
+  Future<DateTime?> modifiedAt(String path) async {
     final file = File(path);
 
-    if (!file.existsSync()) {
+    if (!(await file.exists())) {
       return null;
     }
 
-    return file.statSync().modified;
+    return (await file.stat()).modified;
   }
 
   Future<ProjectHarnessEntity> getHarness(String projectPath) async {
     final root = Directory(projectPath);
 
-    if (!root.existsSync()) {
+    if (!(await root.exists())) {
       return const ProjectHarnessEntity(
         folderExists: false,
         isGitRepository: false,
@@ -77,12 +81,12 @@ class HarnessDatasource {
     }
 
     final isGitRepository =
-        FileSystemEntity.typeSync(
+        (await FileSystemEntity.type(
           p.join(projectPath, '.git'),
-        ) !=
+        )) !=
         FileSystemEntityType.notFound;
 
-    final files = _listHarnessFiles(projectPath);
+    final files = await _listHarnessFiles(projectPath);
 
     final uncommitted = isGitRepository
         ? await _uncommittedPaths(projectPath)
@@ -93,7 +97,7 @@ class HarnessDatasource {
       isGitRepository: isGitRepository,
       files: [
         for (final file in files)
-          _toEntity(
+          await _toEntity(
             projectPath,
             file,
             hasUncommittedChanges: uncommitted.contains(
@@ -108,13 +112,14 @@ class HarnessDatasource {
     final entries = <String>[];
 
     for (final projectPath in projectPaths) {
-      if (!Directory(projectPath).existsSync()) {
+      if (!(await Directory(projectPath).exists())) {
         entries.add('$projectPath:missing');
         continue;
       }
 
-      for (final file in _listHarnessFiles(projectPath)) {
-        final stat = file.statSync();
+      for (final file in await _listHarnessFiles(projectPath)) {
+        final stat = await file.stat();
+
         entries.add('${file.path}:${stat.size}:${stat.modified}');
       }
     }
@@ -124,27 +129,30 @@ class HarnessDatasource {
     return entries.join('\n');
   }
 
-  List<File> _listHarnessFiles(String projectPath) {
+  Future<List<File>> _listHarnessFiles(String projectPath) async {
     final files = <File>[
-      for (final name in _rootHarnessFiles) File(p.join(projectPath, name)),
-    ].where((file) => file.existsSync()).toList();
+      for (final name in _rootHarnessFiles)
+        if (await File(p.join(projectPath, name)).exists())
+          File(p.join(projectPath, name)),
+    ];
 
     final claudeDirectory = Directory(p.join(projectPath, '.claude'));
 
-    if (claudeDirectory.existsSync()) {
+    if (await claudeDirectory.exists()) {
       files.addAll(
-        claudeDirectory.listSync(recursive: true).whereType<File>(),
+        (await claudeDirectory.list(recursive: true).toList())
+            .whereType<File>(),
       );
     }
 
     final packagesDirectory = Directory(p.join(projectPath, 'packages'));
 
-    if (packagesDirectory.existsSync()) {
+    if (await packagesDirectory.exists()) {
       for (final package
-          in packagesDirectory.listSync().whereType<Directory>()) {
+          in (await packagesDirectory.list().toList()).whereType<Directory>()) {
         final claudeMd = File(p.join(package.path, 'CLAUDE.md'));
 
-        if (claudeMd.existsSync()) {
+        if (await claudeMd.exists()) {
           files.add(claudeMd);
         }
       }
@@ -153,12 +161,12 @@ class HarnessDatasource {
     return files;
   }
 
-  HarnessFileEntity _toEntity(
+  Future<HarnessFileEntity> _toEntity(
     String projectPath,
     File file, {
     required bool hasUncommittedChanges,
-  }) {
-    final stat = file.statSync();
+  }) async {
+    final stat = await file.stat();
 
     return HarnessFileEntity(
       relativePath: p.relative(file.path, from: projectPath),

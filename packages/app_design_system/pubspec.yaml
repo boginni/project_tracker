@@ -15,4 +15,6 @@ dependencies:
     path: ../app_assets
 
 dev_dependencies:
+  flutter_test:
+    sdk: flutter
   network_image_mock: ^2.1.1

@@ -67,6 +67,7 @@ class SyncDetailController {
 
     if (id == null || id.isEmpty) {
       final failure = SyncNotFoundFailure('', StackTrace.current);
+
       store.state = SyncDetailStoreState.failure(failure);
       failure.throwError();
     }
@@ -78,15 +79,15 @@ class SyncDetailController {
       result.failure.throwError();
     }
 
-    _show(result.success);
+    _showDetail(result.success);
   }
 
-  void _show(SyncDetailEntity detail) {
+  void _showDetail(SyncDetailEntity detail) {
     for (final entry in detail.projects) {
       if (entry.claudeMdSuggestion != null) {
         store.claudeMdDiffControllers.putIfAbsent(
           entry.project.name,
-          MarkdownDiffController.new,
+          MarkdownDiffStore.new,
         );
       }
     }
@@ -109,7 +110,7 @@ class SyncDetailController {
       result.failure.throwError();
     }
 
-    _show(result.success);
+    _showDetail(result.success);
   }
 
   Future<void> discardClaudeMd(String project) async {
@@ -127,7 +128,7 @@ class SyncDetailController {
       result.failure.throwError();
     }
 
-    _show(result.success);
+    _showDetail(result.success);
   }
 
   void toggleAgentExpanded(String targetId) {
@@ -205,6 +206,7 @@ class SyncDetailController {
     }
 
     final detail = result.success;
+
     store.refactorSelection = {};
     store.state = SyncDetailStoreState.success(detail);
 

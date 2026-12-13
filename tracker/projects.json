@@ -63,6 +63,18 @@
       "name": "feature_support_lib",
       "path": "/home/bfranca/StudioProjects/feature_support_lib",
       "addedAt": "2026-12-09T01:06:24.252773"
+    },
+    {
+      "name": "smartpad_api_flutter",
+      "path": "/home/bfranca/StudioProjects/smartpad_api_flutter",
+      "addedAt": "2026-12-09T17:39:51.830872",
+      "setup": "app_template",
+      "harnessVersion": "cfb5f0d4f7586d8c4c4038e6c6a29b191276fdc2"
+    },
+    {
+      "name": "feature_lib",
+      "path": "/home/bfranca/StudioProjects/feature_lib",
+      "addedAt": "2026-12-12T18:10:51.287077"
     }
   ]
 }

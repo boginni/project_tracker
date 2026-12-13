@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 
 import '../../../domain/dto/entities/base_comparison_entity.dart';
 import '../../../domain/dto/entities/harness_preview_entity.dart';
-import '../../../domain/dto/enums/preview_status_enum.dart';
 import 'file_change_tile.dart';
+import 'harness_preview_component.dart';
 
 class BaseComparisonComponent extends StatelessWidget {
   const BaseComparisonComponent({
@@ -29,7 +29,6 @@ class BaseComparisonComponent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final colorScheme = Theme.of(context).colorScheme;
     final preview = this.preview;
 
     return Card(
@@ -71,60 +70,12 @@ class BaseComparisonComponent extends StatelessWidget {
                 onToggle: () => onToggle('base/${diff.path}'),
               ),
             if (preview != null)
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  color: colorScheme.surfaceContainerHigh,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 6,
-                    children: [
-                      Row(
-                        spacing: 8,
-                        children: [
-                          Expanded(
-                            child: Text(
-                              switch (preview.status) {
-                                PreviewStatusEnum.requested =>
-                                  context.l10n.claude_is_preparing_the_preview,
-                                PreviewStatusEnum.done =>
-                                  context.l10n.preview_ready,
-                                PreviewStatusEnum.failed =>
-                                  context.l10n.preview_failed,
-                              },
-                              style: textTheme.titleSmall,
-                            ),
-                          ),
-                          TextButton(
-                            onPressed: onDiscardPreview,
-                            child: Text(context.l10n.discard),
-                          ),
-                          if (preview.status == PreviewStatusEnum.done)
-                            FilledButton(
-                              onPressed: onApplyPreview,
-                              child: Text(context.l10n.apply),
-                            ),
-                        ],
-                      ),
-                      if (preview.summary.isNotEmpty)
-                        SelectableText(preview.summary),
-                      if (preview.status == PreviewStatusEnum.done &&
-                          preview.changes.isEmpty)
-                        Text(context.l10n.nothing_would_change),
-                      for (final diff in preview.changes)
-                        FileChangeTile(
-                          diff: diff,
-                          isExpanded: expandedPaths.contains(
-                            'preview/${diff.path}',
-                          ),
-                          onToggle: () => onToggle('preview/${diff.path}'),
-                        ),
-                    ],
-                  ),
-                ),
+              HarnessPreviewComponent(
+                preview: preview,
+                expandedPaths: expandedPaths,
+                onToggle: onToggle,
+                onApply: onApplyPreview,
+                onDiscard: onDiscardPreview,
               ),
           ],
         ),

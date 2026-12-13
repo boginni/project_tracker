@@ -1,14 +1,16 @@
-import 'package:app_design_system/app_design_system.dart';
 import 'package:app_l10n/app_l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../../domain/dto/enums/agent_session_status_enum.dart';
 import '../../../domain/dto/entities/alignment_detail_entity.dart';
 import '../../../domain/dto/entities/alignment_entry_entity.dart';
 import '../../../domain/dto/enums/alignment_result_status_enum.dart';
 import '../../../domain/dto/enums/alignment_verdict_enum.dart';
 import 'alignment_agent_card.dart';
+import 'alignment_agent_status_widget.dart';
 import 'alignment_entry_card.dart';
+import 'alignment_verdicts_component.dart';
 
 class AlignmentDetailSuccessComponent extends StatelessWidget {
   const AlignmentDetailSuccessComponent({
@@ -32,7 +34,7 @@ class AlignmentDetailSuccessComponent extends StatelessWidget {
   final VoidCallback onToggleProcedure;
   final ValueSetter<String> onOpenPrinciple;
 
-  static int _rank(AlignmentEntryEntity entry) {
+  static int _rankOf(AlignmentEntryEntity entry) {
     final result = entry.result;
 
     if (result == null ||
@@ -59,20 +61,9 @@ class AlignmentDetailSuccessComponent extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final locale = Localizations.localeOf(context).toLanguageTag();
     final entries = [...detail.entries]
-      ..sort((a, b) => _rank(a).compareTo(_rank(b)));
-
-    Widget count(
-      AlignmentVerdictEnum verdict,
-      String label,
-      StatusToneEnum tone,
-    ) {
-      final value = detail.countOf(verdict);
-
-      return StatusChipWidget(
-        label: '$value $label',
-        tone: value == 0 ? StatusToneEnum.neutral : tone,
+      ..sort(
+        (entry, otherEntry) => _rankOf(entry).compareTo(_rankOf(otherEntry)),
       );
-    }
 
     return CustomScrollView(
       slivers: [
@@ -91,48 +82,14 @@ class AlignmentDetailSuccessComponent extends StatelessWidget {
                   style: textTheme.bodySmall,
                 ),
               const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  count(
-                    AlignmentVerdictEnum.aligned,
-                    context.l10n.aligned,
-                    StatusToneEnum.positive,
+              AlignmentVerdictsComponent(detail: detail),
+              if (detail.pending > 0)
+                if (detail.agentStatus case final status?
+                    when status != AgentSessionStatusEnum.working)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: AlignmentAgentStatusWidget(status: status),
                   ),
-                  count(
-                    AlignmentVerdictEnum.weak,
-                    context.l10n.weak,
-                    StatusToneEnum.warning,
-                  ),
-                  count(
-                    AlignmentVerdictEnum.missing,
-                    context.l10n.missing,
-                    StatusToneEnum.negative,
-                  ),
-                  count(
-                    AlignmentVerdictEnum.confusing,
-                    context.l10n.confusing,
-                    StatusToneEnum.warning,
-                  ),
-                  count(
-                    AlignmentVerdictEnum.misguided,
-                    context.l10n.misguided,
-                    StatusToneEnum.negative,
-                  ),
-                  if (detail.pending > 0)
-                    StatusChipWidget(
-                      label: '${detail.pending} ${context.l10n.checking}',
-                      tone: StatusToneEnum.neutral,
-                      icon: Icons.hourglass_empty,
-                    ),
-                  if (detail.failed > 0)
-                    StatusChipWidget(
-                      label: '${detail.failed} ${context.l10n.failed}',
-                      tone: StatusToneEnum.negative,
-                    ),
-                ],
-              ),
               const SizedBox(height: 16),
               AlignmentAgentCard(
                 detail: detail,
@@ -149,13 +106,16 @@ class AlignmentDetailSuccessComponent extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
           sliver: SliverList.separated(
             itemCount: entries.length,
-            separatorBuilder: (context, index) => const SizedBox(height: 8),
+            separatorBuilder: (context, index) {
+              return const SizedBox(height: 8);
+            },
             itemBuilder: (context, index) {
               final entry = entries[index];
 
               return AlignmentEntryCard(
                 key: ValueKey(entry.principleId),
                 entry: entry,
+                agentStatus: detail.agentStatus,
                 isExpanded: expandedPrinciples.contains(entry.principleId),
                 onToggle: () => onTogglePrinciple(entry.principleId),
                 onOpenPrinciple: () => onOpenPrinciple(entry.principleId),

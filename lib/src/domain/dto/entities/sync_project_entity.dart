@@ -1,3 +1,4 @@
+import '../enums/agent_session_status_enum.dart';
 import 'claude_md_suggestion_entity.dart';
 import 'sync_report_entity.dart';
 import 'tracked_project_entity.dart';
@@ -9,6 +10,7 @@ class SyncProjectEntity {
   final List<String> baseFiles;
   final String claudeMdSuggestionPath;
   final ClaudeMdSuggestionEntity? claudeMdSuggestion;
+  final AgentSessionStatusEnum? agentStatus;
 
   const SyncProjectEntity({
     required this.project,
@@ -17,5 +19,6 @@ class SyncProjectEntity {
     this.baseFiles = const [],
     this.claudeMdSuggestionPath = '',
     this.claudeMdSuggestion,
+    this.agentStatus,
   });
 }

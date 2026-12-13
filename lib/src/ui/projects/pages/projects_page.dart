@@ -55,28 +55,33 @@ class _ProjectsPageState extends State<ProjectsPage> {
   }
 
   Future<void> onAddProject() async {
-    controller.startAddingProject();
+    controller.creationController.startAddingProject();
 
     await showDialog<void>(
       context: context,
-      builder: (context) => AddProjectDialog(
-        store: controller.addProjectStore,
-        onSubmit: controller.addProject,
-        onBrowse: controller.pickProjectFolder,
-      ),
+      builder: (context) {
+        return AddProjectDialog(
+          store: controller.creationController.addProjectStore,
+          onSubmit: controller.creationController.addProject,
+          onBrowse: controller.creationController.pickProjectFolder,
+        );
+      },
     );
+    await controller.refresh();
   }
 
   Future<void> onNewProject() async {
-    unawaited(controller.startCreatingProject());
+    unawaited(controller.creationController.startCreatingProject());
 
     final name = await showDialog<String>(
       context: context,
-      builder: (context) => NewProjectDialog(
-        store: controller.newProjectStore,
-        onParentChanged: controller.selectParent,
-        onSubmit: controller.createProject,
-      ),
+      builder: (context) {
+        return NewProjectDialog(
+          store: controller.creationController.newProjectStore,
+          onParentChanged: controller.creationController.selectParent,
+          onSubmit: controller.creationController.createProject,
+        );
+      },
     );
 
     if (name != null && mounted) {
@@ -95,20 +100,24 @@ class _ProjectsPageState extends State<ProjectsPage> {
         unawaited(controller.startCommitReview());
         await showDialog<void>(
           context: context,
-          builder: (context) => CommitReviewDialog(
-            store: controller.commitReviewStore,
-            onTogglePath: controller.toggleReviewPath,
-            onCommit: controller.commitReviewed,
-          ),
+          builder: (context) {
+            return CommitReviewDialog(
+              store: controller.commitReviewStore,
+              onTogglePath: controller.toggleReviewPath,
+              onCommit: controller.commitReviewed,
+            );
+          },
         );
       case CommitModeEnum.oneMessage:
         controller.startQuickCommit();
         await showDialog<void>(
           context: context,
-          builder: (context) => QuickCommitDialog(
-            store: controller.quickCommitStore,
-            onSubmit: controller.quickCommit,
-          ),
+          builder: (context) {
+            return QuickCommitDialog(
+              store: controller.quickCommitStore,
+              onSubmit: controller.quickCommit,
+            );
+          },
         );
       case CommitModeEnum.claude:
         await controller.commitSelectedWithClaude(title: context.l10n.commit);

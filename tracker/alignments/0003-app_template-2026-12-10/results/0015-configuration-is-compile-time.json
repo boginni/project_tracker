@@ -1,0 +1,13 @@
+{
+  "principle": "0015-configuration-is-compile-time",
+  "status": "done",
+  "verdict": "aligned",
+  "summary": "An agent would read settings only from `Environment`, fed by the `.env` file at build time, and add new keys to `.env` and `example.env`.",
+  "evidence": [
+    "**Configuration** › \"Compile-time only, via `Environment` (`lib/src/domain/environment.dart`, `String/bool.fromEnvironment`) fed by `--dart-define-from-file=.env`. New keys go in `.env` and `example.env`.\"",
+    "**Dependency injection** › \"Debug/mock variants are chosen at registration by an `Environment` flag, never `if (mock)` inside production classes.\""
+  ],
+  "problems": [],
+  "suggestion": "",
+  "updatedAt": "2026-12-10T23:34:04"
+}

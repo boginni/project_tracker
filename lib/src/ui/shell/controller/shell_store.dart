@@ -12,6 +12,7 @@ class ShellStore extends ChangeNotifier
   }) : _tab = initialTab;
 
   ShellTabEnum _tab;
+  final Set<ShellTabEnum> openedTabs = {};
 
   StreamSubscription<Result<void>>? changesSubscription;
 
@@ -20,6 +21,12 @@ class ShellStore extends ChangeNotifier
   set tab(ShellTabEnum value) {
     _tab = value;
     notifyListeners();
+  }
+
+  void open(ShellTabEnum tab) {
+    if (openedTabs.add(tab)) {
+      notifyListeners();
+    }
   }
 
   @override

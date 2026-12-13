@@ -1,10 +1,9 @@
 import 'package:app_l10n/app_l10n.dart';
 import 'package:flutter/material.dart';
 
-import '../../../domain/dto/entities/harness_file_diff_entity.dart';
-import '../../../domain/dto/enums/file_change_kind_enum.dart';
 import '../controllers/commit_review_store.dart';
-import 'change_diff_tile.dart';
+import 'commit_review_actions_component.dart';
+import 'commit_review_card.dart';
 
 class CommitReviewDialog extends StatelessWidget {
   const CommitReviewDialog({
@@ -72,85 +71,24 @@ class CommitReviewDialog extends StatelessWidget {
                           subtitle: SelectableText(result.output),
                         ),
                       for (final project in changes)
-                        Card(
-                          child: Padding(
-                            padding: const EdgeInsets.all(16),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              spacing: 8,
-                              children: [
-                                Text(
-                                  [
-                                    project.project.name,
-                                    ?project.workingTree?.branch,
-                                  ].join(' · '),
-                                  style: Theme.of(
-                                    context,
-                                  ).textTheme.titleMedium,
-                                ),
-                                if (!project.hasChanges)
-                                  Text(context.l10n.nothing_to_commit)
-                                else ...[
-                                  TextField(
-                                    controller: store.messageControllerOf(
-                                      project.project.name,
-                                    ),
-                                    enabled: !store.isCommitting,
-                                    decoration: InputDecoration(
-                                      labelText: context.l10n.commit_message,
-                                      helperText: context
-                                          .l10n
-                                          .leave_empty_to_skip_this_project,
-                                    ),
-                                  ),
-                                  for (final diff in [
-                                    ...project.diffs,
-                                    for (final path in project.untrackedPaths)
-                                      HarnessFileDiffEntity(
-                                        path: path,
-                                        kind: FileChangeKindEnum.added,
-                                        lines: const [],
-                                      ),
-                                  ])
-                                    ChangeDiffTile(
-                                      diff: diff,
-                                      isExpanded: store.expandedPaths.contains(
-                                        '${project.project.name}/${diff.path}',
-                                      ),
-                                      onToggle: () => onTogglePath(
-                                        '${project.project.name}/${diff.path}',
-                                      ),
-                                    ),
-                                ],
-                              ],
-                            ),
+                        CommitReviewCard(
+                          changes: project,
+                          messageController: store.messageControllerOf(
+                            project.project.name,
                           ),
+                          isEnabled: !store.isCommitting,
+                          expandedPaths: store.expandedPaths,
+                          onTogglePath: onTogglePath,
                         ),
                     ],
                   ),
                 },
               ),
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  spacing: 8,
-                  children: [
-                    if (store.isCommitting)
-                      const SizedBox.square(
-                        dimension: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      ),
-                    FilledButton(
-                      onPressed:
-                          store.isCommitting ||
-                              state is! CommitReviewStoreSuccessState
-                          ? null
-                          : onCommit,
-                      child: Text(context.l10n.commit_projects_with_a_message),
-                    ),
-                  ],
-                ),
+              CommitReviewActionsComponent(
+                isCommitting: store.isCommitting,
+                onCommit: state is CommitReviewStoreSuccessState
+                    ? onCommit
+                    : null,
               ),
             ],
           ),

@@ -9,7 +9,7 @@ import '../../../domain/dto/entities/sync_detail_entity.dart';
 class SyncDetailStore extends ChangeNotifier
     implements ValueListenable<SyncDetailStoreState> {
   StreamSubscription<Result<void>>? changesSubscription;
-  final claudeMdDiffControllers = <String, MarkdownDiffController>{};
+  final claudeMdDiffControllers = <String, MarkdownDiffStore>{};
 
   SyncDetailStoreState _state = SyncDetailStoreState.initial();
   Set<String> _expandedProjects = {};
@@ -58,9 +58,11 @@ class SyncDetailStore extends ChangeNotifier
   @override
   void dispose() {
     unawaited(changesSubscription?.cancel());
+
     for (final controller in claudeMdDiffControllers.values) {
       controller.dispose();
     }
+
     super.dispose();
   }
 }

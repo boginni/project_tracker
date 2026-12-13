@@ -1,3 +1,4 @@
+import '../enums/agent_session_status_enum.dart';
 import 'sync_target_entity.dart';
 
 class SyncAgentEntity {
@@ -7,6 +8,9 @@ class SyncAgentEntity {
   final List<String> filesLoadedAtStart;
   final List<String> filesToldToRead;
   final String prompt;
+  final AgentSessionStatusEnum? sessionStatus;
+
+  String? get sessionId => target.sessionId;
 
   const SyncAgentEntity({
     required this.target,
@@ -15,5 +19,6 @@ class SyncAgentEntity {
     this.addDirectories = const [],
     this.filesLoadedAtStart = const [],
     this.filesToldToRead = const [],
+    this.sessionStatus,
   });
 }

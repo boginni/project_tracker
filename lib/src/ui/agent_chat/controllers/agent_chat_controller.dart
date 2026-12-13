@@ -1,26 +1,24 @@
 import 'dart:async';
 
+import 'package:feature_settings/feature_settings.dart';
 import 'package:flutter/services.dart';
 
+import '../../../domain/channels/agent_chat_channel.dart';
 import '../../../domain/dto/entities/chat_event_entity.dart';
 import '../../../domain/dto/entities/chat_permission_request_entity.dart';
-import '../../../domain/dto/entities/chat_settings_entity.dart';
 import '../../../domain/dto/enums/chat_permission_mode_enum.dart';
-import '../../../domain/repositories/agent_chat_repository.dart';
-import '../../../domain/repositories/chat_settings_repository.dart';
+import '../../../domain/settings/project_tracker_settings.dart';
 import 'agent_chat_store.dart';
-import 'chat_entry.dart';
-import 'chat_transcript_reducer.dart';
+import '../entities/chat_entry_entity.dart';
+import '../extensions/chat_transcript_extension.dart';
 
 class AgentChatController {
-  final ChatSettingsRepository settingsRepository;
+  final Settings settings;
   final AgentChatStore store;
 
-  const AgentChatController(this.settingsRepository, {required this.store});
+  const AgentChatController(this.settings, {required this.store});
 
-  static const _reducer = ChatTranscriptReducer();
-
-  void attach(AgentChatConnection connection) {
+  void attach(AgentChatChannel connection) {
     store
       ..connection = connection
       ..subscription = connection.events.listen(onEvent);
@@ -30,7 +28,7 @@ class AgentChatController {
     var entries = store.entries;
 
     for (final event in history) {
-      entries = _reducer.apply(entries, event);
+      entries = entries.withEvent(event);
 
       if (event case ChatTurnFinishedEventEntity(:final contextTokens?)) {
         store.contextTokens = contextTokens;
@@ -56,7 +54,7 @@ class AgentChatController {
         break;
     }
 
-    store.entries = _reducer.apply(store.entries, event);
+    store.entries = store.entries.withEvent(event);
   }
 
   void send() {
@@ -70,7 +68,7 @@ class AgentChatController {
     connection.send(text);
     store.inputController.clear();
     store
-      ..entries = [...store.entries, UserChatEntry(text)]
+      ..entries = [...store.entries, UserChatEntryEntity(text)]
       ..isBusy = true;
   }
 
@@ -84,11 +82,11 @@ class AgentChatController {
       allow: allow,
       remember: remember,
     );
-    store.entries = _reducer.answered(store.entries, request.id);
+    store.entries = store.entries.withAnswered(request.id);
 
     if (allow && remember) {
       store.isAutoMode = true;
-      unawaited(_rememberMode(ChatPermissionModeEnum.auto));
+      _rememberMode(ChatPermissionModeEnum.auto);
     }
   }
 
@@ -103,22 +101,13 @@ class AgentChatController {
 
     connection.setAutoMode(enabled: enabled);
     store.isAutoMode = enabled;
-    unawaited(
-      _rememberMode(
-        enabled ? ChatPermissionModeEnum.auto : ChatPermissionModeEnum.ask,
-      ),
+    _rememberMode(
+      enabled ? ChatPermissionModeEnum.auto : ChatPermissionModeEnum.ask,
     );
   }
 
-  Future<void> _rememberMode(ChatPermissionModeEnum mode) async {
-    final result = await settingsRepository.saveChatSettings(
-      ChatSettingsEntity(permissionMode: mode),
-    );
-
-    if (result.isFailure) {
-      result.failure.throwError();
-    }
-  }
+  void _rememberMode(ChatPermissionModeEnum mode) =>
+      settings.set(ProjectTrackerSettings.chatPermissionMode, mode);
 
   void toggleToolOutput(String toolUseId) {
     final expanded = {...store.expandedToolIds};

@@ -8,6 +8,7 @@ class AlignmentRunModel extends AlignmentRunEntity {
     required super.principleIds,
     super.createdAt,
     super.version,
+    super.sessionId,
   });
 
   factory AlignmentRunModel.fromJson(
@@ -24,6 +25,7 @@ class AlignmentRunModel extends AlignmentRunEntity {
       ],
       createdAt: DateTime.tryParse(json['createdAt'] as String? ?? ''),
       version: json['version'] as String?,
+      sessionId: json['sessionId'] as String?,
     );
   }
 
@@ -35,6 +37,7 @@ class AlignmentRunModel extends AlignmentRunEntity {
       'version': run.version,
       'createdAt': run.createdAt?.toIso8601String(),
       'principles': run.principleIds,
+      'sessionId': ?run.sessionId,
     };
   }
 }

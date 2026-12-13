@@ -2,23 +2,23 @@ import 'package:error_handler_with_result/error_handler_with_result.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../../domain/dto/entities/feature_map_entity.dart';
-import 'feature_graph_selection.dart';
+import '../entities/feature_graph_selection_entity.dart';
 
 class FeaturesStore extends ChangeNotifier
     implements ValueListenable<FeaturesStoreState> {
   FeaturesStoreState _state = FeaturesStoreState.initial();
-  FeatureGraphSelection? _selection;
+  FeatureGraphSelectionEntity? _selection;
 
   FeaturesStoreState get state => _state;
 
-  FeatureGraphSelection? get selection => _selection;
+  FeatureGraphSelectionEntity? get selection => _selection;
 
   set state(FeaturesStoreState value) {
     _state = value;
     notifyListeners();
   }
 
-  set selection(FeatureGraphSelection? value) {
+  set selection(FeatureGraphSelectionEntity? value) {
     _selection = value;
     notifyListeners();
   }

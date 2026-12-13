@@ -41,24 +41,24 @@ class TerminalDockController<T extends DockTab> {
   }
 
   Future<void> closeSession(String sessionId) async {
-    final session = _session(sessionId);
+    final session = _sessionOf(sessionId);
 
     store.removeSession(sessionId);
     session?.close();
   }
 
   void sendKey(String sessionId, String key) {
-    _session(sessionId)?.send(key);
+    _sessionOf(sessionId)?.send(key);
   }
 
   void runAgain(String sessionId) {
     if (store.runCommandOf(sessionId) case final command?) {
-      _session(sessionId)?.send('$command\r');
+      _sessionOf(sessionId)?.send('$command\r');
     }
   }
 
-  TerminalSession? _session(String sessionId) =>
-      store.sessions.where((s) => s.id == sessionId).firstOrNull;
+  TerminalSession? _sessionOf(String sessionId) =>
+      store.sessions.where((session) => session.id == sessionId).firstOrNull;
 
   void selectSection(DockSectionEnum section) {
     store.section = section;

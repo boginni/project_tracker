@@ -12,4 +12,12 @@ class HarnessSetupEntity {
   });
 
   String get claudeMdPath => '$templateDirectory/CLAUDE.md';
+
+  int compareByAge(HarnessSetupEntity otherSetup) {
+    final byDate = (createdAt ?? DateTime(9999)).compareTo(
+      otherSetup.createdAt ?? DateTime(9999),
+    );
+
+    return byDate != 0 ? byDate : id.compareTo(otherSetup.id);
+  }
 }

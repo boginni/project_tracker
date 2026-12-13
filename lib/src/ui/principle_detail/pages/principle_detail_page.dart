@@ -5,7 +5,7 @@ import 'package:custom_go_router/custom_go_router.dart';
 import 'package:flutter/material.dart';
 
 import '../../shell/controller/shell_tab_enum.dart';
-import '../../shell/shell_routes.dart';
+import '../../shell/shell_route.dart';
 import '../components/delete_principle_dialog.dart';
 import '../components/principle_detail_failure_component.dart';
 import '../components/principle_detail_success_component.dart';
@@ -55,7 +55,9 @@ class _PrincipleDetailPageState extends State<PrincipleDetailPage> {
   Future<void> onDelete(String title) async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => DeletePrincipleDialog(title: title),
+      builder: (context) {
+        return DeletePrincipleDialog(title: title);
+      },
     );
 
     if (!(confirmed ?? false)) {
@@ -64,7 +66,7 @@ class _PrincipleDetailPageState extends State<PrincipleDetailPage> {
 
     await controller.delete();
 
-    if (store.state is PrincipleDetailStoreDeletedState && mounted) {
+    if (store.state is PrincipleDetailStoreEmptyState && mounted) {
       if (!context.maybePop()) {
         context.goToRoute(ShellRoute(tab: ShellTabEnum.principles));
       }
@@ -75,13 +77,15 @@ class _PrincipleDetailPageState extends State<PrincipleDetailPage> {
     unawaited(controller.startImprovingWriting());
     await showDialog<void>(
       context: context,
-      builder: (context) => ImproveWritingDialog(
-        store: controller.improveWritingStore,
-        onToggleRules: controller.toggleWritingRules,
-        onStart: () => controller.startWritingAgent(
-          title: context.l10n.improve_writing,
-        ),
-      ),
+      builder: (context) {
+        return ImproveWritingDialog(
+          store: controller.improveWritingStore,
+          onToggleRules: controller.toggleWritingRules,
+          onStart: () => controller.startWritingAgent(
+            title: context.l10n.improve_writing,
+          ),
+        );
+      },
     );
   }
 
@@ -96,7 +100,7 @@ class _PrincipleDetailPageState extends State<PrincipleDetailPage> {
         builder: (context, child) {
           return switch (store.state) {
             PrincipleDetailStoreInitialState() ||
-            PrincipleDetailStoreDeletedState() => const Offstage(),
+            PrincipleDetailStoreEmptyState() => const Offstage(),
             PrincipleDetailStoreLoadingState() => const Center(
               child: CircularProgressIndicator(),
             ),

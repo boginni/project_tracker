@@ -45,11 +45,13 @@ class DefaultDeviceMenuWidget extends StatelessWidget {
             ),
         ],
       ],
-      builder: (context, menu, child) => IconButton(
-        tooltip: context.l10n.default_device_for_run_x(defaultDevice),
-        onPressed: () => menu.isOpen ? menu.close() : menu.open(),
-        icon: const Icon(Icons.devices_outlined),
-      ),
+      builder: (context, menu, child) {
+        return IconButton(
+          tooltip: context.l10n.default_device_for_run_x(defaultDevice),
+          onPressed: () => menu.isOpen ? menu.close() : menu.open(),
+          icon: const Icon(Icons.devices_outlined),
+        );
+      },
     );
   }
 }

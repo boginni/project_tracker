@@ -1,27 +1,23 @@
 import 'dart:async';
-import 'dart:isolate';
 
 import 'package:error_handler_with_result/error_handler_with_result.dart';
 
 import '../../domain/repositories/tracker_watch_repository.dart';
-import '../datasources/harness_datasource.dart';
-import '../datasources/tracker_datasource.dart';
+import '../datasources/tracker_fingerprint_datasource.dart';
 
 class TrackerWatchRepositoryImpl implements TrackerWatchRepository {
-  final TrackerDatasource trackerDatasource;
-  final HarnessDatasource harnessDatasource;
+  final TrackerFingerprintDatasource fingerprintDatasource;
+  final Duration pollInterval;
 
   const TrackerWatchRepositoryImpl(
-    this.trackerDatasource,
-    this.harnessDatasource,
-  );
-
-  static const _pollInterval = Duration(seconds: 2);
+    this.fingerprintDatasource, {
+    this.pollInterval = const Duration(seconds: 2),
+  });
 
   @override
   Stream<Result<void>> watchChanges() {
-    return Stream.periodic(_pollInterval)
-        .asyncMap((_) => _fingerprintInBackground(this))
+    return Stream<void>.periodic(pollInterval)
+        .asyncMap((_) => fingerprintDatasource.fingerprint())
         .distinct()
         .skip(1)
         .transform(
@@ -32,22 +28,5 @@ class TrackerWatchRepositoryImpl implements TrackerWatchRepository {
             ),
           ),
         );
-  }
-
-  static Future<String> _fingerprintInBackground(
-    TrackerWatchRepositoryImpl repository,
-  ) => Isolate.run(repository._fingerprint);
-
-  Future<String> _fingerprint() async {
-    final projects = await trackerDatasource.getProjects();
-
-    final fingerprints = await Future.wait([
-      trackerDatasource.fingerprint(),
-      harnessDatasource.fingerprint([
-        for (final project in projects) project.path,
-      ]),
-    ]);
-
-    return fingerprints.join('\n');
   }
 }

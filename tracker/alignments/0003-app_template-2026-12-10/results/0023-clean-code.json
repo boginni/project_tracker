@@ -1,0 +1,14 @@
+{
+  "principle": "0023-clean-code",
+  "status": "done",
+  "verdict": "aligned",
+  "summary": "An agent would write clear names and simple logic, keep classes and files small, avoid comments and follow the lints, because Readability and Code style cover each of these with examples.",
+  "evidence": [
+    "**Readability** › \"**Names say what the thing is or does.**\" / \"**Simple logic over clever logic.**\" / \"**Keep files short; delegate.**\"",
+    "**Code style** › \"Follow `analysis_options.yaml` (relative imports, single quotes, trailing commas, `prefer_final_locals`, `unawaited_futures`, no `print`).\"",
+    "**Code style** › \"Prefer `const` constructors and immutable state.\""
+  ],
+  "problems": [],
+  "suggestion": "",
+  "updatedAt": "2026-12-10T23:34:04"
+}

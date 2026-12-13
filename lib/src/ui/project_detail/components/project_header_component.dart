@@ -26,14 +26,15 @@ class ProjectHeaderComponent extends StatelessWidget {
             if (detail.icon case final icon?)
               ClipRRect(
                 borderRadius: BorderRadius.circular(10),
-                child: Image.memory(
-                  icon,
+                child: Image(
+                  image: BytesImage(icon),
                   width: 48,
                   height: 48,
                   gaplessPlayback: true,
                   filterQuality: FilterQuality.medium,
-                  errorBuilder: (context, error, stackTrace) =>
-                      const SizedBox.shrink(),
+                  errorBuilder: (context, error, stackTrace) {
+                    return const SizedBox.shrink();
+                  },
                 ),
               ),
             Flexible(

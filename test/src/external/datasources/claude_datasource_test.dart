@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:project_tracker/src/domain/dto/enums/claude_session_status_enum.dart';
 import 'package:project_tracker/src/external/datasources/claude_datasource.dart';
+import 'package:project_tracker/src/external/stores/claude_transcripts_store.dart';
 
 void main() {
   late Directory claude;
@@ -30,7 +31,7 @@ void main() {
 
   setUp(() {
     claude = Directory.systemTemp.createTempSync('claude_datasource_test');
-    datasource = ClaudeDatasource(claude.path);
+    datasource = ClaudeDatasource(claude.path, store: ClaudeTranscriptsStore());
   });
 
   tearDown(() => claude.deleteSync(recursive: true));
@@ -91,6 +92,40 @@ void main() {
       expect(sessions, hasLength(1));
       expect(sessions.single.status, ClaudeSessionStatusEnum.busy);
       expect(sessions.single.parentPid, isNotNull);
+    },
+  );
+
+  test(
+    'given many newer agent runs when listing a project then the older conversations are still found',
+    () async {
+      void write(String id, String prompt, DateTime modified) {
+        File(p.join(claude.path, 'projects/-p-app/$id.jsonl'))
+          ..createSync(recursive: true)
+          ..writeAsStringSync(
+            '${jsonEncode({
+              'type': 'user',
+              'sessionId': id,
+              'cwd': '/p/app',
+              'message': {'content': prompt},
+            })}\n',
+          )
+          ..setLastModifiedSync(modified);
+      }
+
+      for (var i = 0; i < 40; i++) {
+        write('agent-$i', 'Harness sync', DateTime(2026, 12, 10, 0, i));
+      }
+      write('mine', 'add a page', DateTime(2026, 12, 1));
+
+      final transcripts = await datasource.projectTranscripts(
+        '/p/app',
+        limit: 8,
+        countsToLimit: (transcript) =>
+            !transcript.firstPrompt.startsWith('Harness'),
+      );
+
+      expect(transcripts, hasLength(41));
+      expect(transcripts.last.sessionId, 'mine');
     },
   );
 }

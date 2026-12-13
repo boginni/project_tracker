@@ -3,30 +3,30 @@ import 'dart:async';
 import 'package:error_handler_with_result/error_handler_with_result.dart';
 
 import '../../../domain/dto/entities/project_overview_entity.dart';
-import '../../../domain/dto/params/add_project_params_entity.dart';
-import '../../../domain/dto/params/create_project_params_entity.dart';
-import '../../../domain/repositories/desktop_repository.dart';
-import '../../../domain/repositories/harness_layer_repository.dart';
 import '../../../domain/repositories/project_git_repository.dart';
 import '../../../domain/repositories/project_repository.dart';
 import '../../../domain/repositories/project_run_repository.dart';
 import '../../project_detail/project_detail_route.dart';
 import '../../terminal/controllers/terminal_controller.dart';
-import 'add_project_store.dart';
 import 'commit_review_store.dart';
-import 'new_project_store.dart';
+import 'project_creation_controller.dart';
 import 'projects_store.dart';
 import 'quick_commit_store.dart';
 
+const _commitPrompt =
+    'Commit the uncommitted work in this repository. Read git status and '
+    'the diff; group clearly separate changes into separate commits, each '
+    "with a short message in the style of this repository's history. "
+    'Leave out anything that looks unintended (secrets, build output, '
+    'stray files) and tell me what you left. Do not push. Keep your '
+    'messages short.';
+
 class ProjectsController {
   final ProjectRepository repository;
-  final HarnessLayerRepository layerRepository;
   final ProjectGitRepository gitRepository;
   final ProjectRunRepository runRepository;
-  final DesktopRepository desktopRepository;
   final ProjectsStore store;
-  final AddProjectStore addProjectStore;
-  final NewProjectStore newProjectStore;
+  final ProjectCreationController creationController;
   final QuickCommitStore quickCommitStore;
   final CommitReviewStore commitReviewStore;
   final TerminalController terminalController;
@@ -34,13 +34,10 @@ class ProjectsController {
 
   const ProjectsController(
     this.repository,
-    this.layerRepository,
     this.gitRepository,
-    this.runRepository,
-    this.desktopRepository, {
+    this.runRepository, {
     required this.store,
-    required this.addProjectStore,
-    required this.newProjectStore,
+    required this.creationController,
     required this.quickCommitStore,
     required this.commitReviewStore,
     required this.terminalController,
@@ -120,6 +117,7 @@ class ProjectsController {
   Future<void> fetchSelected() async {
     store.isBusy = true;
     final result = await gitRepository.fetch(store.selection.toList());
+
     store.isBusy = false;
 
     if (result.isFailure) {
@@ -139,20 +137,12 @@ class ProjectsController {
           await terminalController.openClaude(
             title: '${overview.project.name} · $title',
             workingDirectory: overview.project.path,
-            prompt: commitPrompt,
+            prompt: _commitPrompt,
           );
         }
       }
     }
   }
-
-  static const commitPrompt =
-      'Commit the uncommitted work in this repository. Read git status and '
-      'the diff; group clearly separate changes into separate commits, each '
-      "with a short message in the style of this repository's history. "
-      'Leave out anything that looks unintended (secrets, build output, '
-      'stray files) and tell me what you left. Do not push. Keep your '
-      'messages short.';
 
   void startQuickCommit() {
     quickCommitStore.messageController.clear();
@@ -168,10 +158,12 @@ class ProjectsController {
     }
 
     final message = quickCommitStore.messageController.text;
+
     quickCommitStore.isSubmitting = true;
     final result = await gitRepository.commitAll({
       for (final name in quickCommitStore.projectNames) name: message,
     });
+
     quickCommitStore.isSubmitting = false;
 
     if (result.isFailure) {
@@ -233,13 +225,16 @@ class ProjectsController {
 
     commitReviewStore.isCommitting = true;
     final result = await gitRepository.commitAll(messages);
+
     commitReviewStore.isCommitting = false;
 
     if (result.isFailure) {
       result.failure.throwError();
     }
 
-    for (final committed in result.success.where((r) => r.isSuccess)) {
+    for (final committed in result.success.where(
+      (result) => result.isSuccess,
+    )) {
       commitReviewStore.messageControllerOf(committed.projectName).clear();
     }
 
@@ -323,109 +318,5 @@ class ProjectsController {
     }
 
     store.state = ProjectsStoreState.success(result.success);
-  }
-
-  void startAddingProject() {
-    addProjectStore.pathController.clear();
-    addProjectStore.isSubmitting = false;
-    addProjectStore.failure = null;
-    addProjectStore.isAdded = false;
-  }
-
-  Future<void> pickProjectFolder() async {
-    final result = await desktopRepository.pickFolder();
-
-    if (result.isFailure) {
-      addProjectStore.failure = result.failure;
-      result.failure.throwError();
-    }
-
-    if (result.success case final folder?) {
-      addProjectStore.pathController.text = folder;
-      addProjectStore.failure = null;
-    }
-  }
-
-  Future<void> addProject() async {
-    if (!(addProjectStore.formKey.currentState?.validate() ?? false)) {
-      return;
-    }
-
-    addProjectStore.isSubmitting = true;
-    addProjectStore.failure = null;
-
-    final result = await repository.addProject(
-      AddProjectParamsEntity(path: addProjectStore.pathController.text),
-    );
-
-    if (result.isFailure) {
-      addProjectStore.isSubmitting = false;
-      addProjectStore.failure = result.failure;
-      result.failure.throwError();
-    }
-
-    addProjectStore.isSubmitting = false;
-    addProjectStore.isAdded = true;
-    await refresh();
-  }
-
-  Future<void> startCreatingProject() async {
-    newProjectStore.nameController.clear();
-    newProjectStore.parent = null;
-    newProjectStore.state = NewProjectStoreState.loading();
-
-    final result = await layerRepository.getTree();
-
-    if (result.isFailure) {
-      newProjectStore.state = NewProjectStoreState.failure(result.failure);
-      result.failure.throwError();
-    }
-
-    newProjectStore.state = NewProjectStoreState.success(result.success);
-  }
-
-  void selectParent(String? parent) {
-    newProjectStore.parent = parent;
-  }
-
-  Future<void> createProject() async {
-    final state = newProjectStore.state;
-    final parent = newProjectStore.parent;
-
-    if (state is! NewProjectStoreSuccessState ||
-        state.isSubmitting ||
-        !(newProjectStore.formKey.currentState?.validate() ?? false) ||
-        parent == null) {
-      return;
-    }
-
-    final [kind, id] = parent.split(':');
-
-    newProjectStore.state = NewProjectStoreState.success(
-      state.tree,
-      isSubmitting: true,
-    );
-
-    final result = await repository.createProject(
-      CreateProjectParamsEntity(
-        name: newProjectStore.nameController.text,
-        setupId: kind == 'setup' ? id : null,
-        groupId: kind == 'group' ? id : null,
-      ),
-    );
-
-    if (result.isFailure) {
-      newProjectStore.state = NewProjectStoreState.success(
-        state.tree,
-        submitFailure: result.failure,
-      );
-      result.failure.throwError();
-    }
-
-    newProjectStore.state = NewProjectStoreState.success(
-      state.tree,
-      createdProjectName: result.success.name,
-    );
-    await refresh();
   }
 }

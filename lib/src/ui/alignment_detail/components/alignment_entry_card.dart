@@ -2,8 +2,9 @@ import 'package:app_l10n/app_l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 
+import '../../../domain/dto/enums/agent_session_status_enum.dart';
 import '../../../domain/dto/entities/alignment_entry_entity.dart';
-import 'alignment_verdict_chip.dart';
+import 'alignment_verdict_widget.dart';
 
 class AlignmentEntryCard extends StatelessWidget {
   const AlignmentEntryCard({
@@ -11,9 +12,11 @@ class AlignmentEntryCard extends StatelessWidget {
     required this.entry,
     required this.isExpanded,
     required this.onToggle,
+    this.agentStatus,
     required this.onOpenPrinciple,
   });
 
+  final AgentSessionStatusEnum? agentStatus;
   final AlignmentEntryEntity entry;
   final bool isExpanded;
   final VoidCallback onToggle;
@@ -45,7 +48,10 @@ class AlignmentEntryCard extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               spacing: 8,
               children: [
-                AlignmentVerdictChip(result: result),
+                AlignmentVerdictWidget(
+                  result: result,
+                  agentStatus: agentStatus,
+                ),
                 Icon(isExpanded ? Icons.expand_less : Icons.expand_more),
               ],
             ),

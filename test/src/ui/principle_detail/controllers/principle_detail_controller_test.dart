@@ -209,6 +209,6 @@ void main() {
 
     await controller.delete();
 
-    expect(store.state, isA<PrincipleDetailStoreDeletedState>());
+    expect(store.state, isA<PrincipleDetailStoreEmptyState>());
   });
 }

@@ -92,7 +92,7 @@ class SyncGroupCard extends StatelessWidget {
                 subtitle: Text(member.project.path),
                 secondary: Text(
                   context.l10n.x_lines_about_y_min(
-                    _lines(member.sourceLines),
+                    _shortCount(member.sourceLines),
                     SyncCandidateEntity.estimateMinutes(
                       member.sourceLines,
                       mode,
@@ -107,7 +107,7 @@ class SyncGroupCard extends StatelessWidget {
     );
   }
 
-  String _lines(int lines) => lines >= 1000
+  String _shortCount(int lines) => lines >= 1000
       ? '${(lines / 1000).toStringAsFixed(lines >= 10000 ? 0 : 1)}k'
       : '$lines';
 }

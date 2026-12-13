@@ -49,36 +49,45 @@ class ProposalDetailSuccessComponent extends StatelessWidget {
   Widget build(BuildContext context) {
     final proposal = detail.proposal;
 
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        ProposalHeaderComponent(
-          proposal: proposal,
-          onOpenVersion: onOpenVersion,
-          onAskClaudeToApply: onAskClaudeToApply,
-          onRefineWithClaude: onRefineWithClaude,
-          onMarkReady: onMarkReady,
-        ),
-        const SizedBox(height: 24),
-        if (proposal.status != ProposalStatusEnum.draft) ...[
-          ProposalFixesComponent(
-            projects: detail.projects,
-            selection: selection,
-            onToggle: onToggleProject,
-            onModeChanged: onModeChanged,
-            onStartAgents: onStartAgents,
+    return CustomScrollView(
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+          sliver: SliverList.list(
+            children: [
+              ProposalHeaderComponent(
+                proposal: proposal,
+                onOpenVersion: onOpenVersion,
+                onAskClaudeToApply: onAskClaudeToApply,
+                onRefineWithClaude: onRefineWithClaude,
+                onMarkReady: onMarkReady,
+              ),
+              const SizedBox(height: 24),
+              if (proposal.status != ProposalStatusEnum.draft) ...[
+                ProposalFixesComponent(
+                  projects: detail.projects,
+                  selection: selection,
+                  onToggle: onToggleProject,
+                  onModeChanged: onModeChanged,
+                  onStartAgents: onStartAgents,
+                ),
+                const SizedBox(height: 24),
+              ],
+            ],
           ),
-          const SizedBox(height: 24),
-        ],
-        ProposalDocumentComponent(
-          document: proposal.document,
-          documentController: documentController,
-          loadedDocument: loadedDocument,
-          isEditing: isEditing,
-          isSaving: isSaving,
-          onToggleEditing: onToggleEditing,
-          onSave: onSave,
-          onDiscard: onDiscard,
+        ),
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          sliver: ProposalDocumentComponent(
+            document: proposal.document,
+            documentController: documentController,
+            loadedDocument: loadedDocument,
+            isEditing: isEditing,
+            isSaving: isSaving,
+            onToggleEditing: onToggleEditing,
+            onSave: onSave,
+            onDiscard: onDiscard,
+          ),
         ),
       ],
     );

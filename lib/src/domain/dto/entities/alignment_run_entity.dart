@@ -5,6 +5,7 @@ class AlignmentRunEntity {
   final List<String> principleIds;
   final DateTime? createdAt;
   final String? version;
+  final String? sessionId;
 
   const AlignmentRunEntity({
     required this.id,
@@ -13,5 +14,6 @@ class AlignmentRunEntity {
     required this.principleIds,
     this.createdAt,
     this.version,
+    this.sessionId,
   });
 }

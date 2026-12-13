@@ -1,12 +1,15 @@
 import 'package:app_l10n/app_l10n.dart';
+import 'package:feature_settings/feature_settings.dart';
+import 'package:feature_settings_components/feature_settings_components.dart';
 import 'package:flutter/material.dart';
 
+import '../../../domain/settings/project_tracker_settings.dart';
+import '../components/appearance_settings_component.dart';
+import '../components/chat_settings_component.dart';
 import '../components/settings_failure_component.dart';
-import '../components/settings_success_component.dart';
 import '../controllers/settings_controller.dart';
-import '../controllers/settings_store.dart';
 
-class SettingsPage extends StatefulWidget {
+class SettingsPage extends StatelessWidget {
   const SettingsPage({
     super.key,
     required this.controller,
@@ -14,28 +17,7 @@ class SettingsPage extends StatefulWidget {
 
   final SettingsController controller;
 
-  @override
-  State<SettingsPage> createState() => _SettingsPageState();
-}
-
-class _SettingsPageState extends State<SettingsPage> {
-  SettingsController get controller => widget.controller;
-
-  SettingsStore get store => controller.store;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback(
-      (timeStamp) {
-        init();
-      },
-    );
-  }
-
-  Future<void> init() async {
-    await controller.init();
-  }
+  Settings get settings => controller.settings;
 
   @override
   Widget build(BuildContext context) {
@@ -43,27 +25,60 @@ class _SettingsPageState extends State<SettingsPage> {
       appBar: AppBar(
         title: Text(context.l10n.settings),
       ),
-      body: ListenableBuilder(
-        listenable: store,
-        builder: (context, child) {
-          return switch (store.state) {
-            SettingsStoreInitialState() => const Offstage(),
-            SettingsStoreLoadingState() => const Center(
-              child: CircularProgressIndicator(),
-            ),
-            SettingsStoreFailureState(:final failure) =>
-              SettingsFailureComponent(
-                failure: failure,
-                onRetry: controller.retry,
+      body: StreamBuilder(
+        stream: settings.changes,
+        builder: (context, snapshot) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (settings.failure != null) const SettingsFailureComponent(),
+              Expanded(
+                child: ListenableBuilder(
+                  listenable: controller.store,
+                  builder: (context, child) {
+                    return SettingsAdaptiveView(
+                      selectedId: controller.store.selectedSection,
+                      onSelect: controller.selectSection,
+                      sections: _settingsSections(context),
+                    );
+                  },
+                ),
               ),
-            SettingsStoreSuccessState(:final chat) => SettingsSuccessComponent(
-              chat: chat,
-              isSaving: store.isSaving,
-              onChatPermissionModeChanged: controller.setChatPermissionMode,
-            ),
-          };
+            ],
+          );
         },
       ),
     );
+  }
+
+  List<SettingsSectionEntity> _settingsSections(BuildContext context) {
+    return [
+      SettingsSectionEntity(
+        id: 'appearance',
+        title: context.l10n.appearance,
+        icon: Icons.palette_outlined,
+        children: [
+          AppearanceSettingsComponent(
+            themeMode: settings.get(AppearanceSettings.themeMode),
+            language: settings.get(AppearanceSettings.language),
+            onThemeModeChanged: controller.setThemeMode,
+            onLanguageChanged: controller.setLanguage,
+          ),
+        ],
+      ),
+      SettingsSectionEntity(
+        id: 'chats',
+        title: context.l10n.chats,
+        icon: Icons.forum_outlined,
+        children: [
+          ChatSettingsComponent(
+            permissionMode: settings.get(
+              ProjectTrackerSettings.chatPermissionMode,
+            ),
+            onPermissionModeChanged: controller.setChatPermissionMode,
+          ),
+        ],
+      ),
+    ];
   }
 }

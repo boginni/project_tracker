@@ -5,7 +5,7 @@ import 'package:project_tracker/src/domain/dto/entities/chat_block_entity.dart';
 import 'package:project_tracker/src/domain/dto/entities/chat_permission_request_entity.dart';
 import 'package:project_tracker/src/ui/agent_chat/components/agent_chat_component.dart';
 import 'package:project_tracker/src/ui/agent_chat/controllers/agent_chat_store.dart';
-import 'package:project_tracker/src/ui/agent_chat/controllers/chat_entry.dart';
+import 'package:project_tracker/src/ui/agent_chat/entities/chat_entry_entity.dart';
 
 void main() {
   testWidgets(
@@ -20,9 +20,9 @@ void main() {
       );
       final store = AgentChatStore(id: '1', title: 'Chat')
         ..entries = const [
-          UserChatEntry('Run the tests'),
-          AssistantChatEntry('Sure, **running** them now.'),
-          ToolChatEntry(
+          UserChatEntryEntity('Run the tests'),
+          AssistantChatEntryEntity('Sure, **running** them now.'),
+          ToolChatEntryEntity(
             ChatToolUseBlockEntity(
               id: 't1',
               toolName: 'Bash',
@@ -37,8 +37,8 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
-          localizationsDelegates: AppL10n.localizationsDelegates,
-          supportedLocales: AppL10n.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: AgentChatComponent(
               store: store,

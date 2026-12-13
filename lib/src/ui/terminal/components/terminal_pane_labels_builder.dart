@@ -2,8 +2,8 @@ import 'package:app_l10n/app_l10n.dart';
 import 'package:app_terminal/app_terminal.dart';
 import 'package:flutter/widgets.dart';
 
-TerminalPaneLabels terminalPaneLabels(BuildContext context) =>
-    TerminalPaneLabels(
+TerminalPaneLabelsEntity terminalPaneLabels(BuildContext context) =>
+    TerminalPaneLabelsEntity(
       copy: context.l10n.copy,
       paste: context.l10n.paste,
       selectAll: context.l10n.select_all,

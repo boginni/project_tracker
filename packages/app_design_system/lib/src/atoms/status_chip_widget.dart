@@ -18,23 +18,18 @@ class StatusChipWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
-    final (background, foreground) = switch (tone) {
-      StatusToneEnum.positive => (
-        colorScheme.primaryContainer,
-        colorScheme.onPrimaryContainer,
-      ),
-      StatusToneEnum.neutral => (
-        colorScheme.surfaceContainerHighest,
-        colorScheme.onSurfaceVariant,
-      ),
-      StatusToneEnum.warning => (
-        colorScheme.tertiaryContainer,
-        colorScheme.onTertiaryContainer,
-      ),
-      StatusToneEnum.negative => (
-        colorScheme.errorContainer,
-        colorScheme.onErrorContainer,
-      ),
+    final background = switch (tone) {
+      StatusToneEnum.positive => colorScheme.primaryContainer,
+      StatusToneEnum.neutral => colorScheme.surfaceContainerHighest,
+      StatusToneEnum.warning => colorScheme.tertiaryContainer,
+      StatusToneEnum.negative => colorScheme.errorContainer,
+    };
+
+    final foreground = switch (tone) {
+      StatusToneEnum.positive => colorScheme.onPrimaryContainer,
+      StatusToneEnum.neutral => colorScheme.onSurfaceVariant,
+      StatusToneEnum.warning => colorScheme.onTertiaryContainer,
+      StatusToneEnum.negative => colorScheme.onErrorContainer,
     };
 
     return DecoratedBox(

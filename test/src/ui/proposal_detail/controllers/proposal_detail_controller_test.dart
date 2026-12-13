@@ -66,7 +66,7 @@ void main() {
 
       expect(prompt, contains('/t/proposals/0001-x/proposal.md'));
       expect(prompt, contains('Do not change code'));
-      expect(prompt, contains(ProposalDetailController.pendingFixesFile));
+      expect(prompt, contains(pendingFixesFile));
       expect(prompt, contains('/t/proposals/0001-x/fixes/violin_app.json'));
       expect(prompt, contains('"mode": "harness"'));
     },

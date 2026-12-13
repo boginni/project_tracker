@@ -6,7 +6,7 @@ void main() {
   testWidgets(
     'given two documents when switching to source then the raw markdown shows, and expanding a fold reveals hidden lines',
     (tester) async {
-      final controller = MarkdownDiffController();
+      final controller = MarkdownDiffStore();
       final oldText = [
         '# Title',
         for (var index = 0; index < 12; index++) 'Line $index',
@@ -33,6 +33,12 @@ void main() {
           ),
         ),
       );
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 300)),
+      );
+      await tester.pump();
 
       expect(find.text('+0  −0  ~1'), findsOneWidget);
       expect(find.text('Line 5'), findsNothing);

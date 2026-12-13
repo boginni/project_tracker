@@ -1,6 +1,6 @@
 import '../../../domain/repositories/feature_repository.dart';
 import 'feature_graph_node_kind_enum.dart';
-import 'feature_graph_selection.dart';
+import '../entities/feature_graph_selection_entity.dart';
 import 'features_store.dart';
 
 class FeaturesController {
@@ -38,7 +38,7 @@ class FeaturesController {
   }
 
   void select(FeatureGraphNodeKindEnum kind, String id) {
-    final selection = FeatureGraphSelection(kind: kind, id: id);
+    final selection = FeatureGraphSelectionEntity(kind: kind, id: id);
 
     store.selection = store.selection == selection ? null : selection;
   }

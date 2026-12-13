@@ -1,0 +1,17 @@
+{
+  "principle": "0021-solid",
+  "status": "done",
+  "verdict": "weak",
+  "summary": "An agent would follow single responsibility and depend on interfaces, which CLAUDE.md states clearly, but nothing leads it to keep interfaces small or to make replacements behave like what they replace, so those two habits are left to chance.",
+  "evidence": [
+    "**Readability** › \"Small single-purpose classes; split rather than grow.\"",
+    "**Layer rules** › \"Constructor parameters are interface types, never `*Impl`.\"",
+    "**Repository chain** › \"domain/repositories/x_repository.dart       abstract interface class XRepository { Future<Result<T>> ... }\""
+  ],
+  "problems": [
+    "Repository contracts are shown as one `XRepository` per feature with no limit, so an agent adds every new method to the existing interface and a screen that needs one call ends up depending on (and its tests faking) a large interface.",
+    "Nothing says a fake or mock variant (chosen by an `Environment` flag) must keep the real one's behaviour, e.g. return the same failures, so an agent may write a fake that never fails."
+  ],
+  "suggestion": "In **Repository chain**, add:\n\n> - Keep contracts small: a repository serves one job, and a controller depends only on the repositories it calls. Split one that keeps growing rather than adding to it.\n> - A fake or mock implementation behaves like the real one: same results, same failures.",
+  "updatedAt": "2026-12-10T23:34:04"
+}

@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:app_l10n/app_l10n.dart';
 import 'package:flutter/material.dart';
 
@@ -5,6 +6,7 @@ import '../../../domain/dto/entities/sync_candidate_entity.dart';
 import '../../../domain/dto/entities/sync_detail_entity.dart';
 import '../../../domain/dto/entities/sync_target_entity.dart';
 import '../../../domain/dto/enums/sync_mode_enum.dart';
+import 'start_sync_component.dart';
 import 'sync_agents_component.dart';
 import 'sync_group_card.dart';
 
@@ -55,10 +57,11 @@ class NewSyncSuccessComponent extends StatelessWidget {
     final theme = Theme.of(context);
     final groupIds =
         {
-            for (final candidate in candidates) candidate.groupId,
-          }.toList()
-          ..sort((a, b) => (a ?? '\u{10FFFF}').compareTo(b ?? '\u{10FFFF}'));
-    final longest = minutesByTarget.fold(0, (a, b) => a > b ? a : b);
+          for (final candidate in candidates) candidate.groupId,
+        }.toList()..sort(
+          (groupId, otherId) =>
+              (groupId ?? '\u{10FFFF}').compareTo(otherId ?? '\u{10FFFF}'),
+        );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -130,29 +133,11 @@ class NewSyncSuccessComponent extends StatelessWidget {
           ),
         ),
         const Divider(height: 1),
-        Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            spacing: 16,
-            children: [
-              Expanded(
-                child: Text(
-                  targets.isEmpty
-                      ? context.l10n.pick_the_projects_to_check
-                      : context.l10n.x_agents_roughly_y_min_in_parallel(
-                          targets.length,
-                          longest,
-                        ),
-                  style: theme.textTheme.bodyMedium,
-                ),
-              ),
-              FilledButton.icon(
-                onPressed: targets.isEmpty || isStarting ? null : onStart,
-                icon: const Icon(Icons.play_arrow),
-                label: Text(context.l10n.start_sync),
-              ),
-            ],
-          ),
+        StartSyncComponent(
+          agentCount: targets.length,
+          minutes: minutesByTarget.fold(0, math.max),
+          isStarting: isStarting,
+          onStart: onStart,
         ),
       ],
     );

@@ -57,10 +57,12 @@ class _PrinciplesPageState extends State<PrinciplesPage> {
 
     final id = await showDialog<String>(
       context: context,
-      builder: (context) => NewPrincipleDialog(
-        store: controller.newPrincipleStore,
-        onSubmit: controller.createPrinciple,
-      ),
+      builder: (context) {
+        return NewPrincipleDialog(
+          store: controller.newPrincipleStore,
+          onSubmit: controller.createPrinciple,
+        );
+      },
     );
 
     if (id != null && mounted) {
@@ -74,14 +76,16 @@ class _PrinciplesPageState extends State<PrinciplesPage> {
 
     final id = await showDialog<String>(
       context: context,
-      builder: (context) => CheckAlignmentDialog(
-        store: controller.checkAlignmentStore,
-        onSetupChanged: controller.selectAlignmentSetup,
-        onToggleProcedure: controller.toggleAlignmentProcedure,
-        onStart: () => controller.startAlignment(
-          title: context.l10n.alignment_check,
-        ),
-      ),
+      builder: (context) {
+        return CheckAlignmentDialog(
+          store: controller.checkAlignmentStore,
+          onSetupChanged: controller.selectAlignmentSetup,
+          onToggleProcedure: controller.toggleAlignmentProcedure,
+          onStart: () => controller.startAlignment(
+            title: context.l10n.alignment_check,
+          ),
+        );
+      },
     );
 
     if (id != null && mounted) {
@@ -107,17 +111,21 @@ class _PrinciplesPageState extends State<PrinciplesPage> {
   Future<void> _showGroupDialog() {
     return showDialog<bool>(
       context: context,
-      builder: (context) => PrincipleGroupDialog(
-        store: controller.groupStore,
-        onSubmit: controller.saveGroup,
-      ),
+      builder: (context) {
+        return PrincipleGroupDialog(
+          store: controller.groupStore,
+          onSubmit: controller.saveGroup,
+        );
+      },
     );
   }
 
   Future<void> onDeleteGroup(PrincipleGroupEntity group) async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => DeletePrincipleGroupDialog(title: group.title),
+      builder: (context) {
+        return DeletePrincipleGroupDialog(title: group.title);
+      },
     );
 
     if (confirmed ?? false) {

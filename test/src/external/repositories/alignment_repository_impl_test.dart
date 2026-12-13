@@ -10,16 +10,19 @@ import 'package:project_tracker/src/domain/dto/enums/alignment_verdict_enum.dart
 import 'package:project_tracker/src/domain/dto/params/start_alignment_params_entity.dart';
 import 'package:project_tracker/src/domain/failures/tracker_failures.dart';
 import 'package:project_tracker/src/external/datasources/alignment_datasource.dart';
-import 'package:project_tracker/src/external/datasources/background_runner.dart';
+import 'package:project_tracker/src/external/datasources/agent_session_datasource.dart';
+import 'package:project_tracker/src/external/datasources/alignment_detail_datasource.dart';
+import 'package:project_tracker/src/external/datasources/isolate_datasource.dart';
 import 'package:project_tracker/src/external/datasources/harness_history_datasource.dart';
+import 'package:project_tracker/src/external/datasources/principle_detail_datasource.dart';
 import 'package:project_tracker/src/external/datasources/tracker_datasource.dart';
 import 'package:project_tracker/src/external/repositories/alignment_repository_impl.dart';
 import 'package:project_tracker/src/external/repositories/principle_repository_impl.dart';
 
 class _MockHistory extends Mock implements HarnessHistoryDatasource {}
 
-class _InlineRunner implements BackgroundRunner {
-  const _InlineRunner();
+class _InlineIsolateDatasource implements IsolateDatasource {
+  const _InlineIsolateDatasource();
 
   @override
   Future<T> run<T>(FutureOr<T> Function() work) async => work();
@@ -45,7 +48,13 @@ void main() {
       TrackerDatasource(tracker),
       AlignmentDatasource(tracker),
       history,
-      const _InlineRunner(),
+      AgentSessionDatasource('$tracker/claude'),
+      AlignmentDetailDatasource(
+        TrackerDatasource(tracker),
+        AlignmentDatasource(tracker),
+        AgentSessionDatasource('$tracker/claude'),
+        const _InlineIsolateDatasource(),
+      ),
     );
     write('setups/app_template/setup.json', {
       'id': 'app_template',
@@ -77,7 +86,7 @@ void main() {
   tearDown(() => root.deleteSync(recursive: true));
 
   test(
-    'given no setup chosen when planning then the oldest setup is tested against the active principles, most important first, and nothing is written',
+    'given no setup chosen when planning then the oldest setup is tested against the active principles, most important first, the agent is pointed at the run file instead of a list of principles, and nothing is written',
     () async {
       final plan = (await repository.planAlignment(
         const StartAlignmentParamsEntity(setupId: null),
@@ -95,11 +104,16 @@ void main() {
       expect(plan.detail.agent.filesToldToRead, [
         p.join(tracker, 'alignments', 'PROCEDURE.md'),
         '/p/app_template/CLAUDE.md',
+        p.join(tracker, 'alignments', run.id, 'alignment.json'),
       ]);
       expect(
         plan.detail.agent.prompt,
-        contains(
-          p.join(tracker, 'alignments', run.id, 'results', '0002-b.json'),
+        allOf(
+          contains(p.join(tracker, 'alignments', run.id, 'alignment.json')),
+          contains(
+            p.join(tracker, 'alignments', run.id, 'results', '<id>.json'),
+          ),
+          isNot(contains('0002-b')),
         ),
       );
       expect(
@@ -150,8 +164,11 @@ void main() {
 
       final catalog = (await PrincipleRepositoryImpl(
         TrackerDatasource(tracker),
-        AlignmentDatasource(tracker),
-        const _InlineRunner(),
+        PrincipleDetailDatasource(
+          TrackerDatasource(tracker),
+          AlignmentDatasource(tracker),
+          const _InlineIsolateDatasource(),
+        ),
       ).getPrinciples()).success;
       expect(catalog.alignment?.verdicts, {
         '0002-b': AlignmentVerdictEnum.weak,

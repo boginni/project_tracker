@@ -30,13 +30,13 @@ class PrincipleCatalogEntity {
     Object.hashAll(principles),
   );
 
-  static bool _sameItems<T>(List<T> a, List<T> b) {
-    if (a.length != b.length) {
+  static bool _sameItems<T>(List<T> items, List<T> otherItems) {
+    if (items.length != otherItems.length) {
       return false;
     }
 
-    for (var i = 0; i < a.length; i++) {
-      if (a[i] != b[i]) {
+    for (var i = 0; i < items.length; i++) {
+      if (items[i] != otherItems[i]) {
         return false;
       }
     }
@@ -58,14 +58,16 @@ class PrincipleCatalogEntity {
   }
 
   static int _activeFirstThenMostImportant(
-    HarnessPrincipleEntity a,
-    HarnessPrincipleEntity b,
+    HarnessPrincipleEntity principle,
+    HarnessPrincipleEntity otherPrinciple,
   ) {
     int rank(HarnessPrincipleEntity principle) =>
         principle.status == PrincipleStatusEnum.active ? 0 : 1;
 
-    final byStatus = rank(a).compareTo(rank(b));
+    final byStatus = rank(principle).compareTo(rank(otherPrinciple));
 
-    return byStatus != 0 ? byStatus : b.importance.compareTo(a.importance);
+    return byStatus != 0
+        ? byStatus
+        : otherPrinciple.importance.compareTo(principle.importance);
   }
 }

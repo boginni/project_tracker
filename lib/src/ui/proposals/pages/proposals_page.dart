@@ -51,10 +51,12 @@ class _ProposalsPageState extends State<ProposalsPage> {
 
     final id = await showDialog<String>(
       context: context,
-      builder: (context) => WriteProposalDialog(
-        store: controller.writeProposalStore,
-        onSubmit: controller.writeProposal,
-      ),
+      builder: (context) {
+        return WriteProposalDialog(
+          store: controller.writeProposalStore,
+          onSubmit: controller.writeProposal,
+        );
+      },
     );
 
     if (id != null && mounted) {
@@ -68,10 +70,12 @@ class _ProposalsPageState extends State<ProposalsPage> {
 
     final id = await showDialog<String>(
       context: context,
-      builder: (context) => AddProposalDialog(
-        store: controller.addProposalStore,
-        onSubmit: controller.addProposal,
-      ),
+      builder: (context) {
+        return AddProposalDialog(
+          store: controller.addProposalStore,
+          onSubmit: controller.addProposal,
+        );
+      },
     );
 
     if (id != null && mounted) {

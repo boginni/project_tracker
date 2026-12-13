@@ -85,4 +85,21 @@ void main() {
       expect(after, isNot(before));
     },
   );
+
+  test(
+    'given agent runs when saving them then their ids are kept together',
+    () async {
+      expect(await datasource.getAgentSessionIds(), isEmpty);
+
+      for (final id in ['s1', 's2']) {
+        await datasource.addAgentSession(
+          id: id,
+          name: 'app · Sync',
+          startedAt: DateTime.utc(2026, 12, 12),
+        );
+      }
+
+      expect(await datasource.getAgentSessionIds(), {'s1', 's2'});
+    },
+  );
 }

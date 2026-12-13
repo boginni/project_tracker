@@ -1,0 +1,14 @@
+{
+  "principle": "0004-duplicate-rather-than-couple",
+  "status": "done",
+  "verdict": "aligned",
+  "summary": "An agent would copy a few lines rather than create a shared helper, keep features out of each other's insides, and share only true single sources of truth through packages or domain contracts.",
+  "evidence": [
+    "**Coupling and duplication** › \"**Duplicate rather than tie together.** When two segments need the same few lines, copying is often better than a shared helper both now depend on.\"",
+    "**Coupling and duplication** › \"**No webs of calls:** no features reaching into each other's controllers, stores or components. ... Existing code breaks this (`ui/history` imports ...); don't repeat it\"",
+    "**Coupling and duplication** › \"**Share what must have one source of truth** (domain contracts, `Result`/`Failure`, routing, design system, API formats) in a domain contract or a package\""
+  ],
+  "problems": [],
+  "suggestion": "",
+  "updatedAt": "2026-12-10T23:34:04"
+}

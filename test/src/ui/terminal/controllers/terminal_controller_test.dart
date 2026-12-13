@@ -1,18 +1,19 @@
+import 'package:feature_settings/feature_settings.dart';
 import 'package:app_terminal/app_terminal.dart';
 import 'package:error_handler_with_result/error_handler_with_result.dart';
 import 'package:flutter_test/flutter_test.dart' hide TestFailure;
 import 'package:mocktail/mocktail.dart';
+import 'package:project_tracker/src/domain/channels/agent_chat_channel.dart';
 import 'package:project_tracker/src/domain/dto/entities/chat_event_entity.dart';
 import 'package:project_tracker/src/domain/dto/params/start_agent_chat_params_entity.dart';
 import 'package:project_tracker/src/domain/dto/params/start_agent_terminal_params_entity.dart';
 import 'package:project_tracker/src/domain/dto/params/start_terminal_params_entity.dart';
-import 'package:project_tracker/src/domain/dto/entities/chat_settings_entity.dart';
 import 'package:project_tracker/src/domain/dto/enums/chat_permission_mode_enum.dart';
 import 'package:project_tracker/src/domain/repositories/agent_chat_repository.dart';
-import 'package:project_tracker/src/domain/repositories/chat_settings_repository.dart';
+import 'package:project_tracker/src/domain/settings/project_tracker_settings.dart';
 import 'package:project_tracker/src/domain/repositories/terminal_repository.dart';
 import 'package:project_tracker/src/ui/agent_chat/controllers/agent_chat_store.dart';
-import 'package:project_tracker/src/ui/agent_chat/controllers/chat_entry.dart';
+import 'package:project_tracker/src/ui/agent_chat/entities/chat_entry_entity.dart';
 import 'package:project_tracker/src/ui/terminal/controllers/terminal_controller.dart';
 
 import '../fake_terminal_process.dart';
@@ -21,10 +22,7 @@ class MockTerminalRepository extends Mock implements TerminalRepository {}
 
 class _MockAgentChatRepository extends Mock implements AgentChatRepository {}
 
-class _MockAgentChatConnection extends Mock implements AgentChatConnection {}
-
-class _MockChatSettingsRepository extends Mock
-    implements ChatSettingsRepository {}
+class _MockAgentChatConnection extends Mock implements AgentChatChannel {}
 
 void main() {
   late MockTerminalRepository repository;
@@ -32,7 +30,7 @@ void main() {
   late TerminalController controller;
   late FakeTerminalProcess process;
   late _MockAgentChatRepository chatRepository;
-  late _MockChatSettingsRepository settingsRepository;
+  late Settings settings;
 
   setUpAll(() {
     registerFallbackValue(const StartTerminalParamsEntity());
@@ -44,14 +42,14 @@ void main() {
     repository = MockTerminalRepository();
     store = TerminalDockStore();
     chatRepository = _MockAgentChatRepository();
-    settingsRepository = _MockChatSettingsRepository();
-    when(settingsRepository.getChatSettings).thenAnswer(
-      (_) async => const Result.success(ChatSettingsEntity()),
+    settings = Settings(
+      InMemorySettingsDatasource(),
+      plugins: const [ProjectTrackerSettings()],
     );
     controller = TerminalController(
       repository,
       chatRepository,
-      settingsRepository,
+      settings,
       store: store,
     );
     process = FakeTerminalProcess();
@@ -79,6 +77,23 @@ void main() {
       expect(params.workingDirectory, '/p/music_lib');
       expect(store.isOpen, isTrue);
       expect(store.activeSession?.title, 'music_lib · Claude');
+    },
+  );
+
+  test(
+    'given auto mode saved when opening claude then the terminal starts in auto mode',
+    () async {
+      settings.set(
+        ProjectTrackerSettings.chatPermissionMode,
+        ChatPermissionModeEnum.auto,
+      );
+
+      await controller.openClaude(title: 'app');
+
+      final params =
+          verify(() => repository.startAgent(captureAny())).captured.single
+              as StartAgentTerminalParamsEntity;
+      expect(params.permissionMode, ChatPermissionModeEnum.auto);
     },
   );
 
@@ -149,7 +164,9 @@ void main() {
       expect(chat.sessionId, 's1');
       expect(chat.contextTokens, 100);
       expect(
-        chat.entries.whereType<UserChatEntry>().map((entry) => entry.text),
+        chat.entries.whereType<UserChatEntryEntity>().map(
+          (entry) => entry.text,
+        ),
         ['Run the tests'],
       );
     },
@@ -165,10 +182,9 @@ void main() {
       when(
         () => chatRepository.start(any()),
       ).thenAnswer((_) async => Result.success(connection));
-      when(settingsRepository.getChatSettings).thenAnswer(
-        (_) async => const Result.success(
-          ChatSettingsEntity(permissionMode: ChatPermissionModeEnum.auto),
-        ),
+      settings.set(
+        ProjectTrackerSettings.chatPermissionMode,
+        ChatPermissionModeEnum.auto,
       );
 
       await controller.openChat(title: 'app · Chat');

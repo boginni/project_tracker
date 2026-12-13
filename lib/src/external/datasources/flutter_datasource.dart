@@ -30,17 +30,17 @@ class FlutterDatasource {
     ];
   }
 
-  bool isFlutterProject(String projectPath) {
+  Future<bool> isFlutterProject(String projectPath) async {
     final pubspec = File(p.join(projectPath, 'pubspec.yaml'));
 
-    return pubspec.existsSync() &&
+    return (await pubspec.exists()) &&
         RegExp(
           r'^\s+sdk:\s*flutter',
           multiLine: true,
-        ).hasMatch(pubspec.readAsStringSync());
+        ).hasMatch(await pubspec.readAsString());
   }
 
-  bool hasEnvFile(String projectPath) {
-    return File(p.join(projectPath, '.env')).existsSync();
+  Future<bool> hasEnvFile(String projectPath) async {
+    return File(p.join(projectPath, '.env')).exists();
   }
 }

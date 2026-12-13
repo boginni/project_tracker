@@ -18,11 +18,13 @@ class WorkingTreeModel extends WorkingTreeEntity {
     for (final line in porcelain.split('\n')) {
       if (line.startsWith('## ')) {
         final header = line.substring(3);
+
         branch = header.split('...').first.split(' ').first;
-        ahead = _count(header, 'ahead');
-        behind = _count(header, 'behind');
+        ahead = _countAfter(header, 'ahead');
+        behind = _countAfter(header, 'behind');
       } else if (line.length > 3) {
         final path = line.substring(3);
+
         files.add(
           WorkingTreeFileEntity(
             path: path.contains(' -> ') ? path.split(' -> ').last : path,
@@ -40,7 +42,7 @@ class WorkingTreeModel extends WorkingTreeEntity {
     );
   }
 
-  static int _count(String header, String word) {
+  static int _countAfter(String header, String word) {
     final match = RegExp('$word (\\d+)').firstMatch(header);
 
     return int.tryParse(match?.group(1) ?? '') ?? 0;

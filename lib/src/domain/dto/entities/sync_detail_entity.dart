@@ -29,6 +29,12 @@ class SyncDetailEntity {
       )
       .length;
 
+  int get stoppedCount =>
+      projects.where((entry) => entry.agentStatus?.isStopped ?? false).length;
+
+  int get runningCount =>
+      countWithStatus(SyncReportStatusEnum.requested) - stoppedCount;
+
   int countWithStatus(SyncReportStatusEnum status) => projects
       .where(
         (entry) =>

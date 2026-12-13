@@ -85,7 +85,7 @@ class ProjectRunRepositoryImpl implements ProjectRunRepository {
         for (final name in projectNames)
           if (projects.where((project) => project.name == name).firstOrNull
               case final project?
-              when flutterDatasource.isFlutterProject(project.path))
+              when await flutterDatasource.isFlutterProject(project.path))
             RunTargetEntity(
               projectName: project.name,
               path: project.path,
@@ -93,7 +93,7 @@ class ProjectRunRepositoryImpl implements ProjectRunRepository {
               command: [
                 'flutter run -d',
                 "'${(project.runDevice ?? settings.defaultDevice).replaceAll("'", '')}'",
-                if (flutterDatasource.hasEnvFile(project.path))
+                if (await flutterDatasource.hasEnvFile(project.path))
                   '--dart-define-from-file=.env',
               ].join(' '),
             ),

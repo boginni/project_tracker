@@ -8,7 +8,7 @@ class DesktopDatasource {
   const DesktopDatasource(this.androidStudioCommand);
 
   Future<void> openInAndroidStudio(String folder) async {
-    if (!Directory(folder).existsSync()) {
+    if (!(await Directory(folder).exists())) {
       throw ProjectFolderNotFoundFailure(folder, StackTrace.current);
     }
 
@@ -20,7 +20,7 @@ class DesktopDatasource {
   }
 
   Future<void> openFile(String path) async {
-    if (!File(path).existsSync()) {
+    if (!(await File(path).exists())) {
       throw ProjectFolderNotFoundFailure(path, StackTrace.current);
     }
 

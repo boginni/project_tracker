@@ -177,15 +177,15 @@ class NewSyncController {
   }
 
   static bool _sameTargets(
-    List<SyncTargetEntity> a,
-    List<SyncTargetEntity> b,
+    List<SyncTargetEntity> targets,
+    List<SyncTargetEntity> otherTargets,
   ) {
     String key(List<SyncTargetEntity> targets) => [
       for (final target in targets)
         '${target.kind.name}:${target.id}:${target.projects.join(',')}',
     ].join('|');
 
-    return key(a) == key(b);
+    return key(targets) == key(otherTargets);
   }
 
   void toggleAgentExpanded(String targetId) {
@@ -241,6 +241,7 @@ class NewSyncController {
           workingDirectory: agent.workingDirectory,
           addDirectories: agent.addDirectories,
           prompt: agent.prompt,
+          sessionId: agent.sessionId,
         );
       }
 

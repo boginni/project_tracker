@@ -1,0 +1,14 @@
+{
+  "principle": "0003-built-to-come-apart",
+  "status": "done",
+  "verdict": "aligned",
+  "summary": "An agent would build small, constructor-injected pieces that don't lean on other features; the goal is stated in bold and repeated in Coupling and duplication and Readability.",
+  "evidence": [
+    "**Existing code is the standard** › \"**Making later refactoring easy is the goal.** When it's unclear how something will scale, build it to come apart easily: small pieces, constructor-injected dependencies, nothing tangled with other features.\"",
+    "**Coupling and duplication** › \"Validated code (a page, a datasource, a feature folder) should be liftable and copyable with little untangling.\"",
+    "**Readability** › \"**Keep files short; delegate.** ... Small single-purpose classes; split rather than grow.\""
+  ],
+  "problems": [],
+  "suggestion": "",
+  "updatedAt": "2026-12-10T23:34:04"
+}

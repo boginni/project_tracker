@@ -1,9 +1,12 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:project_tracker/src/external/datasources/isolate_datasource.dart';
 import 'package:project_tracker/src/domain/dto/entities/tracked_project_entity.dart';
 import 'package:project_tracker/src/external/datasources/git_datasource.dart';
+import 'package:project_tracker/src/external/datasources/project_changes_datasource.dart';
 import 'package:project_tracker/src/external/datasources/tracker_datasource.dart';
 import 'package:project_tracker/src/external/repositories/project_git_repository_impl.dart';
 
@@ -45,7 +48,14 @@ void main() {
         TrackedProjectEntity(name: 'lib', path: lib.path),
       ],
     );
-    repository = ProjectGitRepositoryImpl(tracker, const GitDatasource());
+    repository = ProjectGitRepositoryImpl(
+      const GitDatasource(),
+      ProjectChangesDatasource(
+        tracker,
+        const GitDatasource(),
+        const _InlineIsolateDatasource(),
+      ),
+    );
   });
 
   tearDown(() => root.deleteSync(recursive: true));
@@ -97,4 +107,11 @@ void main() {
       expect(results.single.isSuccess, isFalse);
     },
   );
+}
+
+class _InlineIsolateDatasource implements IsolateDatasource {
+  const _InlineIsolateDatasource();
+
+  @override
+  Future<T> run<T>(FutureOr<T> Function() work) async => work();
 }

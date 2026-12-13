@@ -7,28 +7,16 @@ import 'package:project_tracker/src/domain/dto/entities/tracked_project_entity.d
 import 'package:project_tracker/src/domain/dto/params/add_project_params_entity.dart';
 import 'package:project_tracker/src/domain/repositories/desktop_repository.dart';
 import 'package:project_tracker/src/domain/repositories/harness_layer_repository.dart';
-import 'package:project_tracker/src/domain/repositories/project_git_repository.dart';
 import 'package:project_tracker/src/domain/repositories/project_repository.dart';
-import 'package:project_tracker/src/domain/repositories/project_run_repository.dart';
 import 'package:project_tracker/src/ui/projects/components/add_project_dialog.dart';
 import 'package:project_tracker/src/ui/projects/controllers/add_project_store.dart';
-import 'package:project_tracker/src/ui/projects/controllers/commit_review_store.dart';
 import 'package:project_tracker/src/ui/projects/controllers/new_project_store.dart';
-import 'package:project_tracker/src/ui/projects/controllers/projects_controller.dart';
-import 'package:project_tracker/src/ui/projects/controllers/projects_store.dart';
-import 'package:project_tracker/src/ui/projects/controllers/quick_commit_store.dart';
-import 'package:project_tracker/src/ui/terminal/controllers/terminal_controller.dart';
+import 'package:project_tracker/src/ui/projects/controllers/project_creation_controller.dart';
 
 class _MockProjectRepository extends Mock implements ProjectRepository {}
 
 class _MockHarnessLayerRepository extends Mock
     implements HarnessLayerRepository {}
-
-class _MockProjectGitRepository extends Mock implements ProjectGitRepository {}
-
-class _MockProjectRunRepository extends Mock implements ProjectRunRepository {}
-
-class _MockTerminalController extends Mock implements TerminalController {}
 
 class _MockDesktopRepository extends Mock implements DesktopRepository {}
 
@@ -37,30 +25,24 @@ void main() {
     registerFallbackValue(const AddProjectParamsEntity(path: ''));
   });
 
-  Future<(ProjectsController, _MockProjectRepository)> pumpDialog(
+  Future<(ProjectCreationController, _MockProjectRepository)> pumpDialog(
     WidgetTester tester,
     AddProjectStore store, {
     DesktopRepository? desktopRepository,
   }) async {
     final repository = _MockProjectRepository();
-    final controller = ProjectsController(
+    final controller = ProjectCreationController(
       repository,
       _MockHarnessLayerRepository(),
-      _MockProjectGitRepository(),
-      _MockProjectRunRepository(),
       desktopRepository ?? _MockDesktopRepository(),
-      store: ProjectsStore(),
       addProjectStore: store,
       newProjectStore: NewProjectStore(),
-      quickCommitStore: QuickCommitStore(),
-      commitReviewStore: CommitReviewStore(),
-      terminalController: _MockTerminalController(),
     );
 
     await tester.pumpWidget(
       MaterialApp(
-        localizationsDelegates: AppL10n.localizationsDelegates,
-        supportedLocales: AppL10n.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: AddProjectDialog(
             store: store,
@@ -113,9 +95,6 @@ void main() {
         (_) async => const Result.success(
           TrackedProjectEntity(name: 'app', path: '/p/app'),
         ),
-      );
-      when(repository.getProjectOverviews).thenAnswer(
-        (_) async => const Result.success([]),
       );
 
       await tester.enterText(find.byType(TextFormField), '/p/app');

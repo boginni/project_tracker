@@ -35,7 +35,7 @@ class PrincipleDetailSuccessComponent extends StatelessWidget {
   final VoidCallback onToggleStatus;
   final VoidCallback onDelete;
   final VoidCallback onImproveWriting;
-  final MarkdownDiffController suggestionDiffController;
+  final MarkdownDiffStore suggestionDiffController;
   final VoidCallback onApplySuggestion;
   final VoidCallback onDiscardSuggestion;
 

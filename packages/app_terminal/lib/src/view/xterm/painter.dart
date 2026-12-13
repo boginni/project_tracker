@@ -65,12 +65,14 @@ class TerminalPainter {
 
     final textStyle = _textStyle.toTextStyle();
     final builder = ParagraphBuilder(textStyle.getParagraphStyle());
+
     builder.pushStyle(
       textStyle.getTextStyle(textScaler: _textScaler),
     );
     builder.addText(test);
 
     final paragraph = builder.build();
+
     paragraph.layout(ParagraphConstraints(width: double.infinity));
 
     final result = Size(
@@ -79,6 +81,7 @@ class TerminalPainter {
     );
 
     paragraph.dispose();
+
     return result;
   }
 
@@ -226,6 +229,7 @@ class TerminalPainter {
 
     void flush() {
       final cell = runCell;
+
       if (cell == null) return;
       codes.length -= trailingSpaces;
       final text = String.fromCharCodes(codes);
@@ -233,6 +237,7 @@ class TerminalPainter {
       final paragraph =
           _runCache.get(cacheKey) ??
           _runCache.put(cacheKey, _layout(text, _styleOf(cell)));
+
       canvas.drawParagraph(
         paragraph,
         offset.translate(runStart * cellWidth, 0),
@@ -255,6 +260,7 @@ class TerminalPainter {
           codes.add(0x20);
           trailingSpaces++;
         }
+
         continue;
       }
 
@@ -339,6 +345,7 @@ class TerminalPainter {
   @pragma('vm:prefer-inline')
   void paintCellForeground(Canvas canvas, Offset offset, CellData cellData) {
     final charCode = cellData.content & CellContent.codepointMask;
+
     if (charCode == 0) return;
 
     final cacheKey = cellData.getHash() ^ _textScaler.hashCode;
@@ -369,6 +376,7 @@ class TerminalPainter {
       // the CodePoint 0xA0. This is a non breaking space and a underline can be
       // drawn below it.
       var char = String.fromCharCode(charCode);
+
       if (cellFlags & CellFlags.underline != 0 && charCode == 0x20) {
         char = String.fromCharCode(0xA0);
       }
@@ -403,6 +411,7 @@ class TerminalPainter {
     final doubleWidth = cellData.content >> CellContent.widthShift == 2;
     final widthScale = doubleWidth ? 2 : 1;
     final size = Size(_cellSize.width * widthScale + 1, _cellSize.height);
+
     canvas.drawRect(offset & size, paint);
   }
 
@@ -453,13 +462,17 @@ class _LruCache<K, V> {
 
   V? get(K key) {
     final value = _entries.remove(key);
+
     if (value != null) _entries[key] = value;
+
     return value;
   }
 
   V put(K key, V value) {
     _entries[key] = value;
+
     if (_entries.length > maximumSize) _entries.remove(_entries.keys.first);
+
     return value;
   }
 

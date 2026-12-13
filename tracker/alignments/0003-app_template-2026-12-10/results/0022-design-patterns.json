@@ -1,0 +1,15 @@
+{
+  "principle": "0022-design-patterns",
+  "status": "done",
+  "verdict": "aligned",
+  "summary": "An agent would use the same patterns everywhere: the repository → datasource chain, constructor DI with a locator only in routes, a sealed-state store plus const controller per screen, and typed routes, each with a named reference in the code.",
+  "evidence": [
+    "**Repository chain** › \"domain/repositories/x_repository.dart ... external/datasources/x_datasource.dart ... external/repositories/x_repository_impl.dart\"",
+    "**UI feature** › \"**A state is a screen, not a variant** (the Cubit pattern, without the package).\"",
+    "**Routing** › \"Each feature has `XRouteConfig extends AppRouteConfig` ... and `XRoute extends AppRoute` ... registered in `ui/app/app_routes.dart`.\"",
+    "**Dependency injection** › \"Register datasources and repositories in `AppDependencies._init` as `registerFactory<Interface>(() => Impl(i.get(), ...))`\""
+  ],
+  "problems": [],
+  "suggestion": "",
+  "updatedAt": "2026-12-10T23:34:04"
+}

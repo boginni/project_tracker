@@ -4,35 +4,35 @@ import '../../domain/dto/entities/project_session_entity.dart';
 import '../../domain/dto/entities/project_task_entity.dart';
 import '../../domain/dto/entities/project_workspace_entity.dart';
 import '../../domain/dto/entities/reminder_entity.dart';
-import '../../domain/dto/entities/tracked_project_entity.dart';
 import '../../domain/dto/enums/task_status_enum.dart';
 import '../../domain/dto/params/add_reminder_params_entity.dart';
 import '../../domain/dto/params/add_task_params_entity.dart';
 import '../../domain/failures/tracker_failures.dart';
 import '../../domain/repositories/project_workspace_repository.dart';
-import '../datasources/background_runner.dart';
 import '../datasources/claude_datasource.dart';
-import '../datasources/git_datasource.dart';
 import '../datasources/project_workspace_datasource.dart';
 import '../datasources/tracker_datasource.dart';
+import '../datasources/workspace_detail_datasource.dart';
+import '../formats/agent_run_format.dart';
+import '../dto/models/transcript_metadata_model.dart';
+import '../formats/tracker_id_format.dart';
 
 class ProjectWorkspaceRepositoryImpl implements ProjectWorkspaceRepository {
   final TrackerDatasource trackerDatasource;
   final ProjectWorkspaceDatasource workspaceDatasource;
-  final GitDatasource gitDatasource;
   final ClaudeDatasource claudeDatasource;
-  final BackgroundRunner backgroundRunner;
+  final WorkspaceDetailDatasource workspaceDetailDatasource;
+  final Duration pollInterval;
+  final int recentSessions;
 
   const ProjectWorkspaceRepositoryImpl(
     this.trackerDatasource,
     this.workspaceDatasource,
-    this.gitDatasource,
     this.claudeDatasource,
-    this.backgroundRunner,
-  );
-
-  static const pollInterval = Duration(seconds: 3);
-  static const recentSessions = 8;
+    this.workspaceDetailDatasource, {
+    this.pollInterval = const Duration(seconds: 3),
+    this.recentSessions = 8,
+  });
 
   @override
   Stream<Result<ProjectWorkspaceEntity>> watchWorkspace(
@@ -49,15 +49,7 @@ class ProjectWorkspaceRepositoryImpl implements ProjectWorkspaceRepository {
     String projectName,
   ) async {
     try {
-      final workspace = await _workspaceInBackground(
-        backgroundRunner,
-        ProjectWorkspaceRepositoryImpl(
-          trackerDatasource,
-          workspaceDatasource,
-          gitDatasource,
-          ClaudeDatasource(''),
-          backgroundRunner,
-        ),
+      final workspace = await workspaceDetailDatasource.getWorkspace(
         projectName,
       );
 
@@ -72,10 +64,20 @@ class ProjectWorkspaceRepositoryImpl implements ProjectWorkspaceRepository {
         for (final session in await claudeDatasource.liveSessions())
           session.sessionId: session.parentPid,
       };
-      final transcripts = await claudeDatasource.projectTranscripts(
+
+      final agentSessionIds = await trackerDatasource.getAgentSessionIds();
+
+      bool isAgentRun(TranscriptMetadataModel transcript) =>
+          const AgentRunFormat().isAgentRun(transcript, agentSessionIds);
+      final foundTranscripts = await claudeDatasource.projectTranscripts(
         project.path,
         limit: recentSessions,
+        countsToLimit: (transcript) => !isAgentRun(transcript),
       );
+      final transcripts = [
+        ...foundTranscripts.where((t) => !isAgentRun(t)).take(recentSessions),
+        ...foundTranscripts.where(isAgentRun),
+      ];
 
       return Result.success(
         ProjectWorkspaceEntity(
@@ -93,12 +95,17 @@ class ProjectWorkspaceRepositoryImpl implements ProjectWorkspaceRepository {
                 title: [
                   transcript.aiTitle,
                   if (transcript.customTitle != '${project.name} · Claude')
-                    transcript.customTitle,
+                    const AgentRunFormat().nameWithoutPrefix(
+                      transcript.customTitle,
+                    ),
                   transcript.firstPrompt,
                 ].firstWhere((title) => title.isNotEmpty, orElse: () => ''),
-                name: transcript.customTitle,
+                name: const AgentRunFormat().nameWithoutPrefix(
+                  transcript.customTitle,
+                ),
                 firstPrompt: transcript.firstPrompt,
                 lastActivityAt: transcript.lastActivityAt,
+                isAgentRun: isAgentRun(transcript),
                 isLive: parentPidBySession.containsKey(transcript.sessionId),
                 parentPid: parentPidBySession[transcript.sessionId],
                 contextTokens: transcript.contextTokens,
@@ -109,37 +116,6 @@ class ProjectWorkspaceRepositoryImpl implements ProjectWorkspaceRepository {
     } catch (e, s) {
       return Result.failureFromCatch(e, s);
     }
-  }
-
-  static Future<ProjectWorkspaceEntity?> _workspaceInBackground(
-    BackgroundRunner runner,
-    ProjectWorkspaceRepositoryImpl repository,
-    String projectName,
-  ) => runner.run(() => repository._workspaceWithoutSessions(projectName));
-
-  Future<ProjectWorkspaceEntity?> _workspaceWithoutSessions(
-    String projectName,
-  ) async {
-    final project = await _project(projectName);
-
-    if (project == null) {
-      return null;
-    }
-
-    final workingTree = await gitDatasource.workingTree(project.path);
-    final tasks = await workspaceDatasource.getTasks(projectName);
-
-    return ProjectWorkspaceEntity(
-      project: project,
-      goals: await workspaceDatasource.getGoals(projectName),
-      goalsFilePath: workspaceDatasource.goalsFilePath(projectName),
-      reminders: await workspaceDatasource.getReminders(projectName),
-      tasks: tasks.reversed.toList(),
-      workingTree: workingTree,
-      diffs: workingTree == null || workingTree.files.isEmpty
-          ? const []
-          : await gitDatasource.diff(project.path),
-    );
   }
 
   @override
@@ -228,18 +204,10 @@ class ProjectWorkspaceRepositoryImpl implements ProjectWorkspaceRepository {
   Future<Result<ProjectTaskEntity>> addTask(AddTaskParamsEntity params) async {
     try {
       final tasks = await workspaceDatasource.getTasks(params.projectName);
-      final number =
-          tasks
-              .map((task) => int.tryParse(task.id.split('-').first) ?? 0)
-              .fold(0, (a, b) => a > b ? a : b) +
-          1;
-      final slug = params.title
-          .toLowerCase()
-          .replaceAll(RegExp('[^a-z0-9]+'), '-')
-          .replaceAll(RegExp(r'^-+|-+$'), '');
-      final id =
-          '${number.toString().padLeft(4, '0')}'
-          '${slug.isEmpty ? '' : '-${slug.length > 40 ? slug.substring(0, 40) : slug}'}';
+      final id = const TrackerIdFormat().next(
+        [for (final task in tasks) task.id],
+        const TrackerIdFormat().slug(params.title, fallback: '', longest: 40),
+      );
       final now = DateTime.now();
       final task = ProjectTaskEntity(
         id: id,
@@ -263,15 +231,25 @@ class ProjectWorkspaceRepositoryImpl implements ProjectWorkspaceRepository {
     String projectName,
     String taskId,
   ) async {
-    return _updateTask(
-      projectName,
-      taskId,
-      (task) => _copy(
-        task,
-        status: TaskStatusEnum.running,
+    try {
+      final tasks = await workspaceDatasource.getTasks(projectName);
+      final task = tasks.where((task) => task.id == taskId).firstOrNull;
+
+      if (task == null) {
+        return Result.failure(TaskNotFoundFailure(taskId, StackTrace.current));
+      }
+
+      final startedTask = task.withStatus(
+        TaskStatusEnum.running,
         sessionId: workspaceDatasource.newSessionId(),
-      ),
-    );
+      );
+
+      await workspaceDatasource.saveTask(projectName, startedTask);
+
+      return Result.success(startedTask);
+    } catch (e, s) {
+      return Result.failureFromCatch(e, s);
+    }
   }
 
   @override
@@ -280,11 +258,23 @@ class ProjectWorkspaceRepositoryImpl implements ProjectWorkspaceRepository {
     String taskId,
     TaskStatusEnum status,
   ) async {
-    return _updateTask(
-      projectName,
-      taskId,
-      (task) => _copy(task, status: status, sessionId: task.sessionId),
-    );
+    try {
+      final tasks = await workspaceDatasource.getTasks(projectName);
+      final task = tasks.where((task) => task.id == taskId).firstOrNull;
+
+      if (task == null) {
+        return Result.failure(TaskNotFoundFailure(taskId, StackTrace.current));
+      }
+
+      await workspaceDatasource.saveTask(
+        projectName,
+        task.withStatus(status, sessionId: task.sessionId),
+      );
+
+      return const Result.success();
+    } catch (e, s) {
+      return Result.failureFromCatch(e, s);
+    }
   }
 
   @override
@@ -296,52 +286,5 @@ class ProjectWorkspaceRepositoryImpl implements ProjectWorkspaceRepository {
     } catch (e, s) {
       return Result.failureFromCatch(e, s);
     }
-  }
-
-  Future<Result<ProjectTaskEntity>> _updateTask(
-    String projectName,
-    String taskId,
-    ProjectTaskEntity Function(ProjectTaskEntity task) update,
-  ) async {
-    try {
-      final tasks = await workspaceDatasource.getTasks(projectName);
-      final task = tasks.where((task) => task.id == taskId).firstOrNull;
-
-      if (task == null) {
-        return Result.failure(TaskNotFoundFailure(taskId, StackTrace.current));
-      }
-
-      final updated = update(task);
-      await workspaceDatasource.saveTask(projectName, updated);
-
-      return Result.success(updated);
-    } catch (e, s) {
-      return Result.failureFromCatch(e, s);
-    }
-  }
-
-  ProjectTaskEntity _copy(
-    ProjectTaskEntity task, {
-    required TaskStatusEnum status,
-    required String? sessionId,
-  }) {
-    return ProjectTaskEntity(
-      id: task.id,
-      title: task.title,
-      filePath: task.filePath,
-      description: task.description,
-      status: status,
-      sessionId: sessionId,
-      summary: task.summary,
-      howToTest: task.howToTest,
-      createdAt: task.createdAt,
-      updatedAt: DateTime.now(),
-    );
-  }
-
-  Future<TrackedProjectEntity?> _project(String projectName) async {
-    final projects = await trackerDatasource.getProjects();
-
-    return projects.where((project) => project.name == projectName).firstOrNull;
   }
 }

@@ -55,38 +55,40 @@ class ProjectBulkActionsComponent extends StatelessWidget {
               enabled: !isBusy,
               icon: const Icon(Icons.check_circle_outline),
               onSelected: onCommit,
-              itemBuilder: (context) => [
-                PopupMenuItem(
-                  value: CommitModeEnum.review,
-                  child: ListTile(
-                    leading: const Icon(Icons.rate_review_outlined),
-                    title: Text(context.l10n.review_and_commit),
-                    subtitle: Text(
-                      context.l10n.see_each_diff_and_write_messages,
+              itemBuilder: (context) {
+                return [
+                  PopupMenuItem(
+                    value: CommitModeEnum.review,
+                    child: ListTile(
+                      leading: const Icon(Icons.rate_review_outlined),
+                      title: Text(context.l10n.review_and_commit),
+                      subtitle: Text(
+                        context.l10n.see_each_diff_and_write_messages,
+                      ),
                     ),
                   ),
-                ),
-                PopupMenuItem(
-                  value: CommitModeEnum.oneMessage,
-                  child: ListTile(
-                    leading: const Icon(Icons.short_text),
-                    title: Text(context.l10n.one_message_for_all),
-                    subtitle: Text(
-                      context.l10n.commits_everything_in_each_project,
+                  PopupMenuItem(
+                    value: CommitModeEnum.oneMessage,
+                    child: ListTile(
+                      leading: const Icon(Icons.short_text),
+                      title: Text(context.l10n.one_message_for_all),
+                      subtitle: Text(
+                        context.l10n.commits_everything_in_each_project,
+                      ),
                     ),
                   ),
-                ),
-                PopupMenuItem(
-                  value: CommitModeEnum.claude,
-                  child: ListTile(
-                    leading: const Icon(Icons.auto_awesome),
-                    title: Text(context.l10n.claude_commits_each),
-                    subtitle: Text(
-                      context.l10n.one_agent_per_project_writes_messages,
+                  PopupMenuItem(
+                    value: CommitModeEnum.claude,
+                    child: ListTile(
+                      leading: const Icon(Icons.auto_awesome),
+                      title: Text(context.l10n.claude_commits_each),
+                      subtitle: Text(
+                        context.l10n.one_agent_per_project_writes_messages,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ];
+              },
             ),
             IconButton(
               tooltip: context.l10n.run,

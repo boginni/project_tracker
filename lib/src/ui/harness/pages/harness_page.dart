@@ -45,10 +45,12 @@ class _HarnessPageState extends State<HarnessPage> {
 
     await showDialog<void>(
       context: context,
-      builder: (context) => NewSetupDialog(
-        store: controller.formStore,
-        onSubmit: controller.createSetup,
-      ),
+      builder: (context) {
+        return NewSetupDialog(
+          store: controller.formStore,
+          onSubmit: controller.createSetup,
+        );
+      },
     );
   }
 
@@ -63,12 +65,14 @@ class _HarnessPageState extends State<HarnessPage> {
 
     await showDialog<void>(
       context: context,
-      builder: (context) => NewGroupDialog(
-        store: controller.formStore,
-        setups: [for (final node in state.tree.setups) node.setup],
-        onSetupChanged: controller.selectSetup,
-        onSubmit: controller.createGroup,
-      ),
+      builder: (context) {
+        return NewGroupDialog(
+          store: controller.formStore,
+          setups: [for (final node in state.tree.setups) node.setup],
+          onSetupChanged: controller.selectSetup,
+          onSubmit: controller.createGroup,
+        );
+      },
     );
   }
 

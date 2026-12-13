@@ -13,7 +13,7 @@ void main() {
     'given a real pty when running a command then its output streams back',
     (tester) async {
       final folder = Directory.systemTemp.createTempSync('pty_test');
-      final process = await const TerminalDatasource(PtyLauncher(), 'tracker')
+      final process = await const TerminalDatasource(PtyDatasource(), 'tracker')
           .start(
             StartTerminalParamsEntity(
               workingDirectory: folder.path,

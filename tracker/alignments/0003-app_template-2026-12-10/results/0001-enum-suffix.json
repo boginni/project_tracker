@@ -1,0 +1,12 @@
+{
+  "principle": "0001-enum-suffix",
+  "status": "done",
+  "verdict": "aligned",
+  "summary": "An agent would name enums with the Enum suffix, put each in a file named after it and leave generated code alone, because Code style says exactly that with an example.",
+  "evidence": [
+    "**Code style** › \"Enum types end with `Enum` and live in a file named after them: `ColorModeEnum` in `color_mode_enum.dart` (values stay plain: `ColorModeEnum.dark`). Generated code is exempt.\""
+  ],
+  "problems": [],
+  "suggestion": "",
+  "updatedAt": "2026-12-10T23:34:04"
+}

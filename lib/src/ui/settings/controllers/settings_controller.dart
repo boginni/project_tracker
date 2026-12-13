@@ -1,53 +1,25 @@
-import '../../../domain/dto/entities/chat_settings_entity.dart';
+import 'package:feature_settings/feature_settings.dart';
+
 import '../../../domain/dto/enums/chat_permission_mode_enum.dart';
-import '../../../domain/repositories/chat_settings_repository.dart';
+import '../../../domain/settings/project_tracker_settings.dart';
 import 'settings_store.dart';
 
 class SettingsController {
-  final ChatSettingsRepository chatSettingsRepository;
+  final Settings settings;
   final SettingsStore store;
 
-  const SettingsController(
-    this.chatSettingsRepository, {
-    required this.store,
-  });
+  const SettingsController(this.settings, {required this.store});
 
-  Future<void> init() async {
-    if (store.state is SettingsStoreInitialState) {
-      store.state = SettingsStoreState.loading();
-      await refresh();
-    }
+  void selectSection(String section) {
+    store.selectedSection = section;
   }
 
-  Future<void> retry() async {
-    store.state = SettingsStoreState.loading();
-    await refresh();
-  }
+  void setThemeMode(ThemeModeEnum themeMode) =>
+      settings.set(AppearanceSettings.themeMode, themeMode);
 
-  Future<void> refresh() async {
-    final result = await chatSettingsRepository.getChatSettings();
+  void setLanguage(String? language) =>
+      settings.set(AppearanceSettings.language, language);
 
-    if (result.isFailure) {
-      store.state = SettingsStoreState.failure(result.failure);
-      result.failure.throwError();
-    }
-
-    store.state = SettingsStoreState.success(result.success);
-  }
-
-  Future<void> setChatPermissionMode(ChatPermissionModeEnum mode) async {
-    store.isSaving = true;
-
-    final result = await chatSettingsRepository.saveChatSettings(
-      ChatSettingsEntity(permissionMode: mode),
-    );
-
-    store.isSaving = false;
-
-    if (result.isFailure) {
-      result.failure.throwError();
-    }
-
-    store.state = SettingsStoreState.success(result.success);
-  }
+  void setChatPermissionMode(ChatPermissionModeEnum mode) =>
+      settings.set(ProjectTrackerSettings.chatPermissionMode, mode);
 }

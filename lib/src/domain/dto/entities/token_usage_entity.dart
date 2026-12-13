@@ -15,12 +15,12 @@ class TokenUsageEntity {
 
   int get total => input + cacheCreation + cacheRead + output;
 
-  TokenUsageEntity operator +(TokenUsageEntity other) {
+  TokenUsageEntity operator +(TokenUsageEntity otherUsage) {
     return TokenUsageEntity(
-      input: input + other.input,
-      cacheCreation: cacheCreation + other.cacheCreation,
-      cacheRead: cacheRead + other.cacheRead,
-      output: output + other.output,
+      input: input + otherUsage.input,
+      cacheCreation: cacheCreation + otherUsage.cacheCreation,
+      cacheRead: cacheRead + otherUsage.cacheRead,
+      output: output + otherUsage.output,
     );
   }
 }

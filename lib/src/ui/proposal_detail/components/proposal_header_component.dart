@@ -6,7 +6,7 @@ import 'package:intl/intl.dart';
 import '../../../domain/dto/entities/harness_proposal_entity.dart';
 import '../../../domain/dto/enums/proposal_status_enum.dart';
 import '../../../domain/dto/enums/harness_scope_kind_enum.dart';
-import 'proposal_detail_status_chip.dart';
+import 'proposal_detail_status_widget.dart';
 
 class ProposalHeaderComponent extends StatelessWidget {
   const ProposalHeaderComponent({
@@ -41,7 +41,7 @@ class ProposalHeaderComponent extends StatelessWidget {
           runSpacing: 8,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            ProposalDetailStatusChip(status: proposal.status),
+            ProposalDetailStatusWidget(status: proposal.status),
             StatusChipWidget(
               label: switch (proposal.scopeKind) {
                 HarnessScopeKindEnum.all => context.l10n.all_projects,

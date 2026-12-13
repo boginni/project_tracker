@@ -12,14 +12,15 @@ import 'package:project_tracker/src/domain/failures/tracker_failures.dart';
 import 'dart:async';
 
 import 'package:project_tracker/src/external/datasources/alignment_datasource.dart';
-import 'package:project_tracker/src/external/datasources/background_runner.dart';
+import 'package:project_tracker/src/external/datasources/isolate_datasource.dart';
+import 'package:project_tracker/src/external/datasources/principle_detail_datasource.dart';
 import 'package:project_tracker/src/external/datasources/tracker_datasource.dart';
 import 'package:project_tracker/src/external/repositories/principle_repository_impl.dart';
 
 class _MockTrackerDatasource extends Mock implements TrackerDatasource {}
 
-class _InlineRunner implements BackgroundRunner {
-  const _InlineRunner();
+class _InlineIsolateDatasource implements IsolateDatasource {
+  const _InlineIsolateDatasource();
 
   @override
   Future<T> run<T>(FutureOr<T> Function() work) async => work();
@@ -33,8 +34,11 @@ void main() {
     datasource = _MockTrackerDatasource();
     repository = PrincipleRepositoryImpl(
       datasource,
-      const AlignmentDatasource('/nonexistent/tracker'),
-      const _InlineRunner(),
+      PrincipleDetailDatasource(
+        datasource,
+        const AlignmentDatasource('/nonexistent/tracker'),
+        const _InlineIsolateDatasource(),
+      ),
     );
   });
 
@@ -128,8 +132,11 @@ void main() {
       root = Directory.systemTemp.createTempSync('principle_files_test');
       repository = PrincipleRepositoryImpl(
         TrackerDatasource(root.path),
-        AlignmentDatasource(root.path),
-        const _InlineRunner(),
+        PrincipleDetailDatasource(
+          TrackerDatasource(root.path),
+          AlignmentDatasource(root.path),
+          const _InlineIsolateDatasource(),
+        ),
       );
     });
 
@@ -241,8 +248,11 @@ void main() {
       tracker = p.join(root.path, 'tracker');
       repository = PrincipleRepositoryImpl(
         TrackerDatasource(tracker),
-        AlignmentDatasource(tracker),
-        const _InlineRunner(),
+        PrincipleDetailDatasource(
+          TrackerDatasource(tracker),
+          AlignmentDatasource(tracker),
+          const _InlineIsolateDatasource(),
+        ),
       );
       write(
         'principles/0001-enum-suffix/principle.json',

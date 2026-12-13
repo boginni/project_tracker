@@ -8,7 +8,7 @@ import '../project_detail/project_detail_route.dart';
 import '../proposal_detail/proposal_detail_route.dart';
 import '../new_sync/new_sync_route.dart';
 import '../principle_detail/principle_detail_route.dart';
-import '../shell/shell_routes.dart';
+import '../shell/shell_route.dart';
 import '../splash/splash_route.dart';
 import '../version_detail/version_detail_route.dart';
 import '../sync_detail/sync_detail_route.dart';

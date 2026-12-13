@@ -1,0 +1,12 @@
+{
+  "principle": "0013-constructors-run-no-logic",
+  "status": "done",
+  "verdict": "aligned",
+  "summary": "An agent would keep every constructor to field assignments and start work in an explicit method like `init()`; the rule names every kind of class and every kind of forbidden work.",
+  "evidence": [
+    "**UI feature** › \"**Constructors run no logic**, in any class (stores, controllers, routes, repositories, datasources, widgets): they only assign fields and create the objects the class owns in field initializers ... No loading, I/O, subscriptions, listeners, `init()` calls, computation or branching; that starts in an explicit method (`controller.init()`, called by the page after the first frame).\""
+  ],
+  "problems": [],
+  "suggestion": "",
+  "updatedAt": "2026-12-10T23:34:04"
+}

@@ -6,8 +6,8 @@ import 'package:path/path.dart' as p;
 
 import '../../../domain/dto/entities/agent_entity.dart';
 import '../../terminal/components/terminal_pane_labels_builder.dart';
-import 'agent_status_chip.dart';
-import 'token_count_text.dart';
+import 'agent_status_widget.dart';
+import 'token_count_widget.dart';
 
 class AgentCard extends StatelessWidget {
   const AgentCard({
@@ -35,7 +35,7 @@ class AgentCard extends StatelessWidget {
         children: [
           ListTile(
             dense: true,
-            leading: AgentStatusChip(status: agent.session.status),
+            leading: AgentStatusWidget(status: agent.session.status),
             title: Text(agent.session.name, overflow: TextOverflow.ellipsis),
             subtitle: Text(p.basename(agent.session.workingDirectory)),
             trailing: Row(
@@ -56,7 +56,7 @@ class AgentCard extends StatelessWidget {
                       style: theme.textTheme.labelSmall,
                     ),
                   ),
-                TokenCountText(usage: agent.usage),
+                TokenCountWidget(usage: agent.usage),
                 if (onOpen != null)
                   IconButton(
                     tooltip: context.l10n.open_in_panel,
@@ -77,7 +77,7 @@ class AgentCard extends StatelessWidget {
                       style: theme.textTheme.bodySmall,
                     ),
                   )
-                : TerminalPane(
+                : TerminalPaneView(
                     session: session,
                     key: ValueKey(session.id),
                     padding: const EdgeInsets.all(4),

@@ -1,129 +1,154 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
+import 'dart:typed_data';
+import 'package:error_handler_with_result/error_handler_with_result.dart';
 
 import 'package:path/path.dart' as p;
 
 import '../../domain/dto/entities/claude_session_entity.dart';
 import '../../domain/dto/entities/usage_record_entity.dart';
-import '../dto/models/claude_session_model.dart';
+import '../dto/models/records/read_transcript_record.dart';
+import '../dto/models/records/read_usage_record.dart';
+import '../dto/models/records/transcript_file_record.dart';
+import '../formats/claude_session_format.dart';
 import '../dto/models/transcript_metadata_model.dart';
-import '../dto/models/usage_record_model.dart';
+import '../formats/json_object_format.dart';
+import '../formats/usage_record_format.dart';
+import '../stores/claude_transcripts_store.dart';
+
+const _metadataBatch = 16;
 
 class ClaudeDatasource {
-  ClaudeDatasource(this.configuredDirectory);
+  const ClaudeDatasource(this.configuredDirectory, {required this.store});
 
   final String configuredDirectory;
+  final ClaudeTranscriptsStore store;
 
   String get claudeDirectory => configuredDirectory.isNotEmpty
       ? configuredDirectory
       : p.join(Platform.environment['HOME'] ?? '', '.claude');
 
-  final Map<String, int> _offsets = {};
-  final Map<String, UsageRecordEntity> _recordsByRequest = {};
-  final Map<String, (int, TranscriptMetadataModel)> _metadataByPath = {};
-
   Future<List<TranscriptMetadataModel>> projectTranscripts(
     String projectPath, {
     required int limit,
+    required bool Function(TranscriptMetadataModel transcript) countsToLimit,
   }) async {
     final directory = Directory(p.join(claudeDirectory, 'projects'));
 
-    if (!directory.existsSync()) {
+    if (!(await directory.exists())) {
       return [];
     }
 
     final encoded = projectPath.replaceAll(RegExp('[^A-Za-z0-9]'), '-');
-    final files = <(File, FileStat)>[];
+    final files = <TranscriptFileRecord>[];
 
-    for (final folder in directory.listSync().whereType<Directory>()) {
+    for (final folder
+        in (await directory.list().toList()).whereType<Directory>()) {
       final name = p.basename(folder.path);
 
       if (name != encoded && !name.startsWith('$encoded-')) {
         continue;
       }
 
-      for (final file in folder.listSync().whereType<File>()) {
+      for (final file in (await folder.list().toList()).whereType<File>()) {
         if (file.path.endsWith('.jsonl')) {
-          files.add((file, file.statSync()));
+          final stat = await file.stat();
+
+          files.add(
+            TranscriptFileRecord(
+              path: file.path,
+              size: stat.size,
+              modifiedAt: stat.modified,
+            ),
+          );
         }
       }
     }
 
-    files.sort((a, b) => b.$2.modified.compareTo(a.$2.modified));
-    final recent = files.take(limit * 2).toList();
-    final pending = <(String, int, TranscriptMetadataModel)>[];
+    files.sort((a, b) => b.modifiedAt.compareTo(a.modifiedAt));
+    final transcripts = <TranscriptMetadataModel>[];
 
-    for (final (file, stat) in recent) {
-      final cached = _metadataByPath[file.path];
-      final offset = cached?.$1 ?? 0;
+    for (
+      var start = 0;
+      start < files.length && transcripts.where(countsToLimit).length < limit;
+      start += _metadataBatch
+    ) {
+      transcripts.addAll(
+        (await _metadataOf(
+          files.skip(start).take(_metadataBatch).toList(),
+        )).where(
+          (metadata) =>
+              metadata.sessionId.isNotEmpty &&
+              (metadata.cwd == projectPath ||
+                  metadata.cwd.startsWith('$projectPath/')),
+        ),
+      );
+    }
 
-      if (cached == null || stat.size != offset) {
-        pending.add(
-          stat.size < offset
-              ? (file.path, 0, const TranscriptMetadataModel())
-              : (
-                  file.path,
-                  offset,
-                  cached?.$2 ?? const TranscriptMetadataModel(),
-                ),
-        );
+    return transcripts;
+  }
+
+  Future<List<TranscriptMetadataModel>> _metadataOf(
+    List<TranscriptFileRecord> files,
+  ) async {
+    final pendingTranscripts = <ReadTranscriptRecord>[];
+
+    for (final file in files) {
+      final readTranscript = store.transcriptByPath[file.path];
+
+      if (readTranscript == null || file.size < readTranscript.offset) {
+        pendingTranscripts.add(ReadTranscriptRecord(path: file.path));
+      } else if (file.size > readTranscript.offset) {
+        pendingTranscripts.add(readTranscript);
       }
     }
 
-    if (pending.isNotEmpty) {
-      final results = await Isolate.run(() => _readMetadata(pending));
+    if (pendingTranscripts.isNotEmpty) {
+      final readTranscripts = await Isolate.run(
+        () => _readMetadata(pendingTranscripts),
+      );
 
-      for (final (path, offset, metadata) in results) {
-        _metadataByPath[path] = (offset, metadata);
+      for (final transcript in readTranscripts) {
+        store.transcriptByPath[transcript.path] = transcript;
       }
     }
 
     return [
-      for (final (file, _) in recent)
-        if (_metadataByPath[file.path]?.$2 case final metadata?)
-          if (metadata.sessionId.isNotEmpty &&
-              (metadata.cwd == projectPath ||
-                  metadata.cwd.startsWith('$projectPath/')))
-            metadata,
-    ].take(limit).toList();
+      for (final file in files) ?store.transcriptByPath[file.path]?.metadata,
+    ];
   }
 
   Future<List<ClaudeSessionEntity>> liveSessions() async {
     final directory = Directory(p.join(claudeDirectory, 'sessions'));
 
-    if (!directory.existsSync()) {
+    if (!(await directory.exists())) {
       return [];
     }
 
     final sessions = <ClaudeSessionEntity>[];
 
-    for (final file in directory.listSync().whereType<File>()) {
+    for (final file in (await directory.list().toList()).whereType<File>()) {
       if (!file.path.endsWith('.json')) {
         continue;
       }
 
       final pid = int.tryParse(p.basenameWithoutExtension(file.path));
 
-      if (pid == null || !Directory('/proc/$pid').existsSync()) {
+      if (pid == null || !(await Directory('/proc/$pid').exists())) {
         continue;
       }
 
-      try {
-        final json = jsonDecode(file.readAsStringSync());
+      final json = const JsonObjectFormat().tryRead(await file.readAsString());
+      final session = json == null
+          ? null
+          : const ClaudeSessionFormat().fromJson(
+              json,
+              parentPid: await _parentPid(pid),
+            );
 
-        if (json is Map<String, dynamic>) {
-          final session = ClaudeSessionModel.fromJson(
-            json,
-            parentPid: _parentPid(pid),
-          );
-
-          if (session != null) {
-            sessions.add(session);
-          }
-        }
-      } on FormatException {
-        continue;
+      if (session != null) {
+        sessions.add(session);
       }
     }
 
@@ -135,54 +160,64 @@ class ClaudeDatasource {
   }) async {
     final directory = Directory(p.join(claudeDirectory, 'projects'));
 
-    if (!directory.existsSync()) {
+    if (!(await directory.exists())) {
       return [];
     }
 
-    final offsets = Map<String, int>.of(_offsets);
+    final offsets = Map<String, int>.of(store.offsets);
     final results = await Isolate.run(
       () => _readChangedTranscripts(directory.path, offsets, since),
     );
 
-    for (final (path, offset, records) in results) {
-      _offsets[path] = offset;
+    for (final transcript in results) {
+      store.offsets[transcript.path] = transcript.offset;
 
-      for (final record in records) {
-        _recordsByRequest[record.requestId] = record;
+      for (final record in transcript.usage) {
+        store.usageByRequest[record.requestId] = record;
       }
     }
 
-    _recordsByRequest.removeWhere(
+    store.usageByRequest.removeWhere(
       (_, record) => record.timestamp.isBefore(since),
     );
 
-    return _recordsByRequest.values.toList();
+    return store.usageByRequest.values.toList();
   }
 
-  int? _parentPid(int pid) {
-    try {
-      final stat = File('/proc/$pid/stat').readAsStringSync();
-      final fields = stat.substring(stat.lastIndexOf(')') + 2).split(' ');
+  Future<int?> _parentPid(int pid) async {
+    final statResult = await _readProcessStat(pid);
 
-      return int.tryParse(fields[1]);
-    } on FileSystemException {
+    if (statResult.isFailure) {
       return null;
+    }
+
+    final stat = statResult.success;
+    final fields = stat.substring(stat.lastIndexOf(')') + 2).split(' ');
+
+    return int.tryParse(fields[1]);
+  }
+
+  Future<Result<String>> _readProcessStat(int pid) async {
+    try {
+      return Result.success(await File('/proc/$pid/stat').readAsString());
+    } on FileSystemException catch (e, s) {
+      return Result.failureFromCatch(e, s);
     }
   }
 
-  static List<(String, int, List<UsageRecordEntity>)> _readChangedTranscripts(
+  static Future<List<ReadUsageRecord>> _readChangedTranscripts(
     String directory,
     Map<String, int> offsets,
     DateTime since,
-  ) {
-    final pending = <(String, int)>[];
+  ) async {
+    final pendingTranscripts = <ReadUsageRecord>[];
 
-    for (final entity in Directory(directory).listSync(recursive: true)) {
+    await for (final entity in Directory(directory).list(recursive: true)) {
       if (entity is! File || !entity.path.endsWith('.jsonl')) {
         continue;
       }
 
-      final stat = entity.statSync();
+      final stat = await entity.stat();
 
       if (stat.modified.isBefore(since)) {
         continue;
@@ -191,91 +226,77 @@ class ClaudeDatasource {
       final offset = offsets[entity.path] ?? 0;
 
       if (stat.size != offset) {
-        pending.add((entity.path, stat.size < offset ? 0 : offset));
-      }
-    }
-
-    return _readFrom(pending);
-  }
-
-  static List<(String, int, List<UsageRecordEntity>)> _readFrom(
-    List<(String, int)> files,
-  ) {
-    final results = <(String, int, List<UsageRecordEntity>)>[];
-
-    for (final (path, offset) in files) {
-      final file = File(path).openSync();
-
-      try {
-        final length = file.lengthSync();
-        file.setPositionSync(offset);
-        final bytes = file.readSync(length - offset);
-        final lastNewline = bytes.lastIndexOf(10);
-
-        if (lastNewline < 0) {
-          results.add((path, offset, const []));
-          continue;
-        }
-
-        final text = utf8.decode(
-          bytes.sublist(0, lastNewline),
-          allowMalformed: true,
+        pendingTranscripts.add(
+          ReadUsageRecord(
+            path: entity.path,
+            offset: stat.size < offset ? 0 : offset,
+          ),
         );
-
-        results.add((
-          path,
-          offset + lastNewline + 1,
-          [
-            for (final line in const LineSplitter().convert(text))
-              ?UsageRecordModel.fromTranscriptLine(line),
-          ],
-        ));
-      } finally {
-        file.closeSync();
       }
     }
 
-    return results;
-  }
-
-  static List<(String, int, TranscriptMetadataModel)> _readMetadata(
-    List<(String, int, TranscriptMetadataModel)> files,
-  ) {
     return [
-      for (final (path, offset, metadata) in files)
-        _readMetadataFrom(path, offset, metadata),
+      for (final transcript in pendingTranscripts)
+        await _readUsageFrom(transcript),
     ];
   }
 
-  static (String, int, TranscriptMetadataModel) _readMetadataFrom(
-    String path,
-    int offset,
-    TranscriptMetadataModel metadata,
-  ) {
-    final file = File(path).openSync();
+  static Future<ReadUsageRecord> _readUsageFrom(
+    ReadUsageRecord transcript,
+  ) async {
+    final text = await _readWholeLines(transcript.path, transcript.offset);
+
+    return text == null
+        ? transcript
+        : ReadUsageRecord(
+            path: transcript.path,
+            offset: transcript.offset + text.length,
+            usage: [
+              for (final line in _linesOf(text))
+                ?const UsageRecordFormat().fromTranscriptLine(line),
+            ],
+          );
+  }
+
+  static Future<List<ReadTranscriptRecord>> _readMetadata(
+    List<ReadTranscriptRecord> transcripts,
+  ) async => [
+    for (final transcript in transcripts) await _readMetadataFrom(transcript),
+  ];
+
+  static Future<ReadTranscriptRecord> _readMetadataFrom(
+    ReadTranscriptRecord transcript,
+  ) async {
+    final text = await _readWholeLines(transcript.path, transcript.offset);
+
+    return text == null
+        ? transcript
+        : ReadTranscriptRecord(
+            path: transcript.path,
+            offset: transcript.offset + text.length,
+            metadata: transcript.metadata.withLines(_linesOf(text)),
+          );
+  }
+
+  /// The bytes from [offset] to the last line's end, or null when there is no
+  /// whole line yet: Claude may be writing it.
+  static Future<Uint8List?> _readWholeLines(String path, int offset) async {
+    final file = await File(path).open();
 
     try {
-      final length = file.lengthSync();
-      file.setPositionSync(offset);
-      final bytes = file.readSync(length - offset);
+      final length = await file.length();
+
+      await file.setPosition(offset);
+      final bytes = await file.read(length - offset);
       final lastNewline = bytes.lastIndexOf(10);
 
-      if (lastNewline < 0) {
-        return (path, offset, metadata);
-      }
-
-      final text = utf8.decode(
-        bytes.sublist(0, lastNewline),
-        allowMalformed: true,
-      );
-
-      return (
-        path,
-        offset + lastNewline + 1,
-        metadata.withLines(const LineSplitter().convert(text)),
-      );
+      return lastNewline < 0 ? null : bytes.sublist(0, lastNewline + 1);
     } finally {
-      file.closeSync();
+      await file.close();
     }
   }
+
+  static List<String> _linesOf(Uint8List text) => const LineSplitter().convert(
+    utf8.decode(text, allowMalformed: true),
+  );
 }

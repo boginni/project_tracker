@@ -33,6 +33,7 @@ class ProjectWorkspaceController {
 
     if (name == null || name.isEmpty) {
       final failure = ProjectNotFoundFailure('', StackTrace.current);
+
       store.state = ProjectWorkspaceStoreState.failure(failure);
       failure.throwError();
     }
@@ -94,6 +95,10 @@ class ProjectWorkspaceController {
 
   void toggleShowsFolders() {
     store.showsFolders = !store.showsFolders;
+  }
+
+  void toggleShowsAgentRuns() {
+    store.showsAgentRuns = !store.showsAgentRuns;
   }
 
   TerminalSession? terminalSessionOf(ProjectSessionEntity session) {

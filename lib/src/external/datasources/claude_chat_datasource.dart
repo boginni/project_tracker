@@ -5,7 +5,9 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 
 import '../../domain/failures/tracker_failures.dart';
-import 'claude_cli_datasource.dart';
+import '../formats/json_object_format.dart';
+import '../settings/claude_settings.dart';
+import 'claude_process_datasource.dart';
 
 class ClaudeChatDatasource {
   final String trackerDirectory;
@@ -23,14 +25,15 @@ class ClaudeChatDatasource {
   Future<List<String>> transcriptLines(String sessionId) async {
     final projects = Directory(p.join(claudeDirectory, 'projects'));
 
-    if (!projects.existsSync()) {
+    if (!(await projects.exists())) {
       return const [];
     }
 
-    for (final folder in projects.listSync().whereType<Directory>()) {
+    for (final folder
+        in (await projects.list().toList()).whereType<Directory>()) {
       final file = File(p.join(folder.path, '$sessionId.jsonl'));
 
-      if (file.existsSync()) {
+      if (await file.exists()) {
         return file.readAsLines();
       }
     }
@@ -38,7 +41,7 @@ class ClaudeChatDatasource {
     return const [];
   }
 
-  Future<ClaudeChatProcess> start({
+  Future<ClaudeProcessDatasource> start({
     String? workingDirectory,
     String? resumeSessionId,
     bool isAutoMode = false,
@@ -46,7 +49,7 @@ class ClaudeChatDatasource {
     final directory =
         workingDirectory ?? p.dirname(p.absolute(trackerDirectory));
 
-    if (!Directory(directory).existsSync()) {
+    if (!(await Directory(directory).exists())) {
       throw ProjectFolderNotFoundFailure(directory, StackTrace.current);
     }
 
@@ -63,7 +66,7 @@ class ClaudeChatDatasource {
         '--permission-prompt-tool',
         'stdio',
         '--model',
-        ClaudeCliDatasource.model,
+        claudeModel,
         '--disallowedTools',
         'AskUserQuestion',
         if (isAutoMode) ...['--permission-mode', 'auto'],
@@ -74,46 +77,13 @@ class ClaudeChatDatasource {
 
     unawaited(process.stdin.done.then((_) {}, onError: (Object _) {}));
 
-    return ClaudeChatProcess(
+    return ClaudeProcessDatasource(
       process,
       messages: process.stdout
           .transform(utf8.decoder)
           .transform(const LineSplitter())
-          .expand(_decode),
+          .expand((line) => [?const JsonObjectFormat().tryRead(line)]),
       errorOutput: process.stderr.transform(utf8.decoder).join(),
     );
   }
-
-  static Iterable<Map<String, dynamic>> _decode(String line) {
-    try {
-      final json = jsonDecode(line);
-      return json is Map<String, dynamic> ? [json] : const [];
-    } on FormatException {
-      return const [];
-    }
-  }
-}
-
-class ClaudeChatProcess {
-  ClaudeChatProcess(
-    this._process, {
-    required this.messages,
-    required this.errorOutput,
-  });
-
-  final Process _process;
-  final Stream<Map<String, dynamic>> messages;
-  final Future<String> errorOutput;
-
-  Future<int> get exitCode => _process.exitCode;
-
-  void write(Map<String, Object?> message) {
-    try {
-      _process.stdin.writeln(jsonEncode(message));
-    } on StateError {
-      return;
-    }
-  }
-
-  void kill() => _process.kill();
 }

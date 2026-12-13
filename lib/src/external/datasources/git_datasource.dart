@@ -2,14 +2,14 @@ import 'dart:io';
 
 import '../../domain/dto/entities/harness_file_diff_entity.dart';
 import '../../domain/dto/entities/working_tree_entity.dart';
-import '../dto/models/git_diff_model.dart';
+import '../formats/git_diff_format.dart';
 import '../dto/models/working_tree_model.dart';
 
 class GitDatasource {
   const GitDatasource();
 
   Future<WorkingTreeEntity?> workingTree(String projectPath) async {
-    if (!Directory(projectPath).existsSync()) {
+    if (!(await Directory(projectPath).exists())) {
       return null;
     }
 
@@ -34,13 +34,13 @@ class GitDatasource {
     );
 
     return result.exitCode == 0
-        ? GitDiffModel.parse(result.stdout as String)
+        ? const GitDiffFormat().parse(result.stdout as String)
         : [];
   }
 
   Future<List<HarnessFileDiffEntity>> diffFiles(
-    String from,
-    String to,
+    String oldPath,
+    String newPath,
   ) async {
     final result = await Process.run('git', [
       'diff',
@@ -48,11 +48,11 @@ class GitDatasource {
       '--no-color',
       '--no-ext-diff',
       '--',
-      from,
-      to,
+      oldPath,
+      newPath,
     ]);
 
-    return GitDiffModel.parse(result.stdout as String);
+    return const GitDiffFormat().parse(result.stdout as String);
   }
 
   Future<String> fetch(String projectPath) async {

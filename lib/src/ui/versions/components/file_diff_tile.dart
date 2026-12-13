@@ -60,7 +60,7 @@ class FileDiffTile extends StatelessWidget {
             child: CodeDiffWidget(
               lines: [
                 for (final line in diff.lines)
-                  CodeDiffLine(
+                  CodeDiffLineEntity(
                     type: switch (line.kind) {
                       DiffLineKindEnum.hunk => CodeDiffLineTypeEnum.hunk,
                       DiffLineKindEnum.context => CodeDiffLineTypeEnum.context,

@@ -1,0 +1,15 @@
+{
+  "principle": "0016-code-is-read-more-than-written",
+  "status": "done",
+  "verdict": "aligned",
+  "summary": "An agent would write long exact names, split dense conditions into named parts and keep files short; the Readability section calls these the most important rules and shows a before/after example.",
+  "evidence": [
+    "**Readability** › \"The most important rules in this file: code is read far more often than it is written.\"",
+    "**Readability** › \"**Names say what the thing is or does.** ... a long, exact name beats a short, vague one (`isLocationInAcceptedRange`, not `ok` or `geoFlag`).\"",
+    "**Readability** › \"**Simple logic over clever logic.** ... Give each condition a named variable, then combine the names\"",
+    "**Readability** › \"**Keep files short; delegate.** ... The folder tree should explain the feature before any file is opened.\""
+  ],
+  "problems": [],
+  "suggestion": "",
+  "updatedAt": "2026-12-10T23:34:04"
+}

@@ -1,0 +1,14 @@
+{
+  "principle": "0008-packages-are-exportable",
+  "status": "done",
+  "verdict": "aligned",
+  "summary": "An agent would keep packages self-contained, with their own pubspec, README, CHANGELOG and barrel file, never importing the app or another package's internals.",
+  "evidence": [
+    "**Workspace packages** › \"Each package is built to be **exported to another project as is**.\"",
+    "**Workspace packages** › \"A package never imports the app (`package:app_template/...`, renamed per project) or another package's `lib/src`. Edges only along the table\"",
+    "**Workspace packages** › \"Each package is complete: own `pubspec.yaml` (`resolution: workspace`), `README.md`, `CHANGELOG.md`, barrel file `lib/<package>.dart`\""
+  ],
+  "problems": [],
+  "suggestion": "",
+  "updatedAt": "2026-12-10T23:34:04"
+}

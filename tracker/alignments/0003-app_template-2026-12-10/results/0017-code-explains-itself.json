@@ -1,0 +1,13 @@
+{
+  "principle": "0017-code-explains-itself",
+  "status": "done",
+  "verdict": "aligned",
+  "summary": "An agent would leave out doc and explanatory comments, keep them only for quirks, measured thresholds and workarounds, and rename instead of commenting.",
+  "evidence": [
+    "**Code style** › \"**No `///` doc comments or explanatory comments**, except for something truly non-obvious (a quirk, a measured threshold, a workaround).\"",
+    "**Readability** › \"If a name needs a comment to explain it, rename it.\""
+  ],
+  "problems": [],
+  "suggestion": "",
+  "updatedAt": "2026-12-10T23:34:04"
+}

@@ -64,7 +64,7 @@ class PrincipleDetailController {
       result.failure.throwError();
     }
 
-    if (store.state is! PrincipleDetailStoreDeletedState) {
+    if (store.state is! PrincipleDetailStoreEmptyState) {
       unawaited(refresh());
     }
   }
@@ -74,6 +74,7 @@ class PrincipleDetailController {
 
     if (id == null || id.isEmpty) {
       final failure = PrincipleNotFoundFailure('', StackTrace.current);
+
       store.state = PrincipleDetailStoreState.failure(failure);
       failure.throwError();
     }
@@ -85,13 +86,13 @@ class PrincipleDetailController {
       result.failure.throwError();
     }
 
-    _show(result.success);
+    _showDetail(result.success);
   }
 
-  void _show(PrincipleDetailEntity detail) {
+  void _showDetail(PrincipleDetailEntity detail) {
     if (store.state case PrincipleDetailStoreSuccessState(
-      detail: final shown,
-    ) when shown == detail) {
+      detail: final shownDetail,
+    ) when shownDetail == detail) {
       return;
     }
 
@@ -159,7 +160,7 @@ class PrincipleDetailController {
       result.failure.throwError();
     }
 
-    _show(result.success);
+    _showDetail(result.success);
   }
 
   Future<void> discardSuggestion() async {
@@ -175,12 +176,13 @@ class PrincipleDetailController {
       result.failure.throwError();
     }
 
-    _show(result.success);
+    _showDetail(result.success);
   }
 
   void startEditing() {
     if (store.state case PrincipleDetailStoreSuccessState(:final detail)) {
       final principle = detail.principle;
+
       store.titleController.text = principle.title;
       store.statementController.text = principle.statement;
       store.explanationController.text = principle.explanation;
@@ -212,7 +214,9 @@ class PrincipleDetailController {
     store.importance = importance;
 
     if (store.state case PrincipleDetailStoreSuccessState(:final detail)) {
-      await _save(_paramsOf(detail.principle, importance: importance.round()));
+      await _savePrinciple(
+        _paramsOf(detail.principle, importance: importance.round()),
+      );
     }
   }
 
@@ -223,7 +227,7 @@ class PrincipleDetailController {
       return;
     }
 
-    await _save(
+    await _savePrinciple(
       SavePrincipleParamsEntity(
         id: id,
         title: store.titleController.text,
@@ -243,7 +247,7 @@ class PrincipleDetailController {
     if (store.state case PrincipleDetailStoreSuccessState(:final detail)) {
       final principle = detail.principle;
 
-      await _save(
+      await _savePrinciple(
         _paramsOf(
           principle,
           status: switch (principle.status) {
@@ -269,10 +273,10 @@ class PrincipleDetailController {
     }
 
     store.isEditing = false;
-    store.state = PrincipleDetailStoreState.deleted();
+    store.state = PrincipleDetailStoreState.empty();
   }
 
-  Future<void> _save(SavePrincipleParamsEntity params) async {
+  Future<void> _savePrinciple(SavePrincipleParamsEntity params) async {
     store.isSaving = true;
 
     final result = await repository.savePrinciple(params);
@@ -283,7 +287,7 @@ class PrincipleDetailController {
       result.failure.throwError();
     }
 
-    _show(result.success);
+    _showDetail(result.success);
   }
 
   static SavePrincipleParamsEntity _paramsOf(

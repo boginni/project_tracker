@@ -55,12 +55,21 @@ void main() {
     },
   );
 
-  test('given paths when resolving then only existing folders resolve', () {
-    expect(datasource.resolveProjectFolder('  ${root.path}/ '), root.path);
-    expect(datasource.resolveProjectFolder('${root.path}/nope'), isNull);
-    expect(
-      datasource.projectName(root.path),
-      root.uri.pathSegments[root.uri.pathSegments.length - 2],
-    );
-  });
+  test(
+    'given paths when resolving then only existing folders resolve',
+    () async {
+      expect(
+        await datasource.resolveProjectFolder('  ${root.path}/ '),
+        root.path,
+      );
+      expect(
+        await datasource.resolveProjectFolder('${root.path}/nope'),
+        isNull,
+      );
+      expect(
+        datasource.projectName(root.path),
+        root.uri.pathSegments[root.uri.pathSegments.length - 2],
+      );
+    },
+  );
 }

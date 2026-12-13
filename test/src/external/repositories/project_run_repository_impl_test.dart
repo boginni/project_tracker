@@ -30,11 +30,19 @@ void main() {
           TrackedProjectEntity(name: 'server', path: '/p/server'),
         ],
       );
-      when(() => flutter.isFlutterProject('/p/server')).thenReturn(false);
-      when(() => flutter.isFlutterProject('/p/app')).thenReturn(true);
-      when(() => flutter.isFlutterProject('/p/violin')).thenReturn(true);
-      when(() => flutter.hasEnvFile('/p/app')).thenReturn(true);
-      when(() => flutter.hasEnvFile('/p/violin')).thenReturn(false);
+      when(
+        () => flutter.isFlutterProject('/p/server'),
+      ).thenAnswer((_) async => false);
+      when(
+        () => flutter.isFlutterProject('/p/app'),
+      ).thenAnswer((_) async => true);
+      when(
+        () => flutter.isFlutterProject('/p/violin'),
+      ).thenAnswer((_) async => true);
+      when(() => flutter.hasEnvFile('/p/app')).thenAnswer((_) async => true);
+      when(
+        () => flutter.hasEnvFile('/p/violin'),
+      ).thenAnswer((_) async => false);
 
       final targets = (await ProjectRunRepositoryImpl(
         tracker,
