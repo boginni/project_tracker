@@ -12,6 +12,9 @@ class ClaudeChatChannel implements AgentChatChannel {
   int? _contextTokens;
 
   @override
+  int get pid => process.pid;
+
+  @override
   late final Stream<ChatEventEntity> events = _chatEvents();
 
   void open() {

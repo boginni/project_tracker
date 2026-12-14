@@ -14,6 +14,8 @@ class ClaudeProcessDatasource {
   final Stream<Map<String, dynamic>> messages;
   final Future<String> errorOutput;
 
+  int get pid => _process.pid;
+
   Future<int> get exitCode => _process.exitCode;
 
   /// Fails once Claude has closed its input: there is no one to write to.

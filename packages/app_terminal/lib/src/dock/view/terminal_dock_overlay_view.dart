@@ -6,8 +6,9 @@ import '../terminal_dock_labels_entity.dart';
 import 'terminal_dock_panel_view.dart';
 import 'terminal_resize_handle_widget.dart';
 
-/// Goes in an [OverlayEntry] above the pages, never around them: opening,
-/// resizing or printing in the dock then rebuilds and lays out no page.
+/// Goes in an [OverlayEntry] above the pages, never around them, so what
+/// happens in the dock stays in the dock. `TerminalDockSpaceView` makes the
+/// pages leave it room.
 class TerminalDockOverlayView<T extends DockTab> extends StatelessWidget {
   const TerminalDockOverlayView({
     super.key,
@@ -45,7 +46,10 @@ class TerminalDockOverlayView<T extends DockTab> extends StatelessWidget {
             valueListenable: store.panelWidthListenable,
             builder: (context, width, panel) {
               return SizedBox(
-                width: width,
+                width: store.fittedWidth(
+                  width,
+                  windowWidth: MediaQuery.sizeOf(context).width,
+                ),
                 height: double.infinity,
                 child: panel,
               );
@@ -53,12 +57,12 @@ class TerminalDockOverlayView<T extends DockTab> extends StatelessWidget {
             child: RepaintBoundary(
               child: FocusScope(
                 child: Material(
-                  elevation: 8,
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       TerminalResizeHandleWidget(
                         onDrag: controller.resizePanel,
+                        onDragEnd: controller.finishResizingPanel,
                       ),
                       Expanded(
                         child: TerminalDockPanelView<T>(

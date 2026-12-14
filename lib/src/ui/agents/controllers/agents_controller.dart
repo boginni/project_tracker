@@ -52,13 +52,23 @@ class AgentsController {
         .firstOrNull;
   }
 
-  bool isShownInPanel(TerminalSession session) {
-    return terminalController.store.isOpen &&
-        terminalController.store.activeSessionId == session.id;
+  /// A terminal runs Claude inside its shell, so it is the session's parent; a
+  /// chat is the Claude process itself.
+  String? dockIdOf(AgentEntity agent) {
+    return terminalSessionOf(agent)?.id ??
+        terminalController.store.tabs
+            .where((chat) => chat.connection?.pid == agent.session.pid)
+            .firstOrNull
+            ?.id;
   }
 
-  void openInPanel(TerminalSession session) {
-    terminalController.showSession(session.id);
+  bool isShownInPanel(String dockId) {
+    return terminalController.store.isOpen &&
+        terminalController.store.activeSessionId == dockId;
+  }
+
+  void openInPanel(String dockId) {
+    terminalController.showSession(dockId);
   }
 
   Future<void> closeSession(TerminalSession session) {

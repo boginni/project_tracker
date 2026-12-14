@@ -25,6 +25,8 @@ import '../proposals/controllers/add_proposal_store.dart';
 import '../proposals/controllers/proposals_controller.dart';
 import '../proposals/controllers/proposals_store.dart';
 import '../proposals/controllers/write_proposal_store.dart';
+import '../settings/controllers/settings_controller.dart';
+import '../settings/controllers/settings_store.dart';
 import '../syncs/controllers/syncs_controller.dart';
 import '../syncs/controllers/syncs_store.dart';
 import '../versions/controllers/commit_store.dart';
@@ -87,6 +89,7 @@ class ShellRoute extends AppRoute {
   late final featuresStore = FeaturesStore();
   late final versionsStore = VersionsStore();
   late final commitStore = CommitStore();
+  late final settingsStore = SettingsStore();
 
   late final shellController = ShellController(
     AppDependencies.get(),
@@ -157,6 +160,10 @@ class ShellRoute extends AppRoute {
       AppDependencies.get(),
       store: versionsStore,
       commitStore: commitStore,
+    ),
+    settingsController: SettingsController(
+      AppDependencies.get(),
+      store: settingsStore,
     ),
     terminalController: terminalController,
   );

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../settings/components/app_settings_dialog.dart';
 import 'controller/shell_controller.dart';
 import 'controller/shell_tab_enum.dart';
 import 'shell_navigation_bar.dart';
@@ -40,6 +41,17 @@ class _ShellPageState extends State<ShellPage> {
     controller.init();
   }
 
+  Future<void> openSettings() async {
+    await showDialog<void>(
+      context: context,
+      builder: (context) {
+        return AppSettingsDialog(
+          controller: controller.settingsController,
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder(
@@ -53,6 +65,7 @@ class _ShellPageState extends State<ShellPage> {
                 onSelected: (index) => controller.selectTab(
                   ShellTabEnum.values[index],
                 ),
+                onOpenSettings: openSettings,
                 onToggleTerminals: controller.toggleTerminals,
               ),
               const VerticalDivider(width: 1),

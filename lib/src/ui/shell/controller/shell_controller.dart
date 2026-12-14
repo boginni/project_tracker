@@ -9,6 +9,7 @@ import '../../harness/controllers/harness_controller.dart';
 import '../../projects/controllers/projects_controller.dart';
 import '../../principles/controllers/principles_controller.dart';
 import '../../proposals/controllers/proposals_controller.dart';
+import '../../settings/controllers/settings_controller.dart';
 import '../../syncs/controllers/syncs_controller.dart';
 import '../../terminal/controllers/terminal_controller.dart';
 import '../../versions/controllers/versions_controller.dart';
@@ -26,6 +27,7 @@ class ShellController {
   final ProposalsController proposalsController;
   final SyncsController syncsController;
   final VersionsController versionsController;
+  final SettingsController settingsController;
   final TerminalController terminalController;
 
   const ShellController(
@@ -39,6 +41,7 @@ class ShellController {
     required this.proposalsController,
     required this.syncsController,
     required this.versionsController,
+    required this.settingsController,
     required this.terminalController,
   });
 

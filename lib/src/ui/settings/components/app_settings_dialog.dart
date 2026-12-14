@@ -4,13 +4,13 @@ import 'package:feature_settings_components/feature_settings_components.dart';
 import 'package:flutter/material.dart';
 
 import '../../../domain/settings/project_tracker_settings.dart';
-import '../components/appearance_settings_component.dart';
-import '../components/chat_settings_component.dart';
-import '../components/settings_failure_component.dart';
 import '../controllers/settings_controller.dart';
+import 'appearance_settings_component.dart';
+import 'chat_settings_component.dart';
+import 'settings_failure_component.dart';
 
-class SettingsPage extends StatelessWidget {
-  const SettingsPage({
+class AppSettingsDialog extends StatelessWidget {
+  const AppSettingsDialog({
     super.key,
     required this.controller,
   });
@@ -21,11 +21,11 @@ class SettingsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(context.l10n.settings),
-      ),
-      body: StreamBuilder(
+    return SettingsDialog(
+      title: context.l10n.settings,
+      closeLabel: context.l10n.close,
+      onClose: () => Navigator.of(context).pop(),
+      child: StreamBuilder(
         stream: settings.changes,
         builder: (context, snapshot) {
           return Column(

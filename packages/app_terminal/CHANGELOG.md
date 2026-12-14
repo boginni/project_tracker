@@ -1,6 +1,6 @@
 ## Unreleased
 
-- **Breaking:** `TerminalDockView`, which wrapped the app, is gone. `TerminalDockOverlayView` replaces it: it goes in an `OverlayEntry` above the pages, so the dock never lays them out again. It covers the right of the page instead of narrowing it, and the app sets the toggle shortcut itself.
+- **Breaking:** `TerminalDockView`, which wrapped the app, is gone. `TerminalDockOverlayView` replaces it: it goes in an `OverlayEntry` above the pages, and the app sets the toggle shortcut itself. `TerminalDockSpaceView`, around the pages, leaves the dock its room: they are laid out once when it opens, closes or is done being resized (`TerminalDockStore.reservedWidthListenable`), and keep at least `minPageWidth`.
 - Dragging the dock's edge rebuilds only its width (`TerminalDockStore.panelWidthListenable`); the store no longer notifies for it.
 - The terminal's right-click menu is a `MenuAnchor`, so it opens above the dock and needs no `Navigator`.
 - The dock's header wraps when the panel is narrow instead of overflowing.

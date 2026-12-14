@@ -15,6 +15,7 @@ class AgentsSuccessComponent extends StatelessWidget {
     required this.viewMode,
     required this.showLiveTerminals,
     required this.terminalSessionOf,
+    required this.dockIdOf,
     required this.isShownInPanel,
     required this.onOpen,
   });
@@ -23,8 +24,9 @@ class AgentsSuccessComponent extends StatelessWidget {
   final AgentsViewModeEnum viewMode;
   final bool showLiveTerminals;
   final TerminalSession? Function(AgentEntity agent) terminalSessionOf;
-  final bool Function(TerminalSession session) isShownInPanel;
-  final ValueSetter<TerminalSession> onOpen;
+  final String? Function(AgentEntity agent) dockIdOf;
+  final bool Function(String dockId) isShownInPanel;
+  final ValueSetter<String> onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -60,6 +62,7 @@ class AgentsSuccessComponent extends StatelessWidget {
             viewMode: viewMode,
             showLiveTerminals: showLiveTerminals,
             terminalSessionOf: terminalSessionOf,
+            dockIdOf: dockIdOf,
             isShownInPanel: isShownInPanel,
             onOpen: onOpen,
           ),
@@ -84,6 +87,7 @@ class AgentsSuccessComponent extends StatelessWidget {
               viewMode: viewMode,
               showLiveTerminals: showLiveTerminals,
               terminalSessionOf: terminalSessionOf,
+              dockIdOf: dockIdOf,
               isShownInPanel: isShownInPanel,
               onOpen: onOpen,
             ),

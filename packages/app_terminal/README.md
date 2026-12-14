@@ -8,7 +8,8 @@ Embedded terminals for Flutter desktop apps, on top of [`xterm`](https://pub.dev
 | `PtyDatasource.start` → `PtyTerminalProcess` | A real PTY (`flutter_pty`), with `TERM=xterm-256color` and truecolor. Linux, macOS and Windows; the native library only loads in a desktop build. `startShell` runs the user's `$SHELL -l` (default `/bin/bash`) and types an optional first command. |
 | `TerminalSession` | One terminal: owns the xterm `Terminal`, its selection and scroll controllers and the output pipeline. A `ChangeNotifier` (it notifies when output pauses or resumes). |
 | `TerminalPaneView` | The view of a session: selection, copy/paste, context menu, a banner while output is paused, a jump-to-bottom button. |
-| `TerminalDockOverlayView` | A resizable panel over the right side of the app, for an `OverlayEntry`, with two sections (`DockSectionEnum`: agents and runs), each with its own tabs and selected tab. A session added with a `runCommand` goes to runs and gets `FlutterRunControlsComponent` (hot reload, restart, DevTools, quit, run again). |
+| `TerminalDockSpaceView` | Goes around the pages and keeps them out of the dock's space. It lays them out once when the dock opens, closes or is done being resized, not while its edge is dragged. |
+| `TerminalDockOverlayView` | A resizable panel on the right side of the app, for an `OverlayEntry`, with two sections (`DockSectionEnum`: agents and runs), each with its own tabs and selected tab. A session added with a `runCommand` goes to runs and gets `FlutterRunControlsComponent` (hot reload, restart, DevTools, quit, run again). |
 | `TerminalDockStore<T>` / `TerminalDockController<T>` | The dock's state (sessions, exit codes, sections, width, last failure) and its operations. `T` is the app's own tab type (`DockTab`: `id`, `title`), e.g. a chat: the dock lists it in agents and shows it through `tabBuilder`. Extend the controller to add the app's ways of opening sessions. |
 | `SynchronizedOutputBuffer` | Splits output into what can be shown and what belongs to an unfinished synchronized update. |
 
@@ -24,7 +25,7 @@ TerminalPaneView(session: session, autofocus: true);
 session.close(); // kills the process and disposes the session
 ```
 
-A dock over the whole app. Insert it once in the root navigator's overlay, after the first frame; don't wrap the pages in it, so opening, resizing or printing in the dock never lays a page out again. Sessions live in the store, so they survive navigation:
+A dock over the whole app. Insert it once in the root navigator's overlay, after the first frame; don't wrap the pages in it. Put `TerminalDockSpaceView` around the pages, inside that navigator (e.g. in a go_router `ShellRoute`), so they share the window with the dock. Sessions live in the store, so they survive navigation:
 
 ```dart
 final controller = TerminalDockController<MyTab>(store: TerminalDockStore());
@@ -40,6 +41,12 @@ final entry = OverlayEntry(
 );
 
 navigatorKey.currentState!.overlay!.insert(entry);
+
+ShellRoute(
+  builder: (context, state, child) =>
+      TerminalDockSpaceView(store: controller.store, child: child),
+  routes: [...],
+);
 
 controller.addSession(title: 'Shell', process: const PtyDatasource().startShell());
 ```

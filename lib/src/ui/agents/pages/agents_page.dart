@@ -86,6 +86,7 @@ class _AgentsPageState extends State<AgentsPage> {
               viewMode: controller.store.viewMode,
               showLiveTerminals: widget.isVisible,
               terminalSessionOf: controller.terminalSessionOf,
+              dockIdOf: controller.dockIdOf,
               isShownInPanel: controller.isShownInPanel,
               onOpen: controller.openInPanel,
             ),

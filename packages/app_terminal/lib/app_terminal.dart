@@ -11,6 +11,7 @@ export 'src/dock/view/terminal_dock_overlay_view.dart';
 export 'src/dock/view/terminal_dock_empty_component.dart';
 export 'src/dock/view/terminal_dock_panel_view.dart';
 export 'src/dock/view/terminal_dock_section_field.dart';
+export 'src/dock/view/terminal_dock_space_view.dart';
 export 'src/dock/view/terminal_dock_tabs_view.dart';
 export 'src/dock/view/terminal_resize_handle_widget.dart';
 export 'src/dock/view/terminal_session_tab_widget.dart';

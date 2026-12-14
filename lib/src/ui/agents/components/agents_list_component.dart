@@ -12,6 +12,7 @@ class AgentsListComponent extends StatelessWidget {
     required this.viewMode,
     required this.showLiveTerminals,
     required this.terminalSessionOf,
+    required this.dockIdOf,
     required this.isShownInPanel,
     required this.onOpen,
   });
@@ -20,8 +21,9 @@ class AgentsListComponent extends StatelessWidget {
   final AgentsViewModeEnum viewMode;
   final bool showLiveTerminals;
   final TerminalSession? Function(AgentEntity agent) terminalSessionOf;
-  final bool Function(TerminalSession session) isShownInPanel;
-  final ValueSetter<TerminalSession> onOpen;
+  final String? Function(AgentEntity agent) dockIdOf;
+  final bool Function(String dockId) isShownInPanel;
+  final ValueSetter<String> onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -31,11 +33,11 @@ class AgentsListComponent extends StatelessWidget {
         AgentsViewModeEnum.list => SliverList.list(
           children: [
             for (final agent in agents)
-              if (terminalSessionOf(agent) case final session)
+              if (dockIdOf(agent) case final dockId)
                 AgentTile(
                   agent: agent,
-                  isInApp: session != null,
-                  onOpen: session == null ? null : () => onOpen(session),
+                  isInApp: dockId != null,
+                  onOpen: dockId == null ? null : () => onOpen(dockId),
                 ),
           ],
         ),
@@ -46,12 +48,13 @@ class AgentsListComponent extends StatelessWidget {
           crossAxisSpacing: 8,
           children: [
             for (final agent in agents)
-              if (terminalSessionOf(agent) case final session)
+              if (dockIdOf(agent) case final dockId)
                 AgentCard(
                   agent: agent,
-                  session: showLiveTerminals ? session : null,
-                  isShownInPanel: session != null && isShownInPanel(session),
-                  onOpen: session == null ? null : () => onOpen(session),
+                  session: showLiveTerminals ? terminalSessionOf(agent) : null,
+                  isInApp: dockId != null,
+                  isShownInPanel: dockId != null && isShownInPanel(dockId),
+                  onOpen: dockId == null ? null : () => onOpen(dockId),
                 ),
           ],
         ),

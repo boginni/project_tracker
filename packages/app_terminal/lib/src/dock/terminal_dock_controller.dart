@@ -80,4 +80,8 @@ class TerminalDockController<T extends DockTab> {
   void resizePanel(double delta) {
     store.panelWidth = store.panelWidth + delta;
   }
+
+  void finishResizingPanel() {
+    store.reservePanelWidth();
+  }
 }

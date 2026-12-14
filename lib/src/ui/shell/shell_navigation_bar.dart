@@ -1,18 +1,18 @@
 import 'package:app_l10n/app_l10n.dart';
-import 'package:custom_go_router/custom_go_router.dart';
 import 'package:flutter/material.dart';
-import '../settings/settings_route.dart';
 
 class ShellNavigationBar extends StatelessWidget {
   const ShellNavigationBar({
     super.key,
     required this.selectedIndex,
     required this.onSelected,
+    required this.onOpenSettings,
     required this.onToggleTerminals,
   });
 
   final int selectedIndex;
   final ValueChanged<int> onSelected;
+  final VoidCallback onOpenSettings;
   final VoidCallback onToggleTerminals;
 
   @override
@@ -31,7 +31,7 @@ class ShellNavigationBar extends StatelessWidget {
               children: [
                 IconButton(
                   tooltip: context.l10n.settings,
-                  onPressed: () => context.pushRoute(SettingsRoute()),
+                  onPressed: onOpenSettings,
                   icon: const Icon(Icons.settings_outlined),
                 ),
                 IconButton(

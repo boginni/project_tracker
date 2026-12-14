@@ -174,22 +174,25 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           navigatorKey: navigatorKey,
-          home: Scaffold(
-            body: LayoutBuilder(
-              builder: (context, constraints) {
-                pageLayouts++;
+          home: TerminalDockSpaceView(
+            store: store,
+            child: Scaffold(
+              body: LayoutBuilder(
+                builder: (context, constraints) {
+                  pageLayouts++;
 
-                return Align(
-                  alignment: Alignment.topLeft,
-                  child: TextButton(
-                    onPressed: () => showDialog<void>(
-                      context: context,
-                      builder: (context) => const Text('A dialog'),
+                  return Align(
+                    alignment: Alignment.topLeft,
+                    child: TextButton(
+                      onPressed: () => showDialog<void>(
+                        context: context,
+                        builder: (context) => const Text('A dialog'),
+                      ),
+                      child: const Text('Page button'),
                     ),
-                    child: const Text('Page button'),
-                  ),
-                );
-              },
+                  );
+                },
+              ),
             ),
           ),
         ),
@@ -234,27 +237,63 @@ void main() {
     );
 
     testWidgets(
-      'given a page when the dock opens, resizes and closes then the page is never laid out again',
+      'given a page when the dock opens, resizes and closes then they share the width and the page is laid out once for each',
+      (tester) async {
+        tester.view
+          ..physicalSize = const Size(1600, 600)
+          ..devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await pumpDock(tester);
+        final page = find.byType(Scaffold);
+        var layouts = pageLayouts;
+
+        controller.togglePanel();
+        await tester.pump();
+
+        expect(tester.getSize(page).width, 1600 - 640);
+        expect(pageLayouts, ++layouts);
+
+        final drag = await tester.startGesture(
+          tester.getCenter(find.byType(TerminalResizeHandleWidget)),
+        );
+        for (var step = 0; step < 10; step++) {
+          await drag.moveBy(const Offset(-20, 0));
+          await tester.pump();
+        }
+
+        expect(store.panelWidth, greaterThan(640));
+        expect(pageLayouts, layouts);
+
+        await drag.up();
+        await tester.pump();
+
+        expect(tester.getSize(page).width, 1600 - store.panelWidth);
+        expect(pageLayouts, ++layouts);
+
+        controller.togglePanel();
+        await tester.pump();
+
+        expect(tester.getSize(page).width, 1600);
+        expect(pageLayouts, ++layouts);
+      },
+    );
+
+    testWidgets(
+      'given a narrow window when the dock opens then the page keeps its minimum width',
       (tester) async {
         await pumpDock(tester);
-        final layouts = pageLayouts;
 
         controller.togglePanel();
         await tester.pump();
-        final panel = find.byType(TerminalDockPanelView<_FakeTab>);
-        final width = tester.getSize(panel).width;
 
-        await tester.drag(
-          find.byType(TerminalResizeHandleWidget),
-          const Offset(100, 0),
+        expect(
+          tester.getSize(find.byType(Scaffold)).width,
+          TerminalDockStore.minPageWidth,
         );
-        await tester.pump();
-        expect(tester.getSize(panel).width, lessThan(width));
-
-        controller.togglePanel();
-        await tester.pump();
-
-        expect(pageLayouts, layouts);
+        expect(
+          tester.getTopLeft(find.byType(TerminalResizeHandleWidget)).dx,
+          TerminalDockStore.minPageWidth,
+        );
       },
     );
 

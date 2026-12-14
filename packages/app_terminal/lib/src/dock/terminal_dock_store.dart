@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/foundation.dart';
 
 import '../session/terminal_session.dart';
@@ -10,6 +12,7 @@ class TerminalDockStore<T extends DockTab> extends ChangeNotifier
 
   static const minPanelWidth = 320.0;
   static const maxPanelWidth = 1400.0;
+  static const minPageWidth = 400.0;
 
   @override
   TerminalDockStore<T> get value => this;
@@ -22,6 +25,7 @@ class TerminalDockStore<T extends DockTab> extends ChangeNotifier
   DockSectionEnum _section = DockSectionEnum.agents;
   bool _isOpen = false;
   final ValueNotifier<double> _panelWidth = ValueNotifier(640);
+  final ValueNotifier<double> _reservedWidth = ValueNotifier(0);
   Object? _failure;
 
   List<TerminalSession> get sessions => List.unmodifiable(_sessions);
@@ -58,6 +62,14 @@ class TerminalDockStore<T extends DockTab> extends ChangeNotifier
   /// rebuild the terminal on every pointer move.
   ValueListenable<double> get panelWidthListenable => _panelWidth;
 
+  /// What the pages leave free for the panel: zero while it is closed, and
+  /// behind [panelWidth] while its edge is dragged, so the pages aren't laid out
+  /// on every pointer move.
+  ValueListenable<double> get reservedWidthListenable => _reservedWidth;
+
+  double fittedWidth(double width, {required double windowWidth}) =>
+      min(width, max(minPanelWidth, windowWidth - minPageWidth));
+
   Object? get failure => _failure;
 
   int? exitCodeOf(String sessionId) => _exitCodes[sessionId];
@@ -66,11 +78,16 @@ class TerminalDockStore<T extends DockTab> extends ChangeNotifier
 
   set isOpen(bool value) {
     _isOpen = value;
+    reservePanelWidth();
     notifyListeners();
   }
 
   set panelWidth(double value) {
     _panelWidth.value = value.clamp(minPanelWidth, maxPanelWidth);
+  }
+
+  void reservePanelWidth() {
+    _reservedWidth.value = _isOpen ? panelWidth : 0;
   }
 
   set failure(Object? value) {
@@ -105,6 +122,7 @@ class TerminalDockStore<T extends DockTab> extends ChangeNotifier
     _activeIds[_section] = session.id;
     _failure = null;
     _isOpen = true;
+    reservePanelWidth();
     notifyListeners();
   }
 
@@ -139,6 +157,7 @@ class TerminalDockStore<T extends DockTab> extends ChangeNotifier
     _activeIds[_section] = tab.id;
     _failure = null;
     _isOpen = true;
+    reservePanelWidth();
     notifyListeners();
   }
 
@@ -157,6 +176,7 @@ class TerminalDockStore<T extends DockTab> extends ChangeNotifier
   @override
   void dispose() {
     _panelWidth.dispose();
+    _reservedWidth.dispose();
     super.dispose();
   }
 }

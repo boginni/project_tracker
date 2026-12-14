@@ -75,6 +75,13 @@
       "name": "feature_lib",
       "path": "/home/bfranca/StudioProjects/feature_lib",
       "addedAt": "2026-12-12T18:10:51.287077"
+    },
+    {
+      "name": "vaibe_piano_landing",
+      "path": "/home/bfranca/StudioProjects/vaibe_piano_landing",
+      "addedAt": "2026-12-14T01:09:42.615472",
+      "group": "music",
+      "harnessVersion": "d90ee1f34773f5deaae067dc8082e0ed7295590b"
     }
   ]
 }

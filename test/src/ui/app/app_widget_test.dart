@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:app_terminal/app_terminal.dart';
 import 'package:feature_settings/feature_settings.dart';
 import 'package:flutter/material.dart';
@@ -9,10 +11,12 @@ import 'package:project_tracker/src/domain/repositories/agent_chat_repository.da
 import 'package:project_tracker/src/domain/repositories/terminal_repository.dart';
 import 'package:project_tracker/src/domain/settings/project_tracker_settings.dart';
 import 'package:project_tracker/src/ui/agent_chat/controllers/agent_chat_store.dart';
+import 'package:project_tracker/src/ui/app/app_dependencies.dart';
 import 'package:project_tracker/src/ui/app/app_routes.dart';
 import 'package:project_tracker/src/ui/app/app_widget.dart';
 import 'package:project_tracker/src/ui/app/controllers/app_controller.dart';
 import 'package:project_tracker/src/ui/terminal/controllers/terminal_controller.dart';
+import 'package:project_tracker/src/ui/terminal/terminal_dock_route.dart';
 
 class _MockTerminalRepository extends Mock implements TerminalRepository {}
 
@@ -23,10 +27,14 @@ class _FakeAppRoutes extends AppRoutes {
   late final GoRouter routes = GoRouter(
     navigatorKey: navigatorKey,
     routes: [
-      GoRoute(path: '/', builder: (context, state) => const _Page('first')),
-      GoRoute(
-        path: '/second',
-        builder: (context, state) => const _Page('second'),
+      TerminalDockRoute(
+        routes: [
+          GoRoute(path: '/', builder: (context, state) => const _Page('first')),
+          GoRoute(
+            path: '/second',
+            builder: (context, state) => const _Page('second'),
+          ),
+        ],
       ),
     ],
   );
@@ -62,33 +70,40 @@ void main() {
       }
 
       await settings.load();
-      await tester.pumpWidget(
-        AppWidget(
-          controller: AppController(
-            settings,
-            appRoutes: routes,
-            terminalController: TerminalController(
-              _MockTerminalRepository(),
-              _MockAgentChatRepository(),
-              settings,
-              store: store,
-            ),
-          ),
+      final controller = AppController(
+        settings,
+        appRoutes: routes,
+        terminalController: TerminalController(
+          _MockTerminalRepository(),
+          _MockAgentChatRepository(),
+          settings,
+          store: store,
         ),
       );
+      AppDependencies.registerSingleton(controller);
+      await tester.pumpWidget(AppWidget(controller: controller));
       await tester.pumpAndSettle();
       expect(dock, findsNothing);
 
       await pressShortcut();
       expect(dock.hitTestable(), findsOneWidget);
 
-      routes.routes.go('/second');
+      final narrowed = tester.getSize(find.byType(Scaffold)).width;
+      expect(narrowed, lessThan(800));
+
+      unawaited(routes.routes.push('/second'));
       await tester.pumpAndSettle();
       expect(find.text('second'), findsOneWidget);
+      expect(tester.getSize(find.byType(Scaffold)).width, narrowed);
       expect(dock.hitTestable(), findsOneWidget);
 
       await pressShortcut();
       expect(dock, findsNothing);
+      expect(tester.getSize(find.byType(Scaffold)).width, 800);
+
+      routes.routes.pop();
+      await tester.pumpAndSettle();
+      expect(find.text('first'), findsOneWidget);
 
       await tester.pumpWidget(const SizedBox());
     },

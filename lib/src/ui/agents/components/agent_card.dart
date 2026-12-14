@@ -14,12 +14,14 @@ class AgentCard extends StatelessWidget {
     super.key,
     required this.agent,
     required this.session,
+    required this.isInApp,
     required this.isShownInPanel,
     required this.onOpen,
   });
 
   final AgentEntity agent;
   final TerminalSession? session;
+  final bool isInApp;
   final bool isShownInPanel;
   final VoidCallback? onOpen;
 
@@ -68,13 +70,21 @@ class AgentCard extends StatelessWidget {
           ),
           const Divider(height: 1),
           Expanded(
-            child: session == null || isShownInPanel
+            child: !isInApp || isShownInPanel
                 ? Center(
                     child: Text(
-                      session == null
-                          ? context.l10n.outside_the_app
-                          : context.l10n.shown_in_the_panel,
+                      isInApp
+                          ? context.l10n.shown_in_the_panel
+                          : context.l10n.outside_the_app,
                       style: theme.textTheme.bodySmall,
+                    ),
+                  )
+                : session == null
+                ? Center(
+                    child: OutlinedButton.icon(
+                      onPressed: onOpen,
+                      icon: const Icon(Icons.open_in_new),
+                      label: Text(context.l10n.open_in_panel),
                     ),
                   )
                 : TerminalPaneView(
