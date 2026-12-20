@@ -6,7 +6,8 @@ class UsageRecordFormat {
   const UsageRecordFormat();
 
   UsageRecordEntity? fromTranscriptLine(String line) {
-    if (!line.contains('"usage"') || !line.contains('"assistant"')) {
+    if (line.contains('"usage"') == false ||
+        line.contains('"assistant"') == false) {
       return null;
     }
 
@@ -33,7 +34,7 @@ class UsageRecordFormat {
       return null;
     }
 
-    int count(String key) => (usage[key] as num?)?.toInt() ?? 0;
+    int count(String field) => (usage[field] as num?)?.toInt() ?? 0;
 
     return UsageRecordEntity(
       requestId: requestId,

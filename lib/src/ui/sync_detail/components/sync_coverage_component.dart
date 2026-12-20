@@ -25,13 +25,14 @@ class SyncCoverageComponent extends StatelessWidget {
           '${context.l10n.x_of_y_sections_checked(checked, coverage.length)}',
           style: theme.textTheme.titleSmall,
         ),
-        for (final item in coverage)
+
+        for (final check in coverage)
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 8,
             children: [
               Tooltip(
-                message: switch (item.result) {
+                message: switch (check.result) {
                   SyncCoverageResultEnum.followed => context.l10n.followed,
                   SyncCoverageResultEnum.deviates => context.l10n.deviates,
                   SyncCoverageResultEnum.notApplicable =>
@@ -39,14 +40,14 @@ class SyncCoverageComponent extends StatelessWidget {
                   SyncCoverageResultEnum.notChecked => context.l10n.not_checked,
                 },
                 child: Icon(
-                  switch (item.result) {
+                  switch (check.result) {
                     SyncCoverageResultEnum.followed => Icons.check_circle,
                     SyncCoverageResultEnum.deviates => Icons.error_outline,
                     SyncCoverageResultEnum.notApplicable => Icons.remove,
                     SyncCoverageResultEnum.notChecked => Icons.help_outline,
                   },
                   size: 18,
-                  color: switch (item.result) {
+                  color: switch (check.result) {
                     SyncCoverageResultEnum.followed => Colors.green,
                     SyncCoverageResultEnum.deviates => theme.colorScheme.error,
                     SyncCoverageResultEnum.notApplicable =>
@@ -60,10 +61,10 @@ class SyncCoverageComponent extends StatelessWidget {
                 child: Text.rich(
                   TextSpan(
                     children: [
-                      TextSpan(text: item.section),
-                      if (item.note.isNotEmpty)
+                      TextSpan(text: check.section),
+                      if (check.note.isNotEmpty)
                         TextSpan(
-                          text: ' · ${item.note}',
+                          text: ' · ${check.note}',
                           style: TextStyle(
                             color: theme.colorScheme.onSurfaceVariant,
                           ),

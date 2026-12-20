@@ -70,10 +70,10 @@ class ProposalFixWidget extends StatelessWidget {
           SegmentedButton<FixModeEnum>(
             showSelectedIcon: false,
             segments: [
-              for (final value in FixModeEnum.values)
+              for (final fixMode in FixModeEnum.values)
                 ButtonSegment(
-                  value: value,
-                  label: Text(_modeLabel(context, value)),
+                  value: fixMode,
+                  label: Text(_modeLabel(context, fixMode)),
                 ),
             ],
             selected: {mode},

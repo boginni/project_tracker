@@ -51,19 +51,20 @@ class ProjectsListWidget extends StatelessWidget {
     return ListView(
       padding: EdgeInsets.only(bottom: selection.isEmpty ? 16 : 88),
       children: [
-        for (final MapEntry(key: title, value: members)
-            in sections.entries) ...[
+        for (final section in sections.entries) ...[
           ProjectsGroupHeaderWidget(
-            title: title,
+            title: section.key,
             names: [
-              for (final member in members)
-                if (!lockedNames.contains(member.project.name))
-                  member.project.name,
+              for (final member in section.value.where(
+                (member) => lockedNames.contains(member.project.name) == false,
+              ))
+                member.project.name,
             ],
             selection: selection,
             onToggle: onToggleGroup,
           ),
-          for (final overview in members)
+
+          for (final overview in section.value)
             ProjectOverviewTile(
               key: ValueKey(overview.project.name),
               overview: overview,

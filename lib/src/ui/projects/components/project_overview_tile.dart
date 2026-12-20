@@ -31,11 +31,12 @@ class ProjectOverviewTile extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final harness = overview.harness;
     final tree = overview.workingTree;
-    final warning = !harness.folderExists
-        ? context.l10n.folder_not_found
-        : !harness.hasClaudeMd
-        ? context.l10n.no_claude_md
-        : null;
+    final claudeMdWarning = harness.hasClaudeMd
+        ? null
+        : context.l10n.no_claude_md;
+    final warning = harness.folderExists
+        ? claudeMdWarning
+        : context.l10n.folder_not_found;
 
     return ListTile(
       selected: isCurrent,

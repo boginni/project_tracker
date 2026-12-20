@@ -60,12 +60,11 @@ ChangeFolderEntity changeFolderOf(
     name: name,
     path: path,
     folders: [
-      for (final MapEntry(key: folder, value: folderDiffs)
-          in diffsByFolder.entries)
+      for (final folder in diffsByFolder.entries)
         changeFolderOf(
-          folderDiffs,
-          name: folder,
-          path: path.isEmpty ? folder : '$path/$folder',
+          folder.value,
+          name: folder.key,
+          path: path.isEmpty ? folder.key : '$path/${folder.key}',
         ),
     ]..sort((folder, otherFolder) => folder.name.compareTo(otherFolder.name)),
     files: files

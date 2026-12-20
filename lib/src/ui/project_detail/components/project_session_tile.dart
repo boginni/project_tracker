@@ -24,6 +24,12 @@ class ProjectSessionTile extends StatelessWidget {
     final locale = Localizations.localeOf(context).toLanguageTag();
     final format = DateFormat.MMMd(locale).add_Hm();
     final compact = NumberFormat.compact(locale: locale);
+    final liveAction = isInApp
+        ? FilledButton.tonal(onPressed: onShow, child: Text(context.l10n.show))
+        : StatusChipWidget(
+            label: context.l10n.live_outside_the_app,
+            tone: StatusToneEnum.neutral,
+          );
 
     return ListTile(
       contentPadding: EdgeInsets.zero,
@@ -50,19 +56,11 @@ class ProjectSessionTile extends StatelessWidget {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
-      trailing: !session.isLive
-          ? TextButton(
+      trailing: session.isLive
+          ? liveAction
+          : TextButton(
               onPressed: onResume,
               child: Text(context.l10n.resume),
-            )
-          : isInApp
-          ? FilledButton.tonal(
-              onPressed: onShow,
-              child: Text(context.l10n.show),
-            )
-          : StatusChipWidget(
-              label: context.l10n.live_outside_the_app,
-              tone: StatusToneEnum.neutral,
             ),
     );
   }

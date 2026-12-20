@@ -20,8 +20,8 @@ class ChatEntryWidget extends StatelessWidget {
   final ValueSetter<String> onToggleTool;
   final void Function(
     ChatPermissionRequestEntity request, {
-    required bool allow,
-    bool remember,
+    required bool isAllowed,
+    bool shouldRemember,
   })
   onAnswer;
 
@@ -40,10 +40,10 @@ class ChatEntryWidget extends StatelessWidget {
           ),
         ),
       ),
-      final ToolChatEntryEntity entry => ToolCallTile(
-        entry: entry,
-        isExpanded: expandedToolIds.contains(entry.toolUse.id),
-        onToggle: () => onToggleTool(entry.toolUse.id),
+      final ToolChatEntryEntity toolEntry => ToolCallTile(
+        entry: toolEntry,
+        isExpanded: expandedToolIds.contains(toolEntry.toolUse.id),
+        onToggle: () => onToggleTool(toolEntry.toolUse.id),
         onAnswer: onAnswer,
       ),
       TurnErrorChatEntryEntity(:final message) => ChatNoticeWidget(

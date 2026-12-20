@@ -12,6 +12,7 @@ import 'package:project_tracker/src/domain/repositories/desktop_repository.dart'
 import 'package:project_tracker/src/domain/repositories/harness_layer_repository.dart';
 import 'package:project_tracker/src/domain/repositories/project_repository.dart';
 import 'package:project_tracker/src/domain/repositories/project_run_repository.dart';
+import 'package:project_tracker/src/ui/broadcast/controllers/broadcast_controller.dart';
 import 'package:project_tracker/src/ui/projects/controllers/add_project_store.dart';
 import 'package:project_tracker/src/ui/projects/controllers/new_project_store.dart';
 import 'package:project_tracker/src/ui/projects/controllers/project_creation_controller.dart';
@@ -30,6 +31,8 @@ class _MockRunRepository extends Mock implements ProjectRunRepository {}
 class _MockTerminalController extends Mock implements TerminalController {}
 
 class _MockDesktopRepository extends Mock implements DesktopRepository {}
+
+class _MockBroadcastController extends Mock implements BroadcastController {}
 
 void main() {
   late _MockProjectRepository repository;
@@ -74,11 +77,37 @@ void main() {
         store: pushReviewStore,
       ),
       terminalController: _MockTerminalController(),
+      broadcastController: _MockBroadcastController(),
     );
     when(
       repository.getProjectOverviews,
     ).thenAnswer((_) async => const Result.success([]));
   });
+
+  test(
+    'given a locked project when selecting it or its group then it stays out of the selection',
+    () {
+      controller.onLockedProjects(['smartpad']);
+
+      controller.toggleSelection('smartpad');
+      expect(store.selection, isEmpty);
+
+      controller.toggleGroupSelection(['smartpad', 'vaibe_piano']);
+      expect(store.selection, {'vaibe_piano'});
+    },
+  );
+
+  test(
+    'given a selected project when it gets locked then it leaves the selection',
+    () {
+      controller
+        ..toggleSelection('smartpad')
+        ..toggleSelection('vaibe_piano')
+        ..onLockedProjects(['smartpad']);
+
+      expect(store.selection, {'vaibe_piano'});
+    },
+  );
 
   test(
     'given part of a group selected when toggling the group then all of it is selected, and toggling again clears it',

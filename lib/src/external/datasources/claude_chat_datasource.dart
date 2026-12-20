@@ -25,7 +25,7 @@ class ClaudeChatDatasource {
   Future<List<String>> transcriptLines(String sessionId) async {
     final projects = Directory(p.join(claudeDirectory, 'projects'));
 
-    if (!(await projects.exists())) {
+    if (await projects.exists() == false) {
       return const [];
     }
 
@@ -49,7 +49,7 @@ class ClaudeChatDatasource {
     final directory =
         workingDirectory ?? p.dirname(p.absolute(trackerDirectory));
 
-    if (!(await Directory(directory).exists())) {
+    if (await Directory(directory).exists() == false) {
       throw ProjectFolderNotFoundFailure(directory, StackTrace.current);
     }
 

@@ -32,12 +32,12 @@ class ProjectLineageComponent extends StatelessWidget {
     return _none;
   }
 
-  void onChanged(String? value) {
-    if (value == null || value == selectedValue) {
+  void onChanged(String? choice) {
+    if (choice == null || choice == selectedValue) {
       return;
     }
 
-    final [kind, id] = value == _none ? ['', ''] : value.split(':');
+    final [kind, id] = choice == _none ? ['', ''] : choice.split(':');
 
     onSetParent(
       setupId: kind == 'setup' ? id : null,
@@ -70,11 +70,13 @@ class ProjectLineageComponent extends StatelessWidget {
                     value: _none,
                     child: Text(context.l10n.no_setup),
                   ),
+
                   for (final node in tree.setups) ...[
                     DropdownMenuItem(
                       value: 'setup:${node.setup.id}',
                       child: Text(node.setup.name),
                     ),
+
                     for (final groupNode in node.groups)
                       DropdownMenuItem(
                         value: 'group:${groupNode.group.id}',

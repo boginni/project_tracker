@@ -31,10 +31,11 @@ class HarnessHistoryDatasource {
       }
     }
 
-    for (final MapEntry(key: target, value: source) in sourceByTarget.entries) {
-      final file = File(source);
+    for (final mirrored in sourceByTarget.entries) {
+      final target = mirrored.key;
+      final file = File(mirrored.value);
 
-      if (!(await file.exists())) {
+      if (await file.exists() == false) {
         continue;
       }
 
@@ -140,7 +141,7 @@ class HarnessHistoryDatasource {
   }
 
   Future<ProcessResult> _tryGit(List<String> arguments) async {
-    if (!(await Directory(historyDirectory).exists())) {
+    if (await Directory(historyDirectory).exists() == false) {
       return ProcessResult(0, 128, '', 'no history repository');
     }
 

@@ -47,11 +47,9 @@ class PrincipleCatalogEntity {
   List<HarnessPrincipleEntity> principlesIn(String? groupId) {
     final knownGroupIds = {for (final group in groups) group.id};
     final inGroup = principles.where((principle) {
-      final belongsToKnownGroup = knownGroupIds.contains(principle.groupId);
+      final isInKnownGroup = knownGroupIds.contains(principle.groupId);
 
-      return groupId == null
-          ? !belongsToKnownGroup
-          : principle.groupId == groupId;
+      return groupId == null ? !isInKnownGroup : principle.groupId == groupId;
     }).toList();
 
     return inGroup..sort(_activeFirstThenMostImportant);

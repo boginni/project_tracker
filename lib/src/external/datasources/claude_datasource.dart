@@ -36,7 +36,7 @@ class ClaudeDatasource {
   }) async {
     final directory = Directory(p.join(claudeDirectory, 'projects'));
 
-    if (!(await directory.exists())) {
+    if (await directory.exists() == false) {
       return [];
     }
 
@@ -47,7 +47,7 @@ class ClaudeDatasource {
         in (await directory.list().toList()).whereType<Directory>()) {
       final name = p.basename(folder.path);
 
-      if (name != encoded && !name.startsWith('$encoded-')) {
+      if (name != encoded && name.startsWith('$encoded-') == false) {
         continue;
       }
 
@@ -122,20 +122,20 @@ class ClaudeDatasource {
   Future<List<ClaudeSessionEntity>> liveSessions() async {
     final directory = Directory(p.join(claudeDirectory, 'sessions'));
 
-    if (!(await directory.exists())) {
+    if (await directory.exists() == false) {
       return [];
     }
 
     final sessions = <ClaudeSessionEntity>[];
 
     for (final file in (await directory.list().toList()).whereType<File>()) {
-      if (!file.path.endsWith('.json')) {
+      if (file.path.endsWith('.json') == false) {
         continue;
       }
 
       final pid = int.tryParse(p.basenameWithoutExtension(file.path));
 
-      if (pid == null || !(await Directory('/proc/$pid').exists())) {
+      if (pid == null || await Directory('/proc/$pid').exists() == false) {
         continue;
       }
 
@@ -160,7 +160,7 @@ class ClaudeDatasource {
   }) async {
     final directory = Directory(p.join(claudeDirectory, 'projects'));
 
-    if (!(await directory.exists())) {
+    if (await directory.exists() == false) {
       return [];
     }
 
@@ -213,7 +213,7 @@ class ClaudeDatasource {
     final pendingTranscripts = <ReadUsageRecord>[];
 
     await for (final entity in Directory(directory).list(recursive: true)) {
-      if (entity is! File || !entity.path.endsWith('.jsonl')) {
+      if (entity is! File || entity.path.endsWith('.jsonl') == false) {
         continue;
       }
 

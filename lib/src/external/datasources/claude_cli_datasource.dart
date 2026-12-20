@@ -24,8 +24,10 @@ class ClaudeCliDatasource {
       if (params.sessionId case final sessionId?
           when params.resumeSessionId == null)
         '--session-id ${_quoteForShell(sessionId)}',
+
       for (final directory in params.addDirectories)
         '--add-dir ${_quoteForShell(directory)}',
+
       if (prompt != null) '-- "\$$agentPromptVariable"',
     ].join(' ');
   }
@@ -39,5 +41,6 @@ class ClaudeCliDatasource {
     if (params.prompt case final prompt?) agentPromptVariable: prompt.trim(),
   };
 
-  String _quoteForShell(String value) => "'${value.replaceAll("'", r"'\''")}'";
+  String _quoteForShell(String argument) =>
+      "'${argument.replaceAll("'", r"'\''")}'";
 }

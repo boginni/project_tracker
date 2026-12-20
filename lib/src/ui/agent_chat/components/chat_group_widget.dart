@@ -25,8 +25,8 @@ class ChatGroupWidget extends StatelessWidget {
   final ValueSetter<String> onToggleTool;
   final void Function(
     ChatPermissionRequestEntity request, {
-    required bool allow,
-    bool remember,
+    required bool isAllowed,
+    bool shouldRemember,
   })
   onAnswer;
 
@@ -52,9 +52,9 @@ class ChatGroupWidget extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final entry in group.entries)
+          for (final chatEntry in group.entries)
             ChatEntryWidget(
-              entry: entry,
+              entry: chatEntry,
               expandedToolIds: expandedToolIds,
               onToggleTool: onToggleTool,
               onAnswer: onAnswer,

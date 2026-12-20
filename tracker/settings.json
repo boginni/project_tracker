@@ -6,6 +6,15 @@
     "music_lib",
     "music_transcriber",
     "vaibe_piano",
-    "app_template"
+    "vaibe_real_estate"
+  ],
+  "lockedProjects": [
+    "smartpad",
+    "smartpad_api_flutter",
+    "human_activity_tracker",
+    "calm_feed",
+    "network_midi_setup",
+    "violin_app",
+    "gestao_salao_landing"
   ]
 }

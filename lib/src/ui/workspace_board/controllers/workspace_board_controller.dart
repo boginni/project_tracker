@@ -89,8 +89,7 @@ class WorkspaceBoardController {
   Future<void> addStory() async {
     final id = this.id;
 
-    if (id == null ||
-        !(addStoryStore.formKey.currentState?.validate() ?? false)) {
+    if (id == null || addStoryStore.formKey.currentState?.validate() != true) {
       return;
     }
 

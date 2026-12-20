@@ -9,10 +9,12 @@ class ProjectOverviewComponent extends StatelessWidget {
     super.key,
     required this.detail,
     required this.activity,
+    required this.headerTrailing,
   });
 
   final ProjectDetailEntity? detail;
   final Widget activity;
+  final Widget headerTrailing;
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +26,10 @@ class ProjectOverviewComponent extends StatelessWidget {
         if (detail != null)
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-            child: ProjectHeaderComponent(detail: detail),
+            child: ProjectHeaderComponent(
+              detail: detail,
+              trailing: headerTrailing,
+            ),
           ),
         Expanded(child: activity),
       ],

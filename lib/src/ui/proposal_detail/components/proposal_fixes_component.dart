@@ -24,12 +24,14 @@ class ProposalFixesComponent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sorted = [...projects]
-      ..sort((entry, otherEntry) {
-        if (entry.isInScope != otherEntry.isInScope) {
-          return entry.isInScope ? -1 : 1;
+      ..sort((proposalProject, otherProject) {
+        if (proposalProject.isInScope != otherProject.isInScope) {
+          return proposalProject.isInScope ? -1 : 1;
         }
 
-        return entry.project.name.compareTo(otherEntry.project.name);
+        return proposalProject.project.name.compareTo(
+          otherProject.project.name,
+        );
       });
 
     return Card(
@@ -54,13 +56,14 @@ class ProposalFixesComponent extends StatelessWidget {
                 ),
               ],
             ),
-            for (final entry in sorted)
+
+            for (final proposalProject in sorted)
               ProposalFixWidget(
-                entry: entry,
-                mode: selection[entry.project.name],
-                onToggle: () => onToggle(entry.project.name),
+                entry: proposalProject,
+                mode: selection[proposalProject.project.name],
+                onToggle: () => onToggle(proposalProject.project.name),
                 onModeChanged: (mode) =>
-                    onModeChanged(entry.project.name, mode),
+                    onModeChanged(proposalProject.project.name, mode),
               ),
           ],
         ),

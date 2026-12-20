@@ -82,7 +82,7 @@ class AgentsController {
 
   List<AgentChatStore> get broadcastChats => [
     for (final chat in terminalController.store.tabs)
-      if (chat.isFromBroadcast && !chat.isClosed) chat,
+      if (chat.isFromBroadcast && chat.isClosed == false) chat,
   ];
 
   void openInPanel(String dockId) {

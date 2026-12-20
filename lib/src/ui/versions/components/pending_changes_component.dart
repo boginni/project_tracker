@@ -49,6 +49,7 @@ class PendingChangesComponent extends StatelessWidget {
                   isExpanded: expandedPaths.contains(diff.path),
                   onToggle: () => onToggleFile(diff.path),
                 ),
+
               ListenableBuilder(
                 listenable: commitStore,
                 builder: (context, child) {

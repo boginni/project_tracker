@@ -74,8 +74,8 @@ class TerminalSession extends ChangeNotifier {
     unawaited(process.exitCode.then(onExit));
   }
 
-  void send(String data) {
-    final fixed = data.replaceAllMapped(
+  void send(String input) {
+    final fixed = input.replaceAllMapped(
       _wheelReport,
       (match) => '\x1b[<${int.parse(match[1]!) - 4};',
     );
@@ -86,7 +86,7 @@ class TerminalSession extends ChangeNotifier {
       _pendingPress = press[1];
     }
 
-    if (!fixed.startsWith('\x1b[<') && hasSelection) {
+    if (fixed.startsWith('\x1b[<') == false && hasSelection) {
       viewController.clearSelection();
     }
 
@@ -126,7 +126,7 @@ class TerminalSession extends ChangeNotifier {
     }
   }
 
-  void recallInput({required bool older}) {
+  void recallInput({required bool isOlder}) {
     if (_inputHistory.isEmpty) {
       return;
     }
@@ -135,7 +135,7 @@ class TerminalSession extends ChangeNotifier {
     final shownIndex = _historyIndex;
     final int? index;
 
-    if (older) {
+    if (isOlder) {
       index = shownIndex == null ? newestIndex : math.max(shownIndex - 1, 0);
     } else {
       index = shownIndex == null || shownIndex == newestIndex
@@ -170,9 +170,9 @@ class TerminalSession extends ChangeNotifier {
           when keyboard.isControlPressed && inputController.text.isEmpty:
         send('\x03');
       case LogicalKeyboardKey.arrowUp when isSingleLine:
-        recallInput(older: true);
+        recallInput(isOlder: true);
       case LogicalKeyboardKey.arrowDown when isSingleLine:
-        recallInput(older: false);
+        recallInput(isOlder: false);
       default:
         return KeyEventResult.ignored;
     }
@@ -193,9 +193,9 @@ class TerminalSession extends ChangeNotifier {
   }
 
   Future<void> pasteFromClipboard() async {
-    final data = await Clipboard.getData(Clipboard.kTextPlain);
+    final clipboard = await Clipboard.getData(Clipboard.kTextPlain);
 
-    if (data?.text case final text? when text.isNotEmpty) {
+    if (clipboard?.text case final text? when text.isNotEmpty) {
       paste(text);
     }
   }
@@ -303,14 +303,14 @@ class TerminalSession extends ChangeNotifier {
       terminal.write(_output.takeReady());
     }
 
-    if (!_output.isHolding) {
+    if (_output.isHolding == false) {
       _synchronizedUpdateTimer?.cancel();
       _synchronizedUpdateTimer = null;
     } else {
       _synchronizedUpdateTimer ??= Timer(synchronizedUpdateTimeout, () {
         _synchronizedUpdateTimer = null;
 
-        if (!_isPaused) {
+        if (_isPaused == false) {
           terminal.write(_output.takeAll());
         }
       });
@@ -327,7 +327,7 @@ class TerminalSession extends ChangeNotifier {
     _isPaused = isPaused;
     notifyListeners();
 
-    if (!isPaused) {
+    if (isPaused == false) {
       _requestFlush();
     }
   }

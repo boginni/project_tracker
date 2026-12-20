@@ -35,9 +35,11 @@ class PrincipleDetailDatasource {
     }
 
     final results = await alignmentDatasource.getResults(run.id);
+    final doneResults = results.entries.where(
+      (result) => result.value.status == AlignmentResultStatusEnum.done,
+    );
     final verdicts = {
-      for (final MapEntry(:key, :value) in results.entries)
-        if (value.status == AlignmentResultStatusEnum.done) key: ?value.verdict,
+      for (final result in doneResults) result.key: ?result.value.verdict,
     };
 
     return PrincipleAlignmentSummaryEntity(

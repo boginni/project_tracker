@@ -28,7 +28,7 @@ class JumpToBottomButton extends StatelessWidget {
                     scrollController.position.pixels >
                 48;
 
-        if (!isScrolledUp) {
+        if (isScrolledUp == false) {
           return const SizedBox.shrink();
         }
 

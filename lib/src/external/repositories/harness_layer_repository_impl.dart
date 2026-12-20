@@ -91,7 +91,7 @@ class HarnessLayerRepositoryImpl implements HarnessLayerRepository {
 
       final setups = await trackerDatasource.getSetups();
 
-      if (!setups.any((setup) => setup.id == params.setupId)) {
+      if (setups.any((setup) => setup.id == params.setupId) == false) {
         return Result.failure(
           SetupNotFoundFailure(params.setupId, StackTrace.current),
         );

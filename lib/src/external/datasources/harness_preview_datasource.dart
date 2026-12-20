@@ -44,7 +44,7 @@ class HarnessPreviewDatasource {
   Future<PreviewStatusRecord?> status(String projectName) async {
     final file = File(statusFilePath(projectName));
 
-    if (!(await file.exists())) {
+    if (await file.exists() == false) {
       return null;
     }
 
@@ -68,7 +68,7 @@ class HarnessPreviewDatasource {
   Future<Map<String, String>> previewFiles(String projectName) async {
     final directory = Directory(filesDirectory(projectName));
 
-    if (!(await directory.exists())) {
+    if (await directory.exists() == false) {
       return {};
     }
 
@@ -80,13 +80,13 @@ class HarnessPreviewDatasource {
   }
 
   Future<void> apply(String projectName, String projectPath) async {
-    for (final MapEntry(key: relative, value: path) in (await previewFiles(
-      projectName,
-    )).entries) {
-      final target = File(p.join(projectPath, relative));
+    final files = await previewFiles(projectName);
+
+    for (final previewFile in files.entries) {
+      final target = File(p.join(projectPath, previewFile.key));
 
       await target.parent.create(recursive: true);
-      await File(path).copy(target.path);
+      await File(previewFile.value).copy(target.path);
     }
   }
 

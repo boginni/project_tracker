@@ -51,8 +51,8 @@ class TerminalDockController<T extends DockTab> {
     session?.close();
   }
 
-  void sendKey(String sessionId, String key) {
-    _sessionOf(sessionId)?.send(key);
+  void sendKey(String sessionId, String keySequence) {
+    _sessionOf(sessionId)?.send(keySequence);
   }
 
   void runAgain(String sessionId) {

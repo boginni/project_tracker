@@ -35,7 +35,7 @@ class WorkingTreeComponent extends StatelessWidget {
     final diffPaths = {for (final diff in diffs) diff.path};
     final untracked = [
       for (final file in workingTree?.files ?? const [])
-        if (!diffPaths.contains(file.path))
+        if (diffPaths.contains(file.path) == false)
           FileDiffEntity(
             path: file.path,
             kind: FileChangeKindEnum.added,

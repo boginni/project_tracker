@@ -36,7 +36,7 @@ class UsageSummaryFormat {
     for (final record in sorted) {
       final time = record.timestamp;
 
-      if (start == null || !time.isBefore(start.add(_windowLength))) {
+      if (start == null || time.isBefore(start.add(_windowLength)) == false) {
         start = DateTime(time.year, time.month, time.day, time.hour);
         usage = TokenUsageEntity.zero;
       }
@@ -44,7 +44,7 @@ class UsageSummaryFormat {
       usage = usage + record.usage;
     }
 
-    if (start == null || !now.isBefore(start.add(_windowLength))) {
+    if (start == null || now.isBefore(start.add(_windowLength)) == false) {
       return null;
     }
 

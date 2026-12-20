@@ -26,7 +26,7 @@ class AgentEntity {
     final latest = _latestOf(records);
     final context = _latestOf([
       for (final record in records)
-        if (!record.isSidechain) record,
+        if (record.isSidechain == false) record,
     ])?.usage;
 
     return AgentEntity(

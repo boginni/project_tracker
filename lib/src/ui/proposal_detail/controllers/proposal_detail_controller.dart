@@ -96,7 +96,8 @@ class ProposalDetailController {
         store.loadedDocument != null &&
         store.documentController.text != store.loadedDocument;
 
-    if (!hasUnsavedChanges && store.documentController.text != document) {
+    if (hasUnsavedChanges == false &&
+        store.documentController.text != document) {
       store.documentController.text = document;
     }
 
@@ -249,12 +250,12 @@ class ProposalDetailController {
     store.selection = {};
     _showDetail(detail);
 
-    for (final entry in detail.projects) {
-      if (selection[entry.project.name] case final mode?) {
+    for (final proposalProject in detail.projects) {
+      if (selection[proposalProject.project.name] case final mode?) {
         await terminalController.openClaude(
-          title: '${entry.project.name} · $title',
-          workingDirectory: entry.project.path,
-          prompt: fixPrompt(detail.proposal, entry, mode),
+          title: '${proposalProject.project.name} · $title',
+          workingDirectory: proposalProject.project.path,
+          prompt: fixPrompt(detail.proposal, proposalProject, mode),
         );
       }
     }
@@ -262,10 +263,10 @@ class ProposalDetailController {
 
   static String fixPrompt(
     HarnessProposalEntity proposal,
-    ProposalProjectEntity entry,
+    ProposalProjectEntity proposalProject,
     FixModeEnum mode,
   ) {
-    final name = entry.project.name;
+    final name = proposalProject.project.name;
     final harness =
         'Harness fix from proposal ${proposal.id}. Read '
         '${proposal.documentPath} fully: before, after and why. Update this '
@@ -291,7 +292,7 @@ class ProposalDetailController {
     };
 
     final report =
-        'Finally overwrite ${entry.fixFilePath} with JSON: {"project": '
+        'Finally overwrite ${proposalProject.fixFilePath} with JSON: {"project": '
         '"$name", "mode": "${mode.name}", "status": "done" or "failed", '
         '"summary": "<what changed, what is left>", "updatedAt": "<ISO 8601 '
         'now>"}. Never commit.';

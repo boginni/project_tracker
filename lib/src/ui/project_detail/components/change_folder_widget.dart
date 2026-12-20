@@ -71,7 +71,7 @@ class ChangeFolderWidget extends StatelessWidget {
               ],
             ),
           ),
-          if (!collapsedFolders.contains(child.path))
+          if (collapsedFolders.contains(child.path) == false)
             ChangeFolderWidget(
               folder: child,
               depth: depth + 1,
@@ -81,6 +81,7 @@ class ChangeFolderWidget extends StatelessWidget {
               onToggleFolder: onToggleFolder,
             ),
         ],
+
         for (final file in folder.files)
           FileChangeTile(
             diff: file,

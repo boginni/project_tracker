@@ -60,8 +60,7 @@ class HarnessSnapshotDatasource {
     final projects = await trackerDatasource.getProjects();
 
     Map<String, String> layer(String prefix, Map<String, String> files) => {
-      for (final MapEntry(key: relative, value: source) in files.entries)
-        '$prefix/$relative': source,
+      for (final file in files.entries) '$prefix/${file.key}': file.value,
     };
 
     await historyDatasource.mirror({
@@ -72,9 +71,11 @@ class HarnessSnapshotDatasource {
             setup.templateDirectory,
           ),
         ),
+
       for (final group in groups)
         '${const HarnessLayerFormat().groupLayer(group.id)}/CLAUDE.md':
             group.claudeMdPath,
+
       for (final project in projects)
         ...layer(
           const HarnessLayerFormat().projectLayer(project.name),
@@ -99,11 +100,11 @@ class HarnessSnapshotDatasource {
       final isDirect = layers.contains(
         const HarnessLayerFormat().projectLayer(project.name),
       );
-      final inheritsChange = const HarnessLayerFormat()
+      final doesInheritChange = const HarnessLayerFormat()
           .layersAbove(project, groups)
           .any(layers.contains);
 
-      if (!isDirect && !inheritsChange) {
+      if (isDirect == false && doesInheritChange == false) {
         continue;
       }
 
@@ -112,7 +113,7 @@ class HarnessSnapshotDatasource {
       affected.add(
         AffectedProjectEntity(
           project: project,
-          isDirectChange: isDirect && !inheritsChange,
+          isDirectChange: isDirect && !doesInheritChange,
           hasThisVersion:
               projectVersion != null &&
               await historyDatasource.isAncestor(version.hash, projectVersion),

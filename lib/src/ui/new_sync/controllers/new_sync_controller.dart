@@ -52,7 +52,7 @@ class NewSyncController {
   Future<void> toggleProject(String name) async {
     final selection = {...store.selection};
 
-    if (!selection.remove(name)) {
+    if (selection.remove(name) == false) {
       selection.add(name);
     }
 
@@ -77,7 +77,7 @@ class NewSyncController {
   Future<void> toggleGroupAsOne(String groupId) async {
     final groups = {...store.groupsAsOne};
 
-    if (!groups.remove(groupId)) {
+    if (groups.remove(groupId) == false) {
       groups.add(groupId);
     }
 
@@ -110,8 +110,9 @@ class NewSyncController {
               if (candidate.groupId == groupId) candidate.project.name,
           ],
         ),
+
       for (final candidate in selected)
-        if (!groupIds.contains(candidate.groupId))
+        if (groupIds.contains(candidate.groupId) == false)
           SyncTargetEntity(
             kind: SyncTargetKindEnum.project,
             id: candidate.project.name,
@@ -163,7 +164,7 @@ class NewSyncController {
             ),
           );
 
-      if (!isStillTheSameChoice) {
+      if (isStillTheSameChoice == false) {
         return;
       }
 
@@ -191,7 +192,7 @@ class NewSyncController {
   void toggleAgentExpanded(String targetId) {
     final expanded = {...store.expandedAgents};
 
-    if (!expanded.remove(targetId)) {
+    if (expanded.remove(targetId) == false) {
       expanded.add(targetId);
     }
 

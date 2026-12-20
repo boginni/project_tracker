@@ -45,12 +45,14 @@
     {
       "name": "network_midi_setup",
       "path": "/home/bfranca/StudioProjects/network_midi_setup",
-      "addedAt": "2026-12-07T21:38:00.676779"
+      "addedAt": "2026-12-07T21:38:00.676779",
+      "group": "music"
     },
     {
       "name": "resource_monitor",
       "path": "/home/bfranca/StudioProjects/resource_monitor",
-      "addedAt": "2026-12-09T00:21:25.137375"
+      "addedAt": "2026-12-09T00:21:25.137375",
+      "setup": "app_template"
     },
     {
       "name": "human_activity_tracker",
@@ -107,12 +109,14 @@
     {
       "name": "calm_feed_dashboard",
       "path": "/home/bfranca/StudioProjects/calm_feed_dashboard",
-      "addedAt": "2026-12-15T16:12:04.019956"
+      "addedAt": "2026-12-15T16:12:04.019956",
+      "setup": "app_template"
     },
     {
       "name": "gestao_salao_landing",
       "path": "/home/bfranca/StudioProjects/gestao_salao_landing",
-      "addedAt": "2026-12-15T17:51:50.161308"
+      "addedAt": "2026-12-15T17:51:50.161308",
+      "setup": "app_template"
     },
     {
       "name": "ec2_manager",
@@ -132,6 +136,13 @@
       "name": "app_template",
       "path": "/home/bfranca/StudioProjects/app_template",
       "addedAt": "2026-12-20T00:11:06.306482"
+    },
+    {
+      "name": "vaibe_real_estate",
+      "path": "/home/bfranca/StudioProjects/vaibe_real_estate",
+      "addedAt": "2026-12-20T01:56:23.522550",
+      "setup": "app_template",
+      "harnessVersion": "d90ee1f34773f5deaae067dc8082e0ed7295590b"
     }
   ]
 }

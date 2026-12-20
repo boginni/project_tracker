@@ -45,6 +45,7 @@ class FeatureGraphNodesComponent extends StatelessWidget {
           width: FeatureGraphLayout.projectWidth,
           label: context.l10n.projects,
         ),
+
         for (final library in map.libraries)
           Positioned.fromRect(
             rect: layout.libraryRects[library.project.name]!,
@@ -68,6 +69,7 @@ class FeatureGraphNodesComponent extends StatelessWidget {
               ),
             ),
           ),
+
         for (final feature in map.features)
           Positioned.fromRect(
             rect: layout.featureRects[feature.key]!,
@@ -89,6 +91,7 @@ class FeatureGraphNodesComponent extends StatelessWidget {
                   onSelect(FeatureGraphNodeKindEnum.feature, feature.key),
             ),
           ),
+
         for (final consumer in layout.consumers)
           Positioned.fromRect(
             rect: layout.projectRects[consumer.project.name]!,

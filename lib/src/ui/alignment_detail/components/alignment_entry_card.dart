@@ -65,6 +65,7 @@ class AlignmentEntryCard extends StatelessWidget {
                 children: [
                   if (result.evidence.isNotEmpty) ...[
                     Text(context.l10n.evidence, style: textTheme.titleSmall),
+
                     for (final quote in result.evidence)
                       DecoratedBox(
                         decoration: BoxDecoration(
@@ -83,6 +84,7 @@ class AlignmentEntryCard extends StatelessWidget {
                   ],
                   if (result.problems.isNotEmpty) ...[
                     Text(context.l10n.problems, style: textTheme.titleSmall),
+
                     for (final problem in result.problems)
                       SelectableText('• $problem'),
                   ],

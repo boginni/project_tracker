@@ -4,6 +4,7 @@ import '../../domain/dto/entities/feature_consumer_entity.dart';
 import '../../domain/dto/entities/feature_library_entity.dart';
 import '../../domain/dto/entities/feature_map_entity.dart';
 import '../../domain/dto/entities/library_feature_entity.dart';
+import '../dto/models/pubspec_model.dart';
 import '../dto/models/records/feature_map_project_record.dart';
 
 class FeatureMapFormat {
@@ -14,28 +15,33 @@ class FeatureMapFormat {
   FeatureMapEntity toEntity() {
     final usedFeatures = _usedFeatures();
     final libraryNames = {
-      for (final input in projects)
-        if (_isLibrary(input)) input.project.name,
-      for (final features in usedFeatures.values)
-        for (final feature in features) feature.split('/').first,
+      for (final input in projects.where(_isLibrary)) input.project.name,
+
+      for (final feature in usedFeatures.values.expand((features) => features))
+        feature.split('/').first,
     };
+
+    final libraries = projects.where(
+      (input) => libraryNames.contains(input.project.name),
+    );
+    final consumers = projects.where(
+      (input) => libraryNames.contains(input.project.name) == false,
+    );
 
     return FeatureMapEntity(
       libraries: [
-        for (final input in projects)
-          if (libraryNames.contains(input.project.name))
-            FeatureLibraryEntity(
-              project: input.project,
-              features: _featuresOf(input, usedFeatures),
-            ),
+        for (final input in libraries)
+          FeatureLibraryEntity(
+            project: input.project,
+            features: _featuresOf(input, usedFeatures),
+          ),
       ],
       consumers: [
-        for (final input in projects)
-          if (!libraryNames.contains(input.project.name))
-            FeatureConsumerEntity(
-              project: input.project,
-              features: usedFeatures[input.project.name]!.toList()..sort(),
-            ),
+        for (final input in consumers)
+          FeatureConsumerEntity(
+            project: input.project,
+            features: usedFeatures[input.project.name]!.toList()..sort(),
+          ),
       ],
     );
   }
@@ -68,21 +74,36 @@ class FeatureMapFormat {
   List<LibraryFeatureEntity> _featuresOf(
     FeatureMapProjectRecord input,
     Map<String, Set<String>> usedFeatures,
-  ) => [
-    for (final package in input.packages)
-      if (!input.hasApp || !package.name.startsWith('app_'))
+  ) {
+    final sharedPackages = input.packages.where(
+      (package) => input.hasApp == false || _isAppPackage(package) == false,
+    );
+
+    return [
+      for (final package in sharedPackages)
         LibraryFeatureEntity(
           library: input.project.name,
           name: package.name,
           version: package.version,
           description: package.description,
           directory: package.directory,
-          usedBy: [
-            for (final MapEntry(key: user, value: features)
-                in usedFeatures.entries)
-              if (features.contains('${input.project.name}/${package.name}'))
-                user,
-          ],
+          usedBy: _usersOf(
+            '${input.project.name}/${package.name}',
+            usedFeatures,
+          ),
         ),
+    ];
+  }
+
+  bool _isAppPackage(PubspecModel package) => package.name.startsWith('app_');
+
+  List<String> _usersOf(
+    String feature,
+    Map<String, Set<String>> usedFeatures,
+  ) => [
+    for (final user in usedFeatures.entries.where(
+      (user) => user.value.contains(feature),
+    ))
+      user.key,
   ];
 }

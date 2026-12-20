@@ -51,6 +51,7 @@ class HarnessTreeDatasource {
       for (final node in nodes) ...[
         for (final group in node.groups)
           for (final project in group.projects) project.name,
+
         for (final project in node.projects) project.name,
       ],
     };
@@ -59,7 +60,7 @@ class HarnessTreeDatasource {
       setups: nodes,
       unassignedProjects: [
         for (final project in projects)
-          if (!placedNames.contains(project.name)) project,
+          if (placedNames.contains(project.name) == false) project,
       ],
     );
   }

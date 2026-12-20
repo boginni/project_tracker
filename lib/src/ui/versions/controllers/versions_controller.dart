@@ -39,7 +39,7 @@ class VersionsController {
   void toggleFile(String path) {
     final expanded = {...store.expandedPaths};
 
-    if (!expanded.remove(path)) {
+    if (expanded.remove(path) == false) {
       expanded.add(path);
     }
 
@@ -47,7 +47,7 @@ class VersionsController {
   }
 
   Future<void> commit() async {
-    if (!(commitStore.formKey.currentState?.validate() ?? false)) {
+    if (commitStore.formKey.currentState?.validate() != true) {
       return;
     }
 

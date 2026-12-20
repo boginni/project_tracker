@@ -162,7 +162,11 @@ void main() {
       final request =
           ((await events).first as ChatPermissionRequestEventEntity).request;
 
-      connection.answerPermission(request.id, allow: true, remember: true);
+      connection.answerPermission(
+        request.id,
+        isAllowed: true,
+        shouldRemember: true,
+      );
 
       expect(request.toolUseId, 't9');
       expect(request.canRemember, isTrue);
@@ -203,8 +207,8 @@ void main() {
     'given an open chat when turning auto mode on and off then the matching permission mode requests go out',
     () {
       connection
-        ..setAutoMode(enabled: true)
-        ..setAutoMode(enabled: false);
+        ..setAutoMode(isEnabled: true)
+        ..setAutoMode(isEnabled: false);
 
       expect(
         written.skip(1).map((line) => line['request']),

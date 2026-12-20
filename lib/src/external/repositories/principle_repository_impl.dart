@@ -258,6 +258,7 @@ class PrincipleRepositoryImpl implements PrincipleRepository {
       await trackerDatasource.savePrincipleGroups([
         for (final existingGroup in groups)
           existingGroup.id == id ? group : existingGroup,
+
         if (isNew) group,
       ]);
 

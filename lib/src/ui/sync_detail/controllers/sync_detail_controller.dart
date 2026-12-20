@@ -83,10 +83,10 @@ class SyncDetailController {
   }
 
   void _showDetail(SyncDetailEntity detail) {
-    for (final entry in detail.projects) {
-      if (entry.claudeMdSuggestion != null) {
+    for (final syncProject in detail.projects) {
+      if (syncProject.claudeMdSuggestion != null) {
         store.claudeMdDiffControllers.putIfAbsent(
-          entry.project.name,
+          syncProject.project.name,
           MarkdownDiffStore.new,
         );
       }
@@ -134,7 +134,7 @@ class SyncDetailController {
   void toggleAgentExpanded(String targetId) {
     final expanded = {...store.expandedAgents};
 
-    if (!expanded.remove(targetId)) {
+    if (expanded.remove(targetId) == false) {
       expanded.add(targetId);
     }
 
@@ -156,7 +156,7 @@ class SyncDetailController {
   void toggleExpanded(String project) {
     final expanded = {...store.expandedProjects};
 
-    if (!expanded.remove(project)) {
+    if (expanded.remove(project) == false) {
       expanded.add(project);
     }
 
@@ -166,7 +166,7 @@ class SyncDetailController {
   void toggleRefactor(String project) {
     final selection = {...store.refactorSelection};
 
-    if (!selection.remove(project)) {
+    if (selection.remove(project) == false) {
       selection.add(project);
     }
 
@@ -176,8 +176,9 @@ class SyncDetailController {
   void toggleAllRefactors() {
     if (store.state case SyncDetailStoreSuccessState(:final detail)) {
       final names = {
-        for (final entry in detail.projects)
-          if (entry.report?.needsRefactor ?? false) entry.project.name,
+        for (final syncProject in detail.projects)
+          if (syncProject.report?.needsRefactor ?? false)
+            syncProject.project.name,
       };
 
       store.refactorSelection = store.refactorSelection.containsAll(names)
@@ -210,12 +211,12 @@ class SyncDetailController {
     store.refactorSelection = {};
     store.state = SyncDetailStoreState.success(detail);
 
-    for (final entry in detail.projects) {
-      if (selection.contains(entry.project.name)) {
+    for (final syncProject in detail.projects) {
+      if (selection.contains(syncProject.project.name)) {
         await terminalController.openClaude(
-          title: '${entry.project.name} · $title',
-          workingDirectory: entry.project.path,
-          prompt: refactorPrompt(detail, entry),
+          title: '${syncProject.project.name} · $title',
+          workingDirectory: syncProject.project.path,
+          prompt: refactorPrompt(detail, syncProject),
         );
       }
     }
@@ -223,10 +224,10 @@ class SyncDetailController {
 
   static String refactorPrompt(
     SyncDetailEntity detail,
-    SyncProjectEntity entry,
+    SyncProjectEntity syncProject,
   ) {
     return 'Refactor this project from its harness sync report '
-        '(${entry.reportFilePath}, sync ${detail.sync.id}). You run '
+        '(${syncProject.reportFilePath}, sync ${detail.sync.id}). You run '
         'unattended: nobody reads your messages or answers questions, so '
         'never stop to ask. Fix the deviations marked "major", and "minor" '
         'ones when the fix is cheap and safe; leave the ones marked "fine" '

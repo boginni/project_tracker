@@ -60,18 +60,18 @@ class WorkspaceRepositoryImpl implements WorkspaceRepository {
   @override
   Future<Result<StoryDetailEntity>> getStory(StoryParamsEntity params) async {
     try {
-      final found = await boardDatasource.getStory(
+      final storyWithWorkspace = await boardDatasource.getStory(
         params.workspaceId,
         params.storyId,
       );
 
-      if (found == null) {
+      if (storyWithWorkspace == null) {
         return Result.failure(
           StoryNotFoundFailure(params.storyId, StackTrace.current),
         );
       }
 
-      final (workspace, story) = found;
+      final (workspace, story) = storyWithWorkspace;
       final briefs = _briefsOf(workspace, story);
 
       return Result.success(
@@ -125,8 +125,8 @@ class WorkspaceRepositoryImpl implements WorkspaceRepository {
     StoryParamsEntity params,
   ) => _handOn(
     params,
-    from: {StoryStageEnum.backlog},
-    to: StoryStageEnum.refining,
+    fromStages: {StoryStageEnum.backlog},
+    toStage: StoryStageEnum.refining,
     agent: (briefs, story, sessionId) =>
         briefs.productOwner(sessionId: sessionId),
     sessionField: 'productOwnerSessionId',
@@ -137,8 +137,8 @@ class WorkspaceRepositoryImpl implements WorkspaceRepository {
     StoryParamsEntity params,
   ) => _handOn(
     params,
-    from: {StoryStageEnum.storyReview},
-    to: StoryStageEnum.refining,
+    fromStages: {StoryStageEnum.storyReview},
+    toStage: StoryStageEnum.refining,
     agent: (briefs, story, sessionId) => _restored(
       story.productOwnerSessionId,
       sessionId,
@@ -156,8 +156,8 @@ class WorkspaceRepositoryImpl implements WorkspaceRepository {
   Future<Result<WorkspaceAgentEntity>> approveStory(StoryParamsEntity params) =>
       _handOn(
         params,
-        from: {StoryStageEnum.storyReview},
-        to: StoryStageEnum.planning,
+        fromStages: {StoryStageEnum.storyReview},
+        toStage: StoryStageEnum.planning,
         agent: (briefs, story, sessionId) =>
             briefs.techLead(sessionId: sessionId),
         sessionField: 'techLeadSessionId',
@@ -168,8 +168,8 @@ class WorkspaceRepositoryImpl implements WorkspaceRepository {
     StoryParamsEntity params,
   ) => _handOn(
     params,
-    from: {StoryStageEnum.planReview},
-    to: StoryStageEnum.planning,
+    fromStages: {StoryStageEnum.planReview},
+    toStage: StoryStageEnum.planning,
     agent: (briefs, story, sessionId) => _restored(
       story.techLeadSessionId,
       sessionId,
@@ -292,7 +292,7 @@ class WorkspaceRepositoryImpl implements WorkspaceRepository {
     try {
       final (_, story) = await _find(params.workspaceId, params.storyId);
 
-      if (!story.isBuilt) {
+      if (story.isBuilt == false) {
         return Result.failure(StoryStepFailure(story.id, StackTrace.current));
       }
 
@@ -364,8 +364,8 @@ class WorkspaceRepositoryImpl implements WorkspaceRepository {
 
   Future<Result<WorkspaceAgentEntity>> _handOn(
     StoryParamsEntity params, {
-    required Set<StoryStageEnum> from,
-    required StoryStageEnum to,
+    required Set<StoryStageEnum> fromStages,
+    required StoryStageEnum toStage,
     required WorkspaceAgentEntity Function(
       WorkspaceBriefFormat briefs,
       WorkspaceStoryEntity story,
@@ -381,20 +381,20 @@ class WorkspaceRepositoryImpl implements WorkspaceRepository {
         params.storyId,
       );
 
-      if (!from.contains(story.stage)) {
+      if (fromStages.contains(story.stage) == false) {
         return Result.failure(StoryStepFailure(story.id, StackTrace.current));
       }
 
       final sessionId = sessionDatasource.newSessionId();
-      final started = agent(_briefsOf(workspace, story), story, sessionId);
+      final startedAgent = agent(_briefsOf(workspace, story), story, sessionId);
 
       await workspaceDatasource.updateStory(story, {
-        'stage': _stage(to),
+        'stage': _stage(toStage),
         'feedback': params.message.trim(),
         sessionField: keepsSession?.call(story) ?? sessionId,
       });
 
-      return Result.success(started);
+      return Result.success(startedAgent);
     } on Failure catch (failure) {
       return Result.failure(failure);
     } catch (e, s) {

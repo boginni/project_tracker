@@ -61,7 +61,7 @@ class ProjectIconDatasource {
   Future<List<String>> _linuxIcons(String projectPath) async {
     final linux = Directory(p.join(projectPath, 'linux'));
 
-    if (!await linux.exists()) {
+    if (await linux.exists() == false) {
       return const [];
     }
 
@@ -71,7 +71,8 @@ class ProjectIconDatasource {
       await for (final entity in directory.list(followLinks: false)) {
         final name = p.basename(entity.path);
 
-        if (entity is Directory && !_skippedLinuxFolders.contains(name)) {
+        if (entity is Directory &&
+            _skippedLinuxFolders.contains(name) == false) {
           await scan(entity);
         } else if (entity is File &&
             _rasterExtensions.contains(p.extension(name).toLowerCase())) {
@@ -85,11 +86,11 @@ class ProjectIconDatasource {
     int rank(File file) {
       final name = p.basenameWithoutExtension(file.path).toLowerCase();
 
-      return name == 'app_icon'
-          ? 0
-          : name.contains('icon')
-          ? 1
-          : 2;
+      if (name == 'app_icon') {
+        return 0;
+      }
+
+      return name.contains('icon') ? 1 : 2;
     }
 
     final sizes = {
@@ -132,7 +133,7 @@ class ProjectIconDatasource {
       p.join(projectPath, runner, 'Assets.xcassets', 'AppIcon.appiconset'),
     );
 
-    if (!await set.exists()) {
+    if (await set.exists() == false) {
       return const [];
     }
 

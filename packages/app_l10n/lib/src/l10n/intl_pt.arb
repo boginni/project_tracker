@@ -637,5 +637,7 @@
     "git": "Git",
     "unlock_so_it_can_be_selected": "Desbloquear, para poder selecioná-lo na página de projetos",
     "lock_so_it_cannot_be_selected": "Bloquear, para não poder selecioná-lo na página de projetos",
-    "locked_unlock_it_on_its_page": "Bloqueado: desbloqueie na página dele para selecioná-lo"
+    "locked_unlock_it_on_its_page": "Bloqueado: desbloqueie na página dele para selecioná-lo",
+    "lock": "Bloquear",
+    "locked": "Bloqueado"
 }

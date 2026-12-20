@@ -47,7 +47,7 @@ class ProjectRunRepositoryImpl implements ProjectRunRepository {
     try {
       final projects = await trackerDatasource.getProjects();
 
-      if (!projects.any((project) => project.name == projectName)) {
+      if (projects.any((project) => project.name == projectName) == false) {
         return Result.failure(
           ProjectNotFoundFailure(projectName, StackTrace.current),
         );

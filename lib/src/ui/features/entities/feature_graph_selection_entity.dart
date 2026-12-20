@@ -30,7 +30,7 @@ class FeatureGraphSelectionEntity {
     };
 
     return FeatureGraphHighlightEntity(
-      libraries: {for (final key in features) key.split('/').first},
+      libraries: {for (final feature in features) feature.split('/').first},
       features: features,
       projects: projects,
     );

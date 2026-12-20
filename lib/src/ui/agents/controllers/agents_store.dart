@@ -18,7 +18,7 @@ class AgentsStore extends ChangeNotifier
 
   set openProjects(List<OpenProjectStore> value) {
     for (final store in _openProjects) {
-      if (!value.contains(store)) {
+      if (value.contains(store) == false) {
         store.dispose();
       }
     }

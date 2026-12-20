@@ -44,6 +44,7 @@ class ProjectSessionsComponent extends StatelessWidget {
               style: Theme.of(context).textTheme.titleMedium,
             ),
             if (conversations.isEmpty) Text(context.l10n.no_sessions_yet),
+
             for (final session in conversations)
               ProjectSessionTile(
                 key: ValueKey(session.sessionId),
@@ -52,6 +53,7 @@ class ProjectSessionsComponent extends StatelessWidget {
                 onShow: () => onShow(session),
                 onResume: () => onResume(session),
               ),
+
             if (agentRuns.isNotEmpty)
               ListTile(
                 contentPadding: EdgeInsets.zero,

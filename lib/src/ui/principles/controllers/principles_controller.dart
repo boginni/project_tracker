@@ -156,7 +156,7 @@ class PrinciplesController {
   }
 
   Future<void> saveGroup() async {
-    if (!(groupStore.formKey.currentState?.validate() ?? false)) {
+    if (groupStore.formKey.currentState?.validate() != true) {
       return;
     }
 
@@ -200,7 +200,7 @@ class PrinciplesController {
   }
 
   Future<void> createPrinciple() async {
-    if (!(newPrincipleStore.formKey.currentState?.validate() ?? false)) {
+    if (newPrincipleStore.formKey.currentState?.validate() != true) {
       return;
     }
 

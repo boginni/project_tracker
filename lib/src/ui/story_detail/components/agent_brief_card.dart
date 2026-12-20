@@ -43,13 +43,16 @@ class AgentBriefCard extends StatelessWidget {
                 spacing: 8,
                 children: [
                   Text(context.l10n.starts_in_x(brief.workingDirectory)),
+
                   for (final directory in brief.addDirectories)
                     Text(context.l10n.attached_x(directory), style: mono),
+
                   for (final file in brief.filesToldToRead)
                     InkWell(
                       onTap: () => onOpenFile(file),
                       child: Text(context.l10n.reads_x(file), style: mono),
                     ),
+
                   SelectableText(brief.prompt, style: mono),
                 ],
               ),

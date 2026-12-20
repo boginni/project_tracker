@@ -25,7 +25,7 @@ class HarnessDatasource {
 
     final normalized = p.normalize(p.absolute(expanded));
 
-    if (!(await Directory(normalized).exists())) {
+    if (await Directory(normalized).exists() == false) {
       return null;
     }
 
@@ -48,7 +48,7 @@ class HarnessDatasource {
   Future<Map<String, String>> harnessFilesByRelativePath(
     String projectPath,
   ) async {
-    if (!(await Directory(projectPath).exists())) {
+    if (await Directory(projectPath).exists() == false) {
       return {};
     }
 
@@ -62,7 +62,7 @@ class HarnessDatasource {
   Future<DateTime?> modifiedAt(String path) async {
     final file = File(path);
 
-    if (!(await file.exists())) {
+    if (await file.exists() == false) {
       return null;
     }
 
@@ -72,7 +72,7 @@ class HarnessDatasource {
   Future<ProjectHarnessEntity> getHarness(String projectPath) async {
     final root = Directory(projectPath);
 
-    if (!(await root.exists())) {
+    if (await root.exists() == false) {
       return const ProjectHarnessEntity(
         folderExists: false,
         isGitRepository: false,
@@ -112,7 +112,7 @@ class HarnessDatasource {
     final entries = <String>[];
 
     for (final projectPath in projectPaths) {
-      if (!(await Directory(projectPath).exists())) {
+      if (await Directory(projectPath).exists() == false) {
         entries.add('$projectPath:missing');
         continue;
       }

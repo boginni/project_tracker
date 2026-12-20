@@ -74,7 +74,7 @@ class AlignmentDetailController {
   void togglePrinciple(String principleId) {
     final expanded = {...store.expandedPrinciples};
 
-    if (!expanded.remove(principleId)) {
+    if (expanded.remove(principleId) == false) {
       expanded.add(principleId);
     }
 

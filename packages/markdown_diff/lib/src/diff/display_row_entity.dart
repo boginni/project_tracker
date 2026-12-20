@@ -41,7 +41,8 @@ List<DisplayRowEntity> foldUnchanged(
     final keepHead = start == 0 ? 0 : context;
     final keepTail = end == rows.length ? 0 : context;
 
-    if (run.length > keepHead + keepTail + 1 && !expanded.contains(start)) {
+    if (run.length > keepHead + keepTail + 1 &&
+        expanded.contains(start) == false) {
       result.addAll(run.take(keepHead).map(LineRowEntity.new));
       result.add(
         FoldRowEntity(run.sublist(keepHead, run.length - keepTail), start),

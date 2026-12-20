@@ -38,7 +38,7 @@ class TerminalDockOverlayView<T extends DockTab> extends StatelessWidget {
     return ListenableBuilder(
       listenable: store,
       builder: (context, child) {
-        if (!store.isOpen) {
+        if (store.isOpen == false) {
           return const SizedBox.shrink();
         }
 

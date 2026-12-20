@@ -19,8 +19,8 @@ class ToolCallTile extends StatelessWidget {
   final VoidCallback onToggle;
   final void Function(
     ChatPermissionRequestEntity request, {
-    required bool allow,
-    bool remember,
+    required bool isAllowed,
+    bool shouldRemember,
   })
   onAnswer;
 
@@ -28,7 +28,7 @@ class ToolCallTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final permission = entry.permission;
 
-    if (permission == null && !isExpanded) {
+    if (permission == null && isExpanded == false) {
       return ToolCommandWidget(entry: entry, onTap: onToggle);
     }
 
@@ -64,18 +64,21 @@ class ToolCallTile extends StatelessWidget {
                     runSpacing: 8,
                     children: [
                       FilledButton(
-                        onPressed: () => onAnswer(permission, allow: true),
+                        onPressed: () => onAnswer(permission, isAllowed: true),
                         child: Text(context.l10n.allow),
                       ),
                       if (permission.canRemember)
                         OutlinedButton.icon(
                           icon: const Icon(Icons.bolt, size: 16),
-                          onPressed: () =>
-                              onAnswer(permission, allow: true, remember: true),
+                          onPressed: () => onAnswer(
+                            permission,
+                            isAllowed: true,
+                            shouldRemember: true,
+                          ),
                           label: Text(context.l10n.always_allow),
                         ),
                       TextButton(
-                        onPressed: () => onAnswer(permission, allow: false),
+                        onPressed: () => onAnswer(permission, isAllowed: false),
                         child: Text(context.l10n.deny),
                       ),
                     ],

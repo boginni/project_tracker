@@ -38,6 +38,15 @@ class SyncGroupCard extends StatelessWidget {
       (total, member) =>
           total + SyncCandidateEntity.estimateMinutes(member.sourceLines, mode),
     );
+    final bool? isGroupSelected;
+
+    if (selected.isEmpty) {
+      isGroupSelected = false;
+    } else if (selected.length == members.length) {
+      isGroupSelected = true;
+    } else {
+      isGroupSelected = null;
+    }
 
     return Card(
       child: Padding(
@@ -48,11 +57,7 @@ class SyncGroupCard extends StatelessWidget {
             CheckboxListTile(
               tristate: true,
               controlAffinity: ListTileControlAffinity.leading,
-              value: selected.isEmpty
-                  ? false
-                  : selected.length == members.length
-                  ? true
-                  : null,
+              value: isGroupSelected,
               onChanged: (_) => onToggleGroup(),
               title: Text(
                 groupId == null
@@ -81,6 +86,7 @@ class SyncGroupCard extends StatelessWidget {
                       ],
                     ),
             ),
+
             for (final member in members)
               CheckboxListTile(
                 dense: true,

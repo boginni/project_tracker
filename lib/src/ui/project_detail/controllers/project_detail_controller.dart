@@ -150,11 +150,11 @@ class ProjectDetailController {
     store.section = section;
   }
 
-  void togglePath(String key) {
+  void togglePath(String path) {
     final expanded = {...store.expandedPaths};
 
-    if (!expanded.remove(key)) {
-      expanded.add(key);
+    if (expanded.remove(path) == false) {
+      expanded.add(path);
     }
 
     store.expandedPaths = expanded;

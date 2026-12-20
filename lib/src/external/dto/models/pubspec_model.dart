@@ -26,17 +26,22 @@ class PubspecModel {
       description: _trimmedText(map['description']),
       directory: directory,
       pathDependencies: [
-        for (final section in ['dependencies', 'dev_dependencies'])
-          if (map[section] case final YamlMap dependencies)
-            for (final dependency in dependencies.values)
-              if (dependency case YamlMap(
-                :final value,
-              ) when value['path'] is String)
-                p.normalize(p.join(directory, value['path'] as String)),
+        for (final path in _dependencyPathsIn(map))
+          p.normalize(p.join(directory, path)),
       ],
     );
   }
 
-  static String _trimmedText(Object? value) =>
-      value is String ? value.trim() : '';
+  static Iterable<String> _dependencyPathsIn(YamlMap map) => [
+    map['dependencies'],
+    map['dev_dependencies'],
+  ].whereType<YamlMap>().expand(_pathsOf);
+
+  static Iterable<String> _pathsOf(YamlMap dependencies) => dependencies.values
+      .whereType<YamlMap>()
+      .map((dependency) => dependency['path'])
+      .whereType<String>();
+
+  static String _trimmedText(Object? field) =>
+      field is String ? field.trim() : '';
 }

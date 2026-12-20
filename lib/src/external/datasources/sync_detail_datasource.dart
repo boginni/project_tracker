@@ -82,14 +82,14 @@ class SyncDetailDatasource {
         report.project: report,
     };
 
-    return compose(sync, projects, reports, checkSessions: true);
+    return compose(sync, projects, reports, shouldCheckSessions: true);
   }
 
   Future<SyncDetailEntity> compose(
     SyncRunEntity sync,
     Map<String, TrackedProjectEntity> projects,
     Map<String, SyncReportEntity> reports, {
-    bool checkSessions = false,
+    bool shouldCheckSessions = false,
   }) async {
     final procedurePath = trackerDatasource.syncProcedurePath;
     final groupDirectories = {
@@ -106,7 +106,7 @@ class SyncDetailDatasource {
       for (final setup in await trackerDatasource.getSetups()) setup.id: setup,
     };
 
-    final sessionStatuses = checkSessions
+    final sessionStatuses = shouldCheckSessions
         ? await _sessionStatuses(sync, reports)
         : const <String, AgentSessionStatusEnum>{};
     final statusByProject = {

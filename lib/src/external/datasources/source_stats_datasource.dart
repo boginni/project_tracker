@@ -37,7 +37,7 @@ class SourceStatsDatasource {
     for (final relativePath in await _sourceFiles(projectPath)) {
       final file = File(p.join(projectPath, relativePath));
 
-      if (!(await file.exists())) {
+      if (await file.exists() == false) {
         continue;
       }
 
@@ -54,7 +54,7 @@ class SourceStatsDatasource {
   }
 
   Future<List<String>> _sourceFiles(String projectPath) async {
-    if (!(await Directory(projectPath).exists())) {
+    if (await Directory(projectPath).exists() == false) {
       return [];
     }
 
@@ -75,9 +75,9 @@ class SourceStatsDatasource {
     return [
       for (final path in files)
         if (_sourceExtensions.contains(p.extension(path)) &&
-            !_generatedFile.hasMatch(path) &&
-            !path.startsWith('build/') &&
-            !path.contains('/.dart_tool/'))
+            _generatedFile.hasMatch(path) == false &&
+            path.startsWith('build/') == false &&
+            path.contains('/.dart_tool/') == false)
           path,
     ];
   }

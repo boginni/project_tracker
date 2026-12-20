@@ -59,20 +59,24 @@ class SyncDetailSuccessComponent extends StatelessWidget {
           onOpenVersion: onOpenVersion,
         ),
         const SizedBox(height: 16),
-        for (final entry in detail.projects)
+
+        for (final syncProject in detail.projects)
           SyncProjectCard(
-            entry: entry,
-            isExpanded: expandedProjects.contains(entry.project.name),
+            entry: syncProject,
+            isExpanded: expandedProjects.contains(syncProject.project.name),
             isSelectedForRefactor: refactorSelection.contains(
-              entry.project.name,
+              syncProject.project.name,
             ),
-            onToggleExpanded: () => onToggleExpanded(entry.project.name),
-            onToggleRefactor: () => onToggleRefactor(entry.project.name),
-            onOpenProject: () => onOpenProject(entry.project.name),
-            claudeMdDiffController: claudeMdDiffControllers[entry.project.name],
-            onApplyClaudeMd: () => onApplyClaudeMd(entry.project.name),
-            onDiscardClaudeMd: () => onDiscardClaudeMd(entry.project.name),
+            onToggleExpanded: () => onToggleExpanded(syncProject.project.name),
+            onToggleRefactor: () => onToggleRefactor(syncProject.project.name),
+            onOpenProject: () => onOpenProject(syncProject.project.name),
+            claudeMdDiffController:
+                claudeMdDiffControllers[syncProject.project.name],
+            onApplyClaudeMd: () => onApplyClaudeMd(syncProject.project.name),
+            onDiscardClaudeMd: () =>
+                onDiscardClaudeMd(syncProject.project.name),
           ),
+
         const SizedBox(height: 24),
         SyncDetailAgentsComponent(
           detail: detail,

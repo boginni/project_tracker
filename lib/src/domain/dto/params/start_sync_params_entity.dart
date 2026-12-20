@@ -22,9 +22,11 @@ class StartSyncParamsEntity {
         .where((name) => !trackedNames.contains(name))
         .firstOrNull;
 
-    return names.isEmpty
-        ? EmptySyncFailure(StackTrace.current)
-        : unknownName == null
+    if (names.isEmpty) {
+      return EmptySyncFailure(StackTrace.current);
+    }
+
+    return unknownName == null
         ? null
         : ProjectNotFoundFailure(unknownName, StackTrace.current);
   }

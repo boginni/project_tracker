@@ -59,7 +59,7 @@ class ClaudeStreamFormat {
       return null;
     }
 
-    int count(String key) => (usage[key] as num?)?.toInt() ?? 0;
+    int count(String field) => (usage[field] as num?)?.toInt() ?? 0;
 
     final total =
         count('input_tokens') +
@@ -70,7 +70,7 @@ class ClaudeStreamFormat {
   }
 
   String summaryOf(String toolName, Map<String, Object?> input) {
-    final key = switch (toolName) {
+    final summaryField = switch (toolName) {
       'Bash' => 'command',
       'Read' || 'Write' || 'Edit' || 'NotebookEdit' => 'file_path',
       'Grep' || 'Glob' => 'pattern',
@@ -81,10 +81,12 @@ class ClaudeStreamFormat {
       _ => null,
     };
 
-    final value =
-        input[key] ?? input.values.whereType<String>().firstOrNull ?? '';
+    final summary =
+        input[summaryField] ??
+        input.values.whereType<String>().firstOrNull ??
+        '';
 
-    return '$value'.split('\n').first;
+    return '$summary'.split('\n').first;
   }
 
   ChatTextDeltaEventEntity? _textDelta(Object? event) {

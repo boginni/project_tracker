@@ -51,7 +51,7 @@ class MarkdownDiffToolbarComponent extends StatelessWidget {
           FilterChip(
             label: Text(labels.changesOnly),
             selected: store.isChangesOnly,
-            onSelected: (value) => store.isChangesOnly = value,
+            onSelected: (isChangesOnly) => store.isChangesOnly = isChangesOnly,
           ),
           Text(
             stats.isEmpty

@@ -108,14 +108,14 @@ class FeatureGraphLayout {
   List<FeatureGraphEdgeEntity> edges(FeatureGraphHighlightEntity? highlight) =>
       [
         for (final consumer in consumers)
-          for (final key in consumer.features)
-            if (featureRects[key] case final featureRect?)
+          for (final featureKey in consumer.features)
+            if (featureRects[featureKey] case final featureRect?)
               FeatureGraphEdgeEntity(
                 from: featureRect.centerRight,
                 to: projectRects[consumer.project.name]!.centerLeft,
                 isHighlighted:
                     highlight != null &&
-                    highlight.features.contains(key) &&
+                    highlight.features.contains(featureKey) &&
                     highlight.projects.contains(consumer.project.name),
               ),
       ];

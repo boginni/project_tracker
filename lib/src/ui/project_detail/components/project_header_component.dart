@@ -8,9 +8,13 @@ class ProjectHeaderComponent extends StatelessWidget {
   const ProjectHeaderComponent({
     super.key,
     required this.detail,
+    this.trailing,
   });
 
   final ProjectDetailEntity detail;
+
+  /// Right after the name.
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -43,6 +47,7 @@ class ProjectHeaderComponent extends StatelessWidget {
                 style: Theme.of(context).textTheme.headlineSmall,
               ),
             ),
+            ?trailing,
           ],
         ),
         if (detail.description.isNotEmpty) Text(detail.description),
@@ -54,18 +59,18 @@ class ProjectHeaderComponent extends StatelessWidget {
           spacing: 8,
           runSpacing: 8,
           children: [
-            if (!harness.folderExists)
+            if (harness.folderExists == false)
               StatusChipWidget(
                 label: context.l10n.folder_not_found,
                 tone: StatusToneEnum.negative,
               )
             else ...[
-              if (!harness.isGitRepository)
+              if (harness.isGitRepository == false)
                 StatusChipWidget(
                   label: context.l10n.not_a_git_repository,
                   tone: StatusToneEnum.warning,
                 ),
-              if (!harness.hasClaudeMd)
+              if (harness.hasClaudeMd == false)
                 StatusChipWidget(
                   label: context.l10n.no_claude_md,
                   tone: StatusToneEnum.warning,

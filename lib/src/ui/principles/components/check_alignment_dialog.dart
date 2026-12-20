@@ -33,27 +33,32 @@ class CheckAlignmentDialog extends StatelessWidget {
 
         final plan = store.plan;
         final failure = store.failure;
+        final Widget content;
+
+        if (store.isLoading && plan == null) {
+          content = const SizedBox(
+            height: 120,
+            child: Center(child: CircularProgressIndicator()),
+          );
+        } else if (failure != null) {
+          content = Text(failure.toString());
+        } else if (plan == null) {
+          content = const SizedBox.shrink();
+        } else {
+          content = AlignmentPlanComponent(
+            plan: plan,
+            isLoading: store.isLoading,
+            isProcedureExpanded: store.isProcedureExpanded,
+            onSetupChanged: onSetupChanged,
+            onToggleProcedure: onToggleProcedure,
+          );
+        }
 
         return AlertDialog(
           title: Text(context.l10n.check_alignment),
           content: SizedBox(
             width: 760,
-            child: store.isLoading && plan == null
-                ? const SizedBox(
-                    height: 120,
-                    child: Center(child: CircularProgressIndicator()),
-                  )
-                : failure != null
-                ? Text(failure.toString())
-                : plan == null
-                ? const SizedBox.shrink()
-                : AlignmentPlanComponent(
-                    plan: plan,
-                    isLoading: store.isLoading,
-                    isProcedureExpanded: store.isProcedureExpanded,
-                    onSetupChanged: onSetupChanged,
-                    onToggleProcedure: onToggleProcedure,
-                  ),
+            child: content,
           ),
           actions: [
             TextButton(

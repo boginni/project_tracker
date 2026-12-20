@@ -71,6 +71,7 @@ class SetupNodeCard extends StatelessWidget {
                 ),
               ],
             ),
+
             for (final group in node.groups)
               GroupNodeTile(
                 node: group,
@@ -78,6 +79,7 @@ class SetupNodeCard extends StatelessWidget {
                 onAskClaude: () => onAskClaudeWithGroup(group),
                 onTapProject: onTapProject,
               ),
+
             if (node.projects.isNotEmpty)
               ProjectChipsWidget(projects: node.projects, onTap: onTapProject),
           ],

@@ -25,6 +25,7 @@ class LabeledLinesWidget extends StatelessWidget {
       spacing: 4,
       children: [
         Text(label, style: theme.textTheme.labelLarge),
+
         for (final line in lines)
           if (onTapLine == null)
             SelectableText(line, style: monospace)

@@ -17,15 +17,15 @@ class ChatGroupEntity {
     final groups = <ChatGroupEntity>[];
 
     for (var index = 0; index < entries.length; index++) {
-      final entry = entries[index];
-      final isUser = entry is UserChatEntryEntity;
+      final chatEntry = entries[index];
+      final isUser = chatEntry is UserChatEntryEntity;
 
       if (groups.lastOrNull case final lastGroup?
           when !isUser && !lastGroup.isUser) {
-        lastGroup.entries.add(entry);
+        lastGroup.entries.add(chatEntry);
       } else {
         groups.add(
-          ChatGroupEntity(start: index, isUser: isUser, entries: [entry]),
+          ChatGroupEntity(start: index, isUser: isUser, entries: [chatEntry]),
         );
       }
     }
@@ -34,8 +34,8 @@ class ChatGroupEntity {
   }
 
   String get plainText => [
-    for (final entry in entries)
-      switch (entry) {
+    for (final chatEntry in entries)
+      switch (chatEntry) {
         UserChatEntryEntity(:final text) => text,
         AssistantChatEntryEntity(:final text) => text,
         ToolChatEntryEntity(:final toolUse) =>

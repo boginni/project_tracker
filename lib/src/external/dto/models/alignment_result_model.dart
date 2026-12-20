@@ -18,10 +18,9 @@ class AlignmentResultModel extends AlignmentResultEntity {
     Map<String, dynamic> json, {
     required String fallbackPrincipleId,
   }) {
-    List<String> strings(Object? value) => [
-      if (value is List<dynamic>)
-        for (final item in value.whereType<String>())
-          if (item.trim().isNotEmpty) item,
+    List<String> strings(Object? field) => [
+      if (field is List<dynamic>)
+        ...field.whereType<String>().where((text) => text.trim().isNotEmpty),
     ];
 
     return AlignmentResultModel(

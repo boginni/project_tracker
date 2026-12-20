@@ -68,6 +68,7 @@ class BroadcastProjectTileWidget extends StatelessWidget {
                   selected: targetChatId == null,
                   onSelected: (_) => onTargetSelected(null),
                 ),
+
                 for (final chat in chats)
                   ChoiceChip(
                     label: Text(chat.title),

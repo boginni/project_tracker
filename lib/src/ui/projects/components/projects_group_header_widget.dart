@@ -17,6 +17,15 @@ class ProjectsGroupHeaderWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final selected = names.where(selection.contains).length;
+    final bool? isGroupSelected;
+
+    if (selected == 0 || names.isEmpty) {
+      isGroupSelected = false;
+    } else if (selected == names.length) {
+      isGroupSelected = true;
+    } else {
+      isGroupSelected = null;
+    }
 
     return Padding(
       padding: const EdgeInsets.only(left: 4, top: 12),
@@ -24,11 +33,7 @@ class ProjectsGroupHeaderWidget extends StatelessWidget {
         children: [
           Checkbox(
             tristate: true,
-            value: selected == 0 || names.isEmpty
-                ? false
-                : selected == names.length
-                ? true
-                : null,
+            value: isGroupSelected,
             onChanged: names.isEmpty ? null : (_) => onToggle(names),
           ),
           Text(

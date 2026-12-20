@@ -252,7 +252,7 @@ void main() {
   );
 
   test(
-    'given sent inputs when recalling then older ones come back and the newest step returns to empty',
+    'given sent inputs when recalling then isOlder ones come back and the newest step returns to empty',
     () {
       fakeAsync((async) {
         for (final text in ['ls', 'pwd']) {
@@ -261,13 +261,13 @@ void main() {
           async.elapse(const Duration(milliseconds: 30));
         }
 
-        session.recallInput(older: true);
+        session.recallInput(isOlder: true);
         expect(session.inputController.text, 'pwd');
-        session.recallInput(older: true);
+        session.recallInput(isOlder: true);
         expect(session.inputController.text, 'ls');
-        session.recallInput(older: false);
+        session.recallInput(isOlder: false);
         expect(session.inputController.text, 'pwd');
-        session.recallInput(older: false);
+        session.recallInput(isOlder: false);
         expect(session.inputController.text, isEmpty);
       });
     },

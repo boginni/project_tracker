@@ -33,18 +33,18 @@ class ClaudeChatChannel implements AgentChatChannel {
   @override
   void answerPermission(
     String requestId, {
-    required bool allow,
-    bool remember = false,
+    required bool isAllowed,
+    bool shouldRemember = false,
   }) {
     final input = _inputs.remove(requestId);
 
     _answerRequest(
       requestId,
-      allow
+      isAllowed
           ? {
               'behavior': 'allow',
               'updatedInput': input,
-              if (remember)
+              if (shouldRemember)
                 'updatedPermissions': [
                   {'type': 'setMode', 'mode': 'auto', 'destination': 'session'},
                 ],
@@ -54,10 +54,10 @@ class ClaudeChatChannel implements AgentChatChannel {
   }
 
   @override
-  void setAutoMode({required bool enabled}) {
+  void setAutoMode({required bool isEnabled}) {
     _sendRequest({
       'subtype': 'set_permission_mode',
-      'mode': enabled ? 'auto' : 'default',
+      'mode': isEnabled ? 'auto' : 'default',
     });
   }
 

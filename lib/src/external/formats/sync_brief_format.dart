@@ -29,7 +29,9 @@ class SyncBriefFormat {
 
   SyncAgentEntity? _agentFor(SyncTargetEntity target) {
     final entries = projects
-        .where((entry) => target.projects.contains(entry.project.name))
+        .where(
+          (syncProject) => target.projects.contains(syncProject.project.name),
+        )
         .toList();
 
     if (entries.isEmpty) {
@@ -54,13 +56,16 @@ class SyncBriefFormat {
         return SyncAgentEntity(
           target: target,
           workingDirectory: groupDirectory,
-          addDirectories: [for (final entry in entries) entry.project.path],
+          addDirectories: [
+            for (final syncProject in entries) syncProject.project.path,
+          ],
           filesLoadedAtStart: [p.join(groupDirectory, 'CLAUDE.md')],
           filesToldToRead: {
             procedurePath,
-            for (final entry in entries) ...[
-              p.join(entry.project.path, 'CLAUDE.md'),
-              ...entry.baseFiles,
+
+            for (final syncProject in entries) ...[
+              p.join(syncProject.project.path, 'CLAUDE.md'),
+              ...syncProject.baseFiles,
             ],
           }.toList(),
           prompt: _promptFor(entries, groupId: target.id),
@@ -78,7 +83,7 @@ class SyncBriefFormat {
         : 'the ${entries.length} projects of the $groupId group below, one '
               'after the other, in one session';
     final projectLines = [
-      for (final entry in entries) _projectLine(entry),
+      for (final syncProject in entries) _projectLine(syncProject),
     ].join('\n');
     final mode = switch (sync.mode) {
       SyncModeEnum.audit =>
@@ -104,11 +109,13 @@ class SyncBriefFormat {
         'is your only output.\n$projectLines\n$mode$group\nNever commit.';
   }
 
-  static String _projectLine(SyncProjectEntity entry) {
-    final base = entry.baseFiles.isEmpty ? 'none' : entry.baseFiles.join(', ');
+  static String _projectLine(SyncProjectEntity syncProject) {
+    final base = syncProject.baseFiles.isEmpty
+        ? 'none'
+        : syncProject.baseFiles.join(', ');
 
-    return '- ${entry.project.name} (${entry.project.path}): report '
-        '${entry.reportFilePath}; suggested CLAUDE.md '
-        '${entry.claudeMdSuggestionPath}; base $base';
+    return '- ${syncProject.project.name} (${syncProject.project.path}): report '
+        '${syncProject.reportFilePath}; suggested CLAUDE.md '
+        '${syncProject.claudeMdSuggestionPath}; base $base';
   }
 }

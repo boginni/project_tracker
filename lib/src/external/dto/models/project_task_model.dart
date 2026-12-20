@@ -36,8 +36,8 @@ class ProjectTaskModel extends ProjectTaskEntity {
     );
   }
 
-  static TaskStatusEnum statusFromJson(Object? value) {
-    return switch (value) {
+  static TaskStatusEnum statusFromJson(Object? status) {
+    return switch (status) {
       'running' => TaskStatusEnum.running,
       'to_test' => TaskStatusEnum.toTest,
       'done' => TaskStatusEnum.done,

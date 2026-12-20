@@ -134,7 +134,7 @@ class AlignmentRepositoryImpl implements AlignmentRepository {
       await alignmentDatasource.createAlignment(run);
 
       return Result.success(
-        await alignmentDetailDatasource.compose(run, checkSession: true),
+        await alignmentDetailDatasource.compose(run, shouldCheckSession: true),
       );
     } catch (e, s) {
       return Result.failureFromCatch(e, s);

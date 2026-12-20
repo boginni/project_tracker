@@ -45,6 +45,6 @@ class WorkspaceStoryModel {
     );
   }
 
-  static String? _nonEmpty(Object? value) =>
-      value is String && value.isNotEmpty ? value : null;
+  static String? _nonEmpty(Object? field) =>
+      field is String && field.isNotEmpty ? field : null;
 }

@@ -44,7 +44,7 @@ class AgentTile extends StatelessWidget {
                   locale: Localizations.localeOf(context).toLanguageTag(),
                 ).format(tokens),
               ),
-            if (!isInApp) context.l10n.outside_the_app,
+            if (isInApp == false) context.l10n.outside_the_app,
           ].join(' · '),
         ),
         trailing: Row(

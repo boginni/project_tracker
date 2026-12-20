@@ -33,6 +33,7 @@ class TerminalDockCardsView<T extends DockTab> extends StatelessWidget {
             key: ValueKey(tab.id),
             child: tabCardBuilder(context, tab),
           ),
+
         for (final session in sessions)
           TerminalSessionCardWidget(
             key: ValueKey(session.id),

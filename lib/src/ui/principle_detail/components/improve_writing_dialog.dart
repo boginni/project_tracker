@@ -31,25 +31,30 @@ class ImproveWritingDialog extends StatelessWidget {
 
         final brief = store.brief;
         final failure = store.failure;
+        final Widget content;
+
+        if (store.isLoading) {
+          content = const SizedBox(
+            height: 120,
+            child: Center(child: CircularProgressIndicator()),
+          );
+        } else if (failure != null) {
+          content = Text(failure.toString());
+        } else if (brief == null) {
+          content = const SizedBox.shrink();
+        } else {
+          content = WritingBriefComponent(
+            brief: brief,
+            isRulesExpanded: store.isRulesExpanded,
+            onToggleRules: onToggleRules,
+          );
+        }
 
         return AlertDialog(
           title: Text(context.l10n.improve_writing),
           content: SizedBox(
             width: 720,
-            child: store.isLoading
-                ? const SizedBox(
-                    height: 120,
-                    child: Center(child: CircularProgressIndicator()),
-                  )
-                : failure != null
-                ? Text(failure.toString())
-                : brief == null
-                ? const SizedBox.shrink()
-                : WritingBriefComponent(
-                    brief: brief,
-                    isRulesExpanded: store.isRulesExpanded,
-                    onToggleRules: onToggleRules,
-                  ),
+            child: content,
           ),
           actions: [
             TextButton(

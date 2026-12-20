@@ -71,7 +71,7 @@ class HarnessController {
   }
 
   Future<void> createSetup() async {
-    if (!(formStore.formKey.currentState?.validate() ?? false)) {
+    if (formStore.formKey.currentState?.validate() != true) {
       return;
     }
 
@@ -98,8 +98,7 @@ class HarnessController {
   Future<void> createGroup() async {
     final setupId = formStore.setupId;
 
-    if (!(formStore.formKey.currentState?.validate() ?? false) ||
-        setupId == null) {
+    if (formStore.formKey.currentState?.validate() != true || setupId == null) {
       return;
     }
 

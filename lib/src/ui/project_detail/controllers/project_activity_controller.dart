@@ -76,7 +76,7 @@ class ProjectActivityController {
   void togglePath(String path) {
     final expanded = {...store.expandedPaths};
 
-    if (!expanded.remove(path)) {
+    if (expanded.remove(path) == false) {
       expanded.add(path);
     }
 
@@ -86,7 +86,7 @@ class ProjectActivityController {
   void toggleFolder(String folder) {
     final collapsed = {...store.collapsedFolders};
 
-    if (!collapsed.remove(folder)) {
+    if (collapsed.remove(folder) == false) {
       collapsed.add(folder);
     }
 

@@ -60,14 +60,14 @@ class AgentSessionDatasource {
   Future<String> fingerprint() async {
     final directory = Directory(p.join(claudeDirectory, 'sessions'));
 
-    if (!await directory.exists()) {
+    if (await directory.exists() == false) {
       return '';
     }
 
     final entries = <String>[];
 
     await for (final file in directory.list()) {
-      if (file is! File || !file.path.endsWith('.json')) {
+      if (file is! File || file.path.endsWith('.json') == false) {
         continue;
       }
 
@@ -84,12 +84,12 @@ class AgentSessionDatasource {
   Future<AgentSessionStatusEnum?> _liveStatus(String sessionId) async {
     final directory = Directory(p.join(claudeDirectory, 'sessions'));
 
-    if (!await directory.exists()) {
+    if (await directory.exists() == false) {
       return null;
     }
 
     await for (final file in directory.list()) {
-      if (file is! File || !file.path.endsWith('.json')) {
+      if (file is! File || file.path.endsWith('.json') == false) {
         continue;
       }
 
@@ -102,7 +102,7 @@ class AgentSessionDatasource {
 
       final session = readResult.success;
 
-      if (!await Directory('/proc/${session['pid']}').exists()) {
+      if (await Directory('/proc/${session['pid']}').exists() == false) {
         return null;
       }
 
@@ -125,7 +125,7 @@ class AgentSessionDatasource {
   Future<bool> _hasTranscript(String sessionId) async {
     final projects = Directory(p.join(claudeDirectory, 'projects'));
 
-    if (!await projects.exists()) {
+    if (await projects.exists() == false) {
       return false;
     }
 

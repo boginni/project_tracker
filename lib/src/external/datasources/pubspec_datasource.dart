@@ -11,7 +11,7 @@ class PubspecDatasource {
   Future<List<PubspecModel>> readPackages(String projectPath) async {
     final packages = Directory(p.join(projectPath, 'packages'));
 
-    if (!(await packages.exists())) {
+    if (await packages.exists() == false) {
       return [];
     }
 
@@ -36,7 +36,7 @@ class PubspecDatasource {
   Future<PubspecModel?> _readPubspec(String directory) async {
     final file = File(p.join(directory, 'pubspec.yaml'));
 
-    if (!(await file.exists())) {
+    if (await file.exists() == false) {
       return null;
     }
 

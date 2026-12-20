@@ -53,23 +53,27 @@ class _PrincipleDetailPageState extends State<PrincipleDetailPage> {
   }
 
   Future<void> onDelete(String title) async {
-    final confirmed = await showDialog<bool>(
+    final isConfirmed = await showDialog<bool>(
       context: context,
       builder: (context) {
         return DeletePrincipleDialog(title: title);
       },
     );
 
-    if (!(confirmed ?? false)) {
+    if (isConfirmed != true) {
       return;
     }
 
     await controller.delete();
 
-    if (store.state is PrincipleDetailStoreEmptyState && mounted) {
-      if (!context.maybePop()) {
-        context.goToRoute(ShellRoute(tab: ShellTabEnum.principles));
-      }
+    final isDeleted = store.state is PrincipleDetailStoreEmptyState;
+
+    if (isDeleted == false || !mounted) {
+      return;
+    }
+
+    if (context.maybePop() == false) {
+      context.goToRoute(ShellRoute(tab: ShellTabEnum.principles));
     }
   }
 

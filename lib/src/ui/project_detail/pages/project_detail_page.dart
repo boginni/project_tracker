@@ -71,13 +71,13 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> {
       return;
     }
 
-    if (!context.maybePop()) {
+    if (context.maybePop() == false) {
       context.goToRoute(ShellRoute(tab: ShellTabEnum.projects));
     }
   }
 
   Future<void> onRemove() async {
-    final confirmed = await showDialog<bool>(
+    final isConfirmed = await showDialog<bool>(
       context: context,
       builder: (context) {
         return RemoveProjectDialog(
@@ -86,7 +86,7 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> {
       },
     );
 
-    if (confirmed ?? false) {
+    if (isConfirmed ?? false) {
       await controller.removeProject();
     }
   }
@@ -106,11 +106,6 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> {
           appBar: AppBar(
             title: Text(controller.name ?? context.l10n.projects),
             actions: [
-              if (project != null)
-                LockButtonWidget(
-                  isLocked: store.isLocked,
-                  onToggle: controller.toggleLocked,
-                ),
               if (project != null)
                 OpenInAgentsButtonWidget(
                   isOpen: store.isOpenInAgents,
@@ -153,6 +148,10 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> {
                     ProjectDetailStoreSuccessState(:final detail) => detail,
                     _ => null,
                   },
+                  headerTrailing: LockButtonWidget(
+                    isLocked: store.isLocked,
+                    onToggle: controller.toggleLocked,
+                  ),
                   activity: ProjectActivityPage(
                     controller: workspaceController,
                   ),

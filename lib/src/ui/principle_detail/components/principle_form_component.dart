@@ -69,6 +69,7 @@ class PrincipleFormComponent extends StatelessWidget {
             ),
             items: [
               DropdownMenuItem(child: Text(context.l10n.no_group)),
+
               for (final group in groups)
                 DropdownMenuItem(value: group.id, child: Text(group.title)),
             ],

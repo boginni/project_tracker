@@ -57,7 +57,7 @@ class BroadcastController {
   void toggleProject(String path) {
     final selection = {...store.selection};
 
-    if (!selection.remove(path)) {
+    if (selection.remove(path) == false) {
       selection.add(path);
     }
 
@@ -90,7 +90,7 @@ class BroadcastController {
     store.messageController.clear();
 
     for (final project in state.projects) {
-      if (!store.selection.contains(project.path)) {
+      if (store.selection.contains(project.path) == false) {
         continue;
       }
 

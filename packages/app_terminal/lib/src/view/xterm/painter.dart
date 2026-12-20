@@ -107,7 +107,7 @@ class TerminalPainter {
       ..color = _theme.cursor
       ..strokeWidth = 1;
 
-    if (!hasFocus) {
+    if (hasFocus == false) {
       paint.style = PaintingStyle.stroke;
       canvas.drawRect(offset & _cellSize, paint);
       return;
@@ -255,7 +255,7 @@ class TerminalPainter {
       final flags = cellData.flags & _styleFlags;
       final isUnderlined = flags & CellFlags.underline != 0;
 
-      if ((charCode == 0 || charCode == 0x20) && !isUnderlined) {
+      if ((charCode == 0 || charCode == 0x20) && isUnderlined == false) {
         if (runCell != null) {
           codes.add(0x20);
           trailingSpaces++;

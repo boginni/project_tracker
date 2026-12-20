@@ -33,7 +33,7 @@ class UsageSummaryComponent extends StatelessWidget {
       String label,
       TokenUsageEntity usage, {
       String? footnoteStart,
-      bool emphasized = false,
+      bool isEmphasized = false,
     }) {
       return UsageCard(
         label: label,
@@ -48,7 +48,7 @@ class UsageSummaryComponent extends StatelessWidget {
           ?footnoteStart,
           l10n.x_output(count.format(usage.output)),
         ].join(' · '),
-        emphasized: emphasized,
+        isEmphasized: isEmphasized,
       );
     }
 
@@ -69,7 +69,7 @@ class UsageSummaryComponent extends StatelessWidget {
                       time.format(window.start),
                       time.format(window.end),
                     ),
-              emphasized: true,
+              isEmphasized: true,
             ),
             usageCard(l10n.last_hour, summary.lastHour),
             usageCard(l10n.today, summary.today),

@@ -82,7 +82,7 @@ class TerminalPaneView extends StatelessWidget {
                     : null,
                 child: Text(labels.copy),
               ),
-              if (!readOnly)
+              if (readOnly == false)
                 MenuItemButton(
                   requestFocusOnHover: false,
                   onPressed: () => unawaited(session.pasteFromClipboard()),
@@ -144,7 +144,7 @@ class TerminalPaneView extends StatelessWidget {
       },
     );
 
-    if (toolbar == null && (!showInputBar || readOnly)) {
+    if (toolbar == null && (showInputBar == false || readOnly)) {
       return screen;
     }
 
@@ -153,7 +153,7 @@ class TerminalPaneView extends StatelessWidget {
       children: [
         Expanded(child: screen),
         ?toolbar,
-        if (showInputBar && !readOnly)
+        if (showInputBar && readOnly == false)
           TerminalInputBar(
             session: session,
             labels: labels,

@@ -39,6 +39,7 @@ class ProjectAgentsMenuWidget extends StatelessWidget {
           menuChildren: [
             if (agents.isNotEmpty) ...[
               _header(context, context.l10n.running_agents),
+
               for (final agent in agents)
                 if (dockIdOf(agent) case final dockId)
                   MenuItemButton(
@@ -60,6 +61,7 @@ class ProjectAgentsMenuWidget extends StatelessWidget {
                       ),
                     ),
                   ),
+
               const Divider(height: 1),
             ],
             _header(context, context.l10n.recent_chats),

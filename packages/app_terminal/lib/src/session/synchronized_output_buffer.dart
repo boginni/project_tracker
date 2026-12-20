@@ -14,24 +14,24 @@ class SynchronizedOutputBuffer {
   int get length => _ready.length + _held.length + _carry.length;
 
   void add(String chunk) {
-    var data = _carry + chunk;
+    var output = _carry + chunk;
 
     _carry = '';
 
-    while (data.isNotEmpty) {
+    while (output.isNotEmpty) {
       final marker = _isHolding ? endUpdate : beginUpdate;
-      final index = data.indexOf(marker);
+      final index = output.indexOf(marker);
 
       if (index == -1) {
-        final partial = _partialMarkerLength(data, marker);
+        final partial = _partialMarkerLength(output, marker);
 
-        _target.write(data.substring(0, data.length - partial));
-        _carry = data.substring(data.length - partial);
+        _target.write(output.substring(0, output.length - partial));
+        _carry = output.substring(output.length - partial);
         return;
       }
 
-      _target.write(data.substring(0, index));
-      data = data.substring(index + marker.length);
+      _target.write(output.substring(0, index));
+      output = output.substring(index + marker.length);
 
       if (_isHolding) {
         _ready.write(_held);
@@ -63,9 +63,9 @@ class SynchronizedOutputBuffer {
 
   StringBuffer get _target => _isHolding ? _held : _ready;
 
-  static int _partialMarkerLength(String data, String marker) {
+  static int _partialMarkerLength(String output, String marker) {
     for (var length = marker.length - 1; length > 0; length--) {
-      if (data.endsWith(marker.substring(0, length))) {
+      if (output.endsWith(marker.substring(0, length))) {
         return length;
       }
     }

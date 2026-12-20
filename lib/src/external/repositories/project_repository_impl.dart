@@ -135,7 +135,7 @@ class ProjectRepositoryImpl implements ProjectRepository {
     try {
       final name = params.name.trim();
 
-      if (!RegExp(r'^[a-z][a-z0-9_]*$').hasMatch(name)) {
+      if (RegExp(r'^[a-z][a-z0-9_]*$').hasMatch(name) == false) {
         return Result.failure(
           InvalidProjectNameFailure(name, StackTrace.current),
         );
@@ -197,7 +197,8 @@ class ProjectRepositoryImpl implements ProjectRepository {
     try {
       final projects = await trackerDatasource.getProjects();
 
-      if (!projects.any((project) => project.name == params.projectName)) {
+      if (projects.any((project) => project.name == params.projectName) ==
+          false) {
         return Result.failure(
           ProjectNotFoundFailure(params.projectName, StackTrace.current),
         );

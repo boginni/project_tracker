@@ -35,6 +35,7 @@ class DefaultDeviceMenuWidget extends StatelessWidget {
         else ...[
           if (devices.isEmpty)
             MenuItemButton(child: Text(context.l10n.no_devices_found)),
+
           for (final device in devices)
             MenuItemButton(
               leadingIcon: Icon(

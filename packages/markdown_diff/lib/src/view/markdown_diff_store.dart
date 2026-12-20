@@ -50,7 +50,7 @@ class MarkdownDiffStore extends ChangeNotifier {
     String newText,
     TextDiffFormat differ,
   ) {
-    if (!_isShowing(oldText, newText)) {
+    if (_isShowing(oldText, newText) == false) {
       _oldText = oldText;
       _newText = newText;
       _rows = null;
@@ -70,7 +70,7 @@ class MarkdownDiffStore extends ChangeNotifier {
   ) async {
     final rows = await Isolate.run(() => differ.diff(oldText, newText));
 
-    if (_isDisposed || !_isShowing(oldText, newText)) {
+    if (_isDisposed || _isShowing(oldText, newText) == false) {
       return;
     }
 

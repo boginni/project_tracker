@@ -63,12 +63,14 @@ class BaseComparisonComponent extends StatelessWidget {
                     ),
               style: textTheme.bodySmall,
             ),
+
             for (final diff in comparison.differences)
               FileChangeTile(
                 diff: diff,
                 isExpanded: expandedPaths.contains('base/${diff.path}'),
                 onToggle: () => onToggle('base/${diff.path}'),
               ),
+
             if (preview != null)
               HarnessPreviewComponent(
                 preview: preview,

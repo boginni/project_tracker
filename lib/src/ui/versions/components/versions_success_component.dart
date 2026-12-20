@@ -44,6 +44,7 @@ class VersionsSuccessComponent extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         if (history.versions.isEmpty) Text(context.l10n.no_versions_yet),
+
         for (final version in history.versions)
           VersionTile(version: version, onTap: () => onTapVersion(version)),
       ],

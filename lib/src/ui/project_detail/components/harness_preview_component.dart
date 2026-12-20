@@ -64,6 +64,7 @@ class HarnessPreviewComponent extends StatelessWidget {
             if (preview.status == PreviewStatusEnum.done &&
                 preview.changes.isEmpty)
               Text(context.l10n.nothing_would_change),
+
             for (final diff in preview.changes)
               FileChangeTile(
                 diff: diff,

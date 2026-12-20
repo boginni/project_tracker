@@ -27,8 +27,8 @@ class AgentChatComponent extends StatelessWidget {
   final VoidCallback onSendAndStay;
   final void Function(
     ChatPermissionRequestEntity request, {
-    required bool allow,
-    bool remember,
+    required bool isAllowed,
+    bool shouldRemember,
   })
   onAnswer;
   final ValueSetter<String> onToggleTool;

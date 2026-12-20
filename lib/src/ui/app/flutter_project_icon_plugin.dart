@@ -21,15 +21,15 @@ class FlutterProjectIconPlugin extends FilePickerPlugin {
   @override
   Future<void> folderShown(List<FileEntryEntity> entries) async {
     await Future.wait([
-      for (final entry in entries)
-        if (entry.isFolder && !_icons.containsKey(entry.path))
-          _loadIcon(entry.path),
+      for (final fileEntry in entries)
+        if (fileEntry.isFolder && _icons.containsKey(fileEntry.path) == false)
+          _loadIcon(fileEntry.path),
     ]);
   }
 
   @override
   Widget? icon(BuildContext context, FileEntryEntity entry) {
-    if (!_icons.containsKey(entry.path)) {
+    if (_icons.containsKey(entry.path) == false) {
       return null;
     }
 

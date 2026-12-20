@@ -41,6 +41,7 @@ class PrinciplesSuccessComponent extends StatelessWidget {
                     onOpen: () => onOpenAlignment(alignment.runId),
                   ),
                 ),
+
               for (final group in catalog.groups)
                 PrincipleGroupComponent(
                   verdicts: catalog.alignment?.verdicts ?? const {},
@@ -53,6 +54,7 @@ class PrinciplesSuccessComponent extends StatelessWidget {
                   ),
                   principles: catalog.principlesIn(group.id),
                 ),
+
               if (ungrouped.isNotEmpty)
                 PrincipleGroupComponent(
                   verdicts: catalog.alignment?.verdicts ?? const {},

@@ -31,14 +31,20 @@ class HarnessComparisonDatasource {
         continue;
       }
 
+      final FileChangeKindEnum kind;
+
+      if (oldFile == null) {
+        kind = FileChangeKindEnum.added;
+      } else if (newFile == null) {
+        kind = FileChangeKindEnum.deleted;
+      } else {
+        kind = FileChangeKindEnum.modified;
+      }
+
       differences.add(
         FileDiffEntity(
           path: p.normalize(path),
-          kind: oldFile == null
-              ? FileChangeKindEnum.added
-              : newFile == null
-              ? FileChangeKindEnum.deleted
-              : FileChangeKindEnum.modified,
+          kind: kind,
           lines: [for (final diff in diffs) ...diff.lines],
         ),
       );

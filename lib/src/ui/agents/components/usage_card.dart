@@ -8,7 +8,7 @@ class UsageCard extends StatelessWidget {
     required this.value,
     this.footnote = '',
     this.valueTooltip,
-    this.emphasized = false,
+    this.isEmphasized = false,
   });
 
   static const width = 200.0;
@@ -20,7 +20,7 @@ class UsageCard extends StatelessWidget {
   /// The third row; empty keeps its space.
   final String footnote;
   final String? valueTooltip;
-  final bool emphasized;
+  final bool isEmphasized;
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +37,7 @@ class UsageCard extends StatelessWidget {
       height: height,
       child: Card(
         margin: EdgeInsets.zero,
-        color: emphasized ? theme.colorScheme.primaryContainer : null,
+        color: isEmphasized ? theme.colorScheme.primaryContainer : null,
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(

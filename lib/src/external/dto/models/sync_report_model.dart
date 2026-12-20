@@ -49,32 +49,32 @@ class SyncReportModel extends SyncReportEntity {
       summary: json['summary'] as String? ?? '',
       deviations: [
         if (deviations is List)
-          for (final item in deviations.whereType<Map<String, dynamic>>())
+          for (final deviation in deviations.whereType<Map<String, dynamic>>())
             SyncDeviationEntity(
-              title: item['title'] as String? ?? '',
-              severity: switch (item['severity']) {
+              title: deviation['title'] as String? ?? '',
+              severity: switch (deviation['severity']) {
                 'fine' => DeviationSeverityEnum.fine,
                 'major' => DeviationSeverityEnum.major,
                 _ => DeviationSeverityEnum.minor,
               },
-              rule: item['rule'] as String? ?? '',
-              description: item['description'] as String? ?? '',
-              examples: _textList(item['examples']),
-              isFixed: item['fixed'] == true,
+              rule: deviation['rule'] as String? ?? '',
+              description: deviation['description'] as String? ?? '',
+              examples: _textList(deviation['examples']),
+              isFixed: deviation['fixed'] == true,
             ),
       ],
       coverage: [
         if (coverage is List)
-          for (final item in coverage.whereType<Map<String, dynamic>>())
+          for (final check in coverage.whereType<Map<String, dynamic>>())
             SyncCoverageEntity(
-              section: item['section'] as String? ?? '',
-              result: switch (item['result']) {
+              section: check['section'] as String? ?? '',
+              result: switch (check['result']) {
                 'followed' => SyncCoverageResultEnum.followed,
                 'deviates' => SyncCoverageResultEnum.deviates,
                 'not_applicable' => SyncCoverageResultEnum.notApplicable,
                 _ => SyncCoverageResultEnum.notChecked,
               },
-              note: item['note'] as String? ?? '',
+              note: check['note'] as String? ?? '',
             ),
       ],
       claudeMdSummary: json['claudeMdSummary'] as String? ?? '',
@@ -109,19 +109,19 @@ class SyncReportModel extends SyncReportEntity {
     };
   }
 
-  static RefactorNeedEntity? _refactorNeed(Object? value) {
-    if (value is! Map<String, dynamic> || value['needed'] == false) {
+  static RefactorNeedEntity? _refactorNeed(Object? refactor) {
+    if (refactor is! Map<String, dynamic> || refactor['needed'] == false) {
       return null;
     }
 
     return RefactorNeedEntity(
-      summary: value['summary'] as String? ?? '',
-      affectedFiles: (value['affectedFiles'] as num?)?.toInt() ?? 0,
-      examples: _textList(value['examples']),
-      suggestion: value['suggestion'] as String? ?? '',
+      summary: refactor['summary'] as String? ?? '',
+      affectedFiles: (refactor['affectedFiles'] as num?)?.toInt() ?? 0,
+      examples: _textList(refactor['examples']),
+      suggestion: refactor['suggestion'] as String? ?? '',
     );
   }
 
-  static List<String> _textList(Object? value) =>
-      value is List ? value.whereType<String>().toList() : const [];
+  static List<String> _textList(Object? field) =>
+      field is List ? field.whereType<String>().toList() : const [];
 }

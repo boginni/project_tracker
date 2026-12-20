@@ -121,14 +121,14 @@ class _PrinciplesPageState extends State<PrinciplesPage> {
   }
 
   Future<void> onDeleteGroup(PrincipleGroupEntity group) async {
-    final confirmed = await showDialog<bool>(
+    final isConfirmed = await showDialog<bool>(
       context: context,
       builder: (context) {
         return DeletePrincipleGroupDialog(title: group.title);
       },
     );
 
-    if (confirmed ?? false) {
+    if (isConfirmed ?? false) {
       await controller.deleteGroup(group.id);
     }
   }

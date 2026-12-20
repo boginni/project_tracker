@@ -18,6 +18,7 @@ class HarnessVersionDetailEntity {
 
   List<AffectedProjectEntity> get behindProjects => [
     for (final affected in affectedProjects)
-      if (!affected.hasThisVersion && !affected.isDirectChange) affected,
+      if (affected.hasThisVersion == false && affected.isDirectChange == false)
+        affected,
   ];
 }

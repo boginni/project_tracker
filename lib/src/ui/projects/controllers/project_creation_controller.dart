@@ -44,7 +44,7 @@ class ProjectCreationController {
   }
 
   Future<void> addProject() async {
-    if (!(addProjectStore.formKey.currentState?.validate() ?? false)) {
+    if (addProjectStore.formKey.currentState?.validate() != true) {
       return;
     }
 
@@ -90,7 +90,7 @@ class ProjectCreationController {
 
     if (state is! NewProjectStoreSuccessState ||
         state.isSubmitting ||
-        !(newProjectStore.formKey.currentState?.validate() ?? false) ||
+        newProjectStore.formKey.currentState?.validate() != true ||
         parent == null) {
       return;
     }

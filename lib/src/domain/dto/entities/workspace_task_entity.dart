@@ -34,14 +34,11 @@ class WorkspaceTaskEntity {
 
   /// Its dependencies that aren't finished yet; a dependency on a task the plan
   /// doesn't have never finishes.
-  List<String> waitingOn(List<WorkspaceTaskEntity> tasks) => [
-    for (final id in dependsOn)
-      if (!(tasks
-              .where((task) => task.id == id)
-              .firstOrNull
-              ?.status
-              .isFinished ??
-          false))
-        id,
-  ];
+  List<String> waitingOn(List<WorkspaceTaskEntity> tasks) {
+    final finishedIds = {
+      for (final task in tasks.where((task) => task.status.isFinished)) task.id,
+    };
+
+    return dependsOn.where((id) => finishedIds.contains(id) == false).toList();
+  }
 }

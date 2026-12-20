@@ -73,7 +73,7 @@ class ProjectActivityDatasource {
   Future<List<ProjectTaskEntity>> getTasks(String projectName) async {
     final directory = _tasksDirectory(projectName);
 
-    if (!(await directory.exists())) {
+    if (await directory.exists() == false) {
       return [];
     }
 
@@ -125,7 +125,7 @@ class ProjectActivityDatasource {
   }
 
   Future<Map<String, dynamic>?> _readJson(File file) async {
-    if (!(await file.exists())) {
+    if (await file.exists() == false) {
       return null;
     }
 

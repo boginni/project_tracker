@@ -34,8 +34,8 @@ class AlignmentDetailSuccessComponent extends StatelessWidget {
   final VoidCallback onToggleProcedure;
   final ValueSetter<String> onOpenPrinciple;
 
-  static int _rankOf(AlignmentEntryEntity entry) {
-    final result = entry.result;
+  static int _rankOf(AlignmentEntryEntity alignmentEntry) {
+    final result = alignmentEntry.result;
 
     if (result == null ||
         result.status == AlignmentResultStatusEnum.requested) {
@@ -110,15 +110,18 @@ class AlignmentDetailSuccessComponent extends StatelessWidget {
               return const SizedBox(height: 8);
             },
             itemBuilder: (context, index) {
-              final entry = entries[index];
+              final alignmentEntry = entries[index];
 
               return AlignmentEntryCard(
-                key: ValueKey(entry.principleId),
-                entry: entry,
+                key: ValueKey(alignmentEntry.principleId),
+                entry: alignmentEntry,
                 agentStatus: detail.agentStatus,
-                isExpanded: expandedPrinciples.contains(entry.principleId),
-                onToggle: () => onTogglePrinciple(entry.principleId),
-                onOpenPrinciple: () => onOpenPrinciple(entry.principleId),
+                isExpanded: expandedPrinciples.contains(
+                  alignmentEntry.principleId,
+                ),
+                onToggle: () => onTogglePrinciple(alignmentEntry.principleId),
+                onOpenPrinciple: () =>
+                    onOpenPrinciple(alignmentEntry.principleId),
               );
             },
           ),

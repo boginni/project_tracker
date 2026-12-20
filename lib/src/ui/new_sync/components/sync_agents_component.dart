@@ -50,6 +50,7 @@ class SyncAgentsComponent extends StatelessWidget {
               onToggleExpanded: () => onToggleAgent(agent.target.id),
               onOpenFile: onOpenFile,
             ),
+
           SyncProcedureCard(
             procedure: plan.procedure,
             procedurePath: plan.procedurePath,

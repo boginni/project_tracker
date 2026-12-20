@@ -24,7 +24,7 @@ class SyncVerdictsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final reports = [
-      for (final entry in detail.projects) ?entry.report,
+      for (final syncProject in detail.projects) ?syncProject.report,
     ];
     final running = detail.runningCount;
     final stopped = detail.stoppedCount;

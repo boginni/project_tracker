@@ -24,13 +24,12 @@ class FeatureGraphNodeWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final unselectedColor = isEmphasized
+        ? colors.surfaceContainerHigh
+        : colors.surfaceContainerLow;
 
     final node = Material(
-      color: isSelected
-          ? colors.primaryContainer
-          : isEmphasized
-          ? colors.surfaceContainerHigh
-          : colors.surfaceContainerLow,
+      color: isSelected ? colors.primaryContainer : unselectedColor,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(8),
         side: BorderSide(

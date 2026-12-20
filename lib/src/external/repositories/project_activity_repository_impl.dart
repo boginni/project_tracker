@@ -94,7 +94,7 @@ class ProjectActivityRepositoryImpl implements ProjectActivityRepository {
 
       return Result.success([
         for (final session in sessions)
-          if (!session.isAgentRun) session,
+          if (session.isAgentRun == false) session,
       ]);
     } catch (e, s) {
       return Result.failureFromCatch(e, s);

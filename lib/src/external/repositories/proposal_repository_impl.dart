@@ -57,9 +57,11 @@ class ProposalRepositoryImpl implements ProposalRepository {
     try {
       final projects = await trackerDatasource.getProjects();
 
-      for (final MapEntry(key: name, value: mode)
-          in params.modeByProject.entries) {
-        if (!projects.any((project) => project.name == name)) {
+      for (final projectMode in params.modeByProject.entries) {
+        final name = projectMode.key;
+        final mode = projectMode.value;
+
+        if (projects.any((project) => project.name == name) == false) {
           return Result.failure(
             ProjectNotFoundFailure(name, StackTrace.current),
           );

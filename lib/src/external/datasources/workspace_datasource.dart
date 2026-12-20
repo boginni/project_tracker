@@ -32,7 +32,7 @@ class WorkspaceDatasource {
   Future<List<WorkspaceEntity>> getWorkspaces() async {
     final root = Directory(directory);
 
-    if (!await root.exists()) {
+    if (await root.exists() == false) {
       return const [];
     }
 
@@ -62,7 +62,7 @@ class WorkspaceDatasource {
   ) async {
     final root = Directory(_storiesDirectory(workspace));
 
-    if (!await root.exists()) {
+    if (await root.exists() == false) {
       return const [];
     }
 
@@ -99,7 +99,7 @@ class WorkspaceDatasource {
   Future<List<WorkspaceTaskEntity>> _getTasks(String folder) async {
     final root = Directory(folder);
 
-    if (!await root.exists()) {
+    if (await root.exists() == false) {
       return const [];
     }
 
@@ -170,7 +170,7 @@ class WorkspaceDatasource {
   Future<Map<String, dynamic>?> _readJson(String path) async {
     final file = File(path);
 
-    if (!await file.exists()) {
+    if (await file.exists() == false) {
       return null;
     }
 

@@ -62,6 +62,7 @@ class SyncDeviationWidget extends StatelessWidget {
                 ),
               if (deviation.description.isNotEmpty)
                 SelectableText(deviation.description),
+
               for (final example in deviation.examples)
                 SelectableText(
                   example,

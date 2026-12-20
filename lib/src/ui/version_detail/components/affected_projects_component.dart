@@ -43,6 +43,7 @@ class AffectedProjectsComponent extends StatelessWidget {
               ),
           ],
         ),
+
         for (final affected in projects)
           Card(
             child: ListTile(
@@ -50,11 +51,12 @@ class AffectedProjectsComponent extends StatelessWidget {
               subtitle: Align(
                 alignment: Alignment.centerLeft,
                 child: StatusChipWidget(
-                  label: affected.isDirectChange
-                      ? context.l10n.changed_directly
-                      : affected.hasThisVersion
-                      ? context.l10n.up_to_date
-                      : context.l10n.behind,
+                  label: switch (affected) {
+                    _ when affected.isDirectChange =>
+                      context.l10n.changed_directly,
+                    _ when affected.hasThisVersion => context.l10n.up_to_date,
+                    _ => context.l10n.behind,
+                  },
                   tone: affected.isDirectChange || affected.hasThisVersion
                       ? StatusToneEnum.positive
                       : StatusToneEnum.warning,

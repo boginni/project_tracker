@@ -24,6 +24,19 @@ class SplitDiffCellWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final text = this.text;
+    final Widget lineView;
+
+    if (text == null) {
+      lineView = const SizedBox.shrink();
+    } else if (rendered) {
+      lineView = MarkdownLineWidget(text, inCode: inCode);
+    } else {
+      lineView = Text.rich(
+        TextSpan(children: spans ?? [TextSpan(text: text)]),
+        style: markdownDiffMonoStyle,
+      );
+    }
 
     return Container(
       color: text == null
@@ -46,14 +59,7 @@ class SplitDiffCellWidget extends StatelessWidget {
             ),
           ),
           Expanded(
-            child: text == null
-                ? const SizedBox.shrink()
-                : rendered
-                ? MarkdownLineWidget(text!, inCode: inCode)
-                : Text.rich(
-                    TextSpan(children: spans ?? [TextSpan(text: text)]),
-                    style: markdownDiffMonoStyle,
-                  ),
+            child: lineView,
           ),
         ],
       ),

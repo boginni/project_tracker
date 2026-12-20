@@ -19,11 +19,10 @@ class ProjectKpiWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final color = count == 0
-        ? theme.colorScheme.onSurfaceVariant
-        : isWarning
+    final countColor = isWarning
         ? theme.colorScheme.error
         : theme.colorScheme.primary;
+    final color = count == 0 ? theme.colorScheme.onSurfaceVariant : countColor;
 
     return Card(
       clipBehavior: Clip.antiAlias,

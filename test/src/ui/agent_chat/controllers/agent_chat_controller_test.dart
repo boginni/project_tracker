@@ -77,11 +77,11 @@ void main() {
     () {
       controller.toggleAutoMode();
       expect(store.isAutoMode, isTrue);
-      verify(() => connection.setAutoMode(enabled: true)).called(1);
+      verify(() => connection.setAutoMode(isEnabled: true)).called(1);
 
       controller.toggleAutoMode();
       expect(store.isAutoMode, isFalse);
-      verify(() => connection.setAutoMode(enabled: false)).called(1);
+      verify(() => connection.setAutoMode(isEnabled: false)).called(1);
     },
   );
 
@@ -101,7 +101,7 @@ void main() {
         settings.get(ProjectTrackerSettings.chatPermissionMode),
         ChatPermissionModeEnum.ask,
       );
-      verify(() => connection.setAutoMode(enabled: true)).called(1);
+      verify(() => connection.setAutoMode(isEnabled: true)).called(1);
       expect(store.isAutoMode, isFalse);
     },
   );

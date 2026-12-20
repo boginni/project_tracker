@@ -54,7 +54,7 @@ class PrincipleTile extends StatelessWidget {
                 children: [
                   if (alignment case final alignment?)
                     PrincipleAlignmentWidget(verdict: alignment),
-                  if (!isActive)
+                  if (isActive == false)
                     StatusChipWidget(
                       label: context.l10n.under_analysis,
                       tone: StatusToneEnum.warning,

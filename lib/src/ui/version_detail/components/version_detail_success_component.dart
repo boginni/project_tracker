@@ -53,6 +53,7 @@ class VersionDetailSuccessComponent extends StatelessWidget {
               ],
             ),
           ),
+
           for (final diff in detail.diffs)
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),

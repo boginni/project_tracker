@@ -9,11 +9,11 @@ abstract interface class AgentChatChannel {
 
   void answerPermission(
     String requestId, {
-    required bool allow,
-    bool remember = false,
+    required bool isAllowed,
+    bool shouldRemember = false,
   });
 
-  void setAutoMode({required bool enabled});
+  void setAutoMode({required bool isEnabled});
 
   void interrupt();
 

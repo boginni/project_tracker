@@ -16,7 +16,7 @@ class TerminalDatasource {
     final workingDirectory =
         params.workingDirectory ?? p.dirname(p.absolute(trackerDirectory));
 
-    if (!(await Directory(workingDirectory).exists())) {
+    if (await Directory(workingDirectory).exists() == false) {
       throw ProjectFolderNotFoundFailure(workingDirectory, StackTrace.current);
     }
 

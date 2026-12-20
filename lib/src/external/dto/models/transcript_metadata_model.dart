@@ -54,7 +54,8 @@ class TranscriptMetadataModel {
     final lastActivityAt = this.lastActivityAt;
 
     if (timestamp == null ||
-        (lastActivityAt != null && !timestamp.isAfter(lastActivityAt))) {
+        (lastActivityAt != null &&
+            timestamp.isAfter(lastActivityAt) == false)) {
       return this;
     }
 
@@ -112,7 +113,7 @@ class TranscriptMetadataModel {
       return null;
     }
 
-    int count(String key) => (usage[key] as num?)?.toInt() ?? 0;
+    int count(String field) => (usage[field] as num?)?.toInt() ?? 0;
 
     final total =
         count('input_tokens') +

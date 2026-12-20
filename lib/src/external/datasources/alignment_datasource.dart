@@ -30,7 +30,7 @@ class AlignmentDatasource {
   Future<List<AlignmentRunEntity>> getAlignments() async {
     final directory = Directory(_alignmentsDirectory);
 
-    if (!(await directory.exists())) {
+    if (await directory.exists() == false) {
       return [];
     }
 
@@ -56,7 +56,7 @@ class AlignmentDatasource {
   Future<Map<String, AlignmentResultEntity>> getResults(String runId) async {
     final directory = Directory(resultsDirectory(runId));
 
-    if (!(await directory.exists())) {
+    if (await directory.exists() == false) {
       return {};
     }
 
@@ -96,7 +96,7 @@ class AlignmentDatasource {
   Future<Map<String, dynamic>?> _readJson(String path) async {
     final file = File(path);
 
-    if (!(await file.exists())) {
+    if (await file.exists() == false) {
       return null;
     }
 

@@ -163,7 +163,7 @@ class ProjectOverviewDatasource {
         otherDirectories,
       );
 
-      if (!isStock) {
+      if (isStock == false) {
         return iconDatasource.readIcon(projectPath, relative);
       }
     }
@@ -183,7 +183,7 @@ class ProjectOverviewDatasource {
       final hasSameSize =
           await iconDatasource.iconSize(otherDirectory, relative) == size;
 
-      if (!hasSameSize) {
+      if (hasSameSize == false) {
         continue;
       }
 
@@ -204,6 +204,7 @@ class ProjectOverviewDatasource {
     List<TrackedProjectEntity> projects,
   ) async => [
     for (final project in projects) project.path,
+
     for (final setup in await trackerDatasource.getSetups())
       setup.templateDirectory,
   ];

@@ -76,17 +76,17 @@ class AgentChatController {
 
   void answer(
     ChatPermissionRequestEntity request, {
-    required bool allow,
-    bool remember = false,
+    required bool isAllowed,
+    bool shouldRemember = false,
   }) {
     store.connection?.answerPermission(
       request.id,
-      allow: allow,
-      remember: remember,
+      isAllowed: isAllowed,
+      shouldRemember: shouldRemember,
     );
     store.entries = store.entries.withAnswered(request.id);
 
-    if (allow && remember) {
+    if (isAllowed && shouldRemember) {
       store.isAutoMode = true;
       _rememberMode(ChatPermissionModeEnum.auto);
     }
@@ -99,12 +99,12 @@ class AgentChatController {
       return;
     }
 
-    final enabled = !store.isAutoMode;
+    final isEnabled = !store.isAutoMode;
 
-    connection.setAutoMode(enabled: enabled);
-    store.isAutoMode = enabled;
+    connection.setAutoMode(isEnabled: isEnabled);
+    store.isAutoMode = isEnabled;
     _rememberMode(
-      enabled ? ChatPermissionModeEnum.auto : ChatPermissionModeEnum.ask,
+      isEnabled ? ChatPermissionModeEnum.auto : ChatPermissionModeEnum.ask,
     );
   }
 
@@ -114,7 +114,7 @@ class AgentChatController {
   void toggleToolOutput(String toolUseId) {
     final expanded = {...store.expandedToolIds};
 
-    if (!expanded.remove(toolUseId)) {
+    if (expanded.remove(toolUseId) == false) {
       expanded.add(toolUseId);
     }
 
@@ -124,7 +124,7 @@ class AgentChatController {
   void toggleGroup(int groupStart) {
     final collapsed = {...store.collapsedGroups};
 
-    if (!collapsed.remove(groupStart)) {
+    if (collapsed.remove(groupStart) == false) {
       collapsed.add(groupStart);
     }
 

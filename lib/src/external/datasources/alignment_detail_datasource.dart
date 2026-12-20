@@ -30,18 +30,18 @@ class AlignmentDetailDatasource {
 
   Future<List<AlignmentDetailEntity>> _readDetails() async => [
     for (final run in await alignmentDatasource.getAlignments())
-      await compose(run, checkSession: true),
+      await compose(run, shouldCheckSession: true),
   ];
 
   Future<AlignmentDetailEntity?> _readDetail(String id) async {
     final run = await alignmentDatasource.getAlignment(id);
 
-    return run == null ? null : compose(run, checkSession: true);
+    return run == null ? null : compose(run, shouldCheckSession: true);
   }
 
   Future<AlignmentDetailEntity> compose(
     AlignmentRunEntity run, {
-    bool checkSession = false,
+    bool shouldCheckSession = false,
   }) async {
     final principles = {
       for (final principle in await trackerDatasource.getPrinciples())
@@ -68,7 +68,7 @@ class AlignmentDetailDatasource {
     return AlignmentDetailEntity(
       run: run,
       entries: entries,
-      agentStatus: checkSession && isPending
+      agentStatus: shouldCheckSession && isPending
           ? await sessionDatasource.status(
               run.sessionId,
               startedAt: run.createdAt,

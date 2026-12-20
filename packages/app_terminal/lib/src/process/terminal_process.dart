@@ -5,7 +5,7 @@ abstract interface class TerminalProcess {
 
   Future<int> get exitCode;
 
-  void write(String data);
+  void write(String input);
 
   void resize({required int columns, required int rows});
 

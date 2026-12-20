@@ -262,7 +262,7 @@ class TerminalViewState extends State<TerminalView> {
       child: child,
     );
 
-    if (!widget.hardwareKeyboardOnly) {
+    if (widget.hardwareKeyboardOnly == false) {
       child = CustomTextEdit(
         key: _customTextEditKey,
         focusNode: _focusNode,
@@ -287,7 +287,7 @@ class TerminalViewState extends State<TerminalView> {
         readOnly: widget.readOnly,
         child: child,
       );
-    } else if (!widget.readOnly) {
+    } else if (widget.readOnly == false) {
       // Only listen for key input from a hardware keyboard.
       child = CustomKeyboardListener(
         child: child,
@@ -366,7 +366,7 @@ class TerminalViewState extends State<TerminalView> {
     if (_controller.selection != null) {
       _controller.clearSelection();
     } else {
-      if (!widget.hardwareKeyboardOnly) {
+      if (widget.hardwareKeyboardOnly == false) {
         _customTextEditKey.currentState?.requestKeyboard();
       } else {
         _focusNode.requestFocus();
@@ -398,7 +398,7 @@ class TerminalViewState extends State<TerminalView> {
     // as a hardware key event. If it fails, then we send it as a text input.
     final consumed = key == null ? false : widget.terminal.keyInput(key);
 
-    if (!consumed) {
+    if (consumed == false) {
       widget.terminal.textInput(text);
     }
 

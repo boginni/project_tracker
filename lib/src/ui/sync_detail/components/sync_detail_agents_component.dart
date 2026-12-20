@@ -39,6 +39,7 @@ class SyncDetailAgentsComponent extends StatelessWidget {
           context.l10n.exactly_what_each_agent_is_sent,
           style: theme.textTheme.bodySmall,
         ),
+
         for (final agent in detail.agents)
           SyncDetailAgentCard(
             agent: agent,
@@ -46,6 +47,7 @@ class SyncDetailAgentsComponent extends StatelessWidget {
             onToggleExpanded: () => onToggleAgent(agent.target.id),
             onOpenFile: onOpenFile,
           ),
+
         SyncDetailProcedureCard(
           procedure: detail.procedure,
           procedurePath: detail.procedurePath,

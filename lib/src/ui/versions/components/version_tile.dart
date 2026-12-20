@@ -36,6 +36,7 @@ class VersionTile extends StatelessWidget {
                 '${DateFormat.yMMMd(locale).add_Hm().format(version.date)}',
                 style: const TextStyle(fontFamily: 'monospace'),
               ),
+
               for (final layer in version.layers)
                 StatusChipWidget(
                   label: layer,

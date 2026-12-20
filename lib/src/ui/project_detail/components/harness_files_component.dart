@@ -29,6 +29,7 @@ class HarnessFilesComponent extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         if (files.isEmpty) Text(context.l10n.no_harness_files),
+
         for (final file in files)
           ListTile(
             dense: true,

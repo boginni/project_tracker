@@ -116,7 +116,7 @@ class ProjectsController {
 
     final selection = {...store.selection};
 
-    if (!selection.remove(name)) {
+    if (selection.remove(name) == false) {
       selection.add(name);
     }
 
@@ -126,7 +126,7 @@ class ProjectsController {
   void toggleGroupSelection(List<String> groupNames) {
     final names = [
       for (final name in groupNames)
-        if (!store.lockedNames.contains(name)) name,
+        if (store.lockedNames.contains(name) == false) name,
     ];
     final selection = {...store.selection};
 
@@ -183,8 +183,9 @@ class ProjectsController {
 
     settings.set(ProjectTrackerSettings.openProjects, [
       ...openNames,
+
       for (final name in store.selection)
-        if (!openNames.contains(name)) name,
+        if (openNames.contains(name) == false) name,
     ]);
   }
 

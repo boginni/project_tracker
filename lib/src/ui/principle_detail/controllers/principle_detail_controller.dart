@@ -223,7 +223,7 @@ class PrincipleDetailController {
   Future<void> save() async {
     final id = this.id;
 
-    if (id == null || !(store.formKey.currentState?.validate() ?? false)) {
+    if (id == null || store.formKey.currentState?.validate() != true) {
       return;
     }
 

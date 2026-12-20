@@ -48,6 +48,7 @@ class NewProjectFormComponent extends StatelessWidget {
                   value: 'setup:${node.setup.id}',
                   child: Text(node.setup.name),
                 ),
+
                 for (final group in node.groups)
                   DropdownMenuItem(
                     value: 'group:${group.group.id}',
@@ -63,14 +64,14 @@ class NewProjectFormComponent extends StatelessWidget {
     );
   }
 
-  String? nameValidator(BuildContext context, String? value) {
-    final name = value?.trim() ?? '';
+  String? nameValidator(BuildContext context, String? typedName) {
+    final name = typedName?.trim() ?? '';
 
     if (name.isEmpty) {
       return context.l10n.name_cannot_be_empty;
     }
 
-    if (!RegExp(r'^[a-z][a-z0-9_]*$').hasMatch(name)) {
+    if (RegExp(r'^[a-z][a-z0-9_]*$').hasMatch(name) == false) {
       return context.l10n.use_lowercase_letters_digits_underscore;
     }
 

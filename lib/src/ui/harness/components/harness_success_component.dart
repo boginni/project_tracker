@@ -61,6 +61,7 @@ class HarnessSuccessComponent extends StatelessWidget {
             onAskClaudeWithGroup: onAskClaudeWithGroup,
             onTapProject: onTapProject,
           ),
+
         if (tree.unassignedProjects.isNotEmpty) ...[
           const SizedBox(height: 16),
           Text(

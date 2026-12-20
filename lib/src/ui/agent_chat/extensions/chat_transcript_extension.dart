@@ -52,11 +52,12 @@ extension ChatTranscriptExtension on List<ChatEntryEntity> {
   }
 
   List<ChatEntryEntity> withAnswered(String requestId) => [
-    for (final entry in this)
-      if (entry is ToolChatEntryEntity && entry.permission?.id == requestId)
-        entry.withPermission(null)
+    for (final chatEntry in this)
+      if (chatEntry is ToolChatEntryEntity &&
+          chatEntry.permission?.id == requestId)
+        chatEntry.withPermission(null)
       else
-        entry,
+        chatEntry,
   ];
 
   List<ChatEntryEntity> _appendText(String text) {
@@ -114,10 +115,10 @@ extension ChatTranscriptExtension on List<ChatEntryEntity> {
     String toolUseId,
     ToolChatEntryEntity Function(ToolChatEntryEntity entry) update,
   ) => [
-    for (final entry in this)
-      if (entry is ToolChatEntryEntity && entry.toolUse.id == toolUseId)
-        update(entry)
+    for (final chatEntry in this)
+      if (chatEntry is ToolChatEntryEntity && chatEntry.toolUse.id == toolUseId)
+        update(chatEntry)
       else
-        entry,
+        chatEntry,
   ];
 }

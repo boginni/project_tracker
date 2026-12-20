@@ -30,10 +30,11 @@ class ScrollSyncStore {
   }
 
   void _followSource(ScrollController source) {
-    if (_syncing || !enabled || !source.hasClients) return;
+    if (_syncing || enabled == false || source.hasClients == false) return;
     final position = source.position;
 
-    if (!position.hasContentDimensions || position.maxScrollExtent <= 0) {
+    if (position.hasContentDimensions == false ||
+        position.maxScrollExtent <= 0) {
       return;
     }
 
@@ -52,10 +53,10 @@ class ScrollSyncStore {
   }
 
   void _jumpToFraction(ScrollController controller) {
-    if (!controller.hasClients) return;
+    if (controller.hasClients == false) return;
     final position = controller.position;
 
-    if (!position.hasContentDimensions) return;
+    if (position.hasContentDimensions == false) return;
     _syncing = true;
 
     try {

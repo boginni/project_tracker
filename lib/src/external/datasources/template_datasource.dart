@@ -43,7 +43,7 @@ class TemplateDatasource {
   }) async {
     final target = projectPath(name);
 
-    if (!await Directory(templateDirectory).exists()) {
+    if (await Directory(templateDirectory).exists() == false) {
       throw TemplateNotFoundFailure(templateDirectory, StackTrace.current);
     }
 
@@ -110,11 +110,11 @@ class TemplateDatasource {
     await for (final entity in directory.list(followLinks: false)) {
       final name = p.basename(entity.path);
 
-      if (entity is Directory && !_skippedDirectories.contains(name)) {
+      if (entity is Directory && _skippedDirectories.contains(name) == false) {
         yield* _filesUnder(entity);
       } else if (entity is File &&
-          !_skippedFiles.contains(name) &&
-          !name.endsWith('.iml')) {
+          _skippedFiles.contains(name) == false &&
+          name.endsWith('.iml') == false) {
         yield entity;
       }
     }
@@ -133,8 +133,8 @@ class TemplateDatasource {
     final text = textResult.success;
     var result = text;
 
-    for (final entry in replacements.entries) {
-      result = result.replaceAll(entry.key, entry.value);
+    for (final replacement in replacements.entries) {
+      result = result.replaceAll(replacement.key, replacement.value);
     }
 
     return result == text ? bytes : utf8.encode(result);

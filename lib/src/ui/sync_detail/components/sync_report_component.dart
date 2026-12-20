@@ -42,6 +42,7 @@ class SyncReportComponent extends StatelessWidget {
             context.l10n.deviations,
             style: theme.textTheme.titleSmall,
           ),
+
           for (final deviation in report.deviations)
             SyncDeviationWidget(deviation: deviation),
         ],

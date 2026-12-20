@@ -19,6 +19,12 @@ class ToolCommandWidget extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final isDone = entry.result != null;
     final color = entry.isError ? colorScheme.error : colorScheme.primary;
+    final waitingIcon = entry.permission != null
+        ? Icon(Icons.help_outline, size: 14, color: colorScheme.tertiary)
+        : const SizedBox.square(
+            dimension: 12,
+            child: CircularProgressIndicator(strokeWidth: 1.5),
+          );
 
     return InkWell(
       onTap: onTap,
@@ -40,16 +46,7 @@ class ToolCommandWidget extends StatelessWidget {
                       size: 14,
                       color: color,
                     )
-                  : entry.permission != null
-                  ? Icon(
-                      Icons.help_outline,
-                      size: 14,
-                      color: colorScheme.tertiary,
-                    )
-                  : const SizedBox.square(
-                      dimension: 12,
-                      child: CircularProgressIndicator(strokeWidth: 1.5),
-                    ),
+                  : waitingIcon,
             ),
             Expanded(
               child: Text.rich(

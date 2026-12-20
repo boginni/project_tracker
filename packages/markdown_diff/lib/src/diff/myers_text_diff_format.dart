@@ -201,6 +201,7 @@ class MyersTextDiffFormat implements TextDiffFormat {
           leftNumber: deleted[i].leftNumber,
           rightNumber: inserted[i].rightNumber,
         ),
+
       ...deleted.skip(pairCount),
       ...inserted.skip(pairCount),
     ];

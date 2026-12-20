@@ -44,8 +44,9 @@ void main() {
               store: store,
               onSend: () {},
               onSendAndStay: () {},
-              onAnswer: (request, {required allow, remember = false}) =>
-                  answers.add((request.id, allow, remember)),
+              onAnswer:
+                  (request, {required isAllowed, shouldRemember = false}) =>
+                      answers.add((request.id, isAllowed, shouldRemember)),
               onToggleTool: (_) {},
               onToggleGroup: toggled.add,
               onCopy: (_) {},

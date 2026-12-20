@@ -38,7 +38,7 @@ class TrackerDatasource {
   Future<List<TrackedProjectEntity>> getProjects() async {
     final file = _projectsFile;
 
-    if (!(await file.exists())) {
+    if (await file.exists() == false) {
       return [];
     }
 
@@ -101,11 +101,13 @@ class TrackerDatasource {
     await _updateSettings({'runDevice': settings.defaultDevice});
   }
 
-  Future<Map<String, Object>> getAppSettings() async => {
-    for (final MapEntry(:key, :value)
-        in (await _readJson(_settingsFile.path) ?? const {}).entries)
-      if (value is Object) key: value,
-  };
+  Future<Map<String, Object>> getAppSettings() async {
+    final savedSettings = await _readJson(_settingsFile.path) ?? const {};
+
+    return {
+      for (final setting in savedSettings.entries) setting.key: ?setting.value,
+    };
+  }
 
   Future<void> saveAppSettings(Map<String, Object?> changes) =>
       _updateSettings(changes);
@@ -194,7 +196,7 @@ class TrackerDatasource {
 
     final claudeMdFile = File(group.claudeMdPath);
 
-    if (!(await claudeMdFile.exists())) {
+    if (await claudeMdFile.exists() == false) {
       await claudeMdFile.writeAsString(claudeMd);
     }
   }
@@ -287,7 +289,7 @@ class TrackerDatasource {
       p.join(trackerDirectory, 'proposals', proposalId, 'fixes'),
     );
 
-    if (!(await directory.exists())) {
+    if (await directory.exists() == false) {
       return [];
     }
 
@@ -433,7 +435,7 @@ class TrackerDatasource {
       p.join(trackerDirectory, 'syncs', syncId, 'reports'),
     );
 
-    if (!(await directory.exists())) {
+    if (await directory.exists() == false) {
       return [];
     }
 
@@ -475,7 +477,7 @@ class TrackerDatasource {
   Future<String> fingerprint() async {
     final directory = Directory(trackerDirectory);
 
-    if (!(await directory.exists())) {
+    if (await directory.exists() == false) {
       return '';
     }
 
@@ -499,7 +501,7 @@ class TrackerDatasource {
   Future<List<Directory>> _listDirectories(String name) async {
     final directory = Directory(p.join(trackerDirectory, name));
 
-    if (!(await directory.exists())) {
+    if (await directory.exists() == false) {
       return [];
     }
 
@@ -510,7 +512,7 @@ class TrackerDatasource {
   Future<Map<String, dynamic>?> _readJson(String path) async {
     final file = File(path);
 
-    if (!(await file.exists())) {
+    if (await file.exists() == false) {
       return null;
     }
 
@@ -529,7 +531,7 @@ class TrackerDatasource {
   Future<HarnessProposalEntity?> _readProposal(Directory directory) async {
     final document = File(p.join(directory.path, 'proposal.md'));
 
-    if (!(await document.exists())) {
+    if (await document.exists() == false) {
       return null;
     }
 

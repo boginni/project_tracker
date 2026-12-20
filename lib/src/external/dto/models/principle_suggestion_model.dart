@@ -11,8 +11,8 @@ class PrincipleSuggestionModel extends PrincipleSuggestionEntity {
   });
 
   factory PrincipleSuggestionModel.fromJson(Map<String, dynamic> json) {
-    String text(String key) => switch (json[key]) {
-      final String value => value,
+    String text(String field) => switch (json[field]) {
+      final String fieldText => fieldText,
       _ => '',
     };
 

@@ -51,7 +51,7 @@ class ProposalsController {
   }
 
   Future<void> writeProposal() async {
-    if (!(writeProposalStore.formKey.currentState?.validate() ?? false)) {
+    if (writeProposalStore.formKey.currentState?.validate() != true) {
       return;
     }
 
@@ -83,7 +83,7 @@ class ProposalsController {
   }
 
   Future<void> addProposal() async {
-    if (!(addProposalStore.formKey.currentState?.validate() ?? false)) {
+    if (addProposalStore.formKey.currentState?.validate() != true) {
       return;
     }
 

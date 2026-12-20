@@ -103,6 +103,7 @@ class NewSyncSuccessComponent extends StatelessWidget {
               const SizedBox(height: 24),
               Text(context.l10n.projects, style: theme.textTheme.titleMedium),
               const SizedBox(height: 8),
+
               for (final groupId in groupIds)
                 SyncGroupCard(
                   groupId: groupId,
@@ -120,6 +121,7 @@ class NewSyncSuccessComponent extends StatelessWidget {
                     }
                   },
                 ),
+
               const SizedBox(height: 24),
               SyncAgentsComponent(
                 plan: plan,
