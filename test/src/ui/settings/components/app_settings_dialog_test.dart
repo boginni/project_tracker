@@ -1,3 +1,6 @@
+import 'package:feature_auth/feature_auth.dart';
+import 'package:feature_auth_sandbox/feature_auth_sandbox.dart';
+import 'package:feature_auth_settings/feature_auth_settings.dart';
 import 'package:app_l10n/app_l10n.dart';
 import 'package:feature_settings/feature_settings.dart';
 import 'package:flutter/material.dart';
@@ -23,6 +26,7 @@ void main() {
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
+    final store = SettingsStore();
     final controller = SettingsController(
       Settings(
         storage,
@@ -31,7 +35,17 @@ void main() {
           ProjectTrackerSettings(),
         ],
       ),
-      store: SettingsStore(),
+      store: store,
+      accountController: AccountSettingsController(
+        createSandboxAuthAdapter(
+          InMemoryAuthSessionDatasource(),
+          SandboxAuthDatasource(
+            SandboxAccountsDatasource(InMemoryAuthSessionDatasource()),
+            store: SandboxAuthStore(),
+          ),
+        ),
+        store: store.account,
+      ),
     );
 
     await tester.pumpWidget(

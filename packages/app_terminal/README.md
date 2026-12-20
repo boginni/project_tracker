@@ -9,8 +9,8 @@ Embedded terminals for Flutter desktop apps, on top of [`xterm`](https://pub.dev
 | `TerminalSession` | One terminal: owns the xterm `Terminal`, its selection and scroll controllers and the output pipeline. A `ChangeNotifier` (it notifies when output pauses or resumes). |
 | `TerminalPaneView` | The view of a session: selection, copy/paste, context menu, a banner while output is paused, a jump-to-bottom button. |
 | `TerminalDockSpaceView` | Goes around the pages and keeps them out of the dock's space. It lays them out once when the dock opens, closes or is done being resized, not while its edge is dragged. |
-| `TerminalDockOverlayView` | A resizable panel on the right side of the app, for an `OverlayEntry`, with two sections (`DockSectionEnum`: agents and runs), each with its own tabs and selected tab. A session added with a `runCommand` goes to runs and gets `FlutterRunControlsComponent` (hot reload, restart, DevTools, quit, run again). |
-| `TerminalDockStore<T>` / `TerminalDockController<T>` | The dock's state (sessions, exit codes, sections, width, last failure) and its operations. `T` is the app's own tab type (`DockTab`: `id`, `title`), e.g. a chat: the dock lists it in agents and shows it through `tabBuilder`. Extend the controller to add the app's ways of opening sessions. |
+| `TerminalDockOverlayView` | A resizable panel on the right side of the app, for an `OverlayEntry`, with two sections (`DockSectionEnum`: agents and runs). Agents show a card per tab and session until one is opened, under a bar that leads back to the cards; runs have tabs. A session added with a `runCommand` goes to runs and gets `FlutterRunControlsComponent` (hot reload, restart, DevTools, quit, run again). |
+| `TerminalDockStore<T>` / `TerminalDockController<T>` | The dock's state (sessions, exit codes, sections, width, last failure) and its operations. `T` is the app's own tab type (`DockTab`: `id`, `title`), e.g. a chat: the dock lists it in agents as `tabCardBuilder`'s card and shows it through `tabBuilder`. Extend the controller to add the app's ways of opening sessions. |
 | `SynchronizedOutputBuffer` | Splits output into what can be shown and what belongs to an unfinished synchronized update. |
 
 ```dart
@@ -34,6 +34,7 @@ final entry = OverlayEntry(
   builder: (context) => TerminalDockOverlayView<MyTab>(
     controller: controller,
     tabBuilder: (context, tab) => MyTabView(tab),
+    tabCardBuilder: (context, tab) => MyTabCard(tab),
     onCloseTab: controller.removeTab,
     actions: [IconButton(onPressed: openShell, icon: const Icon(Icons.add))],
     emptyActions: [OutlinedButton(onPressed: openShell, child: const Text('New terminal'))],

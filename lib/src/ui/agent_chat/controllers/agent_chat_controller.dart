@@ -57,12 +57,12 @@ class AgentChatController {
     store.entries = store.entries.withEvent(event);
   }
 
-  void send() {
+  bool send() {
     final text = store.inputController.text.trim();
     final connection = store.connection;
 
     if (text.isEmpty || connection == null || store.isClosed) {
-      return;
+      return false;
     }
 
     connection.send(text);
@@ -70,6 +70,8 @@ class AgentChatController {
     store
       ..entries = [...store.entries, UserChatEntryEntity(text)]
       ..isBusy = true;
+
+    return true;
   }
 
   void answer(

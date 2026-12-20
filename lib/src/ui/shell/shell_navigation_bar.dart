@@ -35,7 +35,7 @@ class ShellNavigationBar extends StatelessWidget {
                   icon: const Icon(Icons.settings_outlined),
                 ),
                 IconButton(
-                  tooltip: '${context.l10n.terminals} (Ctrl+`)',
+                  tooltip: '${context.l10n.agents_drawer} (Ctrl+`)',
                   onPressed: onToggleTerminals,
                   icon: const Icon(Icons.terminal),
                 ),
@@ -47,44 +47,19 @@ class ShellNavigationBar extends StatelessWidget {
       onDestinationSelected: onSelected,
       destinations: [
         NavigationRailDestination(
+          icon: const Icon(Icons.smart_toy_outlined),
+          selectedIcon: const Icon(Icons.smart_toy),
+          label: Text(context.l10n.agents),
+        ),
+        NavigationRailDestination(
           icon: const Icon(Icons.folder_outlined),
           selectedIcon: const Icon(Icons.folder),
           label: Text(context.l10n.projects),
         ),
         NavigationRailDestination(
-          icon: const Icon(Icons.account_tree_outlined),
-          selectedIcon: const Icon(Icons.account_tree),
-          label: Text(context.l10n.harness),
-        ),
-        NavigationRailDestination(
-          icon: const Icon(Icons.hub_outlined),
-          selectedIcon: const Icon(Icons.hub),
-          label: Text(context.l10n.features),
-        ),
-        NavigationRailDestination(
-          icon: const Icon(Icons.lightbulb_outline),
-          selectedIcon: const Icon(Icons.lightbulb),
-          label: Text(context.l10n.principles),
-        ),
-        NavigationRailDestination(
-          icon: const Icon(Icons.description_outlined),
-          selectedIcon: const Icon(Icons.description),
-          label: Text(context.l10n.proposals),
-        ),
-        NavigationRailDestination(
-          icon: const Icon(Icons.sync_alt_outlined),
-          selectedIcon: const Icon(Icons.sync_alt),
-          label: Text(context.l10n.sync),
-        ),
-        NavigationRailDestination(
-          icon: const Icon(Icons.history_outlined),
-          selectedIcon: const Icon(Icons.history),
-          label: Text(context.l10n.versions),
-        ),
-        NavigationRailDestination(
-          icon: const Icon(Icons.smart_toy_outlined),
-          selectedIcon: const Icon(Icons.smart_toy),
-          label: Text(context.l10n.agents),
+          icon: const Icon(Icons.more_horiz),
+          selectedIcon: const Icon(Icons.more_horiz),
+          label: Text(context.l10n.others),
         ),
       ],
     );

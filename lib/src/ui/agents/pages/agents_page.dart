@@ -1,21 +1,20 @@
 import 'package:app_l10n/app_l10n.dart';
 import 'package:flutter/material.dart';
 
-import '../components/agents_failure_component.dart';
-import '../components/agents_success_component.dart';
+import '../../../domain/dto/entities/agent_entity.dart';
+import '../components/agents_content_component.dart';
+import '../../agent_chat/controllers/agent_chat_store.dart';
+import '../components/broadcast_agents_dialog.dart';
+import '../components/outside_agents_dialog.dart';
 import '../controllers/agents_controller.dart';
-import '../controllers/agents_store.dart';
-import '../controllers/agents_view_mode_enum.dart';
 
 class AgentsPage extends StatefulWidget {
   const AgentsPage({
     super.key,
     required this.controller,
-    required this.isVisible,
   });
 
   final AgentsController controller;
-  final bool isVisible;
 
   @override
   State<AgentsPage> createState() => _AgentsPageState();
@@ -34,63 +33,54 @@ class _AgentsPageState extends State<AgentsPage> {
     );
   }
 
+  Future<void> showOutsideAgents(List<AgentEntity> agents) {
+    return showDialog<void>(
+      context: context,
+      builder: (context) {
+        return OutsideAgentsDialog(agents: agents);
+      },
+    );
+  }
+
+  Future<void> showBroadcastChats(List<AgentChatStore> chats) {
+    return showDialog<void>(
+      context: context,
+      builder: (context) {
+        return BroadcastAgentsDialog(
+          chats: chats,
+          onOpen: controller.openInPanel,
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(context.l10n.agents),
-        actions: [
-          ListenableBuilder(
-            listenable: controller.store,
-            builder: (context, child) {
-              return SegmentedButton<AgentsViewModeEnum>(
-                showSelectedIcon: false,
-                segments: [
-                  ButtonSegment(
-                    value: AgentsViewModeEnum.list,
-                    icon: const Icon(Icons.view_list),
-                    label: Text(context.l10n.list),
-                  ),
-                  ButtonSegment(
-                    value: AgentsViewModeEnum.grid,
-                    icon: const Icon(Icons.grid_view),
-                    label: Text(context.l10n.grid),
-                  ),
-                ],
-                selected: {controller.store.viewMode},
-                onSelectionChanged: (selected) =>
-                    controller.setViewMode(selected.single),
-              );
-            },
-          ),
-          const SizedBox(width: 16),
-        ],
-      ),
+      appBar: AppBar(title: Text(context.l10n.agents)),
       body: ListenableBuilder(
         listenable: Listenable.merge([
           controller.store,
           controller.terminalController.store,
         ]),
         builder: (context, child) {
-          return switch (controller.store.state) {
-            AgentsStoreInitialState() => const Offstage(),
-            AgentsStoreLoadingState() => const Center(
-              child: CircularProgressIndicator(),
+          return AgentsContentComponent(
+            state: controller.store.state,
+            openProjects: controller.store.openProjects,
+            broadcastChats: controller.broadcastChats,
+            dockIdOf: controller.dockIdOf,
+            onShowOutsideAgents: showOutsideAgents,
+            onShowBroadcastChats: showBroadcastChats,
+            onRetry: controller.retry,
+            onOpenAgent: controller.openInPanel,
+            onOpenMenu: controller.loadConversations,
+            onResume: controller.resume,
+            onNewChat: (project) => controller.openChat(
+              project,
+              title: context.l10n.chat_with_claude,
             ),
-            AgentsStoreFailureState(:final failure) => AgentsFailureComponent(
-              failure: failure,
-              onRetry: controller.retry,
-            ),
-            AgentsStoreSuccessState(:final overview) => AgentsSuccessComponent(
-              overview: overview,
-              viewMode: controller.store.viewMode,
-              showLiveTerminals: widget.isVisible,
-              terminalSessionOf: controller.terminalSessionOf,
-              dockIdOf: controller.dockIdOf,
-              isShownInPanel: controller.isShownInPanel,
-              onOpen: controller.openInPanel,
-            ),
-          };
+            onCloseProject: controller.closeProject,
+          );
         },
       ),
     );

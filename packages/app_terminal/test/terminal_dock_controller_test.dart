@@ -67,7 +67,7 @@ void main() {
   );
 
   test(
-    'given two sessions when closing the active one then it is killed and the other becomes active',
+    'given two agent sessions when closing the active one then it is killed and the agents show their cards',
     () async {
       final first = controller.addSession(title: 'first', process: process);
       await Future<void>.delayed(const Duration(microseconds: 2));
@@ -81,7 +81,38 @@ void main() {
 
       expect(secondProcess.killed, isTrue);
       expect(store.sessions.map((s) => s.id), [first.id]);
-      expect(store.activeSessionId, first.id);
+      expect(store.activeSessionId, isNull);
+    },
+  );
+
+  test(
+    'given an open tab when showing the agents then nothing is open and the agents section is shown',
+    () {
+      controller
+        ..addSession(
+          title: 'Run',
+          process: process,
+          runCommand: 'flutter run',
+        )
+        ..addTab(const _FakeTab('t1', 'Chat'))
+        ..selectSection(DockSectionEnum.runs)
+        ..showAgents();
+
+      expect(store.section, DockSectionEnum.agents);
+      expect(store.activeTab, isNull);
+      expect(store.activeSessionId, isNull);
+      store.sessions.single.close();
+    },
+  );
+
+  test(
+    'given a tab added without showing it when adding then it is listed but not opened',
+    () {
+      controller.addTab(const _FakeTab('t1', 'Chat'), isShown: false);
+
+      expect(store.tabs.single.id, 't1');
+      expect(store.activeTab, isNull);
+      expect(store.isOpen, isTrue);
     },
   );
 
@@ -202,6 +233,7 @@ void main() {
         builder: (context) => TerminalDockOverlayView<_FakeTab>(
           controller: controller,
           tabBuilder: (context, tab) => Text(tab.title),
+          tabCardBuilder: (context, tab) => Text('Card ${tab.title}'),
           onCloseTab: controller.removeTab,
           emptyActions: [
             TextButton(onPressed: () {}, child: const Text('New one')),
@@ -233,6 +265,21 @@ void main() {
         await tester.pump();
 
         expect(find.text('My chat'), findsNWidgets(2));
+      },
+    );
+
+    testWidgets(
+      'given an open tab when going back then its card shows instead of it',
+      (tester) async {
+        await pumpDock(tester);
+        controller.addTab(const _FakeTab('t1', 'My chat'));
+        await tester.pump();
+
+        await tester.tap(find.byTooltip('Back to agents'));
+        await tester.pump();
+
+        expect(find.text('Card My chat'), findsOneWidget);
+        expect(find.text('My chat'), findsNothing);
       },
     );
 

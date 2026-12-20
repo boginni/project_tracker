@@ -21,7 +21,8 @@ class ClaudeCliDatasource {
       if (prompt != null ||
           params.permissionMode == ChatPermissionModeEnum.auto)
         '--permission-mode auto',
-      if (params.sessionId case final sessionId?)
+      if (params.sessionId case final sessionId?
+          when params.resumeSessionId == null)
         '--session-id ${_quoteForShell(sessionId)}',
       for (final directory in params.addDirectories)
         '--add-dir ${_quoteForShell(directory)}',

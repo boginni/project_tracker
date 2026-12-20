@@ -24,6 +24,7 @@ import 'package:project_tracker/src/external/datasources/template_datasource.dar
 import 'package:project_tracker/src/external/datasources/tracker_datasource.dart';
 import 'package:project_tracker/src/external/datasources/project_icon_datasource.dart';
 import 'package:project_tracker/src/external/datasources/project_overview_datasource.dart';
+import 'package:project_tracker/src/external/datasources/pubspec_datasource.dart';
 import 'package:project_tracker/src/external/repositories/project_repository_impl.dart';
 
 class MockTrackerDatasource extends Mock implements TrackerDatasource {}
@@ -120,6 +121,7 @@ void main() {
         HarnessComparisonDatasource(
           git,
         ),
+        const PubspecDatasource(),
         const _InlineIsolateDatasource(),
       ),
     );

@@ -1,4 +1,11 @@
 {
   "runDevice": "linux",
-  "chatPermissionMode": "auto"
+  "chatPermissionMode": "auto",
+  "openProjects": [
+    "project_tracker",
+    "music_lib",
+    "music_transcriber",
+    "vaibe_piano",
+    "app_template"
+  ]
 }

@@ -20,13 +20,37 @@ class UsageSummaryComponent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final time = DateFormat.Hm(
-      Localizations.localeOf(context).toLanguageTag(),
-    );
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final time = DateFormat.Hm(locale);
+    final count = NumberFormat.compact(locale: locale);
     final window = summary.currentWindow;
     final busy = agents
         .where((agent) => agent.session.status == ClaudeSessionStatusEnum.busy)
         .length;
+
+    UsageCard usageCard(
+      String label,
+      TokenUsageEntity usage, {
+      String? footnoteStart,
+      bool emphasized = false,
+    }) {
+      return UsageCard(
+        label: label,
+        value: count.format(usage.total),
+        valueTooltip: l10n.input_x_cache_write_y_cache_read_z_output_w(
+          count.format(usage.input),
+          count.format(usage.cacheCreation),
+          count.format(usage.cacheRead),
+          count.format(usage.output),
+        ),
+        footnote: [
+          ?footnoteStart,
+          l10n.x_output(count.format(usage.output)),
+        ].join(' · '),
+        emphasized: emphasized,
+      );
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -36,48 +60,28 @@ class UsageSummaryComponent extends StatelessWidget {
           spacing: 12,
           runSpacing: 12,
           children: [
-            UsageCard(
-              label: window == null
-                  ? context.l10n.no_active_window
-                  : context.l10n.window_x_to_y(
+            usageCard(
+              window == null ? l10n.no_active_window : l10n.five_hour_window,
+              window?.usage ?? TokenUsageEntity.zero,
+              footnoteStart: window == null
+                  ? null
+                  : l10n.x_to_y(
                       time.format(window.start),
                       time.format(window.end),
                     ),
-              usage: window?.usage ?? TokenUsageEntity.zero,
               emphasized: true,
             ),
+            usageCard(l10n.last_hour, summary.lastHour),
+            usageCard(l10n.today, summary.today),
+            usageCard(l10n.last_7_days, summary.lastSevenDays),
             UsageCard(
-              label: context.l10n.last_hour,
-              usage: summary.lastHour,
-            ),
-            UsageCard(label: context.l10n.today, usage: summary.today),
-            UsageCard(
-              label: context.l10n.last_7_days,
-              usage: summary.lastSevenDays,
-            ),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 4,
-                  children: [
-                    Text(
-                      context.l10n.live_sessions,
-                      style: Theme.of(context).textTheme.labelMedium,
-                    ),
-                    Text(
-                      context.l10n.x_busy_of_y(busy, agents.length),
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                  ],
-                ),
-              ),
+              label: l10n.live_sessions,
+              value: l10n.x_busy_of_y(busy, agents.length),
             ),
           ],
         ),
         Text(
-          context.l10n.estimated_from_local_transcripts_message,
+          l10n.estimated_from_local_transcripts_message,
           style: Theme.of(context).textTheme.bodySmall,
         ),
       ],

@@ -45,6 +45,7 @@ class ProjectHeaderComponent extends StatelessWidget {
             ),
           ],
         ),
+        if (detail.description.isNotEmpty) Text(detail.description),
         SelectableText(
           detail.project.path,
           style: const TextStyle(fontFamily: 'monospace'),

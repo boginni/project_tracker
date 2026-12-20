@@ -5,6 +5,7 @@ import '../controllers/agent_chat_store.dart';
 import '../entities/chat_group_entity.dart';
 import 'chat_group_widget.dart';
 import 'chat_input_bar.dart';
+import 'chat_project_tile_widget.dart';
 import 'chat_status_bar.dart';
 
 class AgentChatComponent extends StatelessWidget {
@@ -12,6 +13,7 @@ class AgentChatComponent extends StatelessWidget {
     super.key,
     required this.store,
     required this.onSend,
+    required this.onSendAndStay,
     required this.onAnswer,
     required this.onToggleTool,
     required this.onToggleGroup,
@@ -22,6 +24,7 @@ class AgentChatComponent extends StatelessWidget {
 
   final AgentChatStore store;
   final VoidCallback onSend;
+  final VoidCallback onSendAndStay;
   final void Function(
     ChatPermissionRequestEntity request, {
     required bool allow,
@@ -72,7 +75,17 @@ class AgentChatComponent extends StatelessWidget {
               onStop: onStop,
               onToggleAutoMode: onToggleAutoMode,
             ),
-            ChatInputBar(store: store, onSend: onSend),
+            const Divider(height: 1),
+            ChatProjectTileWidget(
+              project: store.project,
+              workingDirectory: store.workingDirectory,
+              fallbackTitle: store.title,
+            ),
+            ChatInputBar(
+              store: store,
+              onSend: onSend,
+              onSendAndStay: onSendAndStay,
+            ),
           ],
         );
       },

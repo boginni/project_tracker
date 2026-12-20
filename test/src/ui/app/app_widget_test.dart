@@ -8,19 +8,33 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:project_tracker/src/domain/repositories/agent_chat_repository.dart';
+import 'package:project_tracker/src/domain/repositories/project_repository.dart';
 import 'package:project_tracker/src/domain/repositories/terminal_repository.dart';
+import 'package:project_tracker/src/domain/repositories/tracker_watch_repository.dart';
+import 'package:project_tracker/src/domain/repositories/workspace_repository.dart';
 import 'package:project_tracker/src/domain/settings/project_tracker_settings.dart';
 import 'package:project_tracker/src/ui/agent_chat/controllers/agent_chat_store.dart';
 import 'package:project_tracker/src/ui/app/app_dependencies.dart';
+import 'package:project_tracker/src/ui/broadcast/controllers/broadcast_controller.dart';
+import 'package:project_tracker/src/ui/broadcast/controllers/broadcast_store.dart';
 import 'package:project_tracker/src/ui/app/app_routes.dart';
 import 'package:project_tracker/src/ui/app/app_widget.dart';
 import 'package:project_tracker/src/ui/app/controllers/app_controller.dart';
 import 'package:project_tracker/src/ui/terminal/controllers/terminal_controller.dart';
 import 'package:project_tracker/src/ui/terminal/terminal_dock_route.dart';
+import 'package:project_tracker/src/ui/workspace_dispatch/controllers/workspace_dispatch_controller.dart';
+import 'package:project_tracker/src/ui/workspace_dispatch/controllers/workspace_dispatch_store.dart';
 
 class _MockTerminalRepository extends Mock implements TerminalRepository {}
 
 class _MockAgentChatRepository extends Mock implements AgentChatRepository {}
+
+class _MockProjectRepository extends Mock implements ProjectRepository {}
+
+class _MockWorkspaceRepository extends Mock implements WorkspaceRepository {}
+
+class _MockTrackerWatchRepository extends Mock
+    implements TrackerWatchRepository {}
 
 class _FakeAppRoutes extends AppRoutes {
   @override
@@ -70,14 +84,27 @@ void main() {
       }
 
       await settings.load();
+      final terminalController = TerminalController(
+        _MockTerminalRepository(),
+        _MockAgentChatRepository(),
+        settings,
+        _MockProjectRepository(),
+        store: store,
+      );
       final controller = AppController(
         settings,
         appRoutes: routes,
-        terminalController: TerminalController(
-          _MockTerminalRepository(),
-          _MockAgentChatRepository(),
-          settings,
-          store: store,
+        terminalController: terminalController,
+        broadcastController: BroadcastController(
+          _MockProjectRepository(),
+          store: BroadcastStore(),
+          terminalController: terminalController,
+        ),
+        workspaceDispatchController: WorkspaceDispatchController(
+          _MockWorkspaceRepository(),
+          _MockTrackerWatchRepository(),
+          store: WorkspaceDispatchStore(),
+          terminalController: terminalController,
         ),
       );
       AppDependencies.registerSingleton(controller);

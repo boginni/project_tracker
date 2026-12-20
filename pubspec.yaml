@@ -15,9 +15,13 @@ dependencies:
   flutter:
     sdk: flutter
   intl: any
+  shared_preferences: ^2.5.0
 
   custom_go_router:
     path: ../feature_support_lib/packages/custom_go_router
+
+  feature_mcp:
+    path: ../feature_lib/packages/feature_mcp
 
   app_assets:
     path: packages/app_assets
@@ -42,6 +46,15 @@ dependencies:
 
   feature_custom_file_picker:
     path: ../feature_support_lib/packages/feature_custom_file_picker
+
+  feature_auth:
+    path: ../feature_lib/packages/feature_auth
+
+  feature_auth_sandbox:
+    path: ../feature_lib/packages/feature_auth_sandbox
+
+  feature_auth_settings:
+    path: ../feature_lib/packages/feature_auth_settings
 
   feature_settings:
     path: ../feature_lib/packages/feature_settings

@@ -43,6 +43,26 @@ It polls `tracker/` and the harness files every 2 seconds, so you can watch Clau
 - **Chats**: the chat icon in the panel's header, or **Chat with Claude** on a project's page, opens a conversation with Claude Code rendered as widgets instead of a terminal: replies stream in as markdown, tool calls are one-line commands in the primary colour (click one to open it as a card with its output), permission questions get **Allow** / **Always allow** / **Deny**, **Stop** interrupts the turn, and the context size shows under the messages. New chats and Claude terminals start in the permission mode you last chose (switching auto mode or answering **Always allow** saves it); the gear icon in the side rail opens **Settings**, where you can change it. It runs `claude -p` in stream-json mode with the same CLAUDE.md, skills and login as the terminal. The domain is agent-neutral (`AgentChatRepository`), so another agent is a new datasource and repository.
 - **Terminals**: a panel on the right, beside the page (Ctrl+` or the terminal icon at the bottom of the rail), with tabs. **Ask Claude** opens `claude -r --model claude-opus-5-5` (pick a conversation to resume, or start a new one) in this repo, for harness work. On a project's page, **Ask Claude here** and **Open terminal here** open one in that project's folder (for the refactors Claude pointed out). Sessions keep running while you navigate or hide the panel; drag its left edge to resize. Select with the mouse (double-click for a word): output pauses while text is selected, so Claude's redraws don't move it, and resumes when you copy, type or press **Resume**. Copy/paste/select all with Ctrl+Shift+C / V / A or right-click. The wheel scrolls Claude's full-screen view too. The terminal itself is the `app_terminal` package (`packages/app_terminal/README.md`). Agents the app starts with a task (syncs, refactors, proposal fixes, commit agents, preview updates) run with `--permission-mode auto`, so they never stop to ask for permission.
 
+## MCP server
+
+`bin/project_tracker_mcp.dart` is a Model Context Protocol server (over `feature_mcp`, from `../feature_lib`) that tells agents in any project how the user's projects share their harness and packages. It reads `tracker/` and the projects' `pubspec.yaml` files, and writes nothing.
+
+| Tool | Answers |
+| --- | --- |
+| `get_guide` | Harness layers, libraries, and the rules for using or changing a shared package |
+| `list_projects` | Every project under its setup and group, with its folder and `CLAUDE.md` |
+| `get_project` | One project: its layers, the packages it uses and the ones it ships |
+| `list_features` | Every library's packages, with the projects using each |
+
+Build it once (again after changing it), then register it for every project:
+
+```bash
+dart build cli -t bin/project_tracker_mcp.dart -o build/mcp
+claude mcp add --scope user project-tracker -- "$PWD/build/mcp/bundle/bin/project_tracker_mcp" --tracker "$PWD/tracker"
+```
+
+Use the built program: `dart run` prints build messages on standard output, which MCP keeps for its messages.
+
 ## Structure
 
 ```

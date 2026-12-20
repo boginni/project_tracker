@@ -43,6 +43,7 @@ void main() {
             body: AgentChatComponent(
               store: store,
               onSend: () {},
+              onSendAndStay: () {},
               onAnswer: (request, {required allow, remember = false}) =>
                   answers.add((request.id, allow, remember)),
               onToggleTool: (_) {},

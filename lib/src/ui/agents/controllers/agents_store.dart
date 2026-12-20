@@ -4,25 +4,33 @@ import 'package:error_handler_with_result/error_handler_with_result.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../../domain/dto/entities/agents_overview_entity.dart';
-import 'agents_view_mode_enum.dart';
+import 'open_project_store.dart';
 
 class AgentsStore extends ChangeNotifier
     implements ValueListenable<AgentsStoreState> {
   AgentsStoreState _state = AgentsStoreState.initial();
-  AgentsViewModeEnum _viewMode = AgentsViewModeEnum.list;
   StreamSubscription<void>? subscription;
+  StreamSubscription<List<String>>? openProjectsSubscription;
+  List<OpenProjectStore> _openProjects = const [];
 
-  AgentsStoreState get state => _state;
+  /// Kept on the page whether or not an agent runs in them, one store each.
+  List<OpenProjectStore> get openProjects => _openProjects;
 
-  AgentsViewModeEnum get viewMode => _viewMode;
+  set openProjects(List<OpenProjectStore> value) {
+    for (final store in _openProjects) {
+      if (!value.contains(store)) {
+        store.dispose();
+      }
+    }
 
-  set state(AgentsStoreState value) {
-    _state = value;
+    _openProjects = value;
     notifyListeners();
   }
 
-  set viewMode(AgentsViewModeEnum value) {
-    _viewMode = value;
+  AgentsStoreState get state => _state;
+
+  set state(AgentsStoreState value) {
+    _state = value;
     notifyListeners();
   }
 
@@ -32,10 +40,17 @@ class AgentsStore extends ChangeNotifier
   @override
   void dispose() {
     unawaited(subscription?.cancel());
+    unawaited(openProjectsSubscription?.cancel());
+
+    for (final store in _openProjects) {
+      store.dispose();
+    }
+
     super.dispose();
   }
 }
 
+/// The live agents; the open projects' cards show whatever this is.
 sealed class AgentsStoreState {
   const AgentsStoreState();
 

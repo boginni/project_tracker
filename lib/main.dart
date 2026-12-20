@@ -5,7 +5,11 @@ import 'package:flutter/material.dart';
 import 'src/ui/app/app_dependencies.dart';
 import 'src/ui/app/app_widget.dart';
 import 'src/ui/app/controllers/app_controller.dart';
+import 'src/ui/broadcast/controllers/broadcast_controller.dart';
+import 'src/ui/broadcast/controllers/broadcast_store.dart';
 import 'src/ui/terminal/controllers/terminal_controller.dart';
+import 'src/ui/workspace_dispatch/controllers/workspace_dispatch_controller.dart';
+import 'src/ui/workspace_dispatch/controllers/workspace_dispatch_store.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -18,14 +22,28 @@ Future<void> main() async {
 
   settings.failures.listen((failure) => failure.throwError());
 
+  final terminalController = TerminalController(
+    AppDependencies.get(),
+    AppDependencies.get(),
+    settings,
+    AppDependencies.get(),
+    store: TerminalDockStore(),
+  );
+
   final controller = AppController(
     settings,
     appRoutes: AppDependencies.get(),
-    terminalController: TerminalController(
+    terminalController: terminalController,
+    broadcastController: BroadcastController(
+      AppDependencies.get(),
+      store: BroadcastStore(),
+      terminalController: terminalController,
+    ),
+    workspaceDispatchController: WorkspaceDispatchController(
       AppDependencies.get(),
       AppDependencies.get(),
-      settings,
-      store: TerminalDockStore(),
+      store: WorkspaceDispatchStore(),
+      terminalController: terminalController,
     ),
   );
 

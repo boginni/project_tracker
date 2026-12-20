@@ -9,7 +9,9 @@ import 'package:project_tracker/src/domain/dto/params/start_agent_chat_params_en
 import 'package:project_tracker/src/domain/dto/params/start_agent_terminal_params_entity.dart';
 import 'package:project_tracker/src/domain/dto/params/start_terminal_params_entity.dart';
 import 'package:project_tracker/src/domain/dto/enums/chat_permission_mode_enum.dart';
+import 'package:project_tracker/src/domain/dto/entities/project_identity_entity.dart';
 import 'package:project_tracker/src/domain/repositories/agent_chat_repository.dart';
+import 'package:project_tracker/src/domain/repositories/project_repository.dart';
 import 'package:project_tracker/src/domain/settings/project_tracker_settings.dart';
 import 'package:project_tracker/src/domain/repositories/terminal_repository.dart';
 import 'package:project_tracker/src/ui/agent_chat/controllers/agent_chat_store.dart';
@@ -24,6 +26,8 @@ class _MockAgentChatRepository extends Mock implements AgentChatRepository {}
 
 class _MockAgentChatConnection extends Mock implements AgentChatChannel {}
 
+class _MockProjectRepository extends Mock implements ProjectRepository {}
+
 void main() {
   late MockTerminalRepository repository;
   late TerminalDockStore<AgentChatStore> store;
@@ -31,6 +35,7 @@ void main() {
   late FakeTerminalProcess process;
   late _MockAgentChatRepository chatRepository;
   late Settings settings;
+  late _MockProjectRepository projectRepository;
 
   setUpAll(() {
     registerFallbackValue(const StartTerminalParamsEntity());
@@ -46,10 +51,12 @@ void main() {
       InMemorySettingsDatasource(),
       plugins: const [ProjectTrackerSettings()],
     );
+    projectRepository = _MockProjectRepository();
     controller = TerminalController(
       repository,
       chatRepository,
       settings,
+      projectRepository,
       store: store,
     );
     process = FakeTerminalProcess();
@@ -194,6 +201,40 @@ void main() {
               as StartAgentChatParamsEntity;
       expect(params.permissionMode, ChatPermissionModeEnum.auto);
       expect(store.tabs.single.isAutoMode, isTrue);
+    },
+  );
+
+  test(
+    'given a chat in a folder of a tracked project when opening it then it knows the project',
+    () async {
+      final connection = _MockAgentChatConnection();
+      when(
+        () => connection.events,
+      ).thenAnswer((_) => const Stream.empty());
+      when(
+        () => chatRepository.start(any()),
+      ).thenAnswer((_) async => Result.success(connection));
+      when(projectRepository.getProjectIdentities).thenAnswer(
+        (_) async => const Result.success([
+          ProjectIdentityEntity(name: 'other', path: '/p/other'),
+          ProjectIdentityEntity(
+            name: 'music_lib',
+            path: '/p/music_lib',
+            description: 'Music packages',
+          ),
+        ]),
+      );
+
+      await controller.openChat(
+        title: 'Chat',
+        workingDirectory: '/p/music_lib/packages/audio',
+        isShown: false,
+      );
+
+      final chat = store.tabs.single;
+      expect(chat.project?.name, 'music_lib');
+      expect(chat.workingDirectory, '/p/music_lib/packages/audio');
+      expect(store.activeTab, isNull);
     },
   );
 }

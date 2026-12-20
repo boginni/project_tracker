@@ -16,6 +16,9 @@ class TerminalDockLabelsEntity {
     this.openDevtools = 'Open DevTools',
     this.quit = 'Quit',
     this.runAgain = 'Run again',
+    this.backToAgents = 'Back to agents',
+    this.close = 'Close',
+    this.running = 'Running',
   });
 
   final TerminalPaneLabelsEntity pane;
@@ -32,6 +35,9 @@ class TerminalDockLabelsEntity {
   final String openDevtools;
   final String quit;
   final String runAgain;
+  final String backToAgents;
+  final String close;
+  final String running;
 
   static String _couldNotStartTerminal(Object failure) =>
       'Could not start the terminal: $failure';

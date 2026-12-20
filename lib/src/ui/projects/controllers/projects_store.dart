@@ -11,6 +11,7 @@ import '../../../domain/dto/entities/project_overview_entity.dart';
 class ProjectsStore extends ChangeNotifier
     implements ValueListenable<ProjectsStoreState> {
   StreamSubscription<Result<List<ProjectOverviewEntity>>>? pollSubscription;
+  StreamSubscription<List<String>>? lockedProjectsSubscription;
 
   final Map<String, AppRoute> detailRoutes = {};
 
@@ -21,6 +22,23 @@ class ProjectsStore extends ChangeNotifier
   List<GitActionResultEntity> _gitResults = [];
   String _defaultDevice = '';
   List<DeviceEntity>? _devices;
+  bool _showsOnlyOpenSessions = false;
+  Set<String> _lockedNames = {};
+
+  /// Can't be selected, so no bulk action reaches them.
+  Set<String> get lockedNames => _lockedNames;
+
+  set lockedNames(Set<String> value) {
+    _lockedNames = value;
+    notifyListeners();
+  }
+
+  bool get showsOnlyOpenSessions => _showsOnlyOpenSessions;
+
+  set showsOnlyOpenSessions(bool value) {
+    _showsOnlyOpenSessions = value;
+    notifyListeners();
+  }
 
   String? get currentProject => _currentProject;
 
@@ -89,6 +107,7 @@ class ProjectsStore extends ChangeNotifier
   @override
   void dispose() {
     unawaited(pollSubscription?.cancel());
+    unawaited(lockedProjectsSubscription?.cancel());
     super.dispose();
   }
 }

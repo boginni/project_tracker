@@ -5,14 +5,15 @@ import 'package:feature_git_components/feature_git_components.dart';
 import 'package:flutter/material.dart';
 
 import '../../../domain/dto/entities/project_overview_entity.dart';
-import 'project_overview_tile.dart';
-import 'projects_group_header_widget.dart';
+import 'projects_list_widget.dart';
+import 'projects_selection_bar_widget.dart';
 
 class ProjectsSuccessComponent extends StatelessWidget {
   const ProjectsSuccessComponent({
     super.key,
     required this.header,
     required this.projects,
+    required this.showsOnlyOpenSessions,
     required this.currentProject,
     required this.currentDetail,
     required this.selection,
@@ -29,11 +30,15 @@ class ProjectsSuccessComponent extends StatelessWidget {
     required this.onCommitWithClaude,
     required this.onPush,
     required this.onRun,
+    required this.onOpenInAgents,
+    required this.onBroadcast,
+    required this.lockedNames,
     required this.onDismissResults,
   });
 
   final Widget header;
   final List<ProjectOverviewEntity> projects;
+  final bool showsOnlyOpenSessions;
   final String? currentProject;
   final AppRoute? currentDetail;
   final Set<String> selection;
@@ -50,23 +55,15 @@ class ProjectsSuccessComponent extends StatelessWidget {
   final VoidCallback onCommitWithClaude;
   final VoidCallback onPush;
   final VoidCallback onRun;
+  final VoidCallback onOpenInAgents;
+  final VoidCallback onBroadcast;
+  final Set<String> lockedNames;
   final VoidCallback onDismissResults;
 
   static const listWidth = 360.0;
 
   @override
   Widget build(BuildContext context) {
-    final sections = <String, List<ProjectOverviewEntity>>{};
-
-    for (final overview in projects) {
-      final key =
-          overview.lineage.group?.name ??
-          overview.lineage.setup?.name ??
-          context.l10n.other_projects;
-
-      (sections[key] ??= []).add(overview);
-    }
-
     final detail = currentDetail;
 
     return Row(
@@ -78,33 +75,6 @@ class ProjectsSuccessComponent extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               header,
-              if (selection.isNotEmpty)
-                GitBulkActionsBar(
-                  count: selection.length,
-                  isBusy: isBusy,
-                  texts: gitTexts,
-                  onClear: onClearSelection,
-                  onFetch: onFetch,
-                  onReviewCommits: onReviewCommits,
-                  onCommitWithOneMessage: onCommitWithOneMessage,
-                  onPush: onPush,
-                  extraCommitOptions: [
-                    CommitOptionEntity(
-                      icon: Icons.auto_awesome,
-                      title: context.l10n.claude_commits_each,
-                      description:
-                          context.l10n.one_agent_per_project_writes_messages,
-                      onSelected: onCommitWithClaude,
-                    ),
-                  ],
-                  trailing: [
-                    IconButton(
-                      tooltip: context.l10n.run,
-                      onPressed: onRun,
-                      icon: const Icon(Icons.play_arrow),
-                    ),
-                  ],
-                ),
               if (gitResults.isNotEmpty)
                 GitResultsBannerWidget(
                   results: gitResults,
@@ -112,32 +82,45 @@ class ProjectsSuccessComponent extends StatelessWidget {
                   onDismiss: onDismissResults,
                 ),
               Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.only(bottom: 16),
+                child: Stack(
                   children: [
-                    for (final MapEntry(key: title, value: members)
-                        in sections.entries) ...[
-                      ProjectsGroupHeaderWidget(
-                        title: title,
-                        names: [
-                          for (final member in members) member.project.name,
-                        ],
+                    Positioned.fill(
+                      child: ProjectsListWidget(
+                        projects: projects,
+                        showsOnlyOpenSessions: showsOnlyOpenSessions,
+                        currentProject: currentProject,
                         selection: selection,
-                        onToggle: onToggleGroup,
+                        lockedNames: lockedNames,
+                        onTap: onTap,
+                        onToggleSelected: onToggleSelected,
+                        onToggleGroup: onToggleGroup,
                       ),
-                      for (final overview in members)
-                        ProjectOverviewTile(
-                          key: ValueKey(overview.project.name),
-                          overview: overview,
-                          isCurrent: overview.project.name == currentProject,
-                          isSelected: selection.contains(
-                            overview.project.name,
+                    ),
+                    if (selection.isNotEmpty)
+                      Positioned(
+                        left: 8,
+                        right: 8,
+                        bottom: 8,
+                        child: Material(
+                          elevation: 6,
+                          borderRadius: BorderRadius.circular(12),
+                          clipBehavior: Clip.antiAlias,
+                          child: ProjectsSelectionBarWidget(
+                            count: selection.length,
+                            isBusy: isBusy,
+                            texts: gitTexts,
+                            onClear: onClearSelection,
+                            onFetch: onFetch,
+                            onReviewCommits: onReviewCommits,
+                            onCommitWithOneMessage: onCommitWithOneMessage,
+                            onCommitWithClaude: onCommitWithClaude,
+                            onPush: onPush,
+                            onOpenInAgents: onOpenInAgents,
+                            onRun: onRun,
+                            onBroadcast: onBroadcast,
                           ),
-                          onTap: () => onTap(overview),
-                          onToggleSelected: () =>
-                              onToggleSelected(overview.project.name),
                         ),
-                    ],
+                      ),
                   ],
                 ),
               ),

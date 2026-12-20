@@ -136,8 +136,14 @@ class TerminalDockStore<T extends DockTab> extends ChangeNotifier
     notifyListeners();
   }
 
+  /// The agents section goes back to its cards; runs show the next one.
   void _replaceActive(DockSectionEnum section, String removedId) {
     if (_activeIds[section] != removedId) {
+      return;
+    }
+
+    if (section == DockSectionEnum.agents) {
+      _activeIds.remove(section);
       return;
     }
 
@@ -151,10 +157,20 @@ class TerminalDockStore<T extends DockTab> extends ChangeNotifier
     }
   }
 
-  void addTab(T tab) {
+  void showAgents() {
+    _section = DockSectionEnum.agents;
+    _activeIds.remove(DockSectionEnum.agents);
+    notifyListeners();
+  }
+
+  void addTab(T tab, {bool isShown = true}) {
     _tabs.add(tab);
     _section = DockSectionEnum.agents;
-    _activeIds[_section] = tab.id;
+
+    if (isShown) {
+      _activeIds[_section] = tab.id;
+    }
+
     _failure = null;
     _isOpen = true;
     reservePanelWidth();

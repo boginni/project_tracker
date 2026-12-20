@@ -94,4 +94,21 @@ void main() {
       );
     },
   );
+
+  test(
+    'given a session to restore with new instructions when building the command then it resumes it without a new session id',
+    () {
+      final command = datasource.terminalCommand(
+        const StartAgentTerminalParamsEntity(
+          name: 'lab · PO',
+          prompt: 'Go on',
+          sessionId: 'new',
+          resumeSessionId: 'old',
+        ),
+      );
+
+      expect(command, contains("-r 'old'"));
+      expect(command, isNot(contains('--session-id')));
+    },
+  );
 }

@@ -28,8 +28,12 @@ class TerminalDockController<T extends DockTab> {
     store.failure = failure;
   }
 
-  void addTab(T tab) {
-    store.addTab(tab);
+  void addTab(T tab, {bool isShown = true}) {
+    store.addTab(tab, isShown: isShown);
+  }
+
+  void showAgents() {
+    store.showAgents();
   }
 
   T? removeTab(String tabId) {

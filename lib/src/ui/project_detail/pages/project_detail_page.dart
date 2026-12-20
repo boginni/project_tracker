@@ -2,17 +2,22 @@ import 'package:app_l10n/app_l10n.dart';
 import 'package:custom_go_router/custom_go_router.dart';
 import 'package:flutter/material.dart';
 
+import '../../shell/controller/shell_tab_enum.dart';
 import '../../shell/shell_route.dart';
 import '../components/project_detail_failure_component.dart';
 import '../components/project_detail_success_component.dart';
+import '../components/lock_button_widget.dart';
+import '../components/open_in_agents_button_widget.dart';
+import '../components/project_overview_component.dart';
+import '../components/project_tools_component.dart';
 import '../components/project_section_bar.dart';
 import '../components/remove_project_dialog.dart';
 import '../components/run_button_widget.dart';
 import '../controllers/project_detail_controller.dart';
 import '../controllers/project_detail_store.dart';
 import '../controllers/project_section_enum.dart';
-import '../controllers/project_workspace_controller.dart';
-import 'project_workspace_page.dart';
+import '../controllers/project_activity_controller.dart';
+import 'project_activity_page.dart';
 
 class ProjectDetailPage extends StatefulWidget {
   const ProjectDetailPage({
@@ -22,7 +27,7 @@ class ProjectDetailPage extends StatefulWidget {
   });
 
   final ProjectDetailController controller;
-  final ProjectWorkspaceController workspaceController;
+  final ProjectActivityController workspaceController;
 
   @override
   State<ProjectDetailPage> createState() => _ProjectDetailPageState();
@@ -33,7 +38,7 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> {
 
   ProjectDetailStore get store => controller.store;
 
-  ProjectWorkspaceController get workspaceController =>
+  ProjectActivityController get workspaceController =>
       widget.workspaceController;
 
   @override
@@ -67,7 +72,7 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> {
     }
 
     if (!context.maybePop()) {
-      context.goToRoute(ShellRoute());
+      context.goToRoute(ShellRoute(tab: ShellTabEnum.projects));
     }
   }
 
@@ -102,6 +107,16 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> {
             title: Text(controller.name ?? context.l10n.projects),
             actions: [
               if (project != null)
+                LockButtonWidget(
+                  isLocked: store.isLocked,
+                  onToggle: controller.toggleLocked,
+                ),
+              if (project != null)
+                OpenInAgentsButtonWidget(
+                  isOpen: store.isOpenInAgents,
+                  onToggle: controller.toggleOpenInAgents,
+                ),
+              if (project != null)
                 RunButtonWidget(
                   projectDevice: project.runDevice,
                   defaultDevice: store.defaultDevice,
@@ -110,35 +125,16 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> {
                   onOpenDevices: controller.loadDevices,
                   onDeviceSelected: controller.setRunDevice,
                 ),
-              IconButton(
-                tooltip: context.l10n.chat_with_claude,
-                onPressed: () => controller.openChat(
+              ProjectToolsComponent(
+                onOpenChat: () => controller.openChat(
                   title: context.l10n.chat_with_claude,
                 ),
-                icon: const Icon(Icons.forum_outlined),
-              ),
-              IconButton(
-                tooltip: context.l10n.ask_claude_here,
-                onPressed: () => controller.openClaude(
-                  title: context.l10n.claude,
-                ),
-                icon: const Icon(Icons.auto_awesome),
-              ),
-              IconButton(
-                tooltip: context.l10n.open_terminal_here,
-                onPressed: () =>
+                onOpenClaude: () =>
+                    controller.openClaude(title: context.l10n.claude),
+                onOpenTerminal: () =>
                     controller.openTerminal(title: context.l10n.shell),
-                icon: const Icon(Icons.terminal),
-              ),
-              IconButton(
-                tooltip: context.l10n.open_in_android_studio,
-                onPressed: controller.openInAndroidStudio,
-                icon: const Icon(Icons.android),
-              ),
-              IconButton(
-                tooltip: context.l10n.remove_project,
-                onPressed: onRemove,
-                icon: const Icon(Icons.delete_outline),
+                onOpenInAndroidStudio: controller.openInAndroidStudio,
+                onRemove: onRemove,
               ),
             ],
             bottom: PreferredSize(
@@ -152,7 +148,15 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> {
           body:
               store.section == ProjectSectionEnum.overview &&
                   state is! ProjectDetailStoreEmptyState
-              ? ProjectWorkspacePage(controller: workspaceController)
+              ? ProjectOverviewComponent(
+                  detail: switch (state) {
+                    ProjectDetailStoreSuccessState(:final detail) => detail,
+                    _ => null,
+                  },
+                  activity: ProjectActivityPage(
+                    controller: workspaceController,
+                  ),
+                )
               : switch (state) {
                   ProjectDetailStoreInitialState() ||
                   ProjectDetailStoreEmptyState() => const Offstage(),

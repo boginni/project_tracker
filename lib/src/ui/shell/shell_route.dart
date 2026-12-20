@@ -1,3 +1,4 @@
+import 'package:feature_auth_settings/feature_auth_settings.dart';
 import 'package:custom_go_router/custom_go_router.dart';
 import 'package:feature_git_components/feature_git_components.dart';
 import 'package:flutter/material.dart';
@@ -32,6 +33,8 @@ import '../syncs/controllers/syncs_store.dart';
 import '../versions/controllers/commit_store.dart';
 import '../versions/controllers/versions_controller.dart';
 import '../versions/controllers/versions_store.dart';
+import '../workspaces/controllers/workspaces_controller.dart';
+import '../workspaces/controllers/workspaces_store.dart';
 import 'controller/shell_controller.dart';
 import 'controller/shell_store.dart';
 import 'controller/shell_tab_enum.dart';
@@ -66,7 +69,7 @@ class ShellRoute extends AppRoute {
   final ShellTabEnum? tab;
   final String? project;
 
-  late final store = ShellStore(initialTab: tab ?? ShellTabEnum.projects);
+  late final store = ShellStore(initialTab: tab ?? ShellTabEnum.agents);
   late final agentsStore = AgentsStore();
   late final projectsStore = ProjectsStore();
   late final addProjectStore = AddProjectStore();
@@ -74,6 +77,7 @@ class ShellRoute extends AppRoute {
   late final quickCommitStore = QuickCommitStore();
   late final commitReviewStore = CommitReviewStore();
   late final pushReviewStore = PushReviewStore();
+  late final workspacesStore = WorkspacesStore();
   late final harnessStore = HarnessStore();
   late final layerFormStore = LayerFormStore();
   late final terminalController =
@@ -93,13 +97,19 @@ class ShellRoute extends AppRoute {
 
   late final shellController = ShellController(
     AppDependencies.get(),
+    AppDependencies.get(),
     store: store,
     agentsController: AgentsController(
+      AppDependencies.get(),
+      AppDependencies.get(),
+      AppDependencies.get(),
+      AppDependencies.get(),
       AppDependencies.get(),
       store: agentsStore,
       terminalController: terminalController,
     ),
     projectsController: ProjectsController(
+      AppDependencies.get(),
       AppDependencies.get(),
       AppDependencies.get(),
       AppDependencies.get(),
@@ -124,7 +134,13 @@ class ShellRoute extends AppRoute {
         store: pushReviewStore,
       ),
       terminalController: terminalController,
+      broadcastController:
+          AppDependencies.get<AppController>().broadcastController,
       initialProject: project,
+    ),
+    workspacesController: WorkspacesController(
+      AppDependencies.get(),
+      store: workspacesStore,
     ),
     harnessController: HarnessController(
       AppDependencies.get(),
@@ -164,6 +180,10 @@ class ShellRoute extends AppRoute {
     settingsController: SettingsController(
       AppDependencies.get(),
       store: settingsStore,
+      accountController: AccountSettingsController(
+        AppDependencies.get(),
+        store: settingsStore.account,
+      ),
     ),
     terminalController: terminalController,
   );

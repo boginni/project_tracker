@@ -10,11 +10,31 @@ import 'project_section_enum.dart';
 class ProjectDetailStore extends ChangeNotifier
     implements ValueListenable<ProjectDetailStoreState> {
   StreamSubscription<Result<void>>? changesSubscription;
+  StreamSubscription<List<String>>? openProjectsSubscription;
+  StreamSubscription<List<String>>? lockedProjectsSubscription;
 
   ProjectDetailStoreState _state = ProjectDetailStoreState.initial();
   ProjectSectionEnum _section = ProjectSectionEnum.overview;
 
   Set<String> _expandedPaths = {};
+  bool _isOpenInAgents = false;
+
+  bool _isLocked = false;
+
+  bool get isOpenInAgents => _isOpenInAgents;
+
+  bool get isLocked => _isLocked;
+
+  set isLocked(bool value) {
+    _isLocked = value;
+    notifyListeners();
+  }
+
+  set isOpenInAgents(bool value) {
+    _isOpenInAgents = value;
+    notifyListeners();
+  }
+
   String _defaultDevice = '';
   List<DeviceEntity>? _devices;
 
@@ -59,6 +79,8 @@ class ProjectDetailStore extends ChangeNotifier
   @override
   void dispose() {
     unawaited(changesSubscription?.cancel());
+    unawaited(openProjectsSubscription?.cancel());
+    unawaited(lockedProjectsSubscription?.cancel());
     super.dispose();
   }
 }

@@ -1,0 +1,9 @@
+{
+  "name": "Todo lab",
+  "projects": [
+    { "name": "todo_server", "path": "/home/bfranca/StudioProjects/todo_lab/todo_server" },
+    { "name": "todo_app", "path": "/home/bfranca/StudioProjects/todo_lab/todo_app" }
+  ],
+  "developerContext": "full",
+  "createdAt": "2026-12-18T00:00:00.000"
+}

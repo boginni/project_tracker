@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../agents/pages/agents_page.dart';
+import '../workspaces/pages/workspaces_page.dart';
 import '../features/pages/features_page.dart';
 import '../harness/pages/harness_page.dart';
 import '../proposals/pages/proposals_page.dart';
@@ -15,18 +16,19 @@ class ShellTabPage extends StatelessWidget {
     super.key,
     required this.controller,
     required this.shownTab,
-    required this.isVisible,
   });
 
   final ShellController controller;
   final ShellTabEnum shownTab;
-  final bool isVisible;
 
   @override
   Widget build(BuildContext context) {
     return switch (shownTab) {
       ShellTabEnum.projects => ProjectsPage(
         controller: controller.projectsController,
+      ),
+      ShellTabEnum.workspaces => WorkspacesPage(
+        controller: controller.workspacesController,
       ),
       ShellTabEnum.harness => HarnessPage(
         controller: controller.harnessController,
@@ -48,7 +50,6 @@ class ShellTabPage extends StatelessWidget {
       ),
       ShellTabEnum.agents => AgentsPage(
         controller: controller.agentsController,
-        isVisible: isVisible,
       ),
     };
   }

@@ -14,8 +14,9 @@ class TerminalDockOverlayView<T extends DockTab> extends StatelessWidget {
     super.key,
     required this.controller,
     required this.tabBuilder,
+    required this.tabCardBuilder,
     required this.onCloseTab,
-    this.tabIcon,
+    this.overviewBuilder,
     this.actions = const [],
     this.emptyActions = const [],
     this.labels = const TerminalDockLabelsEntity(),
@@ -23,8 +24,9 @@ class TerminalDockOverlayView<T extends DockTab> extends StatelessWidget {
 
   final TerminalDockController<T> controller;
   final Widget Function(BuildContext context, T tab) tabBuilder;
+  final Widget Function(BuildContext context, T tab) tabCardBuilder;
   final ValueSetter<String> onCloseTab;
-  final IconData? tabIcon;
+  final Widget Function(BuildContext context, Widget overview)? overviewBuilder;
   final List<Widget> actions;
   final List<Widget> emptyActions;
   final TerminalDockLabelsEntity labels;
@@ -68,8 +70,9 @@ class TerminalDockOverlayView<T extends DockTab> extends StatelessWidget {
                         child: TerminalDockPanelView<T>(
                           controller: controller,
                           tabBuilder: tabBuilder,
+                          tabCardBuilder: tabCardBuilder,
                           onCloseTab: onCloseTab,
-                          tabIcon: tabIcon,
+                          overviewBuilder: overviewBuilder,
                           actions: actions,
                           emptyActions: emptyActions,
                           labels: labels,

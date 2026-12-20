@@ -5,6 +5,7 @@ import '../../domain/dto/entities/base_comparison_entity.dart';
 import '../../domain/dto/entities/harness_preview_entity.dart';
 import '../../domain/dto/entities/project_detail_entity.dart';
 import '../../domain/dto/entities/project_lineage_entity.dart';
+import '../../domain/dto/entities/project_identity_entity.dart';
 import '../../domain/dto/entities/project_overview_entity.dart';
 import '../../domain/dto/entities/tracked_project_entity.dart';
 import 'isolate_datasource.dart';
@@ -12,6 +13,7 @@ import 'flutter_datasource.dart';
 import 'harness_datasource.dart';
 import 'harness_preview_datasource.dart';
 import 'project_icon_datasource.dart';
+import 'pubspec_datasource.dart';
 import 'tracker_datasource.dart';
 import 'harness_comparison_datasource.dart';
 import 'harness_tree_datasource.dart';
@@ -27,6 +29,7 @@ class ProjectOverviewDatasource {
     this.iconDatasource,
     this.treeDatasource,
     this.comparisonDatasource,
+    this.pubspecDatasource,
     this.isolateDatasource,
   );
 
@@ -38,6 +41,7 @@ class ProjectOverviewDatasource {
   final ProjectIconDatasource iconDatasource;
   final HarnessTreeDatasource treeDatasource;
   final HarnessComparisonDatasource comparisonDatasource;
+  final PubspecDatasource pubspecDatasource;
   final IsolateDatasource isolateDatasource;
 
   /// How many of [sessionDirectories], where Claude is working, are in each
@@ -48,6 +52,29 @@ class ProjectOverviewDatasource {
 
   Future<ProjectDetailEntity?> getDetail(String name) =>
       isolateDatasource.run(() => _readDetail(name));
+
+  Future<List<ProjectIdentityEntity>> getIdentities() =>
+      isolateDatasource.run(_readIdentities);
+
+  Future<List<ProjectIdentityEntity>> _readIdentities() async {
+    final projects = await trackerDatasource.getProjects();
+    final iconDirectories = await _iconComparisonDirectories(projects);
+
+    return [
+      for (final project in projects)
+        ProjectIdentityEntity(
+          name: project.name,
+          path: project.path,
+          description:
+              (await pubspecDatasource.readRoot(project.path))?.description ??
+              '',
+          icon: await _iconOf(project.path, [
+            for (final directory in iconDirectories)
+              if (directory != project.path) directory,
+          ]),
+        ),
+    ];
+  }
 
   Future<List<ProjectOverviewEntity>> _readOverviews(
     List<String> sessionDirectories,
@@ -90,6 +117,8 @@ class ProjectOverviewDatasource {
       tree: tree,
       baseComparison: await _baseComparison(lineage, projectFiles),
       preview: await _previewOf(project.name, projectFiles),
+      description:
+          (await pubspecDatasource.readRoot(project.path))?.description ?? '',
       icon: await _iconOf(project.path, [
         for (final directory in await _iconComparisonDirectories(projects))
           if (directory != project.path) directory,

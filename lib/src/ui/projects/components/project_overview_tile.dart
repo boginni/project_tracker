@@ -11,6 +11,7 @@ class ProjectOverviewTile extends StatelessWidget {
     required this.overview,
     required this.isCurrent,
     required this.isSelected,
+    required this.isLocked,
     required this.onTap,
     required this.onToggleSelected,
   });
@@ -18,6 +19,9 @@ class ProjectOverviewTile extends StatelessWidget {
   final ProjectOverviewEntity overview;
   final bool isCurrent;
   final bool isSelected;
+
+  /// Shows a lock where the checkbox goes; unlocked from the project's page.
+  final bool isLocked;
   final VoidCallback onTap;
   final VoidCallback onToggleSelected;
 
@@ -42,10 +46,19 @@ class ProjectOverviewTile extends StatelessWidget {
       leading: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Checkbox(
-            value: isSelected,
-            onChanged: (_) => onToggleSelected(),
-          ),
+          if (isLocked)
+            Tooltip(
+              message: context.l10n.locked_unlock_it_on_its_page,
+              child: const SizedBox.square(
+                dimension: 48,
+                child: Icon(Icons.lock, size: 18),
+              ),
+            )
+          else
+            Checkbox(
+              value: isSelected,
+              onChanged: (_) => onToggleSelected(),
+            ),
           SizedBox.square(
             dimension: 28,
             child: switch (overview.icon) {

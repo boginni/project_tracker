@@ -15,6 +15,7 @@ class ProjectDetailEntity {
   final BaseComparisonEntity? baseComparison;
   final HarnessPreviewEntity? preview;
   final Uint8List? icon;
+  final String description;
 
   const ProjectDetailEntity({
     required this.project,
@@ -24,5 +25,6 @@ class ProjectDetailEntity {
     this.baseComparison,
     this.preview,
     this.icon,
+    this.description = '',
   });
 }

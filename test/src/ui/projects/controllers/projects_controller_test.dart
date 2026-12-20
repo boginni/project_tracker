@@ -1,8 +1,10 @@
+import 'package:feature_settings/feature_settings.dart';
 import 'package:error_handler_with_result/error_handler_with_result.dart';
 import 'package:feature_git/feature_git.dart';
 import 'package:feature_git_components/feature_git_components.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:project_tracker/src/domain/settings/project_tracker_settings.dart';
 import 'package:project_tracker/src/domain/dto/entities/project_harness_entity.dart';
 import 'package:project_tracker/src/domain/dto/entities/project_overview_entity.dart';
 import 'package:project_tracker/src/domain/dto/entities/tracked_project_entity.dart';
@@ -35,8 +37,13 @@ void main() {
   late ProjectsStore store;
   late PushReviewStore pushReviewStore;
   late ProjectsController controller;
+  late Settings settings;
 
   setUp(() {
+    settings = Settings(
+      InMemorySettingsDatasource(),
+      plugins: const [ProjectTrackerSettings()],
+    );
     repository = _MockProjectRepository();
     gitRepository = _MockGitRepository();
     store = ProjectsStore();
@@ -45,6 +52,7 @@ void main() {
       repository,
       gitRepository,
       _MockRunRepository(),
+      settings,
       store: store,
       creationController: ProjectCreationController(
         repository,
@@ -133,6 +141,21 @@ void main() {
       expect(pushReviewStore.reviewedRepositories.single.name, 'b');
       expect(pushReviewStore.reviewedRepositories.single.path, '/code/b');
       expect(pushReviewStore.state, isA<PushReviewStoreSuccessState>());
+    },
+  );
+
+  test(
+    'given one selected project already open when opening the selection then only the other is added',
+    () {
+      settings.set(ProjectTrackerSettings.openProjects, ['app']);
+      store.selection = {'app', 'music_lib'};
+
+      controller.openSelectedInAgents();
+
+      expect(settings.get(ProjectTrackerSettings.openProjects), [
+        'app',
+        'music_lib',
+      ]);
     },
   );
 }

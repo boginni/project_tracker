@@ -1,9 +1,12 @@
 import 'package:app_l10n/app_l10n.dart';
+import 'package:feature_auth_settings/feature_auth_settings.dart';
 import 'package:feature_settings/feature_settings.dart';
 import 'package:feature_settings_components/feature_settings_components.dart';
 import 'package:flutter/material.dart';
 
 import '../../../domain/settings/project_tracker_settings.dart';
+import '../../auth/app_account_settings_texts.dart';
+import '../../auth/app_auth_settings.dart';
 import '../controllers/settings_controller.dart';
 import 'appearance_settings_component.dart';
 import 'chat_settings_component.dart';
@@ -76,6 +79,18 @@ class AppSettingsDialog extends StatelessWidget {
               ProjectTrackerSettings.chatPermissionMode,
             ),
             onPermissionModeChanged: controller.setChatPermissionMode,
+          ),
+        ],
+      ),
+      SettingsSectionEntity(
+        id: 'account',
+        title: context.l10n.account,
+        icon: Icons.person_outline,
+        children: [
+          AccountSettingsView(
+            controller: controller.accountController,
+            authSettings: const AppAuthSettings().view,
+            texts: getAppAccountSettingsTexts(context),
           ),
         ],
       ),

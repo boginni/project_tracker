@@ -5,11 +5,15 @@ class ProjectsListHeaderComponent extends StatelessWidget {
   const ProjectsListHeaderComponent({
     super.key,
     required this.deviceMenu,
+    required this.showsOnlyOpenSessions,
+    required this.onToggleOpenSessions,
     required this.onAddProject,
     required this.onNewProject,
   });
 
   final Widget deviceMenu;
+  final bool showsOnlyOpenSessions;
+  final VoidCallback onToggleOpenSessions;
   final VoidCallback onAddProject;
   final VoidCallback onNewProject;
 
@@ -25,6 +29,15 @@ class ProjectsListHeaderComponent extends StatelessWidget {
               context.l10n.projects,
               style: Theme.of(context).textTheme.titleLarge,
             ),
+          ),
+          IconButton(
+            tooltip: showsOnlyOpenSessions
+                ? context.l10n.show_all_projects
+                : context.l10n.show_only_projects_with_open_session,
+            isSelected: showsOnlyOpenSessions,
+            onPressed: onToggleOpenSessions,
+            icon: const Icon(Icons.smart_toy_outlined),
+            selectedIcon: const Icon(Icons.smart_toy),
           ),
           deviceMenu,
           IconButton(

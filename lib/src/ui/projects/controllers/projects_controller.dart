@@ -3,11 +3,14 @@ import 'dart:async';
 import 'package:error_handler_with_result/error_handler_with_result.dart';
 import 'package:feature_git/feature_git.dart';
 import 'package:feature_git_components/feature_git_components.dart';
+import 'package:feature_settings/feature_settings.dart';
 
 import '../../../domain/dto/entities/project_overview_entity.dart';
 import '../../../domain/repositories/project_repository.dart';
 import '../../../domain/repositories/project_run_repository.dart';
+import '../../../domain/settings/project_tracker_settings.dart';
 import '../../project_detail/project_detail_route.dart';
+import '../../broadcast/controllers/broadcast_controller.dart';
 import '../../terminal/controllers/terminal_controller.dart';
 import 'project_creation_controller.dart';
 import 'projects_store.dart';
@@ -24,24 +27,28 @@ class ProjectsController {
   final ProjectRepository repository;
   final GitOperationsRepository gitRepository;
   final ProjectRunRepository runRepository;
+  final Settings settings;
   final ProjectsStore store;
   final ProjectCreationController creationController;
   final QuickCommitController quickCommitController;
   final CommitReviewController commitReviewController;
   final PushReviewController pushReviewController;
   final TerminalController terminalController;
+  final BroadcastController broadcastController;
   final String? initialProject;
 
   const ProjectsController(
     this.repository,
     this.gitRepository,
-    this.runRepository, {
+    this.runRepository,
+    this.settings, {
     required this.store,
     required this.creationController,
     required this.quickCommitController,
     required this.commitReviewController,
     required this.pushReviewController,
     required this.terminalController,
+    required this.broadcastController,
     this.initialProject,
   });
 
@@ -58,11 +65,24 @@ class ProjectsController {
     }
 
     store.pollSubscription ??= repository.watchOverviews().listen(onOverviews);
+    store.lockedProjectsSubscription ??= settings
+        .watch(ProjectTrackerSettings.lockedProjects)
+        .listen(onLockedProjects);
   }
 
   void stopPolling() {
     unawaited(store.pollSubscription?.cancel());
-    store.pollSubscription = null;
+    unawaited(store.lockedProjectsSubscription?.cancel());
+    store
+      ..pollSubscription = null
+      ..lockedProjectsSubscription = null;
+  }
+
+  /// A project locked while selected leaves the selection at once.
+  void onLockedProjects(List<String> names) {
+    store
+      ..lockedNames = names.toSet()
+      ..selection = store.selection.difference(names.toSet());
   }
 
   void onOverviews(Result<List<ProjectOverviewEntity>> result) {
@@ -85,7 +105,15 @@ class ProjectsController {
     store.currentProject = name;
   }
 
+  void toggleOpenSessionsFilter() {
+    store.showsOnlyOpenSessions = !store.showsOnlyOpenSessions;
+  }
+
   void toggleSelection(String name) {
+    if (store.lockedNames.contains(name)) {
+      return;
+    }
+
     final selection = {...store.selection};
 
     if (!selection.remove(name)) {
@@ -95,7 +123,11 @@ class ProjectsController {
     store.selection = selection;
   }
 
-  void toggleGroupSelection(List<String> names) {
+  void toggleGroupSelection(List<String> groupNames) {
+    final names = [
+      for (final name in groupNames)
+        if (!store.lockedNames.contains(name)) name,
+    ];
     final selection = {...store.selection};
 
     if (names.every(selection.contains)) {
@@ -143,6 +175,32 @@ class ProjectsController {
         }
       }
     }
+  }
+
+  /// Those already open stay as they are.
+  void openSelectedInAgents() {
+    final openNames = settings.get(ProjectTrackerSettings.openProjects);
+
+    settings.set(ProjectTrackerSettings.openProjects, [
+      ...openNames,
+      for (final name in store.selection)
+        if (!openNames.contains(name)) name,
+    ]);
+  }
+
+  /// Opens the broadcast in the agents drawer with the selected projects ticked.
+  Future<void> broadcastToSelected() async {
+    final paths = <String>{};
+
+    if (store.state case ProjectsStoreSuccessState(:final projects)) {
+      for (final overview in projects) {
+        if (store.selection.contains(overview.project.name)) {
+          paths.add(overview.project.path);
+        }
+      }
+    }
+
+    await broadcastController.open(selectedPaths: paths);
   }
 
   void startQuickCommit() {

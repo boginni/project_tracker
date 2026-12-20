@@ -5,15 +5,27 @@ import 'package:flutter/widgets.dart';
 
 import '../../../domain/channels/agent_chat_channel.dart';
 import '../../../domain/dto/entities/chat_event_entity.dart';
+import '../../../domain/dto/entities/project_identity_entity.dart';
+import '../entities/chat_activity_enum.dart';
 import '../entities/chat_entry_entity.dart';
 
 class AgentChatStore extends ChangeNotifier implements DockTab {
-  AgentChatStore({required this.id, required this.title, this.sessionId});
+  AgentChatStore({
+    required this.id,
+    required this.title,
+    this.sessionId,
+    this.workingDirectory,
+    this.isFromBroadcast = false,
+  });
 
   @override
   final String id;
   @override
   final String title;
+  final String? workingDirectory;
+
+  /// Started by a broadcast, which the agents page lists apart.
+  final bool isFromBroadcast;
   final inputController = TextEditingController();
   final scrollController = ScrollController();
   String? sessionId;
@@ -24,6 +36,56 @@ class AgentChatStore extends ChangeNotifier implements DockTab {
   bool _isBusy = false;
   bool _isClosed = false;
   bool _isAutoMode = false;
+
+  ProjectIdentityEntity? _project;
+
+  ProjectIdentityEntity? get project => _project;
+
+  set project(ProjectIdentityEntity? value) {
+    _project = value;
+    notifyListeners();
+  }
+
+  ChatActivityEnum get activity {
+    if (_isClosed) {
+      return ChatActivityEnum.ended;
+    }
+
+    final isAsking = _entries.any(
+      (chatEntry) =>
+          chatEntry is ToolChatEntryEntity && chatEntry.permission != null,
+    );
+
+    if (isAsking) {
+      return ChatActivityEnum.waitingForAnswer;
+    }
+
+    return _isBusy ? ChatActivityEnum.working : ChatActivityEnum.idle;
+  }
+
+  /// The last thing the agent said or did, on one line.
+  String get latestLine {
+    for (final chatEntry in _entries.reversed) {
+      final lines = _textOf(
+        chatEntry,
+      ).trim().split('\n').where((line) => line.isNotEmpty);
+
+      if (lines.isNotEmpty) {
+        return lines.last.trim();
+      }
+    }
+
+    return '';
+  }
+
+  String _textOf(ChatEntryEntity chatEntry) => switch (chatEntry) {
+    AssistantChatEntryEntity(:final text) => text,
+    ToolChatEntryEntity(:final toolUse) =>
+      '${toolUse.toolName} ${toolUse.summary}',
+    UserChatEntryEntity(:final text) => text,
+    TurnErrorChatEntryEntity(:final message) => message,
+    ClosedChatEntryEntity(:final errorOutput) => errorOutput,
+  };
 
   bool get isAutoMode => _isAutoMode;
 

@@ -9,7 +9,7 @@ TerminalDockLabelsEntity terminalDockLabels(BuildContext context) =>
       pane: terminalPaneLabels(context),
       agents: context.l10n.agents,
       runs: context.l10n.runs,
-      hideTerminals: context.l10n.hide_terminals,
+      hideTerminals: context.l10n.hide_the_agents_drawer,
       noTerminalsOpen: context.l10n.no_terminals_open,
       noRunsYet: context.l10n.no_runs_yet_hint,
       couldNotStartTerminal: context.l10n.could_not_start_terminal_x,
@@ -20,4 +20,7 @@ TerminalDockLabelsEntity terminalDockLabels(BuildContext context) =>
       openDevtools: context.l10n.open_devtools,
       quit: context.l10n.quit,
       runAgain: context.l10n.run_again,
+      backToAgents: context.l10n.back_to_agents,
+      close: context.l10n.close,
+      running: context.l10n.running,
     );

@@ -24,12 +24,12 @@ class ProjectsGroupHeaderWidget extends StatelessWidget {
         children: [
           Checkbox(
             tristate: true,
-            value: selected == 0
+            value: selected == 0 || names.isEmpty
                 ? false
                 : selected == names.length
                 ? true
                 : null,
-            onChanged: (_) => onToggle(names),
+            onChanged: names.isEmpty ? null : (_) => onToggle(names),
           ),
           Text(
             title,

@@ -24,6 +24,10 @@ tracker/
   syncs/<id>/sync.json                a sync run: its mode, targets and the harness version it checked against
   syncs/<id>/reports/<project>.json   one project's result: verdict, coverage, deviations, refactor
   syncs/<id>/claude_md/<project>.md   the project's CLAUDE.md as the agent suggests it, aligned with its base
+  workspaces/PRODUCT_OWNER.md         what a workspace's product owner agent does (also TECH_LEAD.md, DEVELOPER.md)
+  workspaces/<id>/workspace.json      a workspace: projects that deliver work together, and how much its developers are told
+  workspaces/<id>/GOALS.md, CONSTRAINTS.md   what every agent of the workspace works towards and within
+  workspaces/<id>/stories/<id>/       one story on the workspace's board: story.json, story.md, plan.md, tasks/<id>.json
   projects/<name>/goals.md            the project's goals (markdown, edited in the app; agents read it before each task)
   projects/<name>/reminders.json      the user's reminders for the project
   projects/<name>/tasks/<id>.json     one task: written by the app, finished by the agent that ran it
@@ -162,7 +166,37 @@ Format and judgement rules: `syncs/PROCEDURE.md`. In short: `status` (`requested
 
 **Refactor from a sync.** The app's **Refactor N projects** sets `refactorStatus` to `requested` in each chosen report and starts one agent per project, briefed by its report. The agent fixes `major` deviations (and cheap `minor` ones), leaves `fine` ones alone, verifies with the project's analyzer and tests, and then writes only `refactorStatus` (`done` or `failed`), `refactorSummary` and `updatedAt`. It never commits.
 
-## projects/<name>/ (a project's work)
+## workspaces/ (delivery boards)
+
+A **workspace** is a set of projects that deliver work together (an app and its server, a library and its users), with written goals and constraints so agents don't make obscure decisions or do the bare minimum. It is not a harness layer: a project can be in a group and a workspace, and needn't be tracked or a Flutter app. Work goes on a kanban board as **stories**, through three agents, each following its procedure here:
+
+1. The user adds a story (title and request). **Send to the PO** starts the product owner, which writes `story.md` (user story, acceptance criteria, scope, assumptions) and sets the stage to `story_review`.
+2. The user approves it, or asks for changes: the PO's own session is restored with the feedback.
+3. Approving starts the tech lead, which writes `plan.md` (approach and the contracts between projects) and one task per project in `tasks/`, with dependencies, and sets `plan_review`. The user approves or asks for changes the same way.
+4. Approving the plan sets `building`. The app (whatever page is open) starts each task whose dependencies are finished (`to_test` or `done`), at most 3 developers per workspace at a time. A developer changes only its project and its task file; when something outside its project stops it, it sets `blocked` and writes what it `needs`, and the user's answer restores its session.
+5. When every task is `to_test`, the user tests and marks the story done.
+
+PO and tech lead start in the workspace folder with every project attached (read only); a developer starts in its project with the workspace folder attached (`developerContext: full`) or only its story's `tasks/` folder (`brief`: it gets nothing but the instructions the tech lead wrote).
+
+```json
+// workspaces/todo-lab/workspace.json
+{ "name": "Todo lab", "developerContext": "full", "createdAt": "...",
+  "projects": [ { "name": "todo_server", "path": "/home/me/StudioProjects/todo_lab/todo_server" } ] }
+
+// stories/0001-complete-todos/story.json (written by the app, except "stage", which the PO and the tech lead set when they finish)
+{ "title": "Complete todos", "request": "...", "stage": "story_review", "feedback": "",
+  "productOwnerSessionId": "<uuid>", "techLeadSessionId": "<uuid>", "createdAt": "...", "updatedAt": "..." }
+
+// stories/0001-complete-todos/tasks/0001-todo_server-done-endpoint.json (written by the tech lead; the developer writes status, summary, howToTest, needs)
+{ "project": "todo_server", "title": "...", "instructions": "...", "dependsOn": [], "status": "todo",
+  "sessionId": "<uuid>", "summary": "", "howToTest": "", "needs": "" }
+```
+
+- Story ids are `NNNN-slug`. `stage`: `backlog`, `refining` (PO working), `story_review`, `planning` (tech lead working), `plan_review`, `building` or `done`; unknown values read as `backlog`. The board's *To test* column is a `building` story whose tasks are all finished.
+- Task `status`: `todo`, `running` (`sessionId` is its developer's session), `blocked`, `to_test`, `done` or `failed`; a missing status reads as `todo`, an unknown one as `failed`.
+- Agents never commit.
+
+## projects/<name>/ (a project's activity)
 
 Not shown in the app for now (tasks, goals and reminders are hidden); the format stays for when they come back. Written by the app, except a task's outcome, which the agent running it writes.
 

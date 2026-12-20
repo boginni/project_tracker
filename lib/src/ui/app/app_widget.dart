@@ -28,6 +28,7 @@ class _AppWidgetState extends State<AppWidget> {
     builder: (context) {
       return TerminalDockPage(
         controller: widget.controller.terminalController,
+        broadcastController: widget.controller.broadcastController,
       );
     },
   );

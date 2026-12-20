@@ -1,3 +1,6 @@
+import 'package:feature_auth/feature_auth.dart';
+import 'package:feature_auth_sandbox/feature_auth_sandbox.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:feature_git/feature_git.dart';
 import 'package:feature_settings/feature_settings.dart';
 import 'package:app_terminal/app_terminal.dart';
@@ -16,7 +19,7 @@ import '../../domain/repositories/harness_history_repository.dart';
 import '../../domain/repositories/harness_layer_repository.dart';
 import '../../domain/repositories/harness_preview_repository.dart';
 import '../../domain/repositories/project_run_repository.dart';
-import '../../domain/repositories/project_workspace_repository.dart';
+import '../../domain/repositories/project_activity_repository.dart';
 import '../../domain/repositories/proposal_repository.dart';
 import '../../domain/repositories/project_repository.dart';
 import '../../domain/repositories/principle_repository.dart';
@@ -48,7 +51,7 @@ import '../../external/datasources/harness_snapshot_datasource.dart';
 import '../../external/datasources/harness_tree_datasource.dart';
 import '../../external/datasources/principle_detail_datasource.dart';
 import '../../external/datasources/project_overview_datasource.dart';
-import '../../external/datasources/project_workspace_datasource.dart';
+import '../../external/datasources/project_activity_datasource.dart';
 import '../../external/datasources/proposal_detail_datasource.dart';
 import '../../external/datasources/sync_detail_datasource.dart';
 import '../../external/datasources/template_datasource.dart';
@@ -56,7 +59,9 @@ import '../../external/datasources/terminal_datasource.dart';
 import '../../external/datasources/tracker_datasource.dart';
 import '../../external/datasources/tracker_fingerprint_datasource.dart';
 import '../../external/datasources/tracker_settings_datasource.dart';
-import '../../external/datasources/workspace_detail_datasource.dart';
+import '../../external/datasources/activity_detail_datasource.dart';
+import '../../external/datasources/incoming_commits_datasource.dart';
+import '../../external/datasources/project_sessions_datasource.dart';
 import '../../external/repositories/desktop_repository_impl.dart';
 import '../../external/repositories/claude_agent_chat_repository_impl.dart';
 import '../../external/repositories/agent_repository_impl.dart';
@@ -64,7 +69,7 @@ import '../../external/repositories/harness_history_repository_impl.dart';
 import '../../external/repositories/harness_layer_repository_impl.dart';
 import '../../external/repositories/harness_preview_repository_impl.dart';
 import '../../external/repositories/project_run_repository_impl.dart';
-import '../../external/repositories/project_workspace_repository_impl.dart';
+import '../../external/repositories/project_activity_repository_impl.dart';
 import '../../external/repositories/proposal_repository_impl.dart';
 import '../../external/repositories/project_repository_impl.dart';
 import '../../external/repositories/principle_repository_impl.dart';
@@ -72,6 +77,10 @@ import '../../external/repositories/sync_repository_impl.dart';
 import '../../external/repositories/terminal_repository_impl.dart';
 import '../../external/repositories/tracker_watch_repository_impl.dart';
 import '../../external/stores/claude_transcripts_store.dart';
+import '../../domain/repositories/workspace_repository.dart';
+import '../../external/datasources/workspace_board_datasource.dart';
+import '../../external/datasources/workspace_datasource.dart';
+import '../../external/repositories/workspace_repository_impl.dart';
 import 'app_routes.dart';
 import 'extensions/picker_texts_extensions.dart';
 import 'flutter_project_icon_plugin.dart';
@@ -83,10 +92,34 @@ class AppDependencies {
     _registerAll(_app);
   }
 
+  // TODO: replace the sandbox with the remote-access server, through feature_auth_custom.
+  static AuthAdapter _createSandboxAuth() {
+    final preferences = SharedPreferencesAsync();
+
+    return createSandboxAuthAdapter(
+      PreferencesAuthSessionDatasource(
+        preferences,
+        storageKey: 'sandbox_auth_session',
+      ),
+      SandboxAuthDatasource(
+        SandboxAccountsDatasource(
+          PreferencesAuthSessionDatasource(
+            preferences,
+            storageKey: 'sandbox_auth_accounts',
+          ),
+        ),
+        verifiesEmailOnSignUp: true,
+        store: SandboxAuthStore(),
+      ),
+    );
+  }
+
   static void _registerAll(GetIt i) {
     const environment = EnvironmentSettings();
 
     i.registerSingleton(environment);
+
+    i.registerLazySingleton<AuthAdapter>(_createSandboxAuth);
 
     i.registerFactory(
       () => TrackerDatasource(environment.trackerDirectory),
@@ -97,7 +130,7 @@ class AppDependencies {
     );
 
     i.registerFactory(
-      () => ProjectWorkspaceDatasource(environment.trackerDirectory),
+      () => ProjectActivityDatasource(environment.trackerDirectory),
     );
 
     i.registerFactory(
@@ -206,6 +239,7 @@ class AppDependencies {
         i.get(),
         i.get(),
         i.get(),
+        i.get(),
       ),
     );
     i.registerFactory(
@@ -221,10 +255,25 @@ class AppDependencies {
       () => HarnessSnapshotDatasource(i.get(), i.get(), i.get(), i.get()),
     );
     i.registerFactory(
-      () => WorkspaceDetailDatasource(i.get(), i.get(), i.get(), i.get()),
+      () => ActivityDetailDatasource(
+        i.get(),
+        i.get(),
+        i.get(),
+        i.get(),
+        i.get(),
+      ),
+    );
+    i.registerFactory(
+      () => const IncomingCommitsDatasource(),
     );
     i.registerFactory(
       () => ProposalDetailDatasource(i.get(), i.get()),
+    );
+    i.registerFactory(
+      () => WorkspaceDatasource(environment.trackerDirectory),
+    );
+    i.registerFactory(
+      () => WorkspaceBoardDatasource(i.get(), i.get(), i.get()),
     );
     i.registerFactory(
       () => RepositoriesDatasource(i.get()),
@@ -291,6 +340,10 @@ class AppDependencies {
       ),
     );
 
+    i.registerFactory<WorkspaceRepository>(
+      () => WorkspaceRepositoryImpl(i.get(), i.get(), i.get()),
+    );
+
     i.registerFactory<ProposalRepository>(
       () => ProposalRepositoryImpl(
         i.get(),
@@ -308,14 +361,15 @@ class AppDependencies {
       ),
     );
 
-    i.registerFactory<ProjectWorkspaceRepository>(
-      () => ProjectWorkspaceRepositoryImpl(
+    i.registerFactory<ProjectActivityRepository>(
+      () => ProjectActivityRepositoryImpl(
         i.get(),
         i.get(),
         i.get(),
         i.get(),
       ),
     );
+    i.registerFactory(() => ProjectSessionsDatasource(i.get(), i.get()));
 
     i.registerFactory<AgentRepository>(
       () => AgentRepositoryImpl(i.get()),

@@ -82,6 +82,56 @@
       "addedAt": "2026-12-14T01:09:42.615472",
       "group": "music",
       "harnessVersion": "d90ee1f34773f5deaae067dc8082e0ed7295590b"
+    },
+    {
+      "name": "calm_feed",
+      "path": "/home/bfranca/StudioProjects/calm_feed",
+      "addedAt": "2026-12-15T12:00:32.235710",
+      "setup": "app_template",
+      "harnessVersion": "d90ee1f34773f5deaae067dc8082e0ed7295590b"
+    },
+    {
+      "name": "calm_feed_landing",
+      "path": "/home/bfranca/StudioProjects/calm_feed_landing",
+      "addedAt": "2026-12-15T12:00:52.756082",
+      "setup": "app_template",
+      "harnessVersion": "d90ee1f34773f5deaae067dc8082e0ed7295590b"
+    },
+    {
+      "name": "gestao_salao",
+      "path": "/home/bfranca/StudioProjects/gestao_salao",
+      "addedAt": "2026-12-15T12:15:06.926753",
+      "setup": "app_template",
+      "harnessVersion": "d90ee1f34773f5deaae067dc8082e0ed7295590b"
+    },
+    {
+      "name": "calm_feed_dashboard",
+      "path": "/home/bfranca/StudioProjects/calm_feed_dashboard",
+      "addedAt": "2026-12-15T16:12:04.019956"
+    },
+    {
+      "name": "gestao_salao_landing",
+      "path": "/home/bfranca/StudioProjects/gestao_salao_landing",
+      "addedAt": "2026-12-15T17:51:50.161308"
+    },
+    {
+      "name": "ec2_manager",
+      "path": "/home/bfranca/StudioProjects/ec2_manager",
+      "addedAt": "2026-12-17T17:04:53.890709",
+      "setup": "app_template",
+      "harnessVersion": "d90ee1f34773f5deaae067dc8082e0ed7295590b"
+    },
+    {
+      "name": "linux_gaming",
+      "path": "/home/bfranca/StudioProjects/linux_gaming",
+      "addedAt": "2026-12-18T19:28:47.667814",
+      "setup": "app_template",
+      "harnessVersion": "d90ee1f34773f5deaae067dc8082e0ed7295590b"
+    },
+    {
+      "name": "app_template",
+      "path": "/home/bfranca/StudioProjects/app_template",
+      "addedAt": "2026-12-20T00:11:06.306482"
     }
   ]
 }

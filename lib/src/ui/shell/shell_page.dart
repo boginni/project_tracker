@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../settings/components/app_settings_dialog.dart';
 import 'controller/shell_controller.dart';
+import 'controller/shell_rail_destination_enum.dart';
 import 'controller/shell_tab_enum.dart';
+import 'shell_others_bar.dart';
 import 'shell_navigation_bar.dart';
 import 'shell_tab_page.dart';
 
@@ -42,6 +44,7 @@ class _ShellPageState extends State<ShellPage> {
   }
 
   Future<void> openSettings() async {
+    controller.settingsController.init();
     await showDialog<void>(
       context: context,
       builder: (context) {
@@ -61,27 +64,40 @@ class _ShellPageState extends State<ShellPage> {
           body: Row(
             children: [
               ShellNavigationBar(
-                selectedIndex: tab.index,
-                onSelected: (index) => controller.selectTab(
-                  ShellTabEnum.values[index],
+                selectedIndex: tab.destination.index,
+                onSelected: (index) => controller.selectDestination(
+                  ShellRailDestinationEnum.values[index],
                 ),
                 onOpenSettings: openSettings,
                 onToggleTerminals: controller.toggleTerminals,
               ),
               const VerticalDivider(width: 1),
               Expanded(
-                child: IndexedStack(
-                  index: tab.index,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    for (final page in ShellTabEnum.values)
-                      if (controller.store.openedTabs.contains(page))
-                        ShellTabPage(
-                          controller: controller,
-                          shownTab: page,
-                          isVisible: page == tab,
-                        )
-                      else
-                        const SizedBox.shrink(),
+                    if (tab.destination == ShellRailDestinationEnum.others) ...[
+                      ShellOthersBar(
+                        tab: tab,
+                        onSelected: controller.selectTab,
+                      ),
+                      const Divider(height: 1),
+                    ],
+                    Expanded(
+                      child: IndexedStack(
+                        index: tab.index,
+                        children: [
+                          for (final page in ShellTabEnum.values)
+                            if (controller.store.openedTabs.contains(page))
+                              ShellTabPage(
+                                controller: controller,
+                                shownTab: page,
+                              )
+                            else
+                              const SizedBox.shrink(),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
               ),

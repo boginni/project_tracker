@@ -122,7 +122,6 @@
     "agents": "Agents",
     "list": "List",
     "grid": "Grid",
-    "window_x_to_y": "5-hour window · {x}–{y}",
     "no_active_window": "No active 5-hour window",
     "last_hour": "Last hour",
     "today": "Today",
@@ -310,7 +309,6 @@
     "show_output": "Show output",
     "hide_output": "Hide output",
     "working": "Working…",
-    "message_the_agent_hint": "Message the agent (Enter to send, Shift+Enter for a new line)",
     "chat_ended_exit_code_x": "The chat ended (exit code {x})",
     "@chat_ended_exit_code_x": {
         "placeholders": {
@@ -523,25 +521,25 @@
     "agent_never_started_start_again": "The agent never started. Start it again.",
     "no_agent_recorded_for_this_run": "No agent is recorded for this run, so it isn't running. Start it again.",
     "agent_waiting_in_its_terminal": "The agent is waiting in its terminal and hasn't written its results yet.",
-  "home_folder": "Home",
-  "desktop": "Desktop",
-  "documents": "Documents",
-  "downloads": "Downloads",
-  "music": "Music",
-  "pictures": "Pictures",
-  "videos": "Videos",
-  "select_folder": "Select folder",
-  "search_this_folder": "Search this folder",
-  "up_one_folder": "Up one folder",
-  "show_hidden_files": "Show hidden files",
-  "new_folder": "New folder",
-  "folder_name": "Folder name",
-  "could_not_create_the_folder": "Could not create the folder",
-  "file_name": "File name",
-  "replace": "Replace",
-  "nothing_to_pick_here": "Nothing to pick here",
-  "could_not_open_this_folder": "Could not open this folder",
-  "open_the_file": "Open",
+    "home_folder": "Home",
+    "desktop": "Desktop",
+    "documents": "Documents",
+    "downloads": "Downloads",
+    "music": "Music",
+    "pictures": "Pictures",
+    "videos": "Videos",
+    "select_folder": "Select folder",
+    "search_this_folder": "Search this folder",
+    "up_one_folder": "Up one folder",
+    "show_hidden_files": "Show hidden files",
+    "new_folder": "New folder",
+    "folder_name": "Folder name",
+    "could_not_create_the_folder": "Could not create the folder",
+    "file_name": "File name",
+    "replace": "Replace",
+    "nothing_to_pick_here": "Nothing to pick here",
+    "could_not_open_this_folder": "Could not open this folder",
+    "open_the_file": "Open",
     "appearance": "Appearance",
     "theme": "Theme",
     "language": "Language",
@@ -551,16 +549,335 @@
     "light_theme": "Light",
     "dark_theme": "Dark",
     "claude_md_of_x": "{name} · CLAUDE.md",
-    "@claude_md_of_x": {"placeholders": {"name": {"type": "String"}}},
+    "@claude_md_of_x": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
     "push": "Push",
     "review_and_push": "Review and push",
     "nothing_to_push": "Nothing to push",
     "no_remote_to_push_to": "No remote to push to",
     "not_on_a_branch": "Not on a branch",
     "x_more_commits": "{x, plural, =1{1 more commit} other{{x} more commits}}",
-    "@x_more_commits": {"placeholders": {"x": {"type": "int"}}},
+    "@x_more_commits": {
+        "placeholders": {
+            "x": {
+                "type": "int"
+            }
+        }
+    },
     "publishes_this_branch_to_x": "Publishes this branch to {x}",
-    "@publishes_this_branch_to_x": {"placeholders": {"x": {"type": "String"}}},
+    "@publishes_this_branch_to_x": {
+        "placeholders": {
+            "x": {
+                "type": "String"
+            }
+        }
+    },
     "push_x_projects": "{x, plural, =1{Push 1 project} other{Push {x} projects}}",
-    "@push_x_projects": {"placeholders": {"x": {"type": "int"}}}
+    "@push_x_projects": {
+        "placeholders": {
+            "x": {
+                "type": "int"
+            }
+        }
+    },
+    "answer": "Answer",
+    "approve_plan": "Approve plan",
+    "approve_story": "Approve story",
+    "attached_x": "Attached: {x}",
+    "@attached_x": {
+        "placeholders": {
+            "x": {
+                "type": "String"
+            }
+        }
+    },
+    "backlog": "Backlog",
+    "building": "Building",
+    "constraints": "Constraints",
+    "developers_are_working_x_of_y_finished": "The developers are working: {x} of {y} tasks finished.",
+    "@developers_are_working_x_of_y_finished": {
+        "placeholders": {
+            "x": {
+                "type": "int"
+            },
+            "y": {
+                "type": "int"
+            }
+        }
+    },
+    "developer_stopped_without_reporting": "The developer stopped without reporting. Answer it to restore it.",
+    "every_task_is_ready_to_test_message": "Every task is ready to test. Test them, then mark the story done.",
+    "goals": "Goals",
+    "how_to_test_x": "How to test: {x}",
+    "@how_to_test_x": {
+        "placeholders": {
+            "x": {
+                "type": "String"
+            }
+        }
+    },
+    "mark_story_done": "Mark story done",
+    "needs_x": "Needs: {x}",
+    "@needs_x": {
+        "placeholders": {
+            "x": {
+                "type": "String"
+            }
+        }
+    },
+    "needs_you": "Needs you",
+    "new_story": "New story",
+    "no_workspaces_yet_message": "No workspaces yet. A workspace is a folder in tracker/workspaces with its projects, goals and constraints (see tracker/README.md).",
+    "open_folder": "Open folder",
+    "plan": "Plan",
+    "plan_to_review": "Plan to review",
+    "po_is_writing": "PO is writing",
+    "po_is_writing_the_story": "The PO is writing the story.",
+    "po_stopped_before_finishing": "The PO stopped before finishing the story.",
+    "reads_x": "Reads: {x}",
+    "@reads_x": {
+        "placeholders": {
+            "x": {
+                "type": "String"
+            }
+        }
+    },
+    "request_changes": "Request changes",
+    "restore_the_agent": "Restore the agent",
+    "review_the_plan_message": "The tech lead split the story into tasks. Approve the plan to start the developers, or say what should change.",
+    "review_the_story_message": "The PO wrote the story. Approve it to send it to the tech lead, or say what should change.",
+    "send_and_restore_the_developer": "Send and restore the developer",
+    "send_story_to_po_message": "The PO will turn this request into a user story with acceptance criteria, checked against the workspace goals and constraints.",
+    "send_to_the_po": "Send to the PO",
+    "starts_in_x": "Starts in {x}",
+    "@starts_in_x": {
+        "placeholders": {
+            "x": {
+                "type": "String"
+            }
+        }
+    },
+    "story": "Story",
+    "story_is_done": "This story is done.",
+    "story_not_found": "Story not found",
+    "story_to_review": "Story to review",
+    "tasks": "Tasks",
+    "tech_lead_is_planning": "Tech lead is planning",
+    "tech_lead_is_planning_the_tasks": "The tech lead is planning the tasks.",
+    "tech_lead_stopped_before_finishing": "The tech lead stopped before finishing the plan.",
+    "to_do": "To do",
+    "to_test": "To test",
+    "user_story": "User story",
+    "waiting_on_x": "Waiting on {x}",
+    "@waiting_on_x": {
+        "placeholders": {
+            "x": {
+                "type": "String"
+            }
+        }
+    },
+    "what_should_change": "What should change?",
+    "what_you_want": "What you want",
+    "what_you_want_hint": "Describe the improvement or feature as you see it. The PO turns it into a user story.",
+    "workspace": "Workspace",
+    "workspace_not_found": "Workspace not found",
+    "workspaces": "Workspaces",
+    "x_of_y_tasks": "{x} of {y} tasks",
+    "@x_of_y_tasks": {
+        "placeholders": {
+            "x": {
+                "type": "int"
+            },
+            "y": {
+                "type": "int"
+            }
+        }
+    },
+    "x_projects_y": "{x, plural, =1{1 project: {y}} other{{x} projects: {y}}}",
+    "@x_projects_y": {
+        "placeholders": {
+            "x": {
+                "type": "int"
+            },
+            "y": {
+                "type": "String"
+            }
+        }
+    },
+    "your_answer": "Your answer",
+    "show_all_projects": "Show all projects",
+    "show_only_projects_with_open_session": "Show only projects with an open session",
+    "no_project_has_an_open_session": "No project has an open session",
+    "back_to_agents": "Back to agents",
+    "broadcast": "Broadcast",
+    "send_one_message_to_several_projects": "Send one message to several projects",
+    "new_session": "New session",
+    "message_the_selected_projects": "Message the selected projects (Enter to send, Shift+Enter for a new line)",
+    "send_to_x_projects": "{x, plural, =0{Send} =1{Send to 1 project} other{Send to {x} projects}}",
+    "@send_to_x_projects": {
+        "placeholders": {
+            "x": {
+                "type": "int"
+            }
+        }
+    },
+    "could_not_load_the_projects": "Could not load the projects",
+    "no_projects_tracked_yet": "No projects tracked yet",
+    "waiting_for_your_answer": "Waiting for your answer",
+    "ended": "Ended",
+    "message_the_agent_enter_returns_ctrl_enter_stays": "Message the agent (Enter sends and goes back to the agents, Ctrl+Enter sends and stays, Shift+Enter for a new line)",
+    "others": "Others",
+    "close_in_agents": "Close in agents",
+    "no_agent_running": "No agent running",
+    "local_commits": "Local commits",
+    "remote_commits": "Remote commits",
+    "no_commits": "No commits",
+    "x_more_not_shown": "{x} more not shown",
+    "@x_more_not_shown": {
+        "placeholders": {
+            "x": {
+                "type": "int"
+            }
+        }
+    },
+    "agents_drawer": "Agents drawer",
+    "hide_the_agents_drawer": "Hide the agents drawer",
+    "open_in_agents": "Open in agents",
+    "no_conversations_yet": "No conversations yet",
+    "account": "Account",
+    "back_to_sign_in": "Back to sign in",
+    "change_name": "Change name",
+    "change_password": "Change password",
+    "check_your_email": "Check your email",
+    "code": "Code",
+    "code_cannot_be_empty": "Code cannot be empty",
+    "code_sent": "Code sent",
+    "confirm_password": "Confirm password",
+    "continue_to_the_app": "Continue",
+    "continue_with_x": "Continue with {x}",
+    "continue_without_an_account": "Continue without an account",
+    "could_not_reach_the_server": "Could not reach the server",
+    "create_a_new_password": "Create a new password",
+    "create_account": "Create account",
+    "create_an_account_before_signing_out": "You are using the app without an account. Create one before signing out to keep your data.",
+    "create_an_account_to_keep_your_data": "Create an account to keep your data",
+    "current_password": "Current password",
+    "delete_account": "Delete account",
+    "delete_your_account": "Delete your account?",
+    "email": "Email",
+    "email_not_verified_yet": "Email not verified yet",
+    "email_sent": "Email sent",
+    "email_verified": "Email verified",
+    "enter_a_valid_email": "Enter a valid email",
+    "enter_a_valid_phone_number": "Enter a valid phone number, with the country code",
+    "enter_the_code_sent_to_x": "Enter the code sent to {x}",
+    "enter_your_email_to_receive_a_code": "Enter your email to receive a code",
+    "enter_your_email_to_receive_a_reset_link": "Enter your email to receive a reset link",
+    "enter_your_phone_number_to_receive_a_code": "Enter your phone number, with the country code, to receive a code",
+    "forgot_password": "Forgot password?",
+    "guest": "Guest",
+    "hide_password": "Hide password",
+    "i_already_have_an_account": "I already have an account",
+    "i_do_not_have_an_account": "I don't have an account",
+    "i_verified_my_email": "I verified my email",
+    "if_x_has_an_account_we_sent_a_reset_link": "If {x} has an account, we sent it a link to create a new password.",
+    "invalid_link": "Invalid link",
+    "name": "Name",
+    "new_password": "New password",
+    "open_the_verification_link_sent_to_x": "Open the verification link sent to {x}, then come back here.",
+    "password": "Password",
+    "password_cannot_be_empty": "Password cannot be empty",
+    "password_changed": "Password changed",
+    "password_must_have_at_least_x_characters": "Password must have at least {x} characters",
+    "passwords_do_not_match": "Passwords do not match",
+    "phone_number": "Phone number",
+    "phone_number_example": "+1 555 555 0100",
+    "recover_password": "Recover password",
+    "resend_code": "Resend code",
+    "resend_email": "Resend email",
+    "save_new_password": "Save new password",
+    "send_code": "Send code",
+    "send_link": "Send link",
+    "show_password": "Show password",
+    "sign_in": "Sign in",
+    "sign_in_again_to_continue": "Sign in again to continue",
+    "sign_in_cancelled": "Sign-in cancelled",
+    "sign_in_to_verify_your_email": "Sign in to verify your email",
+    "sign_in_with_a_code": "Sign in with a code",
+    "sign_out": "Sign out",
+    "sign_out_and_lose_your_data": "Sign out and lose your data?",
+    "this_account_is_disabled": "This account is disabled",
+    "this_account_uses_another_sign_in_method": "This account uses another sign-in method",
+    "this_code_has_expired": "This code or link has expired. Ask for a new one.",
+    "this_code_is_incorrect": "This code is incorrect",
+    "this_email_already_has_an_account": "This email already has an account",
+    "this_link_is_invalid_or_has_expired": "This link is invalid or has expired. Ask for a new one.",
+    "this_password_is_too_weak": "This password is too weak",
+    "this_sign_in_method_is_not_available": "This sign-in method is not available",
+    "too_many_attempts_try_again_later": "Too many attempts. Try again later.",
+    "use_another_email": "Use another email",
+    "use_another_phone_number": "Use another phone number",
+    "verify_code": "Verify code",
+    "verify_your_email": "Verify your email",
+    "we_will_send_a_link_to_x": "We will send a link to {x}",
+    "wrong_email_or_password": "Wrong email or password",
+    "you_are_not_signed_in": "You are not signed in",
+    "your_account_will_be_deleted_for_good": "Your account and its data will be deleted for good. This can't be undone.",
+    "your_email_is_verified": "Your email is verified",
+    "your_password_was_changed": "Your password was changed. Sign in with the new one.",
+    "your_session_has_expired": "Your session has expired. Sign in again.",
+    "recent_chats": "Recent chats",
+    "running_agents": "Running agents",
+    "x_more": "{x} more",
+    "@x_more": {
+        "placeholders": {
+            "x": {
+                "type": "int"
+            }
+        }
+    },
+    "looking_for_agents": "Looking for agents…",
+    "x_agents_outside_the_app": "{x, plural, =0{No agents outside the app} =1{1 agent outside the app} other{{x} agents outside the app}}",
+    "@x_agents_outside_the_app": {
+        "placeholders": {
+            "x": {
+                "type": "int"
+            }
+        }
+    },
+    "agents_outside_the_app": "Agents outside the app",
+    "open_a_project_to_keep_it_here": "Open a project on the projects page to keep it here, with its agents and recent chats",
+    "could_not_read_git": "Could not read git",
+    "five_hour_window": "5-hour window",
+    "x_to_y": "{x}–{y}",
+    "@x_to_y": {
+        "placeholders": {
+            "x": {
+                "type": "String"
+            },
+            "y": {
+                "type": "String"
+            }
+        }
+    },
+    "other_agents": "Other agents",
+    "open_projects": "Open projects",
+    "x_agents_from_broadcasts": "{x, plural, =0{No agents from broadcasts} =1{1 agent from a broadcast} other{{x} agents from broadcasts}}",
+    "@x_agents_from_broadcasts": {
+        "placeholders": {
+            "x": {
+                "type": "int"
+            }
+        }
+    },
+    "agents_from_broadcasts": "Agents from broadcasts",
+    "git": "Git",
+    "unlock_so_it_can_be_selected": "Unlock, so it can be selected on the projects page",
+    "lock_so_it_cannot_be_selected": "Lock, so it can't be selected on the projects page",
+    "locked_unlock_it_on_its_page": "Locked: unlock it on its page to select it"
 }

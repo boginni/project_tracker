@@ -38,13 +38,14 @@ class TerminalRepositoryImpl implements TerminalRepository {
     StartAgentTerminalParamsEntity params,
   ) async {
     try {
-      final identified = params.isAgentRun
+      final isNewAgentRun = params.isAgentRun && params.resumeSessionId == null;
+      final identified = isNewAgentRun
           ? params.withSessionId(
               params.sessionId ?? agentSessionDatasource.newSessionId(),
             )
           : params;
 
-      if (params.isAgentRun) {
+      if (isNewAgentRun) {
         await trackerDatasource.addAgentSession(
           id: identified.sessionId!,
           name: params.name,

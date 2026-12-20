@@ -1,35 +1,67 @@
 import 'package:flutter/material.dart';
 
-import '../../../domain/dto/entities/token_usage_entity.dart';
-import 'token_count_widget.dart';
-
+/// Always the same size, so changing numbers never move the cards around.
 class UsageCard extends StatelessWidget {
   const UsageCard({
     super.key,
     required this.label,
-    required this.usage,
+    required this.value,
+    this.footnote = '',
+    this.valueTooltip,
     this.emphasized = false,
   });
 
+  static const width = 200.0;
+  static const height = 112.0;
+
   final String label;
-  final TokenUsageEntity usage;
+  final String value;
+
+  /// The third row; empty keeps its space.
+  final String footnote;
+  final String? valueTooltip;
   final bool emphasized;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final valueText = Text(
+      value,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: theme.textTheme.titleLarge,
+    );
 
-    return Card(
-      color: emphasized ? theme.colorScheme.primaryContainer : null,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 4,
-          children: [
-            Text(label, style: theme.textTheme.labelMedium),
-            TokenCountWidget(usage: usage, style: theme.textTheme.titleLarge),
-          ],
+    return SizedBox(
+      width: width,
+      height: height,
+      child: Card(
+        margin: EdgeInsets.zero,
+        color: emphasized ? theme.colorScheme.primaryContainer : null,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelMedium,
+              ),
+              if (valueTooltip case final tooltip?)
+                Tooltip(message: tooltip, child: valueText)
+              else
+                valueText,
+              Text(
+                footnote,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelSmall,
+              ),
+            ],
+          ),
         ),
       ),
     );

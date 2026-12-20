@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:error_handler_with_result/error_handler_with_result.dart';
+import 'package:feature_settings/feature_settings.dart';
 
 import '../../../domain/dto/params/set_project_parent_params_entity.dart';
 import '../../../domain/failures/tracker_failures.dart';
@@ -10,6 +11,7 @@ import '../../../domain/repositories/harness_preview_repository.dart';
 import '../../../domain/repositories/project_repository.dart';
 import '../../../domain/repositories/project_run_repository.dart';
 import '../../../domain/repositories/tracker_watch_repository.dart';
+import '../../../domain/settings/project_tracker_settings.dart';
 import '../../terminal/controllers/terminal_controller.dart';
 import 'project_detail_store.dart';
 import 'project_section_enum.dart';
@@ -20,6 +22,7 @@ class ProjectDetailController {
   final DesktopRepository desktopRepository;
   final ProjectRunRepository runRepository;
   final HarnessPreviewRepository previewRepository;
+  final Settings settings;
   final String? name;
   final ProjectDetailStore store;
   final TerminalController terminalController;
@@ -29,7 +32,8 @@ class ProjectDetailController {
     this.watchRepository,
     this.desktopRepository,
     this.runRepository,
-    this.previewRepository, {
+    this.previewRepository,
+    this.settings, {
     required this.name,
     required this.store,
     required this.terminalController,
@@ -52,11 +56,62 @@ class ProjectDetailController {
     store.changesSubscription ??= watchRepository.watchChanges().listen(
       onChanges,
     );
+    store.openProjectsSubscription ??= settings
+        .watch(ProjectTrackerSettings.openProjects)
+        .listen((names) => store.isOpenInAgents = names.contains(name));
+    store.lockedProjectsSubscription ??= settings
+        .watch(ProjectTrackerSettings.lockedProjects)
+        .listen((names) => store.isLocked = names.contains(name));
   }
 
   void stopWatchingChanges() {
     unawaited(store.changesSubscription?.cancel());
-    store.changesSubscription = null;
+    unawaited(store.openProjectsSubscription?.cancel());
+    unawaited(store.lockedProjectsSubscription?.cancel());
+    store
+      ..changesSubscription = null
+      ..openProjectsSubscription = null
+      ..lockedProjectsSubscription = null;
+  }
+
+  void toggleLocked() {
+    final name = this.name;
+
+    if (name == null || name.isEmpty) {
+      return;
+    }
+
+    final names = settings.get(ProjectTrackerSettings.lockedProjects);
+
+    settings.set(
+      ProjectTrackerSettings.lockedProjects,
+      names.contains(name)
+          ? [
+              for (final lockedName in names)
+                if (lockedName != name) lockedName,
+            ]
+          : [...names, name],
+    );
+  }
+
+  void toggleOpenInAgents() {
+    final name = this.name;
+
+    if (name == null || name.isEmpty) {
+      return;
+    }
+
+    final names = settings.get(ProjectTrackerSettings.openProjects);
+
+    settings.set(
+      ProjectTrackerSettings.openProjects,
+      names.contains(name)
+          ? [
+              for (final openName in names)
+                if (openName != name) openName,
+            ]
+          : [...names, name],
+    );
   }
 
   void onChanges(Result<void> result) {

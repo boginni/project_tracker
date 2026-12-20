@@ -1,6 +1,7 @@
 import 'package:error_handler_with_result/error_handler_with_result.dart';
 
 import '../../domain/dto/entities/project_detail_entity.dart';
+import '../../domain/dto/entities/project_identity_entity.dart';
 import '../../domain/dto/entities/project_overview_entity.dart';
 import '../../domain/dto/entities/tracked_project_entity.dart';
 import '../../domain/dto/params/add_project_params_entity.dart';
@@ -56,6 +57,15 @@ class ProjectRepositoryImpl implements ProjectRepository {
       return Result.success(
         await overviewDatasource.getOverviews(sessionDirectories),
       );
+    } catch (e, s) {
+      return Result.failureFromCatch(e, s);
+    }
+  }
+
+  @override
+  Future<Result<List<ProjectIdentityEntity>>> getProjectIdentities() async {
+    try {
+      return Result.success(await overviewDatasource.getIdentities());
     } catch (e, s) {
       return Result.failureFromCatch(e, s);
     }
