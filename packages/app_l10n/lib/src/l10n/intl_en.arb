@@ -817,5 +817,8 @@
         }
     },
     "nothing_else_looks_like_a_secret": "Nothing else looks like a secret",
-    "commit_and_push": "Commit and push"
+    "commit_and_push": "Commit and push",
+    "clone_the_missing_ones": "Clone the missing ones",
+    "not_cloned": "Not cloned",
+    "no_remote_saved_in_the_account": "No remote saved in the account"
 }

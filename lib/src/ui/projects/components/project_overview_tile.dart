@@ -35,9 +35,7 @@ class ProjectOverviewTile extends StatelessWidget {
     final claudeMdWarning = harness.hasClaudeMd
         ? null
         : context.l10n.no_claude_md;
-    final warning = harness.folderExists
-        ? claudeMdWarning
-        : context.l10n.folder_not_found;
+    final warning = harness.folderExists ? claudeMdWarning : null;
 
     return ListTile(
       selected: isCurrent,
@@ -88,6 +86,12 @@ class ProjectOverviewTile extends StatelessWidget {
         spacing: 10,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
+          if (harness.folderExists == false)
+            ProjectFactWidget(
+              icon: Icons.download_for_offline_outlined,
+              text: context.l10n.not_cloned,
+              color: colorScheme.tertiary,
+            ),
           if (warning != null)
             ProjectFactWidget(
               icon: Icons.warning_amber,

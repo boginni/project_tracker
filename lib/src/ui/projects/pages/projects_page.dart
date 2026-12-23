@@ -219,6 +219,9 @@ class _ProjectsPageState extends State<ProjectsPage> {
                 onOpenGroup: controller.selectGroup,
                 onClearSelection: controller.clearSelection,
                 onFetch: controller.fetchSelected,
+                onClone: () => controller.cloneSelected(
+                  noRemoteMessage: context.l10n.no_remote_saved_in_the_account,
+                ),
                 onReviewCommits: onReviewCommits,
                 onCommitWithOneMessage: onCommitWithOneMessage,
                 onCommitWithClaude: onCommitWithClaude,

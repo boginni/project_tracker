@@ -9,6 +9,10 @@ class GitRemoteDatasource {
   /// Returns the URL of [repositoryPath]'s `origin`, or of its first remote.
   ///
   /// Null when [repositoryPath] isn't a repository or has no remote.
+  Future<bool> isCloned(String repositoryPath) {
+    return Directory(repositoryPath).exists();
+  }
+
   Future<String?> remoteUrl(String repositoryPath) async {
     if (await Directory(repositoryPath).exists() == false) {
       return null;

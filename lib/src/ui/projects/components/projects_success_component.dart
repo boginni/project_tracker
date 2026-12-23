@@ -30,6 +30,7 @@ class ProjectsSuccessComponent extends StatelessWidget {
     required this.onOpenGroup,
     required this.onClearSelection,
     required this.onFetch,
+    required this.onClone,
     required this.onReviewCommits,
     required this.onCommitWithOneMessage,
     required this.onCommitWithClaude,
@@ -62,6 +63,7 @@ class ProjectsSuccessComponent extends StatelessWidget {
   final ValueSetter<String> onOpenGroup;
   final VoidCallback onClearSelection;
   final VoidCallback onFetch;
+  final VoidCallback onClone;
   final VoidCallback onReviewCommits;
   final VoidCallback onCommitWithOneMessage;
   final VoidCallback onCommitWithClaude;
@@ -129,6 +131,7 @@ class ProjectsSuccessComponent extends StatelessWidget {
                             texts: gitTexts,
                             onClear: onClearSelection,
                             onFetch: onFetch,
+                            onClone: onClone,
                             onReviewCommits: onReviewCommits,
                             onCommitWithOneMessage: onCommitWithOneMessage,
                             onCommitWithClaude: onCommitWithClaude,

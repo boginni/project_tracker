@@ -302,4 +302,78 @@ void main() {
       expect(saved.single.groupId, 'music');
     },
   );
+
+  test(
+    'given tracked projects, one not on this computer, when cloning the '
+    'missing ones then it is cloned into its own path and one with no saved '
+    'remote fails',
+    () async {
+      when(() => firestore.listDocuments('users/u/projects')).thenAnswer(
+        (_) async => [
+          _document(
+            const AccountProjectModel(name: 'music_lib', remoteUrl: 'url-a'),
+          ),
+          _document(const AccountProjectModel(name: 'smartpad')),
+        ],
+      );
+      when(() => tracker.getProjects()).thenAnswer(
+        (_) async => const [
+          TrackedProjectEntity(name: 'music_lib', path: '/mac/music_lib'),
+          TrackedProjectEntity(name: 'smartpad', path: '/mac/smartpad'),
+          TrackedProjectEntity(name: 'here', path: '/mac/here'),
+        ],
+      );
+      when(() => remote.isCloned('/mac/here')).thenAnswer((_) async => true);
+      when(
+        () => remote.isCloned(any(that: isNot('/mac/here'))),
+      ).thenAnswer((_) async => false);
+      when(
+        () => remote.clone('url-a', '/mac/music_lib'),
+      ).thenAnswer((_) async {});
+
+      final results = (await repository.cloneTrackedProjects([
+        'music_lib',
+        'smartpad',
+        'here',
+      ])).success;
+
+      expect(
+        {
+          for (final result in results)
+            result.repository.name: result.isSuccess,
+        },
+        {'music_lib': true, 'smartpad': false},
+      );
+      verify(() => remote.clone('url-a', '/mac/music_lib')).called(1);
+    },
+  );
+
+  test(
+    'given a tracked project whose folder is missing when listing the account '
+    'then it can be cloned',
+    () async {
+      when(() => firestore.listDocuments('users/u/projects')).thenAnswer(
+        (_) async => [
+          _document(
+            const AccountProjectModel(name: 'music_lib', remoteUrl: 'url-a'),
+          ),
+        ],
+      );
+      when(() => locals.getProjects()).thenAnswer(
+        (_) async => const [
+          LocalProjectRemoteRecord(
+            project: TrackedProjectEntity(
+              name: 'music_lib',
+              path: '/mac/music_lib',
+            ),
+            isCloned: false,
+          ),
+        ],
+      );
+
+      final projects = (await repository.getProjects()).success;
+
+      expect(projects.single.canBeCloned, isTrue);
+    },
+  );
 }

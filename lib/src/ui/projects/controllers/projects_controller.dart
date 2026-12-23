@@ -9,6 +9,7 @@ import 'package:feature_git_components/feature_git_components.dart';
 import 'package:feature_settings/feature_settings.dart';
 
 import '../../../domain/dto/entities/project_overview_entity.dart';
+import '../../../domain/repositories/account_project_repository.dart';
 import '../../../domain/repositories/project_repository.dart';
 import '../../../domain/repositories/project_run_repository.dart';
 import '../../../domain/settings/project_tracker_settings.dart';
@@ -25,6 +26,7 @@ class ProjectsController {
   final GitOperationsRepository gitRepository;
   final ProjectRunRepository runRepository;
   final Settings settings;
+  final AccountProjectRepository accountRepository;
   final ProjectsStore store;
   final ProjectCreationController creationController;
   final QuickCommitController quickCommitController;
@@ -40,7 +42,8 @@ class ProjectsController {
     this.repository,
     this.gitRepository,
     this.runRepository,
-    this.settings, {
+    this.settings,
+    this.accountRepository, {
     required this.store,
     required this.creationController,
     required this.quickCommitController,
@@ -179,6 +182,31 @@ class ProjectsController {
     }
 
     store.gitResults = result.success;
+    await refresh();
+  }
+
+  Future<void> cloneSelected({required String noRemoteMessage}) async {
+    store.isBusy = true;
+    final result = await accountRepository.cloneTrackedProjects(
+      store.selection.toList(),
+    );
+
+    store.isBusy = false;
+
+    if (result.isFailure) {
+      result.failure.throwError();
+    }
+
+    store.gitResults = [
+      for (final cloneResult in result.success)
+        cloneResult.isSuccess || cloneResult.output.isNotEmpty
+            ? cloneResult
+            : GitActionResultEntity(
+                repository: cloneResult.repository,
+                isSuccess: false,
+                output: noRemoteMessage,
+              ),
+    ];
     await refresh();
   }
 

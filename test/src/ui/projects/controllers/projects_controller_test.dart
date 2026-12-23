@@ -67,6 +67,7 @@ void main() {
       gitRepository,
       _MockRunRepository(),
       settings,
+      _MockAccountProjectRepository(),
       store: store,
       creationController: ProjectCreationController(
         repository,

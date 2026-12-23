@@ -25,6 +25,7 @@ class LocalProjectRemotesDatasource {
         LocalProjectRemoteRecord(
           project: project,
           remoteUrl: await remoteDatasource.remoteUrl(project.path),
+          isCloned: await remoteDatasource.isCloned(project.path),
         ),
     ];
   }

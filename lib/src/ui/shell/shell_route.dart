@@ -124,6 +124,7 @@ class ShellRoute extends AppRoute {
       AppDependencies.get(),
       AppDependencies.get(),
       AppDependencies.get(),
+      AppDependencies.get(),
       store: projectsStore,
       creationController: ProjectCreationController(
         AppDependencies.get(),

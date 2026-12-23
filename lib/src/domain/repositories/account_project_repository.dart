@@ -15,4 +15,9 @@ abstract interface class AccountProjectRepository {
   Future<Result<List<GitActionResultEntity>>> cloneProjects(
     List<AccountProjectEntity> projects,
   );
+
+  /// QUIRK: a project without a saved remote fails with no output.
+  Future<Result<List<GitActionResultEntity>>> cloneTrackedProjects(
+    List<String> projectNames,
+  );
 }
