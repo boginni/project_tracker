@@ -202,6 +202,8 @@ class _AgentsPageState extends State<AgentsPage> {
             isRunning: (card, option) =>
                 controller.runningSessionIdsOf(card, option).isNotEmpty,
             onEditRunOptions: showRunOptions,
+            onOpenDevices: controller.loadDevicesOf,
+            onSelectDevice: controller.setRunDeviceOf,
             onOpenIn: controller.openIn,
             onInstall: (card) => controller.install(
               card,

@@ -119,6 +119,27 @@ class ProjectRunRepositoryImpl implements ProjectRunRepository {
   }
 
   @override
+  Future<Result<String>> getRunDeviceOf(String projectName) async {
+    try {
+      final settings = await trackerDatasource.getSettings();
+      final projects = await trackerDatasource.getProjects();
+      final project = projects
+          .where((project) => project.name == projectName)
+          .firstOrNull;
+
+      if (project == null) {
+        return Result.failure(
+          ProjectNotFoundFailure(projectName, StackTrace.current),
+        );
+      }
+
+      return Result.success(project.runDevice ?? settings.defaultDevice);
+    } catch (e, s) {
+      return Result.failureFromCatch(e, s);
+    }
+  }
+
+  @override
   Future<Result<List<RunOptionEntity>>> getRunOptions(
     String projectName,
   ) async {

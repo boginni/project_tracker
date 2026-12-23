@@ -64,7 +64,7 @@ class TrackerDatasource {
 
     return device is String && device.isNotEmpty
         ? RunSettingsEntity(defaultDevice: device)
-        : const RunSettingsEntity();
+        : RunSettingsEntity(defaultDevice: Platform.operatingSystem);
   }
 
   Future<void> saveSettings(RunSettingsEntity settings) async {

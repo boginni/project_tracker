@@ -311,6 +311,43 @@ class AgentsController {
     }
 
     card.runOptions = optionsResult.success;
+    await _loadRunDeviceOf(card);
+  }
+
+  Future<void> _loadRunDeviceOf(OpenProjectStore card) async {
+    final result = await runRepository.getRunDeviceOf(card.project.name);
+
+    if (result.isFailure) {
+      result.failure.throwError();
+    }
+
+    card.runDevice = result.success;
+  }
+
+  Future<void> loadDevicesOf(OpenProjectStore card) async {
+    card.devices = null;
+    final result = await runRepository.getDevices();
+
+    if (result.isFailure) {
+      card.devices = const [];
+      result.failure.throwError();
+    }
+
+    card.devices = result.success;
+  }
+
+  /// Saved with the project, so it stays after the app closes.
+  Future<void> setRunDeviceOf(OpenProjectStore card, String device) async {
+    final result = await runRepository.setProjectDevice(
+      card.project.name,
+      device,
+    );
+
+    if (result.isFailure) {
+      result.failure.throwError();
+    }
+
+    card.runDevice = device;
   }
 
   /// The run options dialog's own controller, for [card].

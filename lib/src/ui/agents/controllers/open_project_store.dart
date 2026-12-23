@@ -2,6 +2,7 @@ import 'package:error_handler_with_result/error_handler_with_result.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../../../domain/dto/entities/device_entity.dart';
 import '../../../domain/dto/entities/git_counts_entity.dart';
 import '../../../domain/dto/entities/project_identity_entity.dart';
 import '../../../domain/dto/entities/project_session_entity.dart';
@@ -29,6 +30,8 @@ class OpenProjectStore extends ChangeNotifier
 
   OpenProjectGitState _state = OpenProjectGitState.initial();
   List<RunOptionEntity>? _runOptions;
+  String? _runDevice;
+  List<DeviceEntity>? _devices;
   List<ProjectSessionEntity>? _conversations;
   int _secretCount = 0;
   DateTime? gitCheckedAt;
@@ -60,6 +63,22 @@ class OpenProjectStore extends ChangeNotifier
 
   set runOptions(List<RunOptionEntity>? options) {
     _runOptions = options;
+    notifyListeners();
+  }
+
+  /// The device its runs use; null while it loads.
+  String? get runDevice => _runDevice;
+
+  set runDevice(String? device) {
+    _runDevice = device;
+    notifyListeners();
+  }
+
+  /// For the Run menu's device card; null while they load.
+  List<DeviceEntity>? get devices => _devices;
+
+  set devices(List<DeviceEntity>? value) {
+    _devices = value;
     notifyListeners();
   }
 

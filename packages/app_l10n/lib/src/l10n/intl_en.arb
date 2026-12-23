@@ -596,7 +596,7 @@
     "env_file": "Env file",
     "additional_run_arguments": "Additional run arguments",
     "choose_a_run_option_or_add_one": "Choose a run option, or add one",
-    "flutter_runs_on_the_project_device_message": "Runs on the project's device, set on its page.",
+    "flutter_runs_on_the_project_device_message": "Runs on the project's device, set on its page or in its Run menu.",
     "dart_env_file_becomes_environment_variables_message": "The env file's lines are set as environment variables (Platform.environment). For -D defines, add them to the arguments.",
     "python_env_file_becomes_environment_message": "The env file is loaded into the environment first.",
     "runs_in_the_project_folder_message": "Runs in the project's folder, in a shell.",
@@ -785,5 +785,6 @@
     "create_a_key": "Create a key",
     "create_a_key_message": "Saves a new random key. Copy it to your other computers yourself: without it the saved secrets can't be read.",
     "the_project_list_is_empty": "The project list is empty",
-    "add_clone_or_create_projects_message": "Clone your projects from your account, add a folder already on this computer, or create a new project."
+    "add_clone_or_create_projects_message": "Clone your projects from your account, add a folder already on this computer, or create a new project.",
+    "device": "Device"
 }

@@ -17,6 +17,9 @@ abstract interface class ProjectRunRepository {
 
   Future<Result<List<DeviceEntity>>> getDevices();
 
+  /// The device [projectName] runs on: its own, or the default one.
+  Future<Result<String>> getRunDeviceOf(String projectName);
+
   Future<Result<List<RunTargetEntity>>> runTargets(List<String> projectNames);
 
   Future<Result<List<RunOptionEntity>>> getRunOptions(String projectName);

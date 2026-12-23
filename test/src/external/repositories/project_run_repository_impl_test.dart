@@ -264,4 +264,33 @@ void main() {
       );
     },
   );
+
+  test(
+    'given a project with its own device and one without when reading their run device then each gets its own or the default',
+    () async {
+      final tracker = _MockTrackerDatasource();
+      when(tracker.getSettings).thenAnswer(
+        (_) async => const RunSettingsEntity(defaultDevice: 'macos'),
+      );
+      when(tracker.getProjects).thenAnswer(
+        (_) async => const [
+          TrackedProjectEntity(name: 'app', path: '/p/app'),
+          TrackedProjectEntity(
+            name: 'violin',
+            path: '/p/violin',
+            runDevice: 'R58M',
+          ),
+        ],
+      );
+      final repository = ProjectRunRepositoryImpl(
+        tracker,
+        _MockFlutterDatasource(),
+        const RunOptionFilesDatasource(),
+        _MockFilePicker(),
+      );
+
+      expect((await repository.getRunDeviceOf('app')).success, 'macos');
+      expect((await repository.getRunDeviceOf('violin')).success, 'R58M');
+    },
+  );
 }

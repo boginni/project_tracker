@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 
 import '../../../domain/dto/entities/run_option_entity.dart';
 import '../controllers/open_project_store.dart';
+import 'run_device_card_widget.dart';
 import 'run_option_logo_widget.dart';
 
-/// A card's Run menu: each run option or group, with run, run again and stop.
+/// A card's Run menu: the device, then each run option or group, with run,
+/// run again and stop.
 class ProjectRunMenuWidget extends StatelessWidget {
   const ProjectRunMenuWidget({
     super.key,
@@ -16,6 +18,8 @@ class ProjectRunMenuWidget extends StatelessWidget {
     required this.onRerun,
     required this.onStop,
     required this.onEditRunOptions,
+    required this.onOpenDevices,
+    required this.onSelectDevice,
   });
 
   final OpenProjectStore card;
@@ -25,6 +29,8 @@ class ProjectRunMenuWidget extends StatelessWidget {
   final ValueSetter<RunOptionEntity> onRerun;
   final ValueSetter<RunOptionEntity> onStop;
   final VoidCallback onEditRunOptions;
+  final VoidCallback onOpenDevices;
+  final ValueSetter<String> onSelectDevice;
 
   static const menuWidth = 280.0;
 
@@ -41,6 +47,13 @@ class ProjectRunMenuWidget extends StatelessWidget {
           controller: card.runMenuController,
           onOpen: onOpen,
           menuChildren: [
+            RunDeviceCardWidget(
+              card: card,
+              width: menuWidth,
+              onOpenDevices: onOpenDevices,
+              onSelectDevice: onSelectDevice,
+            ),
+
             if (runOptions == null)
               const Padding(
                 padding: EdgeInsets.all(12),
@@ -140,23 +153,26 @@ class _RunOptionItem extends StatelessWidget {
       trailingIcon: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (isRunning) ...[
+          if (isRunning)
             IconButton(
               tooltip: l10n.run_again,
               onPressed: onRerun,
               icon: const Icon(Icons.replay),
-            ),
-            IconButton(
-              tooltip: l10n.stop,
-              onPressed: onStop,
-              icon: Icon(Icons.stop, color: colorScheme.error),
-            ),
-          ] else
+            )
+          else
             IconButton(
               tooltip: l10n.run,
               onPressed: onRun,
               icon: const Icon(Icons.play_arrow),
             ),
+          IconButton(
+            tooltip: l10n.stop,
+            onPressed: isRunning ? onStop : null,
+            icon: Icon(
+              Icons.stop,
+              color: isRunning ? colorScheme.error : null,
+            ),
+          ),
         ],
       ),
       child: SizedBox(

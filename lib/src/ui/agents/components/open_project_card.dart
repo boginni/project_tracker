@@ -33,6 +33,8 @@ class OpenProjectCard extends StatelessWidget {
     required this.onStopOption,
     required this.isRunning,
     required this.onEditRunOptions,
+    required this.onOpenDevices,
+    required this.onSelectDevice,
     required this.onOpenIn,
     required this.onInstall,
     required this.onOpenRemotes,
@@ -59,6 +61,8 @@ class OpenProjectCard extends StatelessWidget {
   final ValueSetter<RunOptionEntity> onStopOption;
   final bool Function(RunOptionEntity option) isRunning;
   final VoidCallback onEditRunOptions;
+  final VoidCallback onOpenDevices;
+  final ValueSetter<String> onSelectDevice;
   final ValueSetter<OpenInTargetEnum> onOpenIn;
   final VoidCallback onInstall;
   final VoidCallback onOpenRemotes;
@@ -185,6 +189,8 @@ class OpenProjectCard extends StatelessWidget {
                       onRerun: onRerunOption,
                       onStop: onStopOption,
                       onEditRunOptions: onEditRunOptions,
+                      onOpenDevices: onOpenDevices,
+                      onSelectDevice: onSelectDevice,
                     ),
                   ],
                   const SizedBox(width: 8),

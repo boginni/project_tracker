@@ -29,6 +29,8 @@ class OpenProjectsComponent extends StatelessWidget {
     required this.onStopOption,
     required this.isRunning,
     required this.onEditRunOptions,
+    required this.onOpenDevices,
+    required this.onSelectDevice,
     required this.onOpenIn,
     required this.onInstall,
     required this.onOpenRemotes,
@@ -58,6 +60,8 @@ class OpenProjectsComponent extends StatelessWidget {
   onStopOption;
   final bool Function(OpenProjectStore card, RunOptionEntity option) isRunning;
   final ValueSetter<OpenProjectStore> onEditRunOptions;
+  final ValueSetter<OpenProjectStore> onOpenDevices;
+  final void Function(OpenProjectStore card, String device) onSelectDevice;
   final void Function(OpenProjectStore card, OpenInTargetEnum target) onOpenIn;
   final ValueSetter<OpenProjectStore> onInstall;
   final ValueSetter<OpenProjectStore> onOpenRemotes;
@@ -107,6 +111,8 @@ class OpenProjectsComponent extends StatelessWidget {
                   onStopOption: (option) => onStopOption(card, option),
                   isRunning: (option) => isRunning(card, option),
                   onEditRunOptions: () => onEditRunOptions(card),
+                  onOpenDevices: () => onOpenDevices(card),
+                  onSelectDevice: (device) => onSelectDevice(card, device),
                   onOpenIn: (target) => onOpenIn(card, target),
                   onInstall: () => onInstall(card),
                   onOpenRemotes: () => onOpenRemotes(card),

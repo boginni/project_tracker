@@ -495,4 +495,40 @@ void main() {
       ).called(1);
     },
   );
+
+  test(
+    'given a card whose run options load when opening its Run menu then its device loads with them',
+    () async {
+      final card = OpenProjectStore(
+        project: const ProjectIdentityEntity(name: 'app', path: '/p/app'),
+      );
+      when(
+        () => runRepository.getRunOptions('app'),
+      ).thenAnswer((_) async => const Result.success([]));
+      when(
+        () => runRepository.getRunDeviceOf('app'),
+      ).thenAnswer((_) async => const Result.success('macos'));
+
+      await controller.loadRunOptions(card);
+
+      expect(card.runDevice, 'macos');
+    },
+  );
+
+  test(
+    'given a device picked in the Run menu when saving it then the project keeps it and the card shows it',
+    () async {
+      final card = OpenProjectStore(
+        project: const ProjectIdentityEntity(name: 'app', path: '/p/app'),
+      )..runDevice = 'linux';
+      when(
+        () => runRepository.setProjectDevice('app', 'chrome'),
+      ).thenAnswer((_) async => const Result.success(null));
+
+      await controller.setRunDeviceOf(card, 'chrome');
+
+      verify(() => runRepository.setProjectDevice('app', 'chrome')).called(1);
+      expect(card.runDevice, 'chrome');
+    },
+  );
 }
