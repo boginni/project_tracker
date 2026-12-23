@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import '../../domain/dto/entities/secret_file_entity.dart';
+import '../../domain/dto/entities/secret_file_status_enum.dart';
 import '../../domain/failures/tracker_failures.dart';
 import '../dto/models/records/secret_file_record.dart';
 
@@ -60,15 +62,7 @@ class SecretFilesDatasource {
 
   /// Writes [file] under `secrets/` and at its original path in the project.
   Future<void> write(String projectPath, SecretFileRecord file) async {
-    final segments = file.path.split('/');
-    final isInsideProject =
-        file.path.isNotEmpty &&
-        file.path.startsWith('/') == false &&
-        segments.contains('..') == false;
-
-    if (isInsideProject == false) {
-      throw ArgumentError.value(file.path, 'file.path', 'leaves the project');
-    }
+    _checkInsideProject(file.path);
 
     for (final path in [
       '$projectPath/$folderName/${file.path}',
@@ -78,6 +72,91 @@ class SecretFilesDatasource {
 
       await target.parent.create(recursive: true);
       await target.writeAsBytes(file.bytes, flush: true);
+    }
+  }
+
+  Future<List<SecretFileEntity>> statusesOf(String projectPath) async {
+    return [
+      for (final path in await listPaths(projectPath))
+        SecretFileEntity(
+          path: path,
+          status: await _statusOf(projectPath, path),
+        ),
+    ];
+  }
+
+  Future<SecretFileStatusEnum> _statusOf(
+    String projectPath,
+    String path,
+  ) async {
+    final installed = File('$projectPath/$path');
+
+    if (await installed.exists() == false) {
+      return SecretFileStatusEnum.notInstalled;
+    }
+
+    final savedBytes = await File(
+      '$projectPath/$folderName/$path',
+    ).readAsBytes();
+    final installedBytes = await installed.readAsBytes();
+
+    return _haveSameBytes(savedBytes, installedBytes)
+        ? SecretFileStatusEnum.same
+        : SecretFileStatusEnum.changed;
+  }
+
+  Future<int> install(String projectPath) async {
+    final paths = await listPaths(projectPath);
+
+    if (paths.isEmpty) {
+      throw const NoSecretsFolderFailure();
+    }
+
+    for (final path in paths) {
+      _checkInsideProject(path);
+
+      final target = File('$projectPath/$path');
+
+      await target.parent.create(recursive: true);
+      await File('$projectPath/$folderName/$path').copy(target.path);
+    }
+
+    return paths.length;
+  }
+
+  Future<void> save(String projectPath, List<String> paths) async {
+    for (final path in paths) {
+      _checkInsideProject(path);
+
+      final target = File('$projectPath/$folderName/$path');
+
+      await target.parent.create(recursive: true);
+      await File('$projectPath/$path').copy(target.path);
+    }
+  }
+
+  bool _haveSameBytes(List<int> savedBytes, List<int> installedBytes) {
+    if (savedBytes.length != installedBytes.length) {
+      return false;
+    }
+
+    for (var index = 0; index < savedBytes.length; index++) {
+      if (savedBytes[index] != installedBytes[index]) {
+        return false;
+      }
+    }
+
+    return true;
+  }
+
+  void _checkInsideProject(String path) {
+    final isInsideProject =
+        path.isNotEmpty &&
+        path.startsWith('/') == false &&
+        path.split('/').contains('..') == false;
+
+    if (isInsideProject == false) {
+      throw ArgumentError.value(path, 'path', 'leaves the project');
     }
   }
 }

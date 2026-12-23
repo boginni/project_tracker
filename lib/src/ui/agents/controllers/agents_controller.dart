@@ -1,6 +1,5 @@
 import 'package:app_terminal/app_terminal.dart';
 import '../../../domain/repositories/secrets_repository.dart';
-import '../../secrets/controllers/secrets_direction_enum.dart';
 import '../../secrets/controllers/secrets_controller.dart';
 import 'dart:async';
 
@@ -456,17 +455,14 @@ class AgentsController {
     }
   }
 
-  /// Pushes or pulls the secrets of [card], each member of a group.
-  Future<void> transferSecrets(
-    OpenProjectStore card,
-    SecretsDirectionEnum direction,
-  ) async {
+  /// Opens the secrets of [card]; a group lists its members.
+  Future<void> openSecrets(OpenProjectStore card) async {
     final projects = [
       for (final repository in gitController.repositoriesOf(card))
         ProjectIdentityEntity(name: repository.name, path: repository.path),
     ];
 
-    await secretsController.transfer(projects, direction);
+    await secretsController.open(projects, isBulk: card.project.isGroup);
   }
 
   /// Installs the project of [card] in a session titled [title].

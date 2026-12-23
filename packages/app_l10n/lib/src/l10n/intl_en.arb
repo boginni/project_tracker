@@ -756,8 +756,6 @@
             }
         }
     },
-    "push_secrets": "Push secrets",
-    "pull_secrets": "Pull secrets",
     "x_files_pushed": "{x} files pushed",
     "@x_files_pushed": {
         "placeholders": {
@@ -786,5 +784,38 @@
     "create_a_key_message": "Saves a new random key. Copy it to your other computers yourself: without it the saved secrets can't be read.",
     "the_project_list_is_empty": "The project list is empty",
     "add_clone_or_create_projects_message": "Clone your projects from your account, add a folder already on this computer, or create a new project.",
-    "device": "Device"
+    "device": "Device",
+    "check": "Check",
+    "pull": "Pull",
+    "add_all": "Add all",
+    "changed_in_the_project": "Changed in the project",
+    "not_installed": "Not installed",
+    "x_files_installed": "{x} files installed",
+    "@x_files_installed": {
+        "placeholders": {
+            "x": {
+                "type": "int"
+            }
+        }
+    },
+    "x_files_saved": "{x} files saved",
+    "@x_files_saved": {
+        "placeholders": {
+            "x": {
+                "type": "int"
+            }
+        }
+    },
+    "its_files_changed_open_it_alone_to_save_them": "Its files changed: open it alone to save them",
+    "these_look_like_secrets_and_are_not_saved": "These look like secrets and aren't saved",
+    "x_files_look_like_secrets": "{x, plural, =1{1 file looks like a secret} other{{x} files look like secrets}}",
+    "@x_files_look_like_secrets": {
+        "placeholders": {
+            "x": {
+                "type": "int"
+            }
+        }
+    },
+    "nothing_else_looks_like_a_secret": "Nothing else looks like a secret",
+    "commit_and_push": "Commit and push"
 }

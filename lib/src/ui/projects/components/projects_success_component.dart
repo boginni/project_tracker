@@ -1,5 +1,4 @@
 import 'package:app_l10n/app_l10n.dart';
-import '../../secrets/controllers/secrets_direction_enum.dart';
 import 'package:custom_go_router/custom_go_router.dart';
 import 'package:feature_git/feature_git.dart';
 import 'package:feature_git_components/feature_git_components.dart';
@@ -36,6 +35,7 @@ class ProjectsSuccessComponent extends StatelessWidget {
     required this.onCommitWithClaude,
     required this.onPush,
     required this.onSecrets,
+    required this.onCommitAndPush,
     required this.onRun,
     required this.onOpenInAgents,
     required this.onBroadcast,
@@ -66,7 +66,8 @@ class ProjectsSuccessComponent extends StatelessWidget {
   final VoidCallback onCommitWithOneMessage;
   final VoidCallback onCommitWithClaude;
   final VoidCallback onPush;
-  final ValueSetter<SecretsDirectionEnum> onSecrets;
+  final VoidCallback onSecrets;
+  final VoidCallback onCommitAndPush;
   final VoidCallback onRun;
   final VoidCallback onOpenInAgents;
   final VoidCallback onBroadcast;
@@ -133,6 +134,7 @@ class ProjectsSuccessComponent extends StatelessWidget {
                             onCommitWithClaude: onCommitWithClaude,
                             onPush: onPush,
                             onSecrets: onSecrets,
+                            onCommitAndPush: onCommitAndPush,
                             onOpenInAgents: onOpenInAgents,
                             onRun: onRun,
                             onBroadcast: onBroadcast,

@@ -3,8 +3,6 @@ import 'package:flutter/material.dart';
 
 import '../controllers/open_project_store.dart';
 
-/// The Run menu's device card: the device its runs use, and a submenu to pick
-/// another.
 class RunDeviceCardWidget extends StatelessWidget {
   const RunDeviceCardWidget({
     super.key,
@@ -26,7 +24,7 @@ class RunDeviceCardWidget extends StatelessWidget {
     final device = card.runDevice;
     final devices = card.devices;
     final deviceName =
-        devices?.where((entry) => entry.id == device).firstOrNull?.name ??
+        devices?.where((listed) => listed.id == device).firstOrNull?.name ??
         device;
 
     return Padding(
@@ -43,13 +41,13 @@ class RunDeviceCardWidget extends StatelessWidget {
             else if (devices.isEmpty)
               MenuItemButton(child: Text(l10n.no_devices_found))
             else
-              for (final entry in devices)
+              for (final listedDevice in devices)
                 MenuItemButton(
-                  onPressed: () => onSelectDevice(entry.id),
-                  trailingIcon: entry.id == device
+                  onPressed: () => onSelectDevice(listedDevice.id),
+                  trailingIcon: listedDevice.id == device
                       ? const Icon(Icons.check, size: 18)
                       : null,
-                  child: Text('${entry.name} (${entry.id})'),
+                  child: Text('${listedDevice.name} (${listedDevice.id})'),
                 ),
           ],
           child: SizedBox(

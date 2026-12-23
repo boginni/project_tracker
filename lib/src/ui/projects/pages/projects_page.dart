@@ -1,7 +1,6 @@
 import 'dart:async';
 
-import '../../secrets/controllers/secrets_direction_enum.dart';
-import '../../secrets/components/secrets_transfer_dialog.dart';
+import '../../secrets/components/secrets_dialog.dart';
 import 'package:app_l10n/app_l10n.dart';
 import 'package:custom_go_router/custom_go_router.dart';
 import 'package:flutter/material.dart';
@@ -139,16 +138,27 @@ class _ProjectsPageState extends State<ProjectsPage> {
     await controller.commitSelectedWithClaude(title: context.l10n.commit);
   }
 
-  Future<void> onSecrets(SecretsDirectionEnum direction) async {
-    final secrets = controller.secretsController;
-
-    unawaited(controller.transferSecretsOfSelected(direction));
+  Future<void> onSecrets() async {
+    unawaited(controller.openSecretsOfSelected());
     await showDialog<void>(
       context: context,
       builder: (dialogContext) {
-        return SecretsTransferDialog(store: secrets.store);
+        return SecretsDialog(controller: controller.secretsController);
       },
     );
+  }
+
+  Future<void> onCommitAndPush() async {
+    controller.startQuickCommit();
+    await context.showAppQuickCommit(controller.quickCommitController);
+    await controller.refresh();
+
+    if (mounted == false ||
+        controller.quickCommitController.store.results == null) {
+      return;
+    }
+
+    await onPush();
   }
 
   Future<void> onPush() async {
@@ -214,6 +224,7 @@ class _ProjectsPageState extends State<ProjectsPage> {
                 onCommitWithClaude: onCommitWithClaude,
                 onPush: onPush,
                 onSecrets: onSecrets,
+                onCommitAndPush: onCommitAndPush,
                 onRun: () => controller.runSelected(title: context.l10n.run),
                 onOpenInAgents: controller.openSelectedInAgents,
                 onBroadcast: controller.broadcastToSelected,

@@ -1,6 +1,5 @@
 import '../../account_projects/controllers/account_projects_controller.dart';
 import '../../../domain/dto/entities/project_identity_entity.dart';
-import '../../secrets/controllers/secrets_direction_enum.dart';
 import '../../secrets/controllers/secrets_controller.dart';
 import 'dart:async';
 
@@ -226,13 +225,13 @@ class ProjectsController {
     await broadcastController.open(selectedPaths: paths);
   }
 
-  Future<void> transferSecretsOfSelected(SecretsDirectionEnum direction) async {
+  Future<void> openSecretsOfSelected() async {
     final projects = [
       for (final repository in store.selectedRepositories)
         ProjectIdentityEntity(name: repository.name, path: repository.path),
     ];
 
-    await secretsController.transfer(projects, direction);
+    await secretsController.open(projects, isBulk: true);
   }
 
   void startQuickCommit() {

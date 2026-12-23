@@ -492,8 +492,6 @@
     "commit_all_changes": "Fazer commit de tudo",
     "the_agent_commits": "O agente faz o commit",
     "could_not_fetch_x_y": "Não foi possível buscar {x}: {y}",
-    "push_secrets": "Enviar segredos",
-    "pull_secrets": "Baixar segredos",
     "x_files_pushed": "{x} arquivos enviados",
     "x_files_pulled": "{x} arquivos baixados",
     "choose_a_secrets_key_in_the_settings_first": "Escolha uma chave de segredos nas configurações primeiro",
@@ -508,5 +506,38 @@
     "create_a_key_message": "Salva uma nova chave aleatória. Copie-a você mesmo para os outros computadores: sem ela os segredos salvos não podem ser lidos.",
     "the_project_list_is_empty": "A lista de projetos está vazia",
     "add_clone_or_create_projects_message": "Clone seus projetos da sua conta, adicione uma pasta que já está neste computador ou crie um projeto novo.",
-    "device": "Dispositivo"
+    "device": "Dispositivo",
+    "check": "Verificar",
+    "pull": "Pull",
+    "add_all": "Adicionar todos",
+    "changed_in_the_project": "Alterado no projeto",
+    "not_installed": "Não instalado",
+    "x_files_installed": "{x} arquivos instalados",
+    "@x_files_installed": {
+        "placeholders": {
+            "x": {
+                "type": "int"
+            }
+        }
+    },
+    "x_files_saved": "{x} arquivos salvos",
+    "@x_files_saved": {
+        "placeholders": {
+            "x": {
+                "type": "int"
+            }
+        }
+    },
+    "its_files_changed_open_it_alone_to_save_them": "Os arquivos dele mudaram: abra só ele para salvá-los",
+    "these_look_like_secrets_and_are_not_saved": "Estes parecem segredos e não estão salvos",
+    "x_files_look_like_secrets": "{x, plural, =1{1 arquivo parece um segredo} other{{x} arquivos parecem segredos}}",
+    "@x_files_look_like_secrets": {
+        "placeholders": {
+            "x": {
+                "type": "int"
+            }
+        }
+    },
+    "nothing_else_looks_like_a_secret": "Nada mais parece um segredo",
+    "commit_and_push": "Commit e push"
 }

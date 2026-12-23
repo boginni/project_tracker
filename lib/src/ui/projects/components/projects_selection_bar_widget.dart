@@ -1,5 +1,4 @@
 import 'package:app_l10n/app_l10n.dart';
-import '../../secrets/controllers/secrets_direction_enum.dart';
 import 'package:feature_git_components/feature_git_components.dart';
 import 'package:flutter/material.dart';
 
@@ -17,6 +16,7 @@ class ProjectsSelectionBarWidget extends StatelessWidget {
     required this.onCommitWithOneMessage,
     required this.onCommitWithClaude,
     required this.onPush,
+    required this.onCommitAndPush,
     required this.onSecrets,
     required this.onOpenInAgents,
     required this.onRun,
@@ -32,7 +32,8 @@ class ProjectsSelectionBarWidget extends StatelessWidget {
   final VoidCallback onCommitWithOneMessage;
   final VoidCallback onCommitWithClaude;
   final VoidCallback onPush;
-  final ValueSetter<SecretsDirectionEnum> onSecrets;
+  final VoidCallback onCommitAndPush;
+  final VoidCallback onSecrets;
   final VoidCallback onOpenInAgents;
   final VoidCallback onRun;
   final VoidCallback onBroadcast;
@@ -94,16 +95,10 @@ class ProjectsSelectionBarWidget extends StatelessWidget {
                   onPressed: onPush,
                   child: Text(texts.push),
                 ),
-                const Divider(),
                 MenuItemButton(
-                  leadingIcon: const Icon(Icons.lock_outline),
-                  onPressed: () => onSecrets(SecretsDirectionEnum.push),
-                  child: Text(l10n.push_secrets),
-                ),
-                MenuItemButton(
-                  leadingIcon: const Icon(Icons.lock_open_outlined),
-                  onPressed: () => onSecrets(SecretsDirectionEnum.pull),
-                  child: Text(l10n.pull_secrets),
+                  leadingIcon: const Icon(Icons.publish_outlined),
+                  onPressed: onCommitAndPush,
+                  child: Text(l10n.commit_and_push),
                 ),
               ],
               builder: (context, menu, child) {
@@ -115,6 +110,11 @@ class ProjectsSelectionBarWidget extends StatelessWidget {
                   icon: const Icon(Icons.commit),
                 );
               },
+            ),
+            IconButton(
+              tooltip: l10n.secrets,
+              onPressed: isBusy ? null : onSecrets,
+              icon: const Icon(Icons.key_outlined),
             ),
             IconButton(
               tooltip: l10n.broadcast,

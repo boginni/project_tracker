@@ -1,5 +1,4 @@
 import 'package:app_design_system/app_design_system.dart';
-import '../../secrets/controllers/secrets_direction_enum.dart';
 import '../controllers/open_in_target_enum.dart';
 import 'package:app_l10n/app_l10n.dart';
 import 'package:flutter/material.dart';
@@ -67,7 +66,7 @@ class OpenProjectCard extends StatelessWidget {
   final VoidCallback onInstall;
   final VoidCallback onOpenRemotes;
   final ValueSetter<ProjectGitActionEnum> onGitAction;
-  final ValueSetter<SecretsDirectionEnum> onSecrets;
+  final VoidCallback onSecrets;
   final VoidCallback onClose;
 
   @override

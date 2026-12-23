@@ -1,11 +1,13 @@
 import 'package:error_handler_with_result/error_handler_with_result.dart';
 
 import '../../domain/dto/entities/project_identity_entity.dart';
+import '../../domain/dto/entities/project_secrets_entity.dart';
 import '../../domain/dto/entities/secrets_transfer_entity.dart';
 import '../../domain/failures/tracker_failures.dart';
 import '../../domain/repositories/secrets_repository.dart';
 import '../datasources/firestore_datasource.dart';
 import '../datasources/secret_files_datasource.dart';
+import '../datasources/secrets_check_datasource.dart';
 import '../datasources/secrets_cipher_datasource.dart';
 import '../datasources/secrets_key_datasource.dart';
 import '../dto/models/records/secret_file_record.dart';
@@ -17,12 +19,14 @@ class SecretsRepositoryImpl implements SecretsRepository {
     this.filesDatasource,
     this.cipherDatasource,
     this.keyDatasource,
+    this.checkDatasource,
   );
 
   final FirestoreDatasource firestoreDatasource;
   final SecretFilesDatasource filesDatasource;
   final SecretsCipherDatasource cipherDatasource;
   final SecretsKeyDatasource keyDatasource;
+  final SecretsCheckDatasource checkDatasource;
 
   @override
   Future<Result<List<SecretsTransferEntity>>> pushSecrets(
@@ -134,6 +138,74 @@ class SecretsRepositoryImpl implements SecretsRepository {
   Future<Result<List<String>>> getSecretPaths(String projectPath) async {
     try {
       return Result.success(await filesDatasource.listPaths(projectPath));
+    } catch (e, s) {
+      return Result.failureFromCatch(e, s);
+    }
+  }
+
+  @override
+  Future<Result<List<ProjectSecretsEntity>>> getProjectSecrets(
+    List<ProjectIdentityEntity> projects,
+  ) async {
+    try {
+      return Result.success([
+        for (final project in projects)
+          ProjectSecretsEntity(
+            project: project,
+            files: await checkDatasource.statusesOf(project.path),
+          ),
+      ]);
+    } catch (e, s) {
+      return Result.failureFromCatch(e, s);
+    }
+  }
+
+  @override
+  Future<Result<List<SecretsTransferEntity>>> installSecrets(
+    List<ProjectIdentityEntity> projects,
+  ) async {
+    try {
+      final transfers = <SecretsTransferEntity>[];
+
+      for (final project in projects) {
+        try {
+          transfers.add(
+            SecretsTransferEntity(
+              projectName: project.name,
+              fileCount: await filesDatasource.install(project.path),
+            ),
+          );
+        } on Failure catch (failure) {
+          transfers.add(
+            SecretsTransferEntity(projectName: project.name, failure: failure),
+          );
+        }
+      }
+
+      return Result.success(transfers);
+    } catch (e, s) {
+      return Result.failureFromCatch(e, s);
+    }
+  }
+
+  @override
+  Future<Result<void>> saveSecrets(
+    String projectPath,
+    List<String> paths,
+  ) async {
+    try {
+      await filesDatasource.save(projectPath, paths);
+
+      return const Result.success(null);
+    } catch (e, s) {
+      return Result.failureFromCatch(e, s);
+    }
+  }
+
+  @override
+  Future<Result<List<String>>> findUnsavedSecrets(String projectPath) async {
+    try {
+      return Result.success(await checkDatasource.findUnsaved(projectPath));
     } catch (e, s) {
       return Result.failureFromCatch(e, s);
     }

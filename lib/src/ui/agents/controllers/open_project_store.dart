@@ -66,7 +66,6 @@ class OpenProjectStore extends ChangeNotifier
     notifyListeners();
   }
 
-  /// The device its runs use; null while it loads.
   String? get runDevice => _runDevice;
 
   set runDevice(String? device) {
@@ -74,11 +73,10 @@ class OpenProjectStore extends ChangeNotifier
     notifyListeners();
   }
 
-  /// For the Run menu's device card; null while they load.
   List<DeviceEntity>? get devices => _devices;
 
-  set devices(List<DeviceEntity>? value) {
-    _devices = value;
+  set devices(List<DeviceEntity>? foundDevices) {
+    _devices = foundDevices;
     notifyListeners();
   }
 

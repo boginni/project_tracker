@@ -1,7 +1,6 @@
 import 'dart:async';
 
-import '../../secrets/components/secrets_transfer_dialog.dart';
-import '../../secrets/controllers/secrets_direction_enum.dart';
+import '../../secrets/components/secrets_dialog.dart';
 import 'package:app_l10n/app_l10n.dart';
 import 'package:flutter/material.dart';
 
@@ -135,17 +134,15 @@ class _AgentsPageState extends State<AgentsPage> {
     await controller.refreshGitOf(card);
   }
 
-  Future<void> onSecrets(
-    OpenProjectStore card,
-    SecretsDirectionEnum direction,
-  ) async {
-    unawaited(controller.transferSecrets(card, direction));
+  Future<void> onSecrets(OpenProjectStore card) async {
+    unawaited(controller.openSecrets(card));
     await showDialog<void>(
       context: context,
       builder: (dialogContext) {
-        return SecretsTransferDialog(store: controller.secretsController.store);
+        return SecretsDialog(controller: controller.secretsController);
       },
     );
+    await controller.refreshGitOf(card);
   }
 
   Future<void> showGitRemotes(OpenProjectStore card) async {

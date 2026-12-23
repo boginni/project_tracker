@@ -1,5 +1,4 @@
 import 'package:app_l10n/app_l10n.dart';
-import '../../secrets/controllers/secrets_direction_enum.dart';
 import '../controllers/project_git_action_enum.dart';
 import '../controllers/open_in_target_enum.dart';
 import 'package:flutter/material.dart';
@@ -67,8 +66,7 @@ class OpenProjectsComponent extends StatelessWidget {
   final ValueSetter<OpenProjectStore> onOpenRemotes;
   final void Function(OpenProjectStore card, ProjectGitActionEnum action)
   onGitAction;
-  final void Function(OpenProjectStore card, SecretsDirectionEnum direction)
-  onSecrets;
+  final ValueSetter<OpenProjectStore> onSecrets;
   final ValueSetter<ProjectIdentityEntity> onCloseProject;
 
   @override
@@ -117,7 +115,7 @@ class OpenProjectsComponent extends StatelessWidget {
                   onInstall: () => onInstall(card),
                   onOpenRemotes: () => onOpenRemotes(card),
                   onGitAction: (action) => onGitAction(card, action),
-                  onSecrets: (direction) => onSecrets(card, direction),
+                  onSecrets: () => onSecrets(card),
                   onClose: () => onCloseProject(card.project),
                 ),
             ],
