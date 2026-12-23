@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Builds Project Tracker and adds it to the Linux applications menu (no sudo).
+# Builds Project Tracker and adds it to the Linux applications menu (no sudo);
+# on macOS it copies the app to ~/Applications (tool/install_macos_app.sh).
 #
 #   ./install.sh               build and install (or update)
 #   ./install.sh --no-build    reuse the existing release build
@@ -11,6 +12,10 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+if [[ "$(uname -s)" == "Darwin" ]]; then
+  exec "$ROOT/tool/install_macos_app.sh" "$ROOT" "$@"
+fi
 APP_NAME="Project Tracker"
 APP_ID="$(sed -n 's/^set(APPLICATION_ID "\(.*\)")/\1/p' "$ROOT/linux/CMakeLists.txt")"
 BINARY="$(sed -n 's/^set(BINARY_NAME "\(.*\)")/\1/p' "$ROOT/linux/CMakeLists.txt")"

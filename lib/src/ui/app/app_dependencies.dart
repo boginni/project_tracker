@@ -17,6 +17,7 @@ import 'package:feature_agent_claude/feature_agent_claude.dart';
 
 import 'package:cryptography/cryptography.dart';
 import '../../domain/repositories/secrets_repository.dart';
+import '../../external/datasources/home_path_datasource.dart';
 import '../../external/datasources/secret_files_datasource.dart';
 import '../../external/datasources/secret_candidates_datasource.dart';
 import '../../external/datasources/secrets_check_datasource.dart';
@@ -138,7 +139,9 @@ class AppDependencies {
   }
 
   static void _registerAll(GetIt i) {
-    const environment = EnvironmentSettings();
+    final environment = const HomePathDatasource().expandFoldersOf(
+      const EnvironmentSettings(),
+    );
 
     i.registerSingleton(environment);
 
@@ -422,11 +425,7 @@ class AppDependencies {
 
     i.registerFactory(
       () => ProjectInstallDatasource(
-        p.join(
-          p.dirname(p.absolute(environment.trackerDirectory)),
-          'tool',
-          'install_linux_app.sh',
-        ),
+        p.join(p.dirname(p.absolute(environment.trackerDirectory)), 'tool'),
       ),
     );
 

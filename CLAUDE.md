@@ -17,7 +17,7 @@ A convention stated about "my projects", "always", "from now on" or "everywhere"
 
 ## Project
 
-**Project Tracker** is a Linux desktop app for one developer: the daily cockpit for the tracked projects. The agents page with open projects and groups, chats with coding agents, run options, git across projects, each project's harness files and lineage, WakaTime. IDE features (browsing a project's files, a code editor) will come here gradually. It reads and writes `tracker/`; agents do the harness work. It polls `tracker/` and the harness files and refreshes on its own.
+**Project Tracker** is a Linux and macOS desktop app for one developer: the daily cockpit for the tracked projects. The agents page with open projects and groups, chats with coding agents, run options, git across projects, each project's harness files and lineage, WakaTime. IDE features (browsing a project's files, a code editor) will come here gradually. It reads and writes `tracker/`; agents do the harness work. It polls `tracker/` and the harness files and refreshes on its own.
 
 The features not in daily use (workspaces and stories, the harness tree, features map, principles and alignment checks, proposals, syncs, versions, color schemes) were moved to `../sandbox`, a tracked project that reads this repo's `tracker/`. They are worked on there and brought back when they are ready. Don't rebuild them here unless asked; their `tracker/` formats stay documented in `tracker/README.md`, because the skills here still write them.
 
@@ -67,7 +67,9 @@ Verify with `dart analyze` (`flutter analyze` leaves out `architecture_lints`) a
 
 ## Platform
 
-**Linux desktop** only: the app reads local folders and runs `git`. The template's `android/`, `ios/` and `icons/` are unused leftovers.
+**Linux and macOS desktop**: the app reads local folders and runs `git`. The template's `android/`, `ios/` and `icons/` are unused leftovers.
+- What differs per platform is decided in `external/` datasources: opening folders, files, terminals and Android Studio (`DesktopDatasource`), the install scripts (`ProjectInstallDatasource`: `tool/install_linux_app.sh` or `tool/install_macos_app.sh`, and a project's own `install_linux.sh` / `install_macos.sh`). The PTY shell falls back to `/bin/zsh` on macOS.
+- An app opened from the macOS Finder gets launchd's bare `PATH` and starts in `/`: `macos/Runner/MainFlutterWindow.swift` copies the login shell's `PATH` in before Dart starts, and folders in `.env` may start with `~/` (`HomePathDatasource`).
 - `dart:io` and platform-specific code are allowed **only inside `external/` datasources**; platform checks and `dart:io` types never leak into `domain` or `ui`.
 - **File I/O is async only:** no `*Sync` calls (`readAsStringSync`, `existsSync`, `listSync`, `openSync`…), even inside an isolate. The `avoid_slow_async_io` lint is off on purpose.
 
@@ -164,7 +166,7 @@ Every screen must open from a URL alone, like a web app.
 - The projects page and its selection bar are the app's own, built from `feature_git_components` with the app's strings (`ui/git/app_git_texts.dart`); the package's ready page `GitRepositoriesView` isn't used.
 
 ### Configuration
-- Compile-time only, via `EnvironmentSettings` (`lib/src/domain/environment_settings.dart`, `String/bool.fromEnvironment`) fed by `--dart-define-from-file=.env`. New keys go in `.env` and `example.env`.
+- Compile-time only, via `EnvironmentSettings` (`lib/src/domain/environment_settings.dart`, `String/bool.fromEnvironment`) fed by `--dart-define-from-file=.env`. New keys go in `.env` and `example.env`. Folder keys may start with `~/`.
 - Keys: `TRACKER_DIRECTORY` (absolute path of `tracker/`; defaults to `tracker`, relative to the working directory), `PROJECTS_DIRECTORY` (where new projects are created; defaults to the folder holding this repo), `ANDROID_STUDIO_COMMAND` (default `android-studio`), `HARNESS_HISTORY_DIRECTORY` (defaults to `harness_history` next to `tracker/`), `CLAUDE_DIRECTORY` (defaults to `~/.claude`), `IS_PRODUCTION`, and for the account `FIREBASE_API_KEY` and `FIREBASE_PROJECT_ID` (both empty: the offline sandbox sign-in), `AUTH_EMULATOR_HOST`, `FIRESTORE_EMULATOR_HOST`.
 
 ### Tests

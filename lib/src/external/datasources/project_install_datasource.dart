@@ -2,25 +2,34 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
+/// QUIRK: install scripts depend on the platform, Linux or macOS.
 class ProjectInstallDatasource {
   const ProjectInstallDatasource(
-    this.defaultScriptPath, {
+    this.toolFolder, {
     this.ownScriptPaths = const [
       'install.sh',
-      'install_linux.sh',
       'scripts/install.sh',
-      'scripts/install_linux.sh',
       'tool/install.sh',
     ],
   });
 
-  final String defaultScriptPath;
+  final String toolFolder;
 
   final List<String> ownScriptPaths;
 
-  /// Returns the first of [ownScriptPaths] that [projectPath] has.
+  String get platformName => Platform.isMacOS ? 'macos' : 'linux';
+
+  String get defaultScriptPath =>
+      p.join(toolFolder, 'install_${platformName}_app.sh');
+
+  /// Returns the first of the platform's own scripts that [projectPath] has.
   Future<String?> findOwnScript(String projectPath) async {
-    for (final relativePath in ownScriptPaths) {
+    final platformScriptPaths = [
+      'install_$platformName.sh',
+      'scripts/install_$platformName.sh',
+    ];
+
+    for (final relativePath in [...platformScriptPaths, ...ownScriptPaths]) {
       if (await File(p.join(projectPath, relativePath)).exists()) {
         return relativePath;
       }
@@ -29,13 +38,14 @@ class ProjectInstallDatasource {
     return null;
   }
 
-  Future<bool> isFlutterLinuxApp(String projectPath) async {
-    final hasLinuxRunner = await File(
-      p.join(projectPath, 'linux', 'CMakeLists.txt'),
-    ).exists();
+  Future<bool> isFlutterDesktopApp(String projectPath) async {
+    final runnerFile = Platform.isMacOS
+        ? p.join(projectPath, 'macos', 'Runner.xcodeproj', 'project.pbxproj')
+        : p.join(projectPath, 'linux', 'CMakeLists.txt');
+    final hasRunner = await File(runnerFile).exists();
     final hasPubspec = await File(p.join(projectPath, 'pubspec.yaml')).exists();
 
-    return hasLinuxRunner && hasPubspec;
+    return hasRunner && hasPubspec;
   }
 
   Future<bool> hasDefaultScript() => File(defaultScriptPath).exists();

@@ -58,6 +58,8 @@ jobs:
             echo "IS_PRODUCTION=true"
             echo "FIREBASE_API_KEY=$FIREBASE_API_KEY"
             echo "FIREBASE_PROJECT_ID=$FIREBASE_PROJECT_ID"
+            echo "TRACKER_DIRECTORY=~/StudioProjects/project_tracker/tracker"
+            echo "PROJECTS_DIRECTORY=~/StudioProjects"
           } > release.env
 
       - name: Get packages

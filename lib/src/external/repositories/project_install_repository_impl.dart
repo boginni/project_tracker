@@ -28,12 +28,12 @@ class ProjectInstallRepositoryImpl implements ProjectInstallRepository {
         );
       }
 
-      final isFlutterLinuxApp = await datasource.isFlutterLinuxApp(
+      final isFlutterDesktopApp = await datasource.isFlutterDesktopApp(
         projectPath,
       );
       final hasDefaultScript = await datasource.hasDefaultScript();
 
-      if (isFlutterLinuxApp == false || hasDefaultScript == false) {
+      if (isFlutterDesktopApp == false || hasDefaultScript == false) {
         return Result.failure(
           InstallScriptNotFoundFailure(projectPath, StackTrace.current),
         );

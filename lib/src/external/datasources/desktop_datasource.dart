@@ -2,6 +2,8 @@ import 'dart:io';
 
 import '../../domain/failures/tracker_failures.dart';
 
+/// QUIRK: macOS opens through `open`, Linux through `xdg-open`.
+
 class DesktopDatasource {
   final String androidStudioCommand;
 
@@ -12,9 +14,15 @@ class DesktopDatasource {
       throw ProjectFolderNotFoundFailure(folder, StackTrace.current);
     }
 
+    final isMacAndroidStudio =
+        Platform.isMacOS && androidStudioCommand == 'android-studio';
+
     await Process.start(
-      androidStudioCommand,
-      [folder],
+      isMacAndroidStudio ? 'open' : androidStudioCommand,
+      [
+        if (isMacAndroidStudio) ...['-a', 'Android Studio'],
+        folder,
+      ],
       mode: ProcessStartMode.detached,
     );
   }
@@ -25,21 +33,20 @@ class DesktopDatasource {
     }
 
     await Process.start(
-      'xdg-open',
+      Platform.isMacOS ? 'open' : 'xdg-open',
       [folder],
       mode: ProcessStartMode.detached,
     );
   }
 
-  /// `xdg-terminal-exec` starts the user's default terminal, whichever it is.
   Future<void> openInTerminal(String folder) async {
     if (await Directory(folder).exists() == false) {
       throw ProjectFolderNotFoundFailure(folder, StackTrace.current);
     }
 
     await Process.start(
-      'xdg-terminal-exec',
-      ['--dir=$folder'],
+      Platform.isMacOS ? 'open' : 'xdg-terminal-exec',
+      Platform.isMacOS ? ['-a', 'Terminal', folder] : ['--dir=$folder'],
       mode: ProcessStartMode.detached,
     );
   }
@@ -50,7 +57,7 @@ class DesktopDatasource {
     }
 
     await Process.start(
-      'xdg-open',
+      Platform.isMacOS ? 'open' : 'xdg-open',
       [path],
       mode: ProcessStartMode.detached,
     );

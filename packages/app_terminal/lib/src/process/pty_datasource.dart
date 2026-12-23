@@ -33,7 +33,8 @@ class PtyDatasource {
     Map<String, String> environment = const {},
   }) {
     final process = start(
-      Platform.environment['SHELL'] ?? '/bin/bash',
+      Platform.environment['SHELL'] ??
+          (Platform.isMacOS ? '/bin/zsh' : '/bin/bash'),
       arguments: ['-l'],
       workingDirectory: workingDirectory,
       environment: environment,

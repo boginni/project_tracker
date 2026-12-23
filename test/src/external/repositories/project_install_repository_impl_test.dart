@@ -26,7 +26,7 @@ void main() {
     await Directory(project).create();
     await File(defaultScript).create(recursive: true);
     repository = ProjectInstallRepositoryImpl(
-      ProjectInstallDatasource(defaultScript),
+      ProjectInstallDatasource(p.dirname(defaultScript)),
     );
   });
 
