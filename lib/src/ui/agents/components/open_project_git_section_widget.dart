@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../controllers/open_project_store.dart';
+import '../controllers/project_git_action_enum.dart';
+import 'project_git_menu_widget.dart';
+
 import 'project_branch_widget.dart';
 import 'project_git_state_widget.dart';
 import 'project_sync_warnings_widget.dart';
@@ -11,14 +14,18 @@ import 'project_sync_warnings_widget.dart';
 class OpenProjectGitSectionWidget extends StatelessWidget {
   const OpenProjectGitSectionWidget({
     super.key,
+    required this.card,
     required this.state,
     required this.isGroup,
     required this.onOpenRemotes,
+    required this.onGitAction,
   });
 
+  final OpenProjectStore card;
   final OpenProjectGitState state;
   final bool isGroup;
   final VoidCallback? onOpenRemotes;
+  final ValueSetter<ProjectGitActionEnum> onGitAction;
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +41,16 @@ class OpenProjectGitSectionWidget extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ProjectGitStateWidget(state: state),
+        Row(
+          children: [
+            Expanded(child: ProjectGitStateWidget(state: state)),
+            ProjectGitMenuWidget(
+              card: card,
+              onAction: onGitAction,
+              onOpenRemotes: onOpenRemotes,
+            ),
+          ],
+        ),
         warnings,
         const Divider(height: 8),
         ProjectBranchWidget(state: state),

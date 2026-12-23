@@ -1,3 +1,7 @@
+import 'package:feature_git_components/feature_git_components.dart';
+import '../git_remotes/controllers/git_remotes_controller.dart';
+import '../git_remotes/controllers/git_remotes_store.dart';
+import 'controllers/project_git_controller.dart';
 import 'package:custom_go_router/custom_go_router.dart';
 import 'package:flutter/material.dart';
 
@@ -37,6 +41,14 @@ class ProjectDetailRoute extends AppRoute {
 
   late final workspaceStore = ProjectActivityStore();
 
+  late final quickCommitStore = QuickCommitStore();
+
+  late final commitReviewStore = CommitReviewStore();
+
+  late final pushReviewStore = PushReviewStore();
+
+  late final gitRemotesStore = GitRemotesStore();
+
   @override
   String toPath() => Uri(
     path: '/${ProjectDetailRouteConfig.basePath}',
@@ -66,6 +78,27 @@ class ProjectDetailRoute extends AppRoute {
         store: workspaceStore,
         terminalController:
             AppDependencies.get<AppController>().terminalController,
+      ),
+      gitController: ProjectGitController(
+        AppDependencies.get(),
+        terminalController:
+            AppDependencies.get<AppController>().terminalController,
+        quickCommitController: QuickCommitController(
+          AppDependencies.get(),
+          store: quickCommitStore,
+        ),
+        commitReviewController: CommitReviewController(
+          AppDependencies.get(),
+          store: commitReviewStore,
+        ),
+        pushReviewController: PushReviewController(
+          AppDependencies.get(),
+          store: pushReviewStore,
+        ),
+        gitRemotesController: GitRemotesController(
+          AppDependencies.get(),
+          store: gitRemotesStore,
+        ),
       ),
     );
   }

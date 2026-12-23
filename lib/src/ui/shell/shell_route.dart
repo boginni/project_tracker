@@ -1,4 +1,6 @@
 import '../git_remotes/controllers/git_remotes_controller.dart';
+import '../secrets/controllers/secrets_store.dart';
+import '../secrets/controllers/secrets_controller.dart';
 import '../git_remotes/controllers/git_remotes_store.dart';
 import '../account_projects/controllers/account_projects_controller.dart';
 import '../account_projects/controllers/account_projects_store.dart';
@@ -9,6 +11,7 @@ import 'package:flutter/material.dart';
 
 import '../app/app_dependencies.dart';
 import '../agents/controllers/agents_controller.dart';
+import '../agents/controllers/open_project_git_controller.dart';
 import '../agents/controllers/agents_store.dart';
 import '../app/controllers/app_controller.dart';
 import '../projects/controllers/add_project_store.dart';
@@ -64,9 +67,18 @@ class ShellRoute extends AppRoute {
   late final quickCommitStore = QuickCommitStore();
   late final commitReviewStore = CommitReviewStore();
   late final pushReviewStore = PushReviewStore();
+  late final agentsQuickCommitStore = QuickCommitStore();
+  late final agentsCommitReviewStore = CommitReviewStore();
+  late final agentsPushReviewStore = PushReviewStore();
   late final terminalController =
       AppDependencies.get<AppController>().terminalController;
   late final wakaTimeStore = WakaTimeStore();
+  late final secretsStore = SecretsStore();
+  late final secretsController = SecretsController(
+    AppDependencies.get(),
+    AppDependencies.get(),
+    store: secretsStore,
+  );
   late final settingsStore = SettingsStore();
 
   late final shellController = ShellController(
@@ -88,6 +100,23 @@ class ShellRoute extends AppRoute {
         AppDependencies.get(),
         store: gitRemotesStore,
       ),
+      gitController: OpenProjectGitController(
+        AppDependencies.get(),
+        terminalController: terminalController,
+        quickCommitController: QuickCommitController(
+          AppDependencies.get(),
+          store: agentsQuickCommitStore,
+        ),
+        commitReviewController: CommitReviewController(
+          AppDependencies.get(),
+          store: agentsCommitReviewStore,
+        ),
+        pushReviewController: PushReviewController(
+          AppDependencies.get(),
+          store: agentsPushReviewStore,
+        ),
+      ),
+      secretsController: secretsController,
     ),
     projectsController: ProjectsController(
       AppDependencies.get(),
@@ -121,6 +150,7 @@ class ShellRoute extends AppRoute {
         AppDependencies.get(),
         store: accountProjectsStore,
       ),
+      secretsController: secretsController,
       initialProject: project,
     ),
     wakaTimeController: WakaTimeController(
@@ -136,6 +166,7 @@ class ShellRoute extends AppRoute {
         store: settingsStore.account,
       ),
       terminalController: terminalController,
+      secretsController: secretsController,
     ),
     terminalController: terminalController,
   );

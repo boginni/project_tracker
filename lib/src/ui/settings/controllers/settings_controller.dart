@@ -1,4 +1,5 @@
 import 'package:feature_auth_settings/feature_auth_settings.dart';
+import '../../secrets/controllers/secrets_controller.dart';
 import 'package:feature_settings/feature_settings.dart';
 import 'package:feature_agent/feature_agent.dart';
 
@@ -13,6 +14,7 @@ class SettingsController {
   final SettingsStore store;
   final AccountSettingsController accountController;
   final TerminalController terminalController;
+  final SecretsController secretsController;
 
   const SettingsController(
     this.settings,
@@ -20,6 +22,7 @@ class SettingsController {
     required this.store,
     required this.accountController,
     required this.terminalController,
+    required this.secretsController,
   });
 
   /// Builds and installs the app again in a run terminal; the running app keeps going until restarted.

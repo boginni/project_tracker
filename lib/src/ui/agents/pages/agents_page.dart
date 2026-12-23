@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../../secrets/components/secrets_transfer_dialog.dart';
+import '../../secrets/controllers/secrets_direction_enum.dart';
 import 'package:app_l10n/app_l10n.dart';
 import 'package:flutter/material.dart';
 
@@ -11,6 +13,8 @@ import '../components/broadcast_agents_dialog.dart';
 import '../components/outside_agents_dialog.dart';
 import '../components/run_options_dialog.dart';
 import '../controllers/open_project_store.dart';
+import '../controllers/project_git_action_enum.dart';
+import '../../git/app_git_dialogs_extension.dart';
 import '../controllers/agents_controller.dart';
 
 class AgentsPage extends StatefulWidget {
@@ -90,6 +94,60 @@ class _AgentsPageState extends State<AgentsPage> {
     );
   }
 
+  Future<void> onGitAction(
+    OpenProjectStore card,
+    ProjectGitActionEnum action,
+  ) async {
+    final git = controller.gitController;
+
+    switch (action) {
+      case ProjectGitActionEnum.fetch:
+        final failed = await git.fetch(card);
+
+        if (failed.isNotEmpty && mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                [
+                  for (final action in failed)
+                    context.l10n.could_not_fetch_x_y(
+                      action.repository.name,
+                      action.output,
+                    ),
+                ].join('\n'),
+              ),
+            ),
+          );
+        }
+      case ProjectGitActionEnum.reviewAndCommit:
+        unawaited(git.startCommitReview(card));
+        await context.showAppCommitReview(git.commitReviewController);
+      case ProjectGitActionEnum.commitAll:
+        git.startQuickCommit(card);
+        await context.showAppQuickCommit(git.quickCommitController);
+      case ProjectGitActionEnum.agentCommits:
+        await git.commitWithAgent(card, title: context.l10n.commit);
+      case ProjectGitActionEnum.push:
+        unawaited(git.startPushReview(card));
+        await context.showAppPushReview(git.pushReviewController);
+    }
+
+    await controller.refreshGitOf(card);
+  }
+
+  Future<void> onSecrets(
+    OpenProjectStore card,
+    SecretsDirectionEnum direction,
+  ) async {
+    unawaited(controller.transferSecrets(card, direction));
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return SecretsTransferDialog(store: controller.secretsController.store);
+      },
+    );
+  }
+
   Future<void> showGitRemotes(OpenProjectStore card) async {
     final gitRemotes = controller.gitRemotesController;
 
@@ -150,6 +208,8 @@ class _AgentsPageState extends State<AgentsPage> {
               title: context.l10n.install_x(card.project.name),
             ),
             onOpenRemotes: showGitRemotes,
+            onGitAction: onGitAction,
+            onSecrets: onSecrets,
             onCloseProject: controller.closeProject,
           );
         },

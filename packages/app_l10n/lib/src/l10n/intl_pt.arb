@@ -488,5 +488,22 @@
     "url_cannot_be_empty": "A URL não pode ficar vazia",
     "no_spaces_in_the_name": "Sem espaços no nome",
     "remove_the_remote_x": "Remover o remoto {x}?",
-    "could_not_read_the_remotes": "Não foi possível ler os remotos"
+    "could_not_read_the_remotes": "Não foi possível ler os remotos",
+    "commit_all_changes": "Fazer commit de tudo",
+    "the_agent_commits": "O agente faz o commit",
+    "could_not_fetch_x_y": "Não foi possível buscar {x}: {y}",
+    "push_secrets": "Enviar segredos",
+    "pull_secrets": "Baixar segredos",
+    "x_files_pushed": "{x} arquivos enviados",
+    "x_files_pulled": "{x} arquivos baixados",
+    "choose_a_secrets_key_in_the_settings_first": "Escolha uma chave de segredos nas configurações primeiro",
+    "the_secrets_key_file_cannot_be_read": "Não foi possível ler o arquivo da chave de segredos",
+    "no_files_in_its_secrets_folder": "Nenhum arquivo na pasta secrets",
+    "no_secrets_saved_for_it": "Nenhum segredo salvo para ele",
+    "encrypted_with_another_key": "Criptografado com outra chave",
+    "secrets": "Segredos",
+    "secrets_key": "Chave de segredos",
+    "no_key_chosen": "Nenhuma chave escolhida",
+    "create_a_key": "Criar uma chave",
+    "create_a_key_message": "Salva uma nova chave aleatória. Copie-a você mesmo para os outros computadores: sem ela os segredos salvos não podem ser lidos."
 }

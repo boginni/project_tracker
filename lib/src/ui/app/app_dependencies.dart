@@ -15,6 +15,12 @@ import 'package:path/path.dart' as p;
 import 'package:feature_agent/feature_agent.dart';
 import 'package:feature_agent_claude/feature_agent_claude.dart';
 
+import 'package:cryptography/cryptography.dart';
+import '../../domain/repositories/secrets_repository.dart';
+import '../../external/datasources/secret_files_datasource.dart';
+import '../../external/datasources/secrets_cipher_datasource.dart';
+import '../../external/datasources/secrets_key_datasource.dart';
+import '../../external/repositories/secrets_repository_impl.dart';
 import '../../domain/environment_settings.dart';
 import '../../domain/repositories/desktop_repository.dart';
 import '../../domain/repositories/feature_repository.dart';
@@ -310,6 +316,16 @@ class AppDependencies {
 
     i.registerFactory(
       () => LocalProjectRemotesDatasource(i.get(), i.get(), i.get()),
+    );
+
+    i.registerFactory(() => const SecretFilesDatasource());
+
+    i.registerFactory(() => SecretsCipherDatasource(AesGcm.with256bits()));
+
+    i.registerFactory(() => SecretsKeyDatasource(i.get()));
+
+    i.registerFactory<SecretsRepository>(
+      () => SecretsRepositoryImpl(i.get(), i.get(), i.get(), i.get()),
     );
 
     i.registerFactory<AccountProjectRepository>(

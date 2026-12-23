@@ -1,3 +1,10 @@
+import 'dart:async';
+
+import 'package:feature_git/feature_git.dart';
+import '../../git/app_git_dialogs_extension.dart';
+import '../../git_remotes/components/git_remotes_dialog.dart';
+import '../components/project_git_menu_widget.dart';
+import '../controllers/project_git_controller.dart';
 import 'package:app_l10n/app_l10n.dart';
 import 'package:custom_go_router/custom_go_router.dart';
 import 'package:flutter/material.dart';
@@ -24,10 +31,12 @@ class ProjectDetailPage extends StatefulWidget {
     super.key,
     required this.controller,
     required this.workspaceController,
+    required this.gitController,
   });
 
   final ProjectDetailController controller;
   final ProjectActivityController workspaceController;
+  final ProjectGitController gitController;
 
   @override
   State<ProjectDetailPage> createState() => _ProjectDetailPageState();
@@ -40,6 +49,17 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> {
 
   ProjectActivityController get workspaceController =>
       widget.workspaceController;
+
+  ProjectGitController get git => widget.gitController;
+
+  /// The project's repository once it is loaded.
+  GitRepositoryEntity? get repository => switch (store.state) {
+    ProjectDetailStoreSuccessState(:final detail) => GitRepositoryEntity(
+      name: detail.project.name,
+      path: detail.project.path,
+    ),
+    _ => null,
+  };
 
   @override
   void initState() {
@@ -91,6 +111,97 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> {
     }
   }
 
+  Future<void> onFetch() async {
+    final repository = this.repository;
+
+    if (repository == null) {
+      return;
+    }
+
+    final output = await git.fetch(repository);
+
+    if (output != null && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            context.l10n.could_not_fetch_x_y(repository.name, output),
+          ),
+        ),
+      );
+    }
+
+    await controller.refresh();
+  }
+
+  Future<void> onReviewAndCommit() async {
+    final repository = this.repository;
+
+    if (repository == null) {
+      return;
+    }
+
+    unawaited(git.startCommitReview(repository));
+    await context.showAppCommitReview(git.commitReviewController);
+    await controller.refresh();
+  }
+
+  Future<void> onCommitAll() async {
+    final repository = this.repository;
+
+    if (repository == null) {
+      return;
+    }
+
+    git.startQuickCommit(repository);
+    await context.showAppQuickCommit(git.quickCommitController);
+    await controller.refresh();
+  }
+
+  Future<void> onAgentCommits() async {
+    final repository = this.repository;
+
+    if (repository != null) {
+      await git.commitWithAgent(repository, title: context.l10n.commit);
+    }
+  }
+
+  Future<void> onPush() async {
+    final repository = this.repository;
+
+    if (repository == null) {
+      return;
+    }
+
+    unawaited(git.startPushReview(repository));
+    await context.showAppPushReview(git.pushReviewController);
+    await controller.refresh();
+  }
+
+  Future<void> onOpenRemotes() async {
+    final repository = this.repository;
+
+    if (repository == null) {
+      return;
+    }
+
+    final gitRemotes = git.gitRemotesController;
+
+    unawaited(git.openRemotes(repository));
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return GitRemotesDialog(
+          store: gitRemotes.store,
+          onEdit: gitRemotes.startEditing,
+          onRemove: gitRemotes.remove,
+          onSubmit: gitRemotes.submit,
+          onCancelEditing: gitRemotes.cancelEditing,
+        );
+      },
+    );
+    await controller.refresh();
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -119,6 +230,15 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> {
                   onRun: () => controller.run(title: context.l10n.run),
                   onOpenDevices: controller.loadDevices,
                   onDeviceSelected: controller.setRunDevice,
+                ),
+              if (project != null)
+                ProjectGitMenuWidget(
+                  onFetch: onFetch,
+                  onReviewAndCommit: onReviewAndCommit,
+                  onCommitAll: onCommitAll,
+                  onAgentCommits: onAgentCommits,
+                  onPush: onPush,
+                  onOpenRemotes: onOpenRemotes,
                 ),
               ProjectToolsComponent(
                 onOpenChat: () => controller.openChat(

@@ -742,5 +742,46 @@
             }
         }
     },
-    "could_not_read_the_remotes": "Could not read the remotes"
+    "could_not_read_the_remotes": "Could not read the remotes",
+    "commit_all_changes": "Commit all changes",
+    "the_agent_commits": "The agent commits",
+    "could_not_fetch_x_y": "Could not fetch {x}: {y}",
+    "@could_not_fetch_x_y": {
+        "placeholders": {
+            "x": {
+                "type": "String"
+            },
+            "y": {
+                "type": "String"
+            }
+        }
+    },
+    "push_secrets": "Push secrets",
+    "pull_secrets": "Pull secrets",
+    "x_files_pushed": "{x} files pushed",
+    "@x_files_pushed": {
+        "placeholders": {
+            "x": {
+                "type": "int"
+            }
+        }
+    },
+    "x_files_pulled": "{x} files pulled",
+    "@x_files_pulled": {
+        "placeholders": {
+            "x": {
+                "type": "int"
+            }
+        }
+    },
+    "choose_a_secrets_key_in_the_settings_first": "Choose a secrets key in the settings first",
+    "the_secrets_key_file_cannot_be_read": "The secrets key file can't be read",
+    "no_files_in_its_secrets_folder": "No files in its secrets folder",
+    "no_secrets_saved_for_it": "No secrets saved for it",
+    "encrypted_with_another_key": "Encrypted with another key",
+    "secrets": "Secrets",
+    "secrets_key": "Secrets key",
+    "no_key_chosen": "No key chosen",
+    "create_a_key": "Create a key",
+    "create_a_key_message": "Saves a new random key. Copy it to your other computers yourself: without it the saved secrets can't be read."
 }

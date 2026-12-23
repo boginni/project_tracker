@@ -90,6 +90,7 @@ dependencies:
   flutter_markdown_plus: ^1.0.12
 
   go_router: any
+  cryptography: ^2.9.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

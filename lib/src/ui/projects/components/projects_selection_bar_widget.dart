@@ -1,4 +1,5 @@
 import 'package:app_l10n/app_l10n.dart';
+import '../../secrets/controllers/secrets_direction_enum.dart';
 import 'package:feature_git_components/feature_git_components.dart';
 import 'package:flutter/material.dart';
 
@@ -16,6 +17,7 @@ class ProjectsSelectionBarWidget extends StatelessWidget {
     required this.onCommitWithOneMessage,
     required this.onCommitWithClaude,
     required this.onPush,
+    required this.onSecrets,
     required this.onOpenInAgents,
     required this.onRun,
     required this.onBroadcast,
@@ -30,6 +32,7 @@ class ProjectsSelectionBarWidget extends StatelessWidget {
   final VoidCallback onCommitWithOneMessage;
   final VoidCallback onCommitWithClaude;
   final VoidCallback onPush;
+  final ValueSetter<SecretsDirectionEnum> onSecrets;
   final VoidCallback onOpenInAgents;
   final VoidCallback onRun;
   final VoidCallback onBroadcast;
@@ -90,6 +93,17 @@ class ProjectsSelectionBarWidget extends StatelessWidget {
                   leadingIcon: const Icon(Icons.cloud_upload_outlined),
                   onPressed: onPush,
                   child: Text(texts.push),
+                ),
+                const Divider(),
+                MenuItemButton(
+                  leadingIcon: const Icon(Icons.lock_outline),
+                  onPressed: () => onSecrets(SecretsDirectionEnum.push),
+                  child: Text(l10n.push_secrets),
+                ),
+                MenuItemButton(
+                  leadingIcon: const Icon(Icons.lock_open_outlined),
+                  onPressed: () => onSecrets(SecretsDirectionEnum.pull),
+                  child: Text(l10n.pull_secrets),
                 ),
               ],
               builder: (context, menu, child) {

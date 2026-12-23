@@ -190,7 +190,7 @@ A guide, not a rule: don't duplicate or extract by reflex. Validated code (a pag
 
 ## Domain-specific rules
 
-- The app edits a tracked project's files only when the user asks, from its UI: **Apply** on a harness preview Claude wrote, **Fetch** / **Commit** / **Push** (after a review of what is sent, never by force), and its **Git remotes** (added, edited or removed in their dialog). Otherwise only Claude edits them, through the skills, and Claude never commits there unless the user starts a commit agent.
+- The app edits a tracked project's files only when the user asks, from its UI: **Apply** on a harness preview Claude wrote, **Fetch** / **Commit** / **Push** (after a review of what is sent, never by force), and its **Git remotes** (added, edited or removed in their dialog) and **Pull secrets** (writes the account's secrets into `secrets/` and where each belongs). Otherwise only Claude edits them, through the skills, and Claude never commits there unless the user starts a commit agent.
 - What agents write in `tracker/` (previews, agent sessions, chat records) is read leniently: unknown values read as a safe default, missing fields as empty, so a half-written file never crashes the app.
 
 ## Don't touch without asking

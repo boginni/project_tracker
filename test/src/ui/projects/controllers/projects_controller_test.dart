@@ -4,6 +4,9 @@ import 'package:feature_git/feature_git.dart';
 import 'package:feature_git_components/feature_git_components.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:project_tracker/src/ui/secrets/controllers/secrets_store.dart';
+import 'package:project_tracker/src/ui/secrets/controllers/secrets_controller.dart';
+import 'package:project_tracker/src/domain/repositories/secrets_repository.dart';
 import 'package:project_tracker/src/domain/repositories/account_project_repository.dart';
 import 'package:project_tracker/src/ui/account_projects/controllers/account_projects_controller.dart';
 import 'package:project_tracker/src/ui/account_projects/controllers/account_projects_store.dart';
@@ -39,6 +42,8 @@ class _MockBroadcastController extends Mock implements BroadcastController {}
 
 class _MockAccountProjectRepository extends Mock
     implements AccountProjectRepository {}
+
+class _MockSecretsRepository extends Mock implements SecretsRepository {}
 
 void main() {
   late _MockProjectRepository repository;
@@ -83,6 +88,11 @@ void main() {
         store: pushReviewStore,
       ),
       terminalController: _MockTerminalController(),
+      secretsController: SecretsController(
+        _MockSecretsRepository(),
+        settings,
+        store: SecretsStore(),
+      ),
       broadcastController: _MockBroadcastController(),
       accountProjectsController: AccountProjectsController(
         _MockAccountProjectRepository(),

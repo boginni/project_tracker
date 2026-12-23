@@ -1,4 +1,5 @@
 import 'package:app_design_system/app_design_system.dart';
+import '../../secrets/controllers/secrets_direction_enum.dart';
 import '../controllers/open_in_target_enum.dart';
 import 'package:app_l10n/app_l10n.dart';
 import 'package:flutter/material.dart';
@@ -7,6 +8,7 @@ import '../../../domain/dto/entities/agent_entity.dart';
 import '../../../domain/dto/entities/project_session_entity.dart';
 import '../../../domain/dto/entities/run_option_entity.dart';
 import '../controllers/open_project_store.dart';
+import '../controllers/project_git_action_enum.dart';
 import 'open_project_agent_row_widget.dart';
 import 'open_project_git_section_widget.dart';
 import 'project_agents_menu_widget.dart';
@@ -34,6 +36,8 @@ class OpenProjectCard extends StatelessWidget {
     required this.onOpenIn,
     required this.onInstall,
     required this.onOpenRemotes,
+    required this.onGitAction,
+    required this.onSecrets,
     required this.onClose,
   });
 
@@ -58,6 +62,8 @@ class OpenProjectCard extends StatelessWidget {
   final ValueSetter<OpenInTargetEnum> onOpenIn;
   final VoidCallback onInstall;
   final VoidCallback onOpenRemotes;
+  final ValueSetter<ProjectGitActionEnum> onGitAction;
+  final ValueSetter<SecretsDirectionEnum> onSecrets;
   final VoidCallback onClose;
 
   @override
@@ -138,9 +144,11 @@ class OpenProjectCard extends StatelessWidget {
                 valueListenable: card,
                 builder: (context, gitState, child) {
                   return OpenProjectGitSectionWidget(
+                    card: card,
                     state: gitState,
                     isGroup: project.isGroup,
                     onOpenRemotes: project.isGroup ? null : onOpenRemotes,
+                    onGitAction: onGitAction,
                   );
                 },
               ),
@@ -165,6 +173,7 @@ class OpenProjectCard extends StatelessWidget {
                     onOpenIn: onOpenIn,
                     onInstall: project.isGroup ? null : onInstall,
                     onOpenRemotes: project.isGroup ? null : onOpenRemotes,
+                    onSecrets: onSecrets,
                   ),
                   if (project.isGroup == false) ...[
                     const SizedBox(width: 8),

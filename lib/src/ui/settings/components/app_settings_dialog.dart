@@ -1,4 +1,5 @@
 import 'package:app_l10n/app_l10n.dart';
+import 'secrets_settings_component.dart';
 import 'package:feature_auth_settings/feature_auth_settings.dart';
 import 'package:feature_settings/feature_settings.dart';
 import 'package:feature_settings_components/feature_settings_components.dart';
@@ -81,6 +82,18 @@ class AppSettingsDialog extends StatelessWidget {
               ProjectTrackerSettings.chatPermissionMode,
             ),
             onPermissionModeChanged: controller.setChatPermissionMode,
+          ),
+        ],
+      ),
+      SettingsSectionEntity(
+        id: 'secrets',
+        title: context.l10n.secrets,
+        icon: Icons.key_outlined,
+        children: [
+          SecretsSettingsComponent(
+            keyPath: settings.get(ProjectTrackerSettings.secretsKeyPath),
+            onPickKey: controller.secretsController.pickKey,
+            onCreateKey: controller.secretsController.createKey,
           ),
         ],
       ),

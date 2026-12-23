@@ -23,6 +23,8 @@ class OpenProjectStore extends ChangeNotifier
 
   final runMenuController = MenuController();
 
+  final gitMenuController = MenuController();
+
   final runOptionsEditor = RunOptionsEditorStore();
 
   OpenProjectGitState _state = OpenProjectGitState.initial();

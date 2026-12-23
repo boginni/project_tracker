@@ -25,8 +25,12 @@ class ProjectTrackerSettings extends SettingsPlugin {
   /// Only read to move old chat names into the chats' own records.
   static const chatNames = ChatNamesSettingEntity('chatNames');
 
+  /// The key file that encrypts the projects' secrets in the account.
+  static const secretsKeyPath = OptionalTextSettingEntity('secretsKeyPath');
+
   @override
   List<SettingEntity<Object?>> get settings => const [
+    secretsKeyPath,
     chatPermissionMode,
     openProjects,
     lockedProjects,

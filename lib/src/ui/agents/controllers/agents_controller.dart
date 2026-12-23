@@ -1,4 +1,6 @@
 import 'package:app_terminal/app_terminal.dart';
+import '../../secrets/controllers/secrets_direction_enum.dart';
+import '../../secrets/controllers/secrets_controller.dart';
 import 'dart:async';
 
 import '../../git_remotes/controllers/git_remotes_controller.dart';
@@ -21,6 +23,7 @@ import '../../../domain/settings/project_tracker_settings.dart';
 import '../../agent_chat/controllers/agent_chat_store.dart';
 import '../../terminal/controllers/terminal_controller.dart';
 import 'agents_store.dart';
+import 'open_project_git_controller.dart';
 import 'open_project_store.dart';
 import 'run_options_editor_controller.dart';
 
@@ -36,6 +39,8 @@ class AgentsController {
   final AgentsStore store;
   final TerminalController terminalController;
   final GitRemotesController gitRemotesController;
+  final OpenProjectGitController gitController;
+  final SecretsController secretsController;
 
   /// How old a card's git counts may get before the next poll reads them again.
   final Duration gitRefreshInterval;
@@ -52,6 +57,8 @@ class AgentsController {
     required this.store,
     required this.terminalController,
     required this.gitRemotesController,
+    required this.gitController,
+    required this.secretsController,
     this.gitRefreshInterval = const Duration(seconds: 30),
   });
 
@@ -386,6 +393,19 @@ class AgentsController {
     if (result.isFailure) {
       result.failure.throwError();
     }
+  }
+
+  /// Pushes or pulls the secrets of [card], each member of a group.
+  Future<void> transferSecrets(
+    OpenProjectStore card,
+    SecretsDirectionEnum direction,
+  ) async {
+    final projects = [
+      for (final repository in gitController.repositoriesOf(card))
+        ProjectIdentityEntity(name: repository.name, path: repository.path),
+    ];
+
+    await secretsController.transfer(projects, direction);
   }
 
   /// Installs the project of [card] in a session titled [title].

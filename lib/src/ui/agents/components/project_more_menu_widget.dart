@@ -1,4 +1,5 @@
 import 'package:app_l10n/app_l10n.dart';
+import '../../secrets/controllers/secrets_direction_enum.dart';
 import '../controllers/open_in_target_enum.dart';
 import 'package:flutter/material.dart';
 
@@ -12,6 +13,7 @@ class ProjectMoreMenuWidget extends StatelessWidget {
     required this.onOpenIn,
     required this.onInstall,
     required this.onOpenRemotes,
+    required this.onSecrets,
   });
 
   final OpenProjectStore card;
@@ -22,6 +24,7 @@ class ProjectMoreMenuWidget extends StatelessWidget {
 
   /// The Git remotes action, null for a group of [card]'s kind.
   final VoidCallback? onOpenRemotes;
+  final ValueSetter<SecretsDirectionEnum> onSecrets;
 
   @override
   Widget build(BuildContext context) {
@@ -53,6 +56,17 @@ class ProjectMoreMenuWidget extends StatelessWidget {
           leadingIcon: const Icon(Icons.terminal),
           onPressed: () => onOpenIn(OpenInTargetEnum.terminal),
           child: Text(l10n.terminal),
+        ),
+        const Divider(),
+        MenuItemButton(
+          leadingIcon: const Icon(Icons.lock_outline),
+          onPressed: () => onSecrets(SecretsDirectionEnum.push),
+          child: Text(l10n.push_secrets),
+        ),
+        MenuItemButton(
+          leadingIcon: const Icon(Icons.lock_open_outlined),
+          onPressed: () => onSecrets(SecretsDirectionEnum.pull),
+          child: Text(l10n.pull_secrets),
         ),
         if (canInstall || canManageRemotes) const Divider(),
         if (canManageRemotes)

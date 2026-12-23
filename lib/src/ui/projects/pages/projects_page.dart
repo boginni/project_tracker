@@ -1,13 +1,15 @@
 import 'dart:async';
 
+import '../../secrets/controllers/secrets_direction_enum.dart';
+import '../../secrets/components/secrets_transfer_dialog.dart';
 import 'package:app_l10n/app_l10n.dart';
 import 'package:custom_go_router/custom_go_router.dart';
-import 'package:feature_git_components/feature_git_components.dart';
 import 'package:flutter/material.dart';
 
 import '../../../domain/dto/entities/project_overview_entity.dart';
 import '../../account_projects/components/account_projects_dialog.dart';
 import '../../auth/routes/sign_in_route.dart';
+import '../../git/app_git_dialogs_extension.dart';
 import '../../git/app_git_texts.dart';
 import '../components/add_project_dialog.dart';
 import '../components/default_device_menu_widget.dart';
@@ -123,19 +125,13 @@ class _ProjectsPageState extends State<ProjectsPage> {
 
   Future<void> onReviewCommits() async {
     unawaited(controller.startCommitReview());
-    await context.showCommitReview(
-      controller.commitReviewController,
-      texts: getAppGitTexts(context),
-    );
+    await context.showAppCommitReview(controller.commitReviewController);
     await controller.refresh();
   }
 
   Future<void> onCommitWithOneMessage() async {
     controller.startQuickCommit();
-    await context.showQuickCommit(
-      controller.quickCommitController,
-      texts: getAppGitTexts(context),
-    );
+    await context.showAppQuickCommit(controller.quickCommitController);
     await controller.refresh();
   }
 
@@ -143,12 +139,21 @@ class _ProjectsPageState extends State<ProjectsPage> {
     await controller.commitSelectedWithClaude(title: context.l10n.commit);
   }
 
+  Future<void> onSecrets(SecretsDirectionEnum direction) async {
+    final secrets = controller.secretsController;
+
+    unawaited(controller.transferSecretsOfSelected(direction));
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return SecretsTransferDialog(store: secrets.store);
+      },
+    );
+  }
+
   Future<void> onPush() async {
     unawaited(controller.startPushReview());
-    await context.showPushReview(
-      controller.pushReviewController,
-      texts: getAppGitTexts(context),
-    );
+    await context.showAppPushReview(controller.pushReviewController);
     await controller.refresh();
   }
 
@@ -209,6 +214,7 @@ class _ProjectsPageState extends State<ProjectsPage> {
                 onCommitWithOneMessage: onCommitWithOneMessage,
                 onCommitWithClaude: onCommitWithClaude,
                 onPush: onPush,
+                onSecrets: onSecrets,
                 onRun: () => controller.runSelected(title: context.l10n.run),
                 onOpenInAgents: controller.openSelectedInAgents,
                 onBroadcast: controller.broadcastToSelected,

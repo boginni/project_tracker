@@ -1,4 +1,7 @@
 import '../../account_projects/controllers/account_projects_controller.dart';
+import '../../../domain/dto/entities/project_identity_entity.dart';
+import '../../secrets/controllers/secrets_direction_enum.dart';
+import '../../secrets/controllers/secrets_controller.dart';
 import 'dart:async';
 
 import 'package:error_handler_with_result/error_handler_with_result.dart';
@@ -13,17 +16,10 @@ import '../../../domain/settings/project_tracker_settings.dart';
 import '../../group_detail/group_detail_route.dart';
 import '../../project_detail/project_detail_route.dart';
 import '../../broadcast/controllers/broadcast_controller.dart';
+import '../../git/agent_commit_prompt.dart';
 import '../../terminal/controllers/terminal_controller.dart';
 import 'project_creation_controller.dart';
 import 'projects_store.dart';
-
-const _commitPrompt =
-    'Commit the uncommitted work in this repository. Read git status and '
-    'the diff; group clearly separate changes into separate commits, each '
-    "with a short message in the style of this repository's history. "
-    'Leave out anything that looks unintended (secrets, build output, '
-    'stray files) and tell me what you left. Do not push. Keep your '
-    'messages short.';
 
 class ProjectsController {
   final ProjectRepository repository;
@@ -38,6 +34,7 @@ class ProjectsController {
   final TerminalController terminalController;
   final BroadcastController broadcastController;
   final AccountProjectsController accountProjectsController;
+  final SecretsController secretsController;
   final String? initialProject;
 
   const ProjectsController(
@@ -53,6 +50,7 @@ class ProjectsController {
     required this.terminalController,
     required this.broadcastController,
     required this.accountProjectsController,
+    required this.secretsController,
     this.initialProject,
   });
 
@@ -194,7 +192,7 @@ class ProjectsController {
           await terminalController.openAgentTerminal(
             title: '${overview.project.name} · $title',
             workingDirectory: overview.project.path,
-            prompt: _commitPrompt,
+            prompt: agentCommitPrompt,
           );
         }
       }
@@ -226,6 +224,15 @@ class ProjectsController {
     }
 
     await broadcastController.open(selectedPaths: paths);
+  }
+
+  Future<void> transferSecretsOfSelected(SecretsDirectionEnum direction) async {
+    final projects = [
+      for (final repository in store.selectedRepositories)
+        ProjectIdentityEntity(name: repository.name, path: repository.path),
+    ];
+
+    await secretsController.transfer(projects, direction);
   }
 
   void startQuickCommit() {

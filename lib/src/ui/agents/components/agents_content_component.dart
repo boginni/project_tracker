@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../secrets/controllers/secrets_direction_enum.dart';
+import '../controllers/project_git_action_enum.dart';
 import '../controllers/open_in_target_enum.dart';
 import '../../../domain/dto/entities/agent_entity.dart';
 import '../../../domain/dto/entities/project_identity_entity.dart';
@@ -36,6 +38,8 @@ class AgentsContentComponent extends StatelessWidget {
     required this.onOpenIn,
     required this.onInstall,
     required this.onOpenRemotes,
+    required this.onGitAction,
+    required this.onSecrets,
     required this.onCloseProject,
   });
 
@@ -68,6 +72,10 @@ class AgentsContentComponent extends StatelessWidget {
   final void Function(OpenProjectStore card, OpenInTargetEnum target) onOpenIn;
   final ValueSetter<OpenProjectStore> onInstall;
   final ValueSetter<OpenProjectStore> onOpenRemotes;
+  final void Function(OpenProjectStore card, ProjectGitActionEnum action)
+  onGitAction;
+  final void Function(OpenProjectStore card, SecretsDirectionEnum direction)
+  onSecrets;
   final ValueSetter<ProjectIdentityEntity> onCloseProject;
 
   @override
@@ -127,6 +135,8 @@ class AgentsContentComponent extends StatelessWidget {
               onOpenIn: onOpenIn,
               onInstall: onInstall,
               onOpenRemotes: onOpenRemotes,
+              onGitAction: onGitAction,
+              onSecrets: onSecrets,
               onCloseProject: onCloseProject,
             ),
           ),

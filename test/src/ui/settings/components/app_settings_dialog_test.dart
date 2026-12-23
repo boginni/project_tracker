@@ -6,6 +6,9 @@ import 'package:feature_settings/feature_settings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:project_tracker/src/ui/secrets/controllers/secrets_store.dart';
+import 'package:project_tracker/src/ui/secrets/controllers/secrets_controller.dart';
+import 'package:project_tracker/src/domain/repositories/secrets_repository.dart';
 import 'package:project_tracker/src/domain/repositories/app_install_repository.dart';
 import 'package:project_tracker/src/domain/settings/project_tracker_settings.dart';
 import 'package:project_tracker/src/ui/settings/controllers/settings_controller.dart';
@@ -22,6 +25,8 @@ class _FailingStorage extends InMemorySettingsDatasource {
   Future<void> write(Map<String, Object?> changes) async =>
       throw StateError('disk');
 }
+
+class _MockSecretsRepository extends Mock implements SecretsRepository {}
 
 void main() {
   Future<void> pumpDialog(
@@ -55,6 +60,11 @@ void main() {
         store: store.account,
       ),
       terminalController: _MockTerminalController(),
+      secretsController: SecretsController(
+        _MockSecretsRepository(),
+        Settings(storage, plugins: const [ProjectTrackerSettings()]),
+        store: SecretsStore(),
+      ),
     );
 
     await tester.pumpWidget(
