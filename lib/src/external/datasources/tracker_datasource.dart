@@ -155,6 +155,12 @@ class TrackerDatasource {
     return p.normalize(p.absolute(p.join(trackerDirectory, 'groups', id)));
   }
 
+  Future<String> readGroupClaudeMd(ProjectGroupEntity group) async {
+    final file = File(group.claudeMdPath);
+
+    return await file.exists() ? file.readAsString() : '';
+  }
+
   Future<void> saveGroup(
     ProjectGroupEntity group, {
     required String claudeMd,

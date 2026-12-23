@@ -1,4 +1,6 @@
 import 'package:error_handler_with_result/error_handler_with_result.dart';
+import '../dto/models/account_setup_model.dart';
+import '../dto/models/account_group_model.dart';
 import 'package:feature_git/feature_git.dart';
 import 'package:path/path.dart' as p;
 
@@ -89,6 +91,28 @@ class AccountProjectRepositoryImpl implements AccountProjectRepository {
         );
       }
 
+      for (final group in await trackerDatasource.getGroups()) {
+        final model = AccountGroupModel(
+          id: group.id,
+          name: group.name,
+          setupId: group.setupId,
+          claudeMd: await trackerDatasource.readGroupClaudeMd(group),
+          createdAt: group.createdAt,
+        );
+
+        await firestoreDatasource.setDocument(
+          'users/$userId/groups/${Uri.encodeComponent(group.id)}',
+          model.toFirestore(),
+        );
+      }
+
+      for (final setup in await trackerDatasource.getSetups()) {
+        await firestoreDatasource.setDocument(
+          'users/$userId/setups/${Uri.encodeComponent(setup.id)}',
+          AccountSetupModel.fromEntity(setup).toFirestore(),
+        );
+      }
+
       return const Result.success(null);
     } catch (e, s) {
       return Result.failureFromCatch(e, s);
@@ -100,6 +124,7 @@ class AccountProjectRepositoryImpl implements AccountProjectRepository {
     List<AccountProjectEntity> projects,
   ) async {
     try {
+      final userId = await firestoreDatasource.currentUserId();
       final setupIds = {
         for (final setup in await trackerDatasource.getSetups()) setup.id,
       };
@@ -107,6 +132,42 @@ class AccountProjectRepositoryImpl implements AccountProjectRepository {
       final groupIds = {
         for (final group in await trackerDatasource.getGroups()) group.id,
       };
+
+      final neededGroupIds = {
+        for (final project in projects) ?project.groupId,
+      }.difference(groupIds);
+
+      final savedGroups = neededGroupIds.isEmpty
+          ? const <AccountGroupModel>[]
+          : (await firestoreDatasource.listDocuments('users/$userId/groups'))
+                .map(AccountGroupModel.fromFirestore)
+                .where((group) => neededGroupIds.contains(group.id))
+                .toList();
+      final neededSetupIds = {
+        for (final project in projects) ?project.setupId,
+        for (final group in savedGroups) group.setupId,
+      }.where((id) => id.isNotEmpty).toSet().difference(setupIds);
+
+      final savedSetups = neededSetupIds.isEmpty
+          ? const <AccountSetupModel>[]
+          : (await firestoreDatasource.listDocuments('users/$userId/setups'))
+                .map(AccountSetupModel.fromFirestore)
+                .where((setup) => neededSetupIds.contains(setup.id));
+
+      for (final setup in savedSetups) {
+        await trackerDatasource.saveSetup(
+          setup.toEntity(projectsDirectory: projectsDirectory),
+        );
+        setupIds.add(setup.id);
+      }
+
+      for (final group in savedGroups) {
+        await trackerDatasource.saveGroup(
+          group.toEntity(directory: trackerDatasource.groupDirectory(group.id)),
+          claudeMd: group.claudeMd,
+        );
+        groupIds.add(group.id);
+      }
 
       final results = <GitActionResultEntity>[];
 

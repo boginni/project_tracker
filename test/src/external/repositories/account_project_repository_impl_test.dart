@@ -1,5 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:project_tracker/src/domain/dto/entities/harness_setup_entity.dart';
+import 'package:project_tracker/src/domain/dto/entities/project_group_entity.dart';
+import 'package:project_tracker/src/external/dto/models/account_group_model.dart';
+import 'package:project_tracker/src/external/dto/models/account_setup_model.dart';
 import 'package:project_tracker/src/domain/dto/entities/account_project_entity.dart';
 import 'package:project_tracker/src/domain/dto/entities/tracked_project_entity.dart';
 import 'package:project_tracker/src/domain/failures/tracker_failures.dart';
@@ -34,6 +38,12 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(<TrackedProjectEntity>[]);
+    registerFallbackValue(
+      const HarnessSetupEntity(id: '', name: '', templateDirectory: ''),
+    );
+    registerFallbackValue(
+      const ProjectGroupEntity(id: '', name: '', setupId: '', directory: ''),
+    );
   });
 
   setUp(() {
@@ -124,8 +134,45 @@ void main() {
       when(
         () => firestore.setDocument(any(), any()),
       ).thenAnswer((_) async {});
+      const music = ProjectGroupEntity(
+        id: 'music',
+        name: 'music',
+        setupId: 'app_template',
+        directory: '/tracker/groups/music',
+      );
+      when(() => tracker.getGroups()).thenAnswer((_) async => [music]);
+      when(
+        () => tracker.readGroupClaudeMd(music),
+      ).thenAnswer((_) async => '# Music');
+      when(() => tracker.getSetups()).thenAnswer(
+        (_) async => [
+          const HarnessSetupEntity(
+            id: 'app_template',
+            name: 'app_template',
+            templateDirectory: '/home/me/StudioProjects/app_template',
+          ),
+        ],
+      );
 
       final result = await repository.saveLocalProjects();
+
+      final group =
+          verify(
+                () =>
+                    firestore.setDocument('users/u/groups/music', captureAny()),
+              ).captured.single
+              as Map<String, dynamic>;
+      final setup =
+          verify(
+                () => firestore.setDocument(
+                  'users/u/setups/app_template',
+                  captureAny(),
+                ),
+              ).captured.single
+              as Map<String, dynamic>;
+
+      expect(group['claudeMd'], {'stringValue': '# Music'});
+      expect(setup['template'], {'stringValue': 'app_template'});
 
       expect(result.isSuccess, isTrue);
 
@@ -150,6 +197,9 @@ void main() {
       when(() => tracker.getGroups()).thenAnswer((_) async => []);
       when(() => tracker.getProjects()).thenAnswer((_) async => []);
       when(() => tracker.saveProjects(any())).thenAnswer((_) async {});
+      when(
+        () => firestore.listDocuments('users/u/setups'),
+      ).thenAnswer((_) async => []);
       when(
         () => remote.clone('url-a', '/projects/music_lib'),
       ).thenAnswer((_) async {});
@@ -184,6 +234,72 @@ void main() {
       expect(saved.single.path, '/projects/music_lib');
       expect(saved.single.setupId, isNull);
       verifyNever(() => remote.clone(any(), '/projects/smartpad'));
+    },
+  );
+
+  test(
+    'given a project whose group and setup exist only in the account when '
+    'cloning then both are recreated and the clone keeps its group',
+    () async {
+      when(() => tracker.getSetups()).thenAnswer((_) async => []);
+      when(() => tracker.getGroups()).thenAnswer((_) async => []);
+      when(() => tracker.getProjects()).thenAnswer((_) async => []);
+      when(() => tracker.saveProjects(any())).thenAnswer((_) async {});
+      when(() => tracker.saveSetup(any())).thenAnswer((_) async {});
+      when(
+        () => tracker.saveGroup(any(), claudeMd: any(named: 'claudeMd')),
+      ).thenAnswer((_) async {});
+      when(
+        () => tracker.groupDirectory('music'),
+      ).thenReturn('/tracker/groups/music');
+      when(() => firestore.listDocuments('users/u/groups')).thenAnswer(
+        (_) async => [
+          {
+            'fields': const AccountGroupModel(
+              id: 'music',
+              name: 'music',
+              setupId: 'app_template',
+              claudeMd: '# Music',
+            ).toFirestore(),
+          },
+        ],
+      );
+      when(() => firestore.listDocuments('users/u/setups')).thenAnswer(
+        (_) async => [
+          {
+            'fields': const AccountSetupModel(
+              id: 'app_template',
+              name: 'app_template',
+              templateName: 'app_template',
+            ).toFirestore(),
+          },
+        ],
+      );
+      when(
+        () => remote.clone('url-a', '/projects/music_lib'),
+      ).thenAnswer((_) async {});
+
+      await repository.cloneProjects(const [
+        AccountProjectEntity(
+          name: 'music_lib',
+          remoteUrl: 'url-a',
+          isSaved: true,
+          groupId: 'music',
+        ),
+      ]);
+
+      final setup =
+          verify(() => tracker.saveSetup(captureAny())).captured.single
+              as HarnessSetupEntity;
+      expect(setup.templateDirectory, '/projects/app_template');
+      verify(
+        () => tracker.saveGroup(any(), claudeMd: '# Music'),
+      ).called(1);
+
+      final saved =
+          verify(() => tracker.saveProjects(captureAny())).captured.single
+              as List<TrackedProjectEntity>;
+      expect(saved.single.groupId, 'music');
     },
   );
 }
