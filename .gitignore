@@ -75,3 +75,7 @@ env.json
 /harness_history/
 tracker/mcp/activity.jsonl
 tracker/chats/
+
+# Secrets: kept in secrets/ and in the app's encrypted store, never in git
+secrets/
+/lib/firebase_options.dart
