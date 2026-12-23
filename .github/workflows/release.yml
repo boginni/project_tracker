@@ -1,0 +1,108 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build (${{ matrix.platform }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            platform: linux
+          - os: macos-latest
+            platform: macos
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: project_tracker
+
+      - uses: actions/checkout@v4
+        with:
+          repository: boginni/feature_lib
+          path: feature_lib
+
+      - uses: actions/checkout@v4
+        with:
+          repository: boginni/support_lib
+          path: support_lib
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.0
+          cache: true
+
+      - name: Install Linux build tools
+        if: matrix.platform == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libstdc++-12-dev
+
+      - name: Write the release settings
+        working-directory: project_tracker
+        env:
+          FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
+          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+        run: |
+          {
+            echo "IS_PRODUCTION=true"
+            echo "FIREBASE_API_KEY=$FIREBASE_API_KEY"
+            echo "FIREBASE_PROJECT_ID=$FIREBASE_PROJECT_ID"
+          } > release.env
+
+      - name: Get packages
+        working-directory: project_tracker
+        run: flutter pub get
+
+      - name: Generate strings and assets
+        working-directory: project_tracker
+        run: |
+          (cd packages/app_l10n && flutter gen-l10n)
+          (cd packages/app_assets && dart run scripts/generate_sources.dart)
+
+      - name: Build Linux
+        if: matrix.platform == 'linux'
+        working-directory: project_tracker
+        run: |
+          flutter build linux --release --dart-define-from-file=release.env
+          tar -czf "project_tracker-${GITHUB_REF_NAME}-linux-x64.tar.gz" -C build/linux/x64/release bundle
+
+      - name: Build macOS
+        if: matrix.platform == 'macos'
+        working-directory: project_tracker
+        run: |
+          flutter build macos --release --dart-define-from-file=release.env
+          ditto -c -k --keepParent build/macos/Build/Products/Release/project_tracker.app "project_tracker-${GITHUB_REF_NAME}-macos.zip"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.platform }}
+          path: |
+            project_tracker/*.tar.gz
+            project_tracker/*.zip
+          if-no-files-found: error
+
+  release:
+    name: Release
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/*
+          generate_release_notes: true
