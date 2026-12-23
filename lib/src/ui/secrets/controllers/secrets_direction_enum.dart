@@ -1,0 +1,1 @@
+enum SecretsDirectionEnum { push, pull }
