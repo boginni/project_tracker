@@ -505,5 +505,7 @@
     "secrets_key": "Chave de segredos",
     "no_key_chosen": "Nenhuma chave escolhida",
     "create_a_key": "Criar uma chave",
-    "create_a_key_message": "Salva uma nova chave aleatória. Copie-a você mesmo para os outros computadores: sem ela os segredos salvos não podem ser lidos."
+    "create_a_key_message": "Salva uma nova chave aleatória. Copie-a você mesmo para os outros computadores: sem ela os segredos salvos não podem ser lidos.",
+    "the_project_list_is_empty": "A lista de projetos está vazia",
+    "add_clone_or_create_projects_message": "Clone seus projetos da sua conta, adicione uma pasta que já está neste computador ou crie um projeto novo."
 }

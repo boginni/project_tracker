@@ -1,46 +1,53 @@
 import 'package:app_l10n/app_l10n.dart';
 import 'package:flutter/material.dart';
 
-class ProjectsEmptyComponent extends StatelessWidget {
-  const ProjectsEmptyComponent({
-    super.key,
-    required this.onAddProject,
-    required this.onNewProject,
-  });
+import 'projects_success_component.dart';
 
-  final VoidCallback onAddProject;
-  final VoidCallback onNewProject;
+class ProjectsEmptyComponent extends StatelessWidget {
+  const ProjectsEmptyComponent({super.key, required this.header});
+
+  final Widget header;
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 16,
-        children: [
-          Text(
-            context.l10n.no_tracked_projects,
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          Text(context.l10n.add_project_folder_to_monitor_harness),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            spacing: 8,
+    final textTheme = Theme.of(context).textTheme;
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(
+          width: ProjectsSuccessComponent.listWidth,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              OutlinedButton.icon(
-                onPressed: onAddProject,
-                icon: const Icon(Icons.create_new_folder_outlined),
-                label: Text(context.l10n.add_existing_project),
-              ),
-              FilledButton.icon(
-                onPressed: onNewProject,
-                icon: const Icon(Icons.add),
-                label: Text(context.l10n.new_project),
+              header,
+              Expanded(
+                child: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: 8,
+                      children: [
+                        Text(
+                          context.l10n.the_project_list_is_empty,
+                          style: textTheme.titleMedium,
+                        ),
+                        Text(
+                          context.l10n.add_clone_or_create_projects_message,
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ],
           ),
-        ],
-      ),
+        ),
+        const VerticalDivider(width: 1),
+        const Expanded(child: SizedBox.shrink()),
+      ],
     );
   }
 }

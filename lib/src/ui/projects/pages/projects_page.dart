@@ -163,6 +163,20 @@ class _ProjectsPageState extends State<ProjectsPage> {
       body: ValueListenableBuilder(
         valueListenable: store,
         builder: (context, state, child) {
+          final header = ProjectsListHeaderComponent(
+            deviceMenu: DefaultDeviceMenuWidget(
+              defaultDevice: store.defaultDevice,
+              devices: store.devices,
+              onOpen: controller.loadDevices,
+              onSelected: controller.setDefaultDevice,
+            ),
+            showsOnlyOpenSessions: store.showsOnlyOpenSessions,
+            onToggleOpenSessions: controller.toggleOpenSessionsFilter,
+            onOpenAccountProjects: onOpenAccountProjects,
+            onAddProject: onAddProject,
+            onNewProject: onNewProject,
+          );
+
           return switch (state) {
             ProjectsStoreInitialState() => const Offstage(),
             ProjectsStoreLoadingState() => const Center(
@@ -173,25 +187,10 @@ class _ProjectsPageState extends State<ProjectsPage> {
                 failure: failure,
                 onRetry: controller.retry,
               ),
-            ProjectsStoreEmptyState() => ProjectsEmptyComponent(
-              onAddProject: onAddProject,
-              onNewProject: onNewProject,
-            ),
+            ProjectsStoreEmptyState() => ProjectsEmptyComponent(header: header),
             ProjectsStoreSuccessState(:final projects) =>
               ProjectsSuccessComponent(
-                header: ProjectsListHeaderComponent(
-                  deviceMenu: DefaultDeviceMenuWidget(
-                    defaultDevice: store.defaultDevice,
-                    devices: store.devices,
-                    onOpen: controller.loadDevices,
-                    onSelected: controller.setDefaultDevice,
-                  ),
-                  showsOnlyOpenSessions: store.showsOnlyOpenSessions,
-                  onToggleOpenSessions: controller.toggleOpenSessionsFilter,
-                  onOpenAccountProjects: onOpenAccountProjects,
-                  onAddProject: onAddProject,
-                  onNewProject: onNewProject,
-                ),
+                header: header,
                 projects: projects,
                 showsOnlyOpenSessions: store.showsOnlyOpenSessions,
                 currentProject: store.currentProject,

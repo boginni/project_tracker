@@ -783,5 +783,7 @@
     "secrets_key": "Secrets key",
     "no_key_chosen": "No key chosen",
     "create_a_key": "Create a key",
-    "create_a_key_message": "Saves a new random key. Copy it to your other computers yourself: without it the saved secrets can't be read."
+    "create_a_key_message": "Saves a new random key. Copy it to your other computers yourself: without it the saved secrets can't be read.",
+    "the_project_list_is_empty": "The project list is empty",
+    "add_clone_or_create_projects_message": "Clone your projects from your account, add a folder already on this computer, or create a new project."
 }
