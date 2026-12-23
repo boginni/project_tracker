@@ -1,5 +1,4 @@
-import '../../domain/dto/entities/token_usage_entity.dart';
-import '../../domain/dto/entities/usage_record_entity.dart';
+import 'package:feature_agent/feature_agent.dart';
 import '../../domain/dto/entities/usage_summary_entity.dart';
 import '../../domain/dto/entities/usage_window_entity.dart';
 

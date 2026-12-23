@@ -1,22 +1,18 @@
+import 'dart:io';
 import 'package:feature_settings/feature_settings.dart';
 import 'package:app_terminal/app_terminal.dart';
 import 'package:error_handler_with_result/error_handler_with_result.dart';
 import 'package:flutter_test/flutter_test.dart' hide TestFailure;
 import 'package:mocktail/mocktail.dart';
-import 'package:project_tracker/src/domain/channels/agent_chat_channel.dart';
-import 'package:project_tracker/src/domain/dto/entities/chat_event_entity.dart';
-import 'package:project_tracker/src/domain/dto/params/start_agent_chat_params_entity.dart';
-import 'package:project_tracker/src/domain/dto/params/start_agent_terminal_params_entity.dart';
 import 'package:project_tracker/src/domain/dto/params/start_terminal_params_entity.dart';
-import 'package:project_tracker/src/domain/dto/enums/chat_permission_mode_enum.dart';
 import 'package:project_tracker/src/domain/dto/entities/project_identity_entity.dart';
-import 'package:project_tracker/src/domain/repositories/agent_chat_repository.dart';
 import 'package:project_tracker/src/domain/repositories/project_repository.dart';
 import 'package:project_tracker/src/domain/settings/project_tracker_settings.dart';
 import 'package:project_tracker/src/domain/repositories/terminal_repository.dart';
 import 'package:project_tracker/src/ui/agent_chat/controllers/agent_chat_store.dart';
 import 'package:project_tracker/src/ui/agent_chat/entities/chat_entry_entity.dart';
 import 'package:project_tracker/src/ui/terminal/controllers/terminal_controller.dart';
+import 'package:feature_agent/feature_agent.dart';
 
 import '../fake_terminal_process.dart';
 
@@ -57,6 +53,16 @@ void main() {
       chatRepository,
       settings,
       projectRepository,
+      AgentChatHistoryRepositoryImpl(
+        AgentChatHistoryDatasource(
+          Directory.systemTemp.createTempSync('terminal_controller_test').path,
+        ),
+      ),
+      const AgentProviderEntity(
+        id: 'claude',
+        name: 'Claude Code',
+        defaultModel: 'm',
+      ),
       store: store,
     );
     process = FakeTerminalProcess();
@@ -72,7 +78,7 @@ void main() {
   test(
     'given a started process when opening claude then an agent terminal named after the tab starts in the folder and the panel opens',
     () async {
-      await controller.openClaude(
+      await controller.openAgentTerminal(
         title: 'music_lib · Claude',
         workingDirectory: '/p/music_lib',
       );
@@ -95,7 +101,7 @@ void main() {
         ChatPermissionModeEnum.auto,
       );
 
-      await controller.openClaude(title: 'app');
+      await controller.openAgentTerminal(title: 'app');
 
       final params =
           verify(() => repository.startAgent(captureAny())).captured.single

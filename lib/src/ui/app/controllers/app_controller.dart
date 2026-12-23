@@ -2,7 +2,7 @@ import 'package:feature_settings/feature_settings.dart';
 
 import '../../broadcast/controllers/broadcast_controller.dart';
 import '../../terminal/controllers/terminal_controller.dart';
-import '../../workspace_dispatch/controllers/workspace_dispatch_controller.dart';
+import '../../wakatime_sync/controllers/wakatime_sync_controller.dart';
 import '../app_routes.dart';
 
 class AppController {
@@ -10,18 +10,19 @@ class AppController {
   final AppRoutes appRoutes;
   final TerminalController terminalController;
   final BroadcastController broadcastController;
-  final WorkspaceDispatchController workspaceDispatchController;
+  final WakaTimeSyncController wakaTimeSyncController;
 
   const AppController(
     this.settings, {
     required this.appRoutes,
     required this.terminalController,
     required this.broadcastController,
-    required this.workspaceDispatchController,
+    required this.wakaTimeSyncController,
   });
 
   Future<void> init() async {
-    workspaceDispatchController.start();
+    wakaTimeSyncController.start();
+    await terminalController.moveSavedChatNames();
   }
 
   Future<void> saveSettings() => settings.flush();

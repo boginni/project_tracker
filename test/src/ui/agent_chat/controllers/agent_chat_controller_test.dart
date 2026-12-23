@@ -1,15 +1,14 @@
+import 'dart:io';
 import 'package:feature_settings/feature_settings.dart';
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:project_tracker/src/domain/channels/agent_chat_channel.dart';
-import 'package:project_tracker/src/domain/dto/entities/chat_event_entity.dart';
-import 'package:project_tracker/src/domain/dto/enums/chat_permission_mode_enum.dart';
 import 'package:project_tracker/src/domain/settings/project_tracker_settings.dart';
 import 'package:project_tracker/src/ui/agent_chat/controllers/agent_chat_controller.dart';
 import 'package:project_tracker/src/ui/agent_chat/controllers/agent_chat_store.dart';
 import 'package:project_tracker/src/ui/agent_chat/entities/chat_entry_entity.dart';
+import 'package:feature_agent/feature_agent.dart';
 
 class _MockConnection extends Mock implements AgentChatChannel {}
 
@@ -18,6 +17,8 @@ void main() {
   late StreamController<ChatEventEntity> events;
   late AgentChatStore store;
   late AgentChatController controller;
+  late Directory folder;
+  late AgentChatHistoryRepositoryImpl history;
   late Settings settings;
 
   setUp(() {
@@ -29,11 +30,23 @@ void main() {
       InMemorySettingsDatasource(),
       plugins: const [ProjectTrackerSettings()],
     );
+    folder = Directory.systemTemp.createTempSync('agent_chat_test');
+    history = AgentChatHistoryRepositoryImpl(
+      AgentChatHistoryDatasource(folder.path),
+    );
     controller = AgentChatController(
       settings,
+      history,
+      const AgentProviderEntity(
+        id: 'claude',
+        name: 'Claude Code',
+        defaultModel: 'm',
+      ),
       store: store,
     )..attach(connection);
   });
+
+  tearDown(() => folder.deleteSync(recursive: true));
 
   test(
     'given typed text when sending then it goes to the agent, shows as a user entry and the chat is busy until the turn ends',
@@ -103,6 +116,68 @@ void main() {
       );
       verify(() => connection.setAutoMode(isEnabled: true)).called(1);
       expect(store.isAutoMode, isFalse);
+    },
+  );
+
+  test(
+    'given a chat renamed before the agent gave it a session id '
+    'when the session starts '
+    'then the name shows at once and is saved in the chat record',
+    () async {
+      controller.startRenaming();
+      store.renameController.text = '  Login screen  ';
+
+      expect(controller.rename(), isTrue);
+      expect(store.title, 'Login screen');
+      expect(store.isRenaming, isFalse);
+      expect((await history.records()).success, isEmpty);
+
+      controller.onEvent(
+        const ChatStartedEventEntity(sessionId: 's1', model: 'model-a'),
+      );
+      await store.historySaving;
+      await pumpEventQueue();
+
+      final record = (await history.recordOf('s1')).success;
+      expect(record?.name, 'Login screen');
+      expect(record?.model, 'model-a');
+      expect(record?.providerId, 'claude');
+    },
+  );
+
+  test(
+    'given a turn when it finishes then the message and the answer are saved to the chat history',
+    () async {
+      events.add(const ChatStartedEventEntity(sessionId: 's1', model: 'm'));
+      await pumpEventQueue();
+      store.inputController.text = 'fix the tests';
+      controller.send();
+      events
+        ..add(const ChatTextDeltaEventEntity('do'))
+        ..add(const ChatBlockEventEntity(ChatTextBlockEntity('done')))
+        ..add(const ChatTurnFinishedEventEntity(isError: false));
+      await pumpEventQueue();
+      await store.historySaving;
+
+      final saved = (await history.events('s1')).success.events;
+      expect(
+        saved.whereType<ChatUserMessageEventEntity>().single.text,
+        'fix the tests',
+      );
+      expect(saved.whereType<ChatTextDeltaEventEntity>(), isEmpty);
+      expect(saved.last, isA<ChatTurnFinishedEventEntity>());
+    },
+  );
+
+  test(
+    'given an empty name when renaming then the chat keeps its title',
+    () {
+      controller.startRenaming();
+      store.renameController.text = '   ';
+
+      expect(controller.rename(), isFalse);
+      expect(store.title, 'Chat');
+      expect(store.isRenaming, isTrue);
     },
   );
 }

@@ -1,5 +1,6 @@
 ## Unreleased
 
+- The open tab's back bar follows its title when the tab is a `Listenable` that changes it (a renamed chat).
 - **Breaking:** the agents section has no tab strip. With nothing open it lists a card per tab (`tabCardBuilder`, now required) and per session (`TerminalSessionCardWidget`), and the app can wrap that list (`overviewBuilder`). An open tab or session sits under `TerminalDockBackBarWidget` (back to the cards, close). Closing the open one goes back to the cards (`showAgents` does it on demand); runs keep their tabs (`TerminalDockRunsView`). `addTab(tab, isShown: false)` lists a tab without opening it. `TerminalDockOverlayView.tabIcon` is gone. New labels: `backToAgents`, `close`, `running`.
 - **Breaking:** `TerminalDockView`, which wrapped the app, is gone. `TerminalDockOverlayView` replaces it: it goes in an `OverlayEntry` above the pages, and the app sets the toggle shortcut itself. `TerminalDockSpaceView`, around the pages, leaves the dock its room: they are laid out once when it opens, closes or is done being resized (`TerminalDockStore.reservedWidthListenable`), and keep at least `minPageWidth`.
 - Dragging the dock's edge rebuilds only its width (`TerminalDockStore.panelWidthListenable`); the store no longer notifies for it.

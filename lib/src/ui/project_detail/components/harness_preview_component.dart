@@ -42,7 +42,7 @@ class HarnessPreviewComponent extends StatelessWidget {
                   child: Text(
                     switch (preview.status) {
                       PreviewStatusEnum.requested =>
-                        context.l10n.claude_is_preparing_the_preview,
+                        context.l10n.the_agent_is_preparing_the_preview,
                       PreviewStatusEnum.done => context.l10n.preview_ready,
                       PreviewStatusEnum.failed => context.l10n.preview_failed,
                     },

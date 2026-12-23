@@ -7,34 +7,15 @@ import '../app/app_dependencies.dart';
 import '../agents/controllers/agents_controller.dart';
 import '../agents/controllers/agents_store.dart';
 import '../app/controllers/app_controller.dart';
-import '../features/controllers/features_controller.dart';
-import '../features/controllers/features_store.dart';
-import '../harness/controllers/harness_controller.dart';
-import '../harness/controllers/harness_store.dart';
-import '../harness/controllers/layer_form_store.dart';
-import '../principles/controllers/check_alignment_store.dart';
-import '../principles/controllers/new_principle_store.dart';
-import '../principles/controllers/principle_group_store.dart';
-import '../principles/controllers/principles_controller.dart';
-import '../principles/controllers/principles_store.dart';
 import '../projects/controllers/add_project_store.dart';
 import '../projects/controllers/new_project_store.dart';
 import '../projects/controllers/project_creation_controller.dart';
 import '../projects/controllers/projects_controller.dart';
 import '../projects/controllers/projects_store.dart';
-import '../proposals/controllers/add_proposal_store.dart';
-import '../proposals/controllers/proposals_controller.dart';
-import '../proposals/controllers/proposals_store.dart';
-import '../proposals/controllers/write_proposal_store.dart';
 import '../settings/controllers/settings_controller.dart';
 import '../settings/controllers/settings_store.dart';
-import '../syncs/controllers/syncs_controller.dart';
-import '../syncs/controllers/syncs_store.dart';
-import '../versions/controllers/commit_store.dart';
-import '../versions/controllers/versions_controller.dart';
-import '../versions/controllers/versions_store.dart';
-import '../workspaces/controllers/workspaces_controller.dart';
-import '../workspaces/controllers/workspaces_store.dart';
+import '../wakatime/controllers/wakatime_controller.dart';
+import '../wakatime/controllers/wakatime_store.dart';
 import 'controller/shell_controller.dart';
 import 'controller/shell_store.dart';
 import 'controller/shell_tab_enum.dart';
@@ -77,22 +58,9 @@ class ShellRoute extends AppRoute {
   late final quickCommitStore = QuickCommitStore();
   late final commitReviewStore = CommitReviewStore();
   late final pushReviewStore = PushReviewStore();
-  late final workspacesStore = WorkspacesStore();
-  late final harnessStore = HarnessStore();
-  late final layerFormStore = LayerFormStore();
   late final terminalController =
       AppDependencies.get<AppController>().terminalController;
-  late final principlesStore = PrinciplesStore();
-  late final newPrincipleStore = NewPrincipleStore();
-  late final principleGroupStore = PrincipleGroupStore();
-  late final checkAlignmentStore = CheckAlignmentStore();
-  late final proposalsStore = ProposalsStore();
-  late final addProposalStore = AddProposalStore();
-  late final writeProposalStore = WriteProposalStore();
-  late final syncsStore = SyncsStore();
-  late final featuresStore = FeaturesStore();
-  late final versionsStore = VersionsStore();
-  late final commitStore = CommitStore();
+  late final wakaTimeStore = WakaTimeStore();
   late final settingsStore = SettingsStore();
 
   late final shellController = ShellController(
@@ -100,6 +68,8 @@ class ShellRoute extends AppRoute {
     AppDependencies.get(),
     store: store,
     agentsController: AgentsController(
+      AppDependencies.get(),
+      AppDependencies.get(),
       AppDependencies.get(),
       AppDependencies.get(),
       AppDependencies.get(),
@@ -138,52 +108,19 @@ class ShellRoute extends AppRoute {
           AppDependencies.get<AppController>().broadcastController,
       initialProject: project,
     ),
-    workspacesController: WorkspacesController(
+    wakaTimeController: WakaTimeController(
       AppDependencies.get(),
-      store: workspacesStore,
-    ),
-    harnessController: HarnessController(
-      AppDependencies.get(),
-      AppDependencies.get(),
-      store: harnessStore,
-      formStore: layerFormStore,
-      terminalController: terminalController,
-    ),
-    principlesController: PrinciplesController(
-      AppDependencies.get(),
-      AppDependencies.get(),
-      store: principlesStore,
-      checkAlignmentStore: checkAlignmentStore,
-      terminalController: terminalController,
-      newPrincipleStore: newPrincipleStore,
-      groupStore: principleGroupStore,
-    ),
-    proposalsController: ProposalsController(
-      AppDependencies.get(),
-      store: proposalsStore,
-      addProposalStore: addProposalStore,
-      writeProposalStore: writeProposalStore,
-    ),
-    featuresController: FeaturesController(
-      AppDependencies.get(),
-      store: featuresStore,
-    ),
-    syncsController: SyncsController(
-      AppDependencies.get(),
-      store: syncsStore,
-    ),
-    versionsController: VersionsController(
-      AppDependencies.get(),
-      store: versionsStore,
-      commitStore: commitStore,
+      store: wakaTimeStore,
     ),
     settingsController: SettingsController(
+      AppDependencies.get(),
       AppDependencies.get(),
       store: settingsStore,
       accountController: AccountSettingsController(
         AppDependencies.get(),
         store: settingsStore.account,
       ),
+      terminalController: terminalController,
     ),
     terminalController: terminalController,
   );

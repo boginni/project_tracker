@@ -1,4 +1,4 @@
-import 'token_usage_entity.dart';
+import 'package:feature_agent/feature_agent.dart';
 
 class UsageWindowEntity {
   final DateTime start;

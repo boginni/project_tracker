@@ -1,17 +1,16 @@
+import 'dart:io';
 import 'dart:async';
 
 import 'package:app_terminal/app_terminal.dart';
+import 'package:error_handler_with_result/error_handler_with_result.dart';
 import 'package:feature_settings/feature_settings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:project_tracker/src/domain/repositories/agent_chat_repository.dart';
 import 'package:project_tracker/src/domain/repositories/project_repository.dart';
 import 'package:project_tracker/src/domain/repositories/terminal_repository.dart';
-import 'package:project_tracker/src/domain/repositories/tracker_watch_repository.dart';
-import 'package:project_tracker/src/domain/repositories/workspace_repository.dart';
 import 'package:project_tracker/src/domain/settings/project_tracker_settings.dart';
 import 'package:project_tracker/src/ui/agent_chat/controllers/agent_chat_store.dart';
 import 'package:project_tracker/src/ui/app/app_dependencies.dart';
@@ -22,8 +21,10 @@ import 'package:project_tracker/src/ui/app/app_widget.dart';
 import 'package:project_tracker/src/ui/app/controllers/app_controller.dart';
 import 'package:project_tracker/src/ui/terminal/controllers/terminal_controller.dart';
 import 'package:project_tracker/src/ui/terminal/terminal_dock_route.dart';
-import 'package:project_tracker/src/ui/workspace_dispatch/controllers/workspace_dispatch_controller.dart';
-import 'package:project_tracker/src/ui/workspace_dispatch/controllers/workspace_dispatch_store.dart';
+import 'package:project_tracker/src/domain/repositories/wakatime_repository.dart';
+import 'package:project_tracker/src/ui/wakatime_sync/controllers/wakatime_sync_controller.dart';
+import 'package:project_tracker/src/ui/wakatime_sync/controllers/wakatime_sync_store.dart';
+import 'package:feature_agent/feature_agent.dart';
 
 class _MockTerminalRepository extends Mock implements TerminalRepository {}
 
@@ -31,10 +32,7 @@ class _MockAgentChatRepository extends Mock implements AgentChatRepository {}
 
 class _MockProjectRepository extends Mock implements ProjectRepository {}
 
-class _MockWorkspaceRepository extends Mock implements WorkspaceRepository {}
-
-class _MockTrackerWatchRepository extends Mock
-    implements TrackerWatchRepository {}
+class _MockWakaTimeRepository extends Mock implements WakaTimeRepository {}
 
 class _FakeAppRoutes extends AppRoutes {
   @override
@@ -89,8 +87,23 @@ void main() {
         _MockAgentChatRepository(),
         settings,
         _MockProjectRepository(),
+        AgentChatHistoryRepositoryImpl(
+          AgentChatHistoryDatasource(
+            '${Directory.systemTemp.path}/app_widget_test_missing_chats',
+          ),
+        ),
+        const AgentProviderEntity(
+          id: 'claude',
+          name: 'Claude Code',
+          defaultModel: 'm',
+        ),
         store: store,
       );
+      final wakaTime = _MockWakaTimeRepository();
+      final wakaTimeSyncStore = WakaTimeSyncStore();
+      when(
+        wakaTime.syncAgentActivity,
+      ).thenAnswer((_) async => const Result.success(null));
       final controller = AppController(
         settings,
         appRoutes: routes,
@@ -100,13 +113,12 @@ void main() {
           store: BroadcastStore(),
           terminalController: terminalController,
         ),
-        workspaceDispatchController: WorkspaceDispatchController(
-          _MockWorkspaceRepository(),
-          _MockTrackerWatchRepository(),
-          store: WorkspaceDispatchStore(),
-          terminalController: terminalController,
+        wakaTimeSyncController: WakaTimeSyncController(
+          wakaTime,
+          store: wakaTimeSyncStore,
         ),
       );
+      addTearDown(wakaTimeSyncStore.dispose);
       AppDependencies.registerSingleton(controller);
       await tester.pumpWidget(AppWidget(controller: controller));
       await tester.pumpAndSettle();

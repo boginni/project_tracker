@@ -1,7 +1,7 @@
 import 'package:app_l10n/app_l10n.dart';
-import 'package:feature_git/feature_git.dart';
 import 'package:flutter/material.dart';
 
+import '../../../domain/dto/entities/git_counts_entity.dart';
 import 'git_count_widget.dart';
 
 /// Uncommitted files, commits to push and commits to pull, as icons and
@@ -9,13 +9,11 @@ import 'git_count_widget.dart';
 class ProjectGitCountsWidget extends StatelessWidget {
   const ProjectGitCountsWidget({super.key, required this.git});
 
-  final UnpushedCommitsEntity git;
+  final GitCountsEntity git;
 
   @override
   Widget build(BuildContext context) {
-    final workingTree = git.workingTree;
-
-    if (workingTree == null) {
+    if (git.isGitRepository == false) {
       return const SizedBox.shrink();
     }
 
@@ -26,19 +24,19 @@ class ProjectGitCountsWidget extends StatelessWidget {
       children: [
         GitCountWidget(
           icon: Icons.edit_note,
-          count: workingTree.files.length,
+          count: git.uncommitted,
           tooltip: context.l10n.uncommitted_work,
           color: colorScheme.primary,
         ),
         GitCountWidget(
           icon: Icons.arrow_upward,
-          count: git.commitCount,
+          count: git.toPush,
           tooltip: context.l10n.local_commits,
           color: colorScheme.primary,
         ),
         GitCountWidget(
           icon: Icons.arrow_downward,
-          count: workingTree.behind,
+          count: git.toPull,
           tooltip: context.l10n.remote_commits,
           color: colorScheme.error,
         ),

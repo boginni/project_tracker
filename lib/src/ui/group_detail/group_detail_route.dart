@@ -1,0 +1,51 @@
+import 'package:custom_go_router/custom_go_router.dart';
+import 'package:flutter/material.dart';
+
+import '../app/app_dependencies.dart';
+import 'controllers/group_detail_controller.dart';
+import 'controllers/group_detail_store.dart';
+import 'pages/group_detail_page.dart';
+
+class GroupDetailRouteConfig extends AppRouteConfig {
+  static const basePath = 'group';
+
+  @override
+  final fullPath = '/$basePath';
+
+  @override
+  bool hasValidParams(Map<String, String> params, {Object? extra}) {
+    return params['id']?.isNotEmpty ?? false;
+  }
+
+  @override
+  AppRoute getRouteFromParams(Map<String, String> params) {
+    return GroupDetailRoute(id: params['id']);
+  }
+}
+
+class GroupDetailRoute extends AppRoute {
+  GroupDetailRoute({required this.id});
+
+  final String? id;
+
+  late final store = GroupDetailStore();
+
+  @override
+  String toPath() => Uri(
+    path: '/${GroupDetailRouteConfig.basePath}',
+    queryParameters: {'id': ?id},
+  ).toString();
+
+  @override
+  Widget toScreen({Object? extra}) {
+    return GroupDetailPage(
+      controller: GroupDetailController(
+        AppDependencies.get(),
+        AppDependencies.get(),
+        AppDependencies.get(),
+        id: id,
+        store: store,
+      ),
+    );
+  }
+}

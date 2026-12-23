@@ -1,8 +1,7 @@
 import 'package:app_l10n/app_l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-
-import '../../../domain/dto/entities/token_usage_entity.dart';
+import 'package:feature_agent/feature_agent.dart';
 
 class TokenCountWidget extends StatelessWidget {
   const TokenCountWidget({

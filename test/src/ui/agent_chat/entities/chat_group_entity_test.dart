@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:project_tracker/src/domain/dto/entities/chat_block_entity.dart';
 import 'package:project_tracker/src/ui/agent_chat/entities/chat_entry_entity.dart';
 import 'package:project_tracker/src/ui/agent_chat/entities/chat_group_entity.dart';
+import 'package:feature_agent/feature_agent.dart';
 
 void main() {
   test(

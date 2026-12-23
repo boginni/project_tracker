@@ -1,4 +1,4 @@
-import '../dto/models/transcript_metadata_model.dart';
+import 'package:feature_agent/feature_agent.dart';
 
 class AgentRunFormat {
   const AgentRunFormat();
@@ -22,12 +22,12 @@ class AgentRunFormat {
   );
 
   bool isAgentRun(
-    TranscriptMetadataModel transcript,
+    AgentConversationEntity conversation,
     Set<String> agentSessionIds,
   ) =>
-      agentSessionIds.contains(transcript.sessionId) ||
-      transcript.customTitle.startsWith(namePrefix) ||
-      _legacyPrompt.hasMatch(transcript.firstPrompt);
+      agentSessionIds.contains(conversation.sessionId) ||
+      conversation.name.startsWith(namePrefix) ||
+      _legacyPrompt.hasMatch(conversation.firstPrompt);
 
   String nameWithoutPrefix(String name) =>
       name.startsWith(namePrefix) ? name.substring(namePrefix.length) : name;

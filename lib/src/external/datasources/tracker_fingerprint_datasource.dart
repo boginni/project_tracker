@@ -1,5 +1,5 @@
+import 'package:feature_agent/feature_agent.dart';
 import 'dart:async';
-import 'agent_session_datasource.dart';
 import 'harness_datasource.dart';
 import 'isolate_datasource.dart';
 import 'tracker_datasource.dart';
@@ -8,13 +8,13 @@ class TrackerFingerprintDatasource {
   const TrackerFingerprintDatasource(
     this.trackerDatasource,
     this.harnessDatasource,
-    this.sessionDatasource,
+    this.runsRepository,
     this.isolateDatasource,
   );
 
   final TrackerDatasource trackerDatasource;
   final HarnessDatasource harnessDatasource;
-  final AgentSessionDatasource sessionDatasource;
+  final AgentRunsRepository runsRepository;
   final IsolateDatasource isolateDatasource;
 
   /// Changes whenever something the app shows changes on disk.
@@ -28,9 +28,19 @@ class TrackerFingerprintDatasource {
       harnessDatasource.fingerprint([
         for (final project in projects) project.path,
       ]),
-      sessionDatasource.fingerprint(),
+      _runsFingerprint(),
     ]);
 
     return fingerprints.join('\n');
+  }
+
+  Future<String> _runsFingerprint() async {
+    final fingerprintResult = await runsRepository.fingerprint();
+
+    if (fingerprintResult.isFailure) {
+      fingerprintResult.failure.throwError();
+    }
+
+    return fingerprintResult.success;
   }
 }

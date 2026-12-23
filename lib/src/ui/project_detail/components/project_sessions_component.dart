@@ -40,7 +40,7 @@ class ProjectSessionsComponent extends StatelessWidget {
           spacing: 4,
           children: [
             Text(
-              context.l10n.claude_sessions,
+              context.l10n.agent_sessions,
               style: Theme.of(context).textTheme.titleMedium,
             ),
             if (conversations.isEmpty) Text(context.l10n.no_sessions_yet),

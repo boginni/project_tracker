@@ -7,7 +7,8 @@ import '../../../domain/dto/entities/project_session_entity.dart';
 import '../controllers/open_project_store.dart';
 import 'agent_status_widget.dart';
 
-/// A card's menu: every agent running in the project, then its recent chats.
+/// A card's Chat menu: a new chat, every agent running in the project, then
+/// its recent chats.
 class ProjectAgentsMenuWidget extends StatelessWidget {
   const ProjectAgentsMenuWidget({
     super.key,
@@ -17,6 +18,7 @@ class ProjectAgentsMenuWidget extends StatelessWidget {
     required this.onOpenAgent,
     required this.onOpen,
     required this.onResume,
+    required this.onNewChat,
   });
 
   final OpenProjectStore card;
@@ -25,6 +27,7 @@ class ProjectAgentsMenuWidget extends StatelessWidget {
   final ValueSetter<String> onOpenAgent;
   final VoidCallback onOpen;
   final ValueSetter<ProjectSessionEntity> onResume;
+  final VoidCallback onNewChat;
 
   static const menuWidth = 400.0;
 
@@ -37,6 +40,12 @@ class ProjectAgentsMenuWidget extends StatelessWidget {
           controller: card.menuController,
           onOpen: onOpen,
           menuChildren: [
+            MenuItemButton(
+              leadingIcon: const Icon(Icons.add_comment_outlined),
+              onPressed: onNewChat,
+              child: Text(context.l10n.new_chat),
+            ),
+            const Divider(height: 1),
             if (agents.isNotEmpty) ...[
               _header(context, context.l10n.running_agents),
 
@@ -70,8 +79,8 @@ class ProjectAgentsMenuWidget extends StatelessWidget {
           builder: (context, menu, child) {
             return FilledButton.icon(
               onPressed: () => menu.isOpen ? menu.close() : menu.open(),
-              icon: const Icon(Icons.history),
-              label: Text(context.l10n.recent_chats),
+              icon: const Icon(Icons.forum_outlined),
+              label: Text(context.l10n.chat),
             );
           },
         );

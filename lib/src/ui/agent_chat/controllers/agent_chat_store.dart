@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:app_terminal/app_terminal.dart';
+import 'package:error_handler_with_result/error_handler_with_result.dart';
 import 'package:flutter/widgets.dart';
+import 'package:feature_agent/feature_agent.dart';
 
-import '../../../domain/channels/agent_chat_channel.dart';
-import '../../../domain/dto/entities/chat_event_entity.dart';
 import '../../../domain/dto/entities/project_identity_entity.dart';
 import '../entities/chat_activity_enum.dart';
 import '../entities/chat_entry_entity.dart';
@@ -12,23 +12,27 @@ import '../entities/chat_entry_entity.dart';
 class AgentChatStore extends ChangeNotifier implements DockTab {
   AgentChatStore({
     required this.id,
-    required this.title,
+    required String title,
     this.sessionId,
     this.workingDirectory,
     this.isFromBroadcast = false,
-  });
+  }) : _title = title;
 
   @override
   final String id;
-  @override
-  final String title;
   final String? workingDirectory;
 
   /// Started by a broadcast, which the agents page lists apart.
   final bool isFromBroadcast;
   final inputController = TextEditingController();
+  final renameController = TextEditingController();
   final scrollController = ScrollController();
   String? sessionId;
+  String? model;
+  bool isRenamed = false;
+
+  List<ChatEventEntity> unsavedEvents = [];
+  Future<Result<void>> historySaving = Future.value(const Result.success(null));
   AgentChatChannel? connection;
   StreamSubscription<ChatEventEntity>? subscription;
 
@@ -38,6 +42,39 @@ class AgentChatStore extends ChangeNotifier implements DockTab {
   bool _isAutoMode = false;
 
   ProjectIdentityEntity? _project;
+  String _title;
+  bool _isRenaming = false;
+  int? _earlierHistoryEnd;
+  bool _isLoadingEarlier = false;
+
+  int? get earlierHistoryEnd => _earlierHistoryEnd;
+
+  set earlierHistoryEnd(int? value) {
+    _earlierHistoryEnd = value;
+    notifyListeners();
+  }
+
+  bool get isLoadingEarlier => _isLoadingEarlier;
+
+  set isLoadingEarlier(bool value) {
+    _isLoadingEarlier = value;
+    notifyListeners();
+  }
+
+  bool get isRenaming => _isRenaming;
+
+  set isRenaming(bool value) {
+    _isRenaming = value;
+    notifyListeners();
+  }
+
+  @override
+  String get title => _title;
+
+  set title(String value) {
+    _title = value;
+    notifyListeners();
+  }
 
   ProjectIdentityEntity? get project => _project;
 
@@ -144,6 +181,7 @@ class AgentChatStore extends ChangeNotifier implements DockTab {
   void dispose() {
     unawaited(subscription?.cancel());
     inputController.dispose();
+    renameController.dispose();
     scrollController.dispose();
     super.dispose();
   }

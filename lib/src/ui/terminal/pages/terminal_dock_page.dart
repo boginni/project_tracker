@@ -25,12 +25,12 @@ class TerminalDockPage extends StatelessWidget {
     return controller.openSession(title: context.l10n.shell);
   }
 
-  Future<void> onAskClaude(BuildContext context) {
-    return controller.openClaude(title: context.l10n.claude);
+  Future<void> onAskAgent(BuildContext context) {
+    return controller.openAgentTerminal(title: context.l10n.agent);
   }
 
   Future<void> onNewChat(BuildContext context) {
-    return controller.openChat(title: context.l10n.chat_with_claude);
+    return controller.openChat(title: context.l10n.chat_with_the_agent);
   }
 
   void onSendAndGoBack(AgentChatController chatController) {
@@ -52,8 +52,8 @@ class TerminalDockPage extends StatelessWidget {
           icon: const Icon(Icons.campaign_outlined),
         ),
         IconButton(
-          tooltip: context.l10n.ask_claude,
-          onPressed: () => onAskClaude(context),
+          tooltip: context.l10n.ask_the_agent,
+          onPressed: () => onAskAgent(context),
           icon: const Icon(Icons.auto_awesome),
         ),
         IconButton(
@@ -69,9 +69,9 @@ class TerminalDockPage extends StatelessWidget {
       ],
       emptyActions: [
         FilledButton.icon(
-          onPressed: () => onAskClaude(context),
+          onPressed: () => onAskAgent(context),
           icon: const Icon(Icons.auto_awesome),
-          label: Text(context.l10n.ask_claude),
+          label: Text(context.l10n.ask_the_agent),
         ),
         OutlinedButton.icon(
           onPressed: () => onNewTerminal(context),
@@ -94,13 +94,13 @@ class TerminalDockPage extends StatelessWidget {
           chat: chat,
           onOpen: () => controller.selectSession(chat.id),
           onClose: () => controller.closeChat(chat.id),
+          onStartRenaming: () => controller.startRenaming(chat),
+          onRename: () => controller.rename(chat),
+          onCancelRenaming: () => controller.cancelRenaming(chat),
         );
       },
       tabBuilder: (context, chat) {
-        final chatController = AgentChatController(
-          controller.settings,
-          store: chat,
-        );
+        final chatController = controller.chatControllerOf(chat);
 
         return AgentChatComponent(
           store: chat,
@@ -110,6 +110,7 @@ class TerminalDockPage extends StatelessWidget {
           onToggleTool: chatController.toggleToolOutput,
           onToggleGroup: chatController.toggleGroup,
           onCopy: chatController.copy,
+          onLoadEarlier: chatController.loadEarlier,
           onStop: chatController.interrupt,
           onToggleAutoMode: chatController.toggleAutoMode,
         );

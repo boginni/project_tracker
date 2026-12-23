@@ -1,9 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:project_tracker/src/domain/dto/entities/chat_block_entity.dart';
-import 'package:project_tracker/src/domain/dto/entities/chat_event_entity.dart';
-import 'package:project_tracker/src/domain/dto/entities/chat_permission_request_entity.dart';
 import 'package:project_tracker/src/ui/agent_chat/entities/chat_entry_entity.dart';
 import 'package:project_tracker/src/ui/agent_chat/extensions/chat_transcript_extension.dart';
+import 'package:feature_agent/feature_agent.dart';
 
 void main() {
   List<ChatEntryEntity> run(List<ChatEventEntity> events) =>

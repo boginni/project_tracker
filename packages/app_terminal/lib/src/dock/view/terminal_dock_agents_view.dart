@@ -41,11 +41,18 @@ class TerminalDockAgentsView<T extends DockTab> extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          TerminalDockBackBarWidget(
-            title: activeTab.title,
-            labels: labels,
-            onBack: controller.showAgents,
-            onClose: () => onCloseTab(activeTab.id),
+          ListenableBuilder(
+            listenable: activeTab is Listenable
+                ? activeTab as Listenable
+                : const AlwaysStoppedAnimation(0),
+            builder: (context, child) {
+              return TerminalDockBackBarWidget(
+                title: activeTab.title,
+                labels: labels,
+                onBack: controller.showAgents,
+                onClose: () => onCloseTab(activeTab.id),
+              );
+            },
           ),
           const Divider(height: 1),
           Expanded(

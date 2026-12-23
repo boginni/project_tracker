@@ -60,9 +60,6 @@ void main() {
       expect(await history.versionsSince(first!, ['setups/app']), 1);
       expect(await history.versionsSince(second!, ['setups/app']), 0);
       expect(await history.versionsSince('unknown', ['setups/app']), isNull);
-      expect(await history.isAncestor(first, second), isTrue);
-      expect(await history.isAncestor(second, first), isFalse);
-      expect((await history.versionDiff(second)).first.addedLines, 1);
     },
   );
 

@@ -9,18 +9,12 @@ import '../auth/routes/password_recovery_route.dart';
 import '../auth/routes/password_reset_route.dart';
 import '../auth/routes/sign_in_route.dart';
 import '../auth/routes/sign_up_route.dart';
-import '../alignment_detail/alignment_detail_route.dart';
+import '../mcp/mcp_route.dart';
+import '../group_detail/group_detail_route.dart';
 import '../project_detail/project_detail_route.dart';
-import '../proposal_detail/proposal_detail_route.dart';
-import '../new_sync/new_sync_route.dart';
-import '../principle_detail/principle_detail_route.dart';
 import '../shell/shell_route.dart';
-import '../story_detail/story_detail_route.dart';
-import '../workspace_board/workspace_board_route.dart';
 import '../splash/splash_route.dart';
 import '../terminal/terminal_dock_route.dart';
-import '../version_detail/version_detail_route.dart';
-import '../sync_detail/sync_detail_route.dart';
 
 class AppRoutes {
   AppRoutes();
@@ -46,28 +40,10 @@ class AppRoutes {
               config: ProjectDetailRouteConfig(),
             ),
             CustomGoRoute(
-              config: PrincipleDetailRouteConfig(),
+              config: GroupDetailRouteConfig(),
             ),
             CustomGoRoute(
-              config: VersionDetailRouteConfig(),
-            ),
-            CustomGoRoute(
-              config: ProposalDetailRouteConfig(),
-            ),
-            CustomGoRoute(
-              config: SyncDetailRouteConfig(),
-            ),
-            CustomGoRoute(
-              config: NewSyncRouteConfig(),
-            ),
-            CustomGoRoute(
-              config: AlignmentDetailRouteConfig(),
-            ),
-            CustomGoRoute(
-              config: WorkspaceBoardRouteConfig(),
-            ),
-            CustomGoRoute(
-              config: StoryDetailRouteConfig(),
+              config: McpRouteConfig(),
             ),
             CustomGoRoute(
               config: SignInRouteConfig(),

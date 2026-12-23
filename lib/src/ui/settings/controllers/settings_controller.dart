@@ -1,20 +1,42 @@
 import 'package:feature_auth_settings/feature_auth_settings.dart';
 import 'package:feature_settings/feature_settings.dart';
+import 'package:feature_agent/feature_agent.dart';
 
-import '../../../domain/dto/enums/chat_permission_mode_enum.dart';
 import '../../../domain/settings/project_tracker_settings.dart';
 import 'settings_store.dart';
+import '../../../domain/repositories/app_install_repository.dart';
+import '../../terminal/controllers/terminal_controller.dart';
 
 class SettingsController {
   final Settings settings;
+  final AppInstallRepository installRepository;
   final SettingsStore store;
   final AccountSettingsController accountController;
+  final TerminalController terminalController;
 
   const SettingsController(
-    this.settings, {
+    this.settings,
+    this.installRepository, {
     required this.store,
     required this.accountController,
+    required this.terminalController,
   });
+
+  /// Builds and installs the app again in a run terminal; the running app keeps going until restarted.
+  Future<void> reinstall({required String title}) async {
+    final result = await installRepository.getReinstallCommand();
+
+    if (result.isFailure) {
+      result.failure.throwError();
+    }
+
+    await terminalController.openSession(
+      title: title,
+      workingDirectory: result.success.workingDirectory,
+      initialCommand: result.success.initialCommand,
+      isFlutterRun: true,
+    );
+  }
 
   void init() {
     accountController.init();

@@ -1,5 +1,6 @@
 import 'package:feature_mcp/feature_mcp.dart';
 import 'package:path/path.dart' as p;
+import 'package:platform_io/platform_io.dart';
 
 import '../external/datasources/feature_map_datasource.dart';
 import '../external/datasources/harness_datasource.dart';
@@ -10,9 +11,8 @@ import '../external/datasources/pubspec_datasource.dart';
 import '../external/datasources/tracker_datasource.dart';
 import '../external/repositories/feature_repository_impl.dart';
 import '../external/repositories/harness_layer_repository_impl.dart';
-import 'agent_guide_text.dart';
 import 'project_json_format.dart';
-import 'tools/get_guide_tool_controller.dart';
+import 'project_tracker_mcp_settings_factory.dart';
 import 'tools/get_project_tool_controller.dart';
 import 'tools/list_features_tool_controller.dart';
 import 'tools/list_projects_tool_controller.dart';
@@ -24,7 +24,7 @@ class McpDependencies {
   /// Absolute: the server runs from whichever project the agent works in.
   final String trackerDirectory;
 
-  McpServerController buildServer() {
+  McpServerProgramController buildServer() {
     final tracker = TrackerDatasource(trackerDirectory);
     final history = HarnessHistoryDatasource(
       p.join(p.dirname(trackerDirectory), 'harness_history'),
@@ -43,26 +43,26 @@ class McpDependencies {
     );
     const jsonFormat = ProjectJsonFormat();
 
-    return McpServerController(
-      const StdioDatasource(),
-      const McpActivityDatasource.off(),
-      serverName: 'project-tracker',
-      instructions: agentInstructionsText,
+    return McpServerProgramController(
+      FileSystemDatasource.forThisPlatform(),
+      HostPlatformDatasource.forThisPlatform(),
+      settings: const ProjectTrackerMcpSettingsFactory().build(
+        trackerDirectory: trackerDirectory,
+      ),
       tools: [
-        const GetGuideToolController().tool,
         ListProjectsToolController(
           layerRepository,
           jsonFormat: jsonFormat,
-        ).tool,
+        ),
         ListFeaturesToolController(
           featureRepository,
           jsonFormat: jsonFormat,
-        ).tool,
+        ),
         GetProjectToolController(
           layerRepository,
           featureRepository,
           jsonFormat: jsonFormat,
-        ).tool,
+        ),
       ],
     );
   }

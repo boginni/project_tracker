@@ -96,27 +96,63 @@
       "name": "calm_feed_landing",
       "path": "/home/bfranca/StudioProjects/calm_feed_landing",
       "addedAt": "2026-12-15T12:00:52.756082",
-      "setup": "app_template",
-      "harnessVersion": "d90ee1f34773f5deaae067dc8082e0ed7295590b"
+      "group": "calm_feed"
     },
     {
       "name": "gestao_salao",
       "path": "/home/bfranca/StudioProjects/gestao_salao",
       "addedAt": "2026-12-15T12:15:06.926753",
-      "setup": "app_template",
-      "harnessVersion": "d90ee1f34773f5deaae067dc8082e0ed7295590b"
+      "group": "gestao_salao",
+      "runOptions": [
+        {
+          "name": "Server",
+          "kind": "dart",
+          "workingDirectory": "server/gestao-salao-server",
+          "entryPoint": "./bin/server.dart",
+          "envFile": ".env"
+        },
+        {
+          "name": "Invoice Gatway",
+          "kind": "dart",
+          "workingDirectory": "server/invoice-gateway-server",
+          "entryPoint": "./bin/server.dart",
+          "envFile": ".env"
+        },
+        {
+          "name": "App",
+          "kind": "flutter",
+          "entryPoint": "lib/main.dart",
+          "envFile": ".env"
+        },
+        {
+          "name": "Bucket",
+          "kind": "dart",
+          "workingDirectory": "server/file-bucket-server",
+          "entryPoint": "bin/server.dart",
+          "envFile": ".env"
+        },
+        {
+          "name": "Run Servers",
+          "kind": "group",
+          "members": [
+            "Invoice Gatway",
+            "Bucket",
+            "Server"
+          ]
+        }
+      ]
     },
     {
       "name": "calm_feed_dashboard",
       "path": "/home/bfranca/StudioProjects/calm_feed_dashboard",
       "addedAt": "2026-12-15T16:12:04.019956",
-      "setup": "app_template"
+      "group": "calm_feed"
     },
     {
       "name": "gestao_salao_landing",
       "path": "/home/bfranca/StudioProjects/gestao_salao_landing",
       "addedAt": "2026-12-15T17:51:50.161308",
-      "setup": "app_template"
+      "group": "gestao_salao"
     },
     {
       "name": "ec2_manager",
@@ -143,6 +179,20 @@
       "addedAt": "2026-12-20T01:56:23.522550",
       "setup": "app_template",
       "harnessVersion": "d90ee1f34773f5deaae067dc8082e0ed7295590b"
+    },
+    {
+      "name": "gestao_salao_client",
+      "path": "/home/bfranca/StudioProjects/gestao_salao_client",
+      "addedAt": "2026-12-23T01:46:30.158006",
+      "group": "gestao_salao",
+      "harnessVersion": "d90ee1f34773f5deaae067dc8082e0ed7295590b"
+    },
+    {
+      "name": "sandbox",
+      "path": "/home/bfranca/StudioProjects/sandbox",
+      "addedAt": "2026-12-23T01:57:02.562047",
+      "setup": "app_template",
+      "harnessVersion": "534d9978f1d8ebbccc5e2a3622bac12e62c3cf06"
     }
   ]
 }

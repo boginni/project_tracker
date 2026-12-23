@@ -1,4 +1,0 @@
-enum PrincipleStatusEnum {
-  active,
-  inactive,
-}

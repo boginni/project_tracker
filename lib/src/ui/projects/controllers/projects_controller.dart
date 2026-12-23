@@ -9,6 +9,7 @@ import '../../../domain/dto/entities/project_overview_entity.dart';
 import '../../../domain/repositories/project_repository.dart';
 import '../../../domain/repositories/project_run_repository.dart';
 import '../../../domain/settings/project_tracker_settings.dart';
+import '../../group_detail/group_detail_route.dart';
 import '../../project_detail/project_detail_route.dart';
 import '../../broadcast/controllers/broadcast_controller.dart';
 import '../../terminal/controllers/terminal_controller.dart';
@@ -102,7 +103,27 @@ class ProjectsController {
 
   void selectProject(String name) {
     store.detailRoutes.putIfAbsent(name, () => ProjectDetailRoute(name: name));
+    store.currentGroup = null;
     store.currentProject = name;
+  }
+
+  void selectGroup(String groupId) {
+    store.detailRoutes.putIfAbsent(
+      ProjectsStore.groupDetailKeyOf(groupId),
+      () => GroupDetailRoute(id: groupId),
+    );
+    store.currentProject = null;
+    store.currentGroup = groupId;
+  }
+
+  void toggleSection(String title) {
+    final collapsed = {...store.collapsedSections};
+
+    if (collapsed.remove(title) == false) {
+      collapsed.add(title);
+    }
+
+    store.collapsedSections = collapsed;
   }
 
   void toggleOpenSessionsFilter() {
@@ -167,7 +188,7 @@ class ProjectsController {
     if (store.state case ProjectsStoreSuccessState(:final projects)) {
       for (final overview in projects) {
         if (names.contains(overview.project.name)) {
-          await terminalController.openClaude(
+          await terminalController.openAgentTerminal(
             title: '${overview.project.name} · $title',
             workingDirectory: overview.project.path,
             prompt: _commitPrompt,

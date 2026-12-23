@@ -1,8 +1,7 @@
 import 'package:app_l10n/app_l10n.dart';
 import 'package:feature_settings_components/feature_settings_components.dart';
 import 'package:flutter/material.dart';
-
-import '../../../domain/dto/enums/chat_permission_mode_enum.dart';
+import 'package:feature_agent/feature_agent.dart';
 
 class ChatSettingsComponent extends StatelessWidget {
   const ChatSettingsComponent({
@@ -21,7 +20,7 @@ class ChatSettingsComponent extends StatelessWidget {
     return SettingsGroupComponent(
       children: [
         ChoiceSettingTile<ChatPermissionModeEnum>(
-          title: l10n.permissions_for_new_claude_sessions,
+          title: l10n.permissions_for_new_agent_sessions,
           value: permissionMode,
           onChanged: onPermissionModeChanged,
           options: [

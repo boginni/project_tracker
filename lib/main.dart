@@ -8,8 +8,8 @@ import 'src/ui/app/controllers/app_controller.dart';
 import 'src/ui/broadcast/controllers/broadcast_controller.dart';
 import 'src/ui/broadcast/controllers/broadcast_store.dart';
 import 'src/ui/terminal/controllers/terminal_controller.dart';
-import 'src/ui/workspace_dispatch/controllers/workspace_dispatch_controller.dart';
-import 'src/ui/workspace_dispatch/controllers/workspace_dispatch_store.dart';
+import 'src/ui/wakatime_sync/controllers/wakatime_sync_controller.dart';
+import 'src/ui/wakatime_sync/controllers/wakatime_sync_store.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -27,6 +27,8 @@ Future<void> main() async {
     AppDependencies.get(),
     settings,
     AppDependencies.get(),
+    AppDependencies.get(),
+    AppDependencies.get(),
     store: TerminalDockStore(),
   );
 
@@ -39,11 +41,9 @@ Future<void> main() async {
       store: BroadcastStore(),
       terminalController: terminalController,
     ),
-    workspaceDispatchController: WorkspaceDispatchController(
+    wakaTimeSyncController: WakaTimeSyncController(
       AppDependencies.get(),
-      AppDependencies.get(),
-      store: WorkspaceDispatchStore(),
-      terminalController: terminalController,
+      store: WakaTimeSyncStore(),
     ),
   );
 

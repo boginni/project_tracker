@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 import '../controllers/agent_chat_store.dart';
 import '../entities/chat_activity_enum.dart';
 import 'chat_activity_chip_widget.dart';
+import 'chat_rename_field_widget.dart';
 
 class AgentChatCardWidget extends StatelessWidget {
   const AgentChatCardWidget({
@@ -13,6 +14,9 @@ class AgentChatCardWidget extends StatelessWidget {
     required this.chat,
     required this.onOpen,
     required this.onClose,
+    required this.onStartRenaming,
+    required this.onRename,
+    required this.onCancelRenaming,
   });
 
   /// Lines the latest line always takes, so cards keep one height.
@@ -21,6 +25,9 @@ class AgentChatCardWidget extends StatelessWidget {
   final AgentChatStore chat;
   final VoidCallback onOpen;
   final VoidCallback onClose;
+  final VoidCallback onStartRenaming;
+  final VoidCallback onRename;
+  final VoidCallback onCancelRenaming;
 
   @override
   Widget build(BuildContext context) {
@@ -80,20 +87,39 @@ class AgentChatCardWidget extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.titleSmall,
                         ),
-                        Row(
-                          spacing: 8,
-                          children: [
-                            ChatActivityChipWidget(activity: activity),
-                            Expanded(
-                              child: Text(
-                                chat.title,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.labelSmall,
+                        if (chat.isRenaming)
+                          ChatRenameFieldWidget(
+                            controller: chat.renameController,
+                            onRename: onRename,
+                            onCancel: onCancelRenaming,
+                          )
+                        else
+                          Row(
+                            spacing: 8,
+                            children: [
+                              ChatActivityChipWidget(activity: activity),
+                              Flexible(
+                                child: Text(
+                                  chat.title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.labelSmall,
+                                ),
                               ),
-                            ),
-                          ],
-                        ),
+                              IconButton(
+                                tooltip: context.l10n.rename,
+                                visualDensity: VisualDensity.compact,
+                                iconSize: 16,
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints.tightFor(
+                                  width: 24,
+                                  height: 24,
+                                ),
+                                onPressed: onStartRenaming,
+                                icon: const Icon(Icons.edit_outlined),
+                              ),
+                            ],
+                          ),
                         SizedBox(
                           height: latestHeight,
                           child: Text(

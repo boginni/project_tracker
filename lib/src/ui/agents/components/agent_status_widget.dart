@@ -1,8 +1,7 @@
 import 'package:app_design_system/app_design_system.dart';
 import 'package:app_l10n/app_l10n.dart';
 import 'package:flutter/material.dart';
-
-import '../../../domain/dto/enums/claude_session_status_enum.dart';
+import 'package:feature_agent/feature_agent.dart';
 
 class AgentStatusWidget extends StatelessWidget {
   const AgentStatusWidget({
@@ -10,22 +9,22 @@ class AgentStatusWidget extends StatelessWidget {
     required this.status,
   });
 
-  final ClaudeSessionStatusEnum status;
+  final LiveAgentSessionStatusEnum status;
 
   @override
   Widget build(BuildContext context) {
     return StatusChipWidget(
       label: switch (status) {
-        ClaudeSessionStatusEnum.busy => context.l10n.busy,
-        ClaudeSessionStatusEnum.waiting => context.l10n.waiting,
-        ClaudeSessionStatusEnum.idle => context.l10n.idle,
-        ClaudeSessionStatusEnum.unknown => context.l10n.unknown,
+        LiveAgentSessionStatusEnum.busy => context.l10n.busy,
+        LiveAgentSessionStatusEnum.waiting => context.l10n.waiting,
+        LiveAgentSessionStatusEnum.idle => context.l10n.idle,
+        LiveAgentSessionStatusEnum.unknown => context.l10n.unknown,
       },
       tone: switch (status) {
-        ClaudeSessionStatusEnum.busy => StatusToneEnum.positive,
-        ClaudeSessionStatusEnum.waiting => StatusToneEnum.warning,
-        ClaudeSessionStatusEnum.idle => StatusToneEnum.neutral,
-        ClaudeSessionStatusEnum.unknown => StatusToneEnum.neutral,
+        LiveAgentSessionStatusEnum.busy => StatusToneEnum.positive,
+        LiveAgentSessionStatusEnum.waiting => StatusToneEnum.warning,
+        LiveAgentSessionStatusEnum.idle => StatusToneEnum.neutral,
+        LiveAgentSessionStatusEnum.unknown => StatusToneEnum.neutral,
       },
     );
   }

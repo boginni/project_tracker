@@ -8,13 +8,13 @@ import 'dart:math';
 import 'package:mocktail/mocktail.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/semantics.dart';
-import 'package:project_tracker/src/domain/dto/entities/chat_block_entity.dart';
 import 'package:project_tracker/src/ui/agent_chat/controllers/agent_chat_store.dart';
 import 'package:project_tracker/src/ui/agent_chat/entities/chat_entry_entity.dart';
 import 'package:project_tracker/src/ui/app/app_dependencies.dart';
 import 'package:project_tracker/src/ui/app/app_widget.dart';
 import 'package:project_tracker/src/ui/app/controllers/app_controller.dart';
 import 'package:project_tracker/src/ui/terminal/controllers/terminal_controller.dart';
+import 'package:feature_agent/feature_agent.dart';
 
 class _P extends Mock implements TerminalProcess {}
 

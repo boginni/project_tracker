@@ -1,10 +1,12 @@
 import 'package:error_handler_with_result/error_handler_with_result.dart';
-import 'package:feature_git/feature_git.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../../../domain/dto/entities/git_counts_entity.dart';
 import '../../../domain/dto/entities/project_identity_entity.dart';
 import '../../../domain/dto/entities/project_session_entity.dart';
+import '../../../domain/dto/entities/run_option_entity.dart';
+import 'run_options_editor_store.dart';
 
 /// One open project's card: its git counts load on their own, so a slow
 /// repository never holds the other cards back.
@@ -17,7 +19,14 @@ class OpenProjectStore extends ChangeNotifier
   /// Shared by the menu button and the "x more" button.
   final menuController = MenuController();
 
+  final moreMenuController = MenuController();
+
+  final runMenuController = MenuController();
+
+  final runOptionsEditor = RunOptionsEditorStore();
+
   OpenProjectGitState _state = OpenProjectGitState.initial();
+  List<RunOptionEntity>? _runOptions;
   List<ProjectSessionEntity>? _conversations;
   DateTime? gitCheckedAt;
 
@@ -36,8 +45,23 @@ class OpenProjectStore extends ChangeNotifier
     notifyListeners();
   }
 
+  /// Saved, for the More menu; null while they load.
+  List<RunOptionEntity>? get runOptions => _runOptions;
+
+  set runOptions(List<RunOptionEntity>? options) {
+    _runOptions = options;
+    notifyListeners();
+  }
+
+  /// Null when the project isn't a Flutter app.
   @override
   OpenProjectGitState get value => _state;
+
+  @override
+  void dispose() {
+    runOptionsEditor.dispose();
+    super.dispose();
+  }
 }
 
 sealed class OpenProjectGitState {
@@ -50,7 +74,7 @@ sealed class OpenProjectGitState {
   factory OpenProjectGitState.failure(Failure failure) =
       OpenProjectGitFailureState;
 
-  factory OpenProjectGitState.success(UnpushedCommitsEntity git) =
+  factory OpenProjectGitState.success(GitCountsEntity git) =
       OpenProjectGitSuccessState;
 }
 
@@ -71,5 +95,5 @@ class OpenProjectGitFailureState extends OpenProjectGitState {
 class OpenProjectGitSuccessState extends OpenProjectGitState {
   const OpenProjectGitSuccessState(this.git);
 
-  final UnpushedCommitsEntity git;
+  final GitCountsEntity git;
 }

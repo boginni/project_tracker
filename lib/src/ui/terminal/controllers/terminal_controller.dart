@@ -1,13 +1,10 @@
 import 'package:app_terminal/app_terminal.dart';
 import 'package:error_handler_with_result/error_handler_with_result.dart';
 import 'package:feature_settings/feature_settings.dart';
+import 'package:feature_agent/feature_agent.dart';
 
 import '../../../domain/dto/entities/project_identity_entity.dart';
-import '../../../domain/dto/params/start_agent_chat_params_entity.dart';
-import '../../../domain/dto/params/start_agent_terminal_params_entity.dart';
 import '../../../domain/dto/params/start_terminal_params_entity.dart';
-import '../../../domain/dto/enums/chat_permission_mode_enum.dart';
-import '../../../domain/repositories/agent_chat_repository.dart';
 import '../../../domain/repositories/project_repository.dart';
 import '../../../domain/repositories/terminal_repository.dart';
 import '../../../domain/settings/project_tracker_settings.dart';
@@ -19,16 +16,59 @@ class TerminalController extends TerminalDockController<AgentChatStore> {
   final AgentChatRepository chatRepository;
   final Settings settings;
   final ProjectRepository projectRepository;
+  final AgentChatHistoryRepository chatHistory;
+  final AgentProviderEntity provider;
 
   const TerminalController(
     this.repository,
     this.chatRepository,
     this.settings,
-    this.projectRepository, {
+    this.projectRepository,
+    this.chatHistory,
+    this.provider, {
     required super.store,
   });
 
-  Future<void> openClaude({
+  Future<void> moveSavedChatNames() async {
+    final names = settings.get(ProjectTrackerSettings.chatNames);
+
+    for (final sessionName in names.entries) {
+      final sessionId = sessionName.key;
+      final name = sessionName.value;
+      final foundResult = await chatHistory.recordOf(sessionId);
+
+      if (foundResult.isFailure) {
+        foundResult.failure.throwError();
+      }
+
+      final now = DateTime.now();
+      final savedResult = await chatHistory.saveRecord(
+        foundResult.success?.copyWith(name: name) ??
+            AgentChatRecordEntity(
+              sessionId: sessionId,
+              providerId: provider.id,
+              model: provider.defaultModel,
+              name: name,
+              workingDirectory: '',
+              startedAt: now,
+              updatedAt: now,
+            ),
+      );
+
+      if (savedResult.isFailure) {
+        savedResult.failure.throwError();
+      }
+    }
+
+    if (names.isNotEmpty) {
+      settings.set(ProjectTrackerSettings.chatNames, const {});
+    }
+  }
+
+  AgentChatController chatControllerOf(AgentChatStore chat) =>
+      AgentChatController(settings, chatHistory, provider, store: chat);
+
+  Future<void> openAgentTerminal({
     required String title,
     String? workingDirectory,
     List<String> addDirectories = const [],
@@ -89,6 +129,7 @@ class TerminalController extends TerminalDockController<AgentChatStore> {
   Future<void> openChat({
     required String title,
     String? workingDirectory,
+    List<String> addDirectories = const [],
     String? resumeSessionId,
     String? prompt,
     bool isShown = true,
@@ -96,11 +137,24 @@ class TerminalController extends TerminalDockController<AgentChatStore> {
     ProjectIdentityEntity? project,
   }) async {
     final permissionMode = _savedPermissionMode;
+    final recordResult = resumeSessionId == null
+        ? null
+        : await chatHistory.recordOf(resumeSessionId);
+    final recordName = recordResult?.isSuccess == true
+        ? recordResult?.success?.name
+        : null;
+    final savedName = recordName != null && recordName.isNotEmpty
+        ? recordName
+        : null;
     final result = await chatRepository.start(
       StartAgentChatParamsEntity(
         workingDirectory: workingDirectory,
+        addDirectories: addDirectories,
         resumeSessionId: resumeSessionId,
         permissionMode: permissionMode,
+        model: recordResult?.isSuccess == true
+            ? recordResult?.success?.model
+            : null,
       ),
     );
 
@@ -112,27 +166,21 @@ class TerminalController extends TerminalDockController<AgentChatStore> {
     final chat =
         AgentChatStore(
             id: DateTime.now().microsecondsSinceEpoch.toString(),
-            title: title,
+            title: savedName ?? title,
             sessionId: resumeSessionId,
             workingDirectory: workingDirectory,
             isFromBroadcast: isFromBroadcast,
           )
           ..isAutoMode = permissionMode == ChatPermissionModeEnum.auto
+          ..isRenamed = savedName != null
           ..project = project;
-    final chatController = AgentChatController(
-      settings,
-      store: chat,
-    );
+    final chatController = chatControllerOf(chat);
 
     addTab(chat, isShown: isShown);
 
-    final historyResult = resumeSessionId == null
+    final historyFailure = resumeSessionId == null
         ? null
-        : await chatRepository.history(resumeSessionId);
-
-    if (historyResult != null && historyResult.isSuccess) {
-      chatController.replay(historyResult.success);
-    }
+        : await _replayHistory(chatController, resumeSessionId);
 
     chatController.attach(result.success);
 
@@ -140,13 +188,45 @@ class TerminalController extends TerminalDockController<AgentChatStore> {
       sendTo(chat, prompt);
     }
 
-    if (historyResult != null && historyResult.isFailure) {
-      historyResult.failure.throwError();
+    if (recordResult != null && recordResult.isFailure) {
+      recordResult.failure.throwError();
     }
+
+    historyFailure?.throwError();
 
     if (project == null && workingDirectory != null) {
       await identifyProject(chat, workingDirectory);
     }
+  }
+
+  Future<Failure?> _replayHistory(
+    AgentChatController chatController,
+    String sessionId,
+  ) async {
+    final pageResult = await chatHistory.events(sessionId);
+
+    if (pageResult.isSuccess && pageResult.success.events.isNotEmpty) {
+      final page = pageResult.success;
+
+      chatController.replay(page.events);
+      chatController.store.earlierHistoryEnd = page.hasEarlier
+          ? page.start
+          : null;
+
+      return null;
+    }
+
+    final agentResult = await chatRepository.history(sessionId);
+
+    if (agentResult.isFailure) {
+      return agentResult.failure;
+    }
+
+    chatController
+      ..replay(agentResult.success)
+      ..adoptHistory(agentResult.success);
+
+    return pageResult.isFailure ? pageResult.failure : null;
   }
 
   Future<void> identifyProject(
@@ -164,17 +244,26 @@ class TerminalController extends TerminalDockController<AgentChatStore> {
         .firstOrNull;
   }
 
+  void startRenaming(AgentChatStore chat) {
+    chatControllerOf(chat).startRenaming();
+  }
+
+  void cancelRenaming(AgentChatStore chat) {
+    chatControllerOf(chat).cancelRenaming();
+  }
+
+  void rename(AgentChatStore chat) {
+    chatControllerOf(chat).rename();
+  }
+
   void sendTo(AgentChatStore chat, String message) {
     chat.inputController.text = message;
-    AgentChatController(settings, store: chat).send();
+    chatControllerOf(chat).send();
   }
 
   void closeChat(String chatId) {
     if (removeTab(chatId) case final chat?) {
-      AgentChatController(
-        settings,
-        store: chat,
-      ).close();
+      chatControllerOf(chat).close();
       chat.dispose();
     }
   }

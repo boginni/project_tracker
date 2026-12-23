@@ -137,6 +137,35 @@ void main() {
   );
 
   test(
+    'given a project shown when a group is opened then the side panel shows the group, and a project replaces it again',
+    () {
+      controller
+        ..selectProject('violin_app')
+        ..selectGroup('music');
+
+      expect(store.currentProject, isNull);
+      expect(store.currentDetailKey, ProjectsStore.groupDetailKeyOf('music'));
+      expect(store.detailRoutes[store.currentDetailKey], isNotNull);
+
+      controller.selectProject('violin_app');
+
+      expect(store.currentGroup, isNull);
+      expect(store.currentDetailKey, 'violin_app');
+    },
+  );
+
+  test(
+    'given an expanded section when it is toggled twice then it collapses and expands again',
+    () {
+      controller.toggleSection('music');
+      expect(store.collapsedSections, {'music'});
+
+      controller.toggleSection('music');
+      expect(store.collapsedSections, isEmpty);
+    },
+  );
+
+  test(
     'given selected projects when reviewing a push then only their folders are read',
     () async {
       const overviews = [

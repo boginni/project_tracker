@@ -4,10 +4,10 @@ import 'dart:io';
 import 'package:feature_settings/feature_settings.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
-import 'package:project_tracker/src/domain/dto/enums/chat_permission_mode_enum.dart';
 import 'package:project_tracker/src/domain/settings/project_tracker_settings.dart';
 import 'package:project_tracker/src/external/datasources/tracker_datasource.dart';
 import 'package:project_tracker/src/external/datasources/tracker_settings_datasource.dart';
+import 'package:feature_agent/feature_agent.dart';
 
 void main() {
   late Directory tracker;

@@ -1,18 +1,17 @@
 import 'package:error_handler_with_result/error_handler_with_result.dart';
+import 'package:feature_agent/feature_agent.dart';
 
 import '../../domain/dto/entities/agent_entity.dart';
 import '../../domain/dto/entities/agents_overview_entity.dart';
-import '../../domain/dto/entities/usage_record_entity.dart';
 import '../../domain/repositories/agent_repository.dart';
-import '../datasources/claude_datasource.dart';
 import '../formats/usage_summary_format.dart';
 
 class AgentRepositoryImpl implements AgentRepository {
-  final ClaudeDatasource claudeDatasource;
+  final AgentAdapter agent;
   final Duration pollInterval;
 
   const AgentRepositoryImpl(
-    this.claudeDatasource, {
+    this.agent, {
     this.pollInterval = const Duration(seconds: 4),
   });
 
@@ -28,10 +27,21 @@ class AgentRepositoryImpl implements AgentRepository {
   Future<Result<AgentsOverviewEntity>> getOverview() async {
     try {
       final now = DateTime.now();
-      final records = await claudeDatasource.usageRecords(
+      final usageResult = await agent.usage?.records(
         since: now.subtract(const Duration(days: 7)),
       );
-      final sessions = await claudeDatasource.liveSessions();
+      final liveResult = await agent.sessions?.liveSessions();
+
+      if (usageResult != null && usageResult.isFailure) {
+        usageResult.failure.throwError();
+      }
+
+      if (liveResult != null && liveResult.isFailure) {
+        liveResult.failure.throwError();
+      }
+
+      final records = usageResult?.success ?? const <UsageRecordEntity>[];
+      final sessions = liveResult?.success ?? const <LiveAgentSessionEntity>[];
       final bySession = <String, List<UsageRecordEntity>>{};
 
       for (final record in records) {

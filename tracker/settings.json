@@ -6,7 +6,7 @@
     "music_lib",
     "music_transcriber",
     "vaibe_piano",
-    "vaibe_real_estate"
+    "gestao_salao"
   ],
   "lockedProjects": [
     "smartpad",
@@ -16,5 +16,8 @@
     "network_midi_setup",
     "violin_app",
     "gestao_salao_landing"
+  ],
+  "openGroups": [
+    "music"
   ]
 }

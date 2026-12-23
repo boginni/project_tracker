@@ -5,10 +5,17 @@ import 'package:app_l10n/app_l10n.dart';
 import 'package:feature_settings/feature_settings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:project_tracker/src/domain/repositories/app_install_repository.dart';
 import 'package:project_tracker/src/domain/settings/project_tracker_settings.dart';
 import 'package:project_tracker/src/ui/settings/controllers/settings_controller.dart';
 import 'package:project_tracker/src/ui/settings/controllers/settings_store.dart';
 import 'package:project_tracker/src/ui/settings/components/app_settings_dialog.dart';
+import 'package:project_tracker/src/ui/terminal/controllers/terminal_controller.dart';
+
+class _MockInstallRepository extends Mock implements AppInstallRepository {}
+
+class _MockTerminalController extends Mock implements TerminalController {}
 
 class _FailingStorage extends InMemorySettingsDatasource {
   @override
@@ -35,6 +42,7 @@ void main() {
           ProjectTrackerSettings(),
         ],
       ),
+      _MockInstallRepository(),
       store: store,
       accountController: AccountSettingsController(
         createSandboxAuthAdapter(
@@ -46,6 +54,7 @@ void main() {
         ),
         store: store.account,
       ),
+      terminalController: _MockTerminalController(),
     );
 
     await tester.pumpWidget(

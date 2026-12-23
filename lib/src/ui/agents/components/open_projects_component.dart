@@ -1,9 +1,11 @@
 import 'package:app_l10n/app_l10n.dart';
+import '../controllers/open_in_target_enum.dart';
 import 'package:flutter/material.dart';
 
 import '../../../domain/dto/entities/agent_entity.dart';
 import '../../../domain/dto/entities/project_identity_entity.dart';
 import '../../../domain/dto/entities/project_session_entity.dart';
+import '../../../domain/dto/entities/run_option_entity.dart';
 import '../controllers/open_project_store.dart';
 import 'agents_section_title_widget.dart';
 import 'open_project_card.dart';
@@ -19,6 +21,13 @@ class OpenProjectsComponent extends StatelessWidget {
     required this.onOpenMenu,
     required this.onResume,
     required this.onNewChat,
+    required this.onOpenRun,
+    required this.onRunOption,
+    required this.onRerunOption,
+    required this.onStopOption,
+    required this.isRunning,
+    required this.onEditRunOptions,
+    required this.onOpenIn,
     required this.onCloseProject,
   });
 
@@ -34,6 +43,16 @@ class OpenProjectsComponent extends StatelessWidget {
   )
   onResume;
   final ValueSetter<ProjectIdentityEntity> onNewChat;
+  final ValueSetter<OpenProjectStore> onOpenRun;
+  final void Function(OpenProjectStore card, RunOptionEntity option)
+  onRunOption;
+  final void Function(OpenProjectStore card, RunOptionEntity option)
+  onRerunOption;
+  final void Function(OpenProjectStore card, RunOptionEntity option)
+  onStopOption;
+  final bool Function(OpenProjectStore card, RunOptionEntity option) isRunning;
+  final ValueSetter<OpenProjectStore> onEditRunOptions;
+  final void Function(OpenProjectStore card, OpenInTargetEnum target) onOpenIn;
   final ValueSetter<ProjectIdentityEntity> onCloseProject;
 
   @override
@@ -70,6 +89,13 @@ class OpenProjectsComponent extends StatelessWidget {
                   onResume: (conversation) =>
                       onResume(card.project, conversation),
                   onNewChat: () => onNewChat(card.project),
+                  onOpenRun: () => onOpenRun(card),
+                  onRunOption: (option) => onRunOption(card, option),
+                  onRerunOption: (option) => onRerunOption(card, option),
+                  onStopOption: (option) => onStopOption(card, option),
+                  isRunning: (option) => isRunning(card, option),
+                  onEditRunOptions: () => onEditRunOptions(card),
+                  onOpenIn: (target) => onOpenIn(card, target),
                   onClose: () => onCloseProject(card.project),
                 ),
             ],

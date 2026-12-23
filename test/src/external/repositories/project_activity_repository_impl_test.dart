@@ -1,5 +1,8 @@
+import 'dart:io';
 import 'dart:async';
 
+import 'package:error_handler_with_result/error_handler_with_result.dart';
+import 'package:feature_agent/feature_agent.dart';
 import 'package:feature_git/feature_git.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -9,13 +12,11 @@ import 'package:project_tracker/src/domain/dto/enums/task_status_enum.dart';
 import 'package:project_tracker/src/domain/dto/params/add_task_params_entity.dart';
 import 'package:project_tracker/src/domain/failures/tracker_failures.dart';
 import 'package:project_tracker/src/external/datasources/isolate_datasource.dart';
-import 'package:project_tracker/src/external/datasources/claude_datasource.dart';
 import 'package:project_tracker/src/external/datasources/project_activity_datasource.dart';
 import 'package:project_tracker/src/external/datasources/tracker_datasource.dart';
 import 'package:project_tracker/src/external/datasources/activity_detail_datasource.dart';
 import 'package:project_tracker/src/external/datasources/incoming_commits_datasource.dart';
 import 'package:project_tracker/src/external/datasources/project_sessions_datasource.dart';
-import 'package:project_tracker/src/external/dto/models/transcript_metadata_model.dart';
 import 'package:project_tracker/src/external/repositories/project_activity_repository_impl.dart';
 
 class _MockTrackerDatasource extends Mock implements TrackerDatasource {}
@@ -25,13 +26,19 @@ class _MockWorkspaceDatasource extends Mock
 
 class _MockGitDatasource extends Mock implements GitDatasource {}
 
-class _MockClaudeDatasource extends Mock implements ClaudeDatasource {}
+class _MockAgentSessions extends Mock implements AgentSessionsRepository {}
+
+class _MockAgentChat extends Mock implements AgentChatRepository {}
+
+class _MockAgentCommand extends Mock implements AgentCommandRepository {}
+
+class _MockAgentRuns extends Mock implements AgentRunsRepository {}
 
 void main() {
   late _MockTrackerDatasource tracker;
   late _MockWorkspaceDatasource workspace;
   late _MockGitDatasource git;
-  late _MockClaudeDatasource claude;
+  late _MockAgentSessions claude;
   late ProjectActivityRepositoryImpl repository;
 
   ProjectTaskEntity task(String id, {TaskStatusEnum? status}) =>
@@ -48,7 +55,7 @@ void main() {
     tracker = _MockTrackerDatasource();
     workspace = _MockWorkspaceDatasource();
     git = _MockGitDatasource();
-    claude = _MockClaudeDatasource();
+    claude = _MockAgentSessions();
     repository = ProjectActivityRepositoryImpl(
       tracker,
       workspace,
@@ -59,7 +66,25 @@ void main() {
         const IncomingCommitsDatasource(),
         const _InlineIsolateDatasource(),
       ),
-      ProjectSessionsDatasource(claude, tracker),
+      ProjectSessionsDatasource(
+        AgentAdapter(
+          provider: const AgentProviderEntity(
+            id: 'claude',
+            name: 'Claude Code',
+            defaultModel: 'm',
+          ),
+          chat: _MockAgentChat(),
+          command: _MockAgentCommand(),
+          runs: _MockAgentRuns(),
+          sessions: claude,
+        ),
+        tracker,
+        AgentChatHistoryRepositoryImpl(
+          AgentChatHistoryDatasource(
+            '${Directory.systemTemp.path}/project_activity_test_missing_chats',
+          ),
+        ),
+      ),
     );
     when(() => workspace.saveTask(any(), any())).thenAnswer((_) async {});
     when(
@@ -135,29 +160,38 @@ void main() {
       when(() => workspace.getGoals('app')).thenAnswer((_) async => '');
       when(() => workspace.goalsFilePath('app')).thenReturn('/t/goals.md');
       when(() => workspace.getReminders('app')).thenAnswer((_) async => []);
-      when(() => claude.liveSessions()).thenAnswer((_) async => []);
       when(
-        () => claude.projectTranscripts(
+        () => claude.liveSessions(),
+      ).thenAnswer((_) async => const Result.success([]));
+      when(
+        () => claude.conversations(
           '/p/app',
           limit: any(named: 'limit'),
           countsToLimit: any(named: 'countsToLimit'),
         ),
       ).thenAnswer(
-        (_) async => const [
-          TranscriptMetadataModel(sessionId: 'saved', firstPrompt: 'x'),
-          TranscriptMetadataModel(
-            sessionId: 'named',
-            customTitle: '[agent] app · Commit',
+        (_) async => const Result.success([
+          AgentConversationEntity(
+            workingDirectory: '/p/app',
+            sessionId: 'saved',
+            firstPrompt: 'x',
           ),
-          TranscriptMetadataModel(
+          AgentConversationEntity(
+            workingDirectory: '/p/app',
+            sessionId: 'named',
+            name: '[agent] app · Commit',
+          ),
+          AgentConversationEntity(
+            workingDirectory: '/p/app',
             sessionId: 'old',
             firstPrompt: 'Harness fix from proposal 0002-x. Read it',
           ),
-          TranscriptMetadataModel(
+          AgentConversationEntity(
+            workingDirectory: '/p/app',
             sessionId: 'mine',
             firstPrompt: 'harness the tuner',
           ),
-        ],
+        ]),
       );
 
       final sessions = (await repository.getWorkspace('app')).success.sessions;

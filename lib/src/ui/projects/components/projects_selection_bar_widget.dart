@@ -84,7 +84,7 @@ class ProjectsSelectionBarWidget extends StatelessWidget {
                 MenuItemButton(
                   leadingIcon: const Icon(Icons.auto_awesome),
                   onPressed: onCommitWithClaude,
-                  child: Text(l10n.claude_commits_each),
+                  child: Text(l10n.the_agent_commits_each),
                 ),
                 MenuItemButton(
                   leadingIcon: const Icon(Icons.cloud_upload_outlined),

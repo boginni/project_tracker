@@ -1,7 +1,7 @@
 import 'package:app_l10n/app_l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
-import '../../../domain/dto/entities/chat_permission_request_entity.dart';
+import 'package:feature_agent/feature_agent.dart';
 import '../entities/chat_entry_entity.dart';
 import 'chat_notice_widget.dart';
 import 'tool_call_tile.dart';

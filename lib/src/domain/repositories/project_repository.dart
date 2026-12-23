@@ -1,6 +1,7 @@
 import 'package:error_handler_with_result/error_handler_with_result.dart';
 
 import '../dto/entities/project_detail_entity.dart';
+import '../dto/entities/project_group_detail_entity.dart';
 import '../dto/entities/project_identity_entity.dart';
 import '../dto/entities/project_overview_entity.dart';
 import '../dto/entities/tracked_project_entity.dart';
@@ -16,6 +17,12 @@ abstract interface class ProjectRepository {
   Future<Result<ProjectDetailEntity>> getProjectDetail(String name);
 
   Future<Result<List<ProjectIdentityEntity>>> getProjectIdentities();
+
+  /// Each group with members, as a project: its folder, its members' folders.
+  Future<Result<List<ProjectIdentityEntity>>> getGroupIdentities();
+
+  /// Null when there is no such group.
+  Future<Result<ProjectGroupDetailEntity?>> getGroupDetail(String groupId);
 
   Future<Result<TrackedProjectEntity>> addProject(
     AddProjectParamsEntity params,

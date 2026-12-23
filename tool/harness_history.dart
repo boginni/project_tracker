@@ -1,14 +1,13 @@
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
-import 'package:project_tracker/src/domain/dto/entities/tracked_project_entity.dart';
 import 'package:project_tracker/src/external/datasources/isolate_datasource.dart';
 import 'package:project_tracker/src/external/datasources/harness_datasource.dart';
 import 'package:project_tracker/src/external/datasources/harness_history_datasource.dart';
 import 'package:project_tracker/src/external/datasources/tracker_datasource.dart';
 import 'package:project_tracker/src/external/repositories/harness_history_repository_impl.dart';
 
-import '../lib/src/external/datasources/harness_snapshot_datasource.dart';
+import 'package:project_tracker/src/external/datasources/harness_snapshot_datasource.dart';
 
 const _usage = '''
 Harness history: every harness file of every setup, group and project, versioned with git.
@@ -87,14 +86,7 @@ Future<void> main(List<String> args) async {
       await tracker.saveProjects([
         for (final project in projects)
           if (names.contains(project.name))
-            TrackedProjectEntity(
-              name: project.name,
-              path: project.path,
-              addedAt: project.addedAt,
-              setupId: project.setupId,
-              groupId: project.groupId,
-              harnessVersion: head,
-            )
+            project.withHarnessVersion(head)
           else
             project,
       ]);

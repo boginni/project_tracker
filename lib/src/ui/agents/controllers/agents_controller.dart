@@ -1,25 +1,34 @@
+import 'package:app_terminal/app_terminal.dart';
 import 'dart:async';
 
+import '../../../domain/repositories/desktop_repository.dart';
+import 'open_in_target_enum.dart';
 import 'package:feature_git/feature_git.dart';
 import 'package:feature_settings/feature_settings.dart';
 
 import '../../../domain/dto/entities/agent_entity.dart';
+import '../../../domain/dto/entities/git_counts_entity.dart';
 import '../../../domain/dto/entities/project_identity_entity.dart';
 import '../../../domain/dto/entities/project_session_entity.dart';
 import '../../../domain/repositories/agent_repository.dart';
+import '../../../domain/dto/entities/run_option_entity.dart';
 import '../../../domain/repositories/project_activity_repository.dart';
+import '../../../domain/repositories/project_run_repository.dart';
 import '../../../domain/repositories/project_repository.dart';
 import '../../../domain/settings/project_tracker_settings.dart';
 import '../../agent_chat/controllers/agent_chat_store.dart';
 import '../../terminal/controllers/terminal_controller.dart';
 import 'agents_store.dart';
 import 'open_project_store.dart';
+import 'run_options_editor_controller.dart';
 
 class AgentsController {
   final AgentRepository repository;
   final ProjectRepository projectRepository;
   final ProjectActivityRepository activityRepository;
   final GitOperationsRepository gitRepository;
+  final ProjectRunRepository runRepository;
+  final DesktopRepository desktopRepository;
   final Settings settings;
   final AgentsStore store;
   final TerminalController terminalController;
@@ -32,6 +41,8 @@ class AgentsController {
     this.projectRepository,
     this.activityRepository,
     this.gitRepository,
+    this.runRepository,
+    this.desktopRepository,
     this.settings, {
     required this.store,
     required this.terminalController,
@@ -42,6 +53,9 @@ class AgentsController {
     store.openProjectsSubscription ??= settings
         .watch(ProjectTrackerSettings.openProjects)
         .listen(loadOpenProjects);
+    store.openGroupsSubscription ??= settings
+        .watch(ProjectTrackerSettings.openGroups)
+        .listen(loadOpenGroups);
 
     if (store.subscription != null) {
       return;
@@ -114,11 +128,38 @@ class AgentsController {
     refreshGit();
   }
 
+  /// Keeps the cards already built, like [loadOpenProjects].
+  Future<void> loadOpenGroups(List<String> ids) async {
+    if (ids.isEmpty) {
+      store.openGroups = const [];
+      return;
+    }
+
+    final result = await projectRepository.getGroupIdentities();
+
+    if (result.isFailure) {
+      result.failure.throwError();
+    }
+
+    store.openGroups = [
+      for (final id in ids)
+        if (result.success
+                .where((group) => group.path.endsWith('/groups/$id'))
+                .firstOrNull
+            case final group?)
+          store.openGroups
+                  .where((card) => card.project.path == group.path)
+                  .firstOrNull ??
+              OpenProjectStore(project: group),
+    ];
+    refreshGit();
+  }
+
   /// Each card on its own, at the same time.
   void refreshGit() {
     final now = DateTime.now();
 
-    for (final card in store.openProjects) {
+    for (final card in store.openCards) {
       final checkedAt = card.gitCheckedAt;
 
       if (checkedAt == null ||
@@ -135,8 +176,10 @@ class AgentsController {
       card.state = OpenProjectGitState.loading();
     }
 
+    final project = card.project;
+    final paths = project.isGroup ? project.memberPaths : [project.path];
     final result = await gitRepository.getUnpushedCommits([
-      GitRepositoryEntity(name: card.project.name, path: card.project.path),
+      for (final path in paths) GitRepositoryEntity(name: path, path: path),
     ]);
 
     if (result.isFailure) {
@@ -144,7 +187,14 @@ class AgentsController {
       result.failure.throwError();
     }
 
-    card.state = OpenProjectGitState.success(result.success.single);
+    card.state = OpenProjectGitState.success(
+      result.success.map(GitCountsEntity.of).fold(GitCountsEntity.zero, (
+        sum,
+        counts,
+      ) {
+        return sum + counts;
+      }),
+    );
   }
 
   Future<void> loadConversations(OpenProjectStore card) async {
@@ -181,12 +231,22 @@ class AgentsController {
     await terminalController.openChat(
       title: '${project.name} · ${conversation.title}',
       workingDirectory: project.path,
+      addDirectories: project.memberPaths,
       resumeSessionId: conversation.sessionId,
       project: project,
     );
   }
 
   void closeProject(ProjectIdentityEntity project) {
+    if (project.isGroup) {
+      settings.set(ProjectTrackerSettings.openGroups, [
+        for (final id in settings.get(ProjectTrackerSettings.openGroups))
+          if (project.path.endsWith('/groups/$id') == false) id,
+      ]);
+
+      return;
+    }
+
     settings.set(ProjectTrackerSettings.openProjects, [
       for (final name in settings.get(ProjectTrackerSettings.openProjects))
         if (name != project.name) name,
@@ -200,7 +260,125 @@ class AgentsController {
     return terminalController.openChat(
       title: '${project.name} · $title',
       workingDirectory: project.path,
+      addDirectories: project.memberPaths,
       project: project,
     );
+  }
+
+  Future<void> loadRunOptions(OpenProjectStore card) async {
+    final optionsResult = await runRepository.getRunOptions(card.project.name);
+
+    if (optionsResult.isFailure) {
+      card.runOptions = const [];
+      optionsResult.failure.throwError();
+    }
+
+    card.runOptions = optionsResult.success;
+  }
+
+  /// The run options dialog's own controller, for [card].
+  RunOptionsEditorController runOptionsEditorOf(OpenProjectStore card) {
+    return RunOptionsEditorController(runRepository, card: card);
+  }
+
+  /// A group runs each of its options not running yet; an option already
+  /// running is shown instead of started twice.
+  Future<void> runOption(OpenProjectStore card, RunOptionEntity option) async {
+    if (option.isGroup) {
+      for (final member in membersOf(card, option)) {
+        if (runningSessionIdsOf(card, member).isEmpty) {
+          await _start(card, member);
+        }
+      }
+
+      return;
+    }
+
+    if (runningSessionIdsOf(card, option).firstOrNull case final sessionId?) {
+      terminalController.showSession(sessionId);
+
+      return;
+    }
+
+    await _start(card, option);
+  }
+
+  Future<void> stopOption(OpenProjectStore card, RunOptionEntity option) async {
+    for (final sessionId in runningSessionIdsOf(card, option)) {
+      await terminalController.closeSession(sessionId);
+    }
+  }
+
+  Future<void> rerunOption(
+    OpenProjectStore card,
+    RunOptionEntity option,
+  ) async {
+    await stopOption(card, option);
+    await runOption(card, option);
+  }
+
+  /// The run sessions open for [option], or for each of a group's options.
+  List<String> runningSessionIdsOf(
+    OpenProjectStore card,
+    RunOptionEntity option,
+  ) {
+    final titles = {
+      for (final runOption
+          in option.isGroup ? membersOf(card, option) : [option])
+        _runTitleOf(card, runOption),
+    };
+    final dock = terminalController.store;
+
+    return [
+      for (final session in dock.sessionsIn(DockSectionEnum.runs))
+        if (titles.contains(session.title) &&
+            dock.exitCodeOf(session.id) == null)
+          session.id,
+    ];
+  }
+
+  List<RunOptionEntity> membersOf(
+    OpenProjectStore card,
+    RunOptionEntity group,
+  ) => [
+    for (final option in card.runOptions ?? const <RunOptionEntity>[])
+      if (option.isGroup == false && group.members.contains(option.name))
+        option,
+  ];
+
+  String _runTitleOf(OpenProjectStore card, RunOptionEntity option) =>
+      '${card.project.name} · ${option.name}';
+
+  Future<void> _start(OpenProjectStore card, RunOptionEntity option) async {
+    final targetResult = await runRepository.runTargetOf(
+      card.project.name,
+      option,
+    );
+
+    if (targetResult.isFailure) {
+      targetResult.failure.throwError();
+    }
+
+    await terminalController.openSession(
+      title: _runTitleOf(card, option),
+      workingDirectory: targetResult.success.path,
+      initialCommand: targetResult.success.command,
+      isFlutterRun: true,
+    );
+  }
+
+  Future<void> openIn(OpenProjectStore card, OpenInTargetEnum target) async {
+    final folder = card.project.path;
+    final result = await switch (target) {
+      OpenInTargetEnum.files => desktopRepository.openInFiles(folder),
+      OpenInTargetEnum.androidStudio => desktopRepository.openInAndroidStudio(
+        folder,
+      ),
+      OpenInTargetEnum.terminal => desktopRepository.openInTerminal(folder),
+    };
+
+    if (result.isFailure) {
+      result.failure.throwError();
+    }
   }
 }

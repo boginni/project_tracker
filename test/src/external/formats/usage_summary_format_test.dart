@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:project_tracker/src/domain/dto/entities/token_usage_entity.dart';
-import 'package:project_tracker/src/domain/dto/entities/usage_record_entity.dart';
 import 'package:project_tracker/src/external/formats/usage_summary_format.dart';
+import 'package:feature_agent/feature_agent.dart';
 
 void main() {
   UsageRecordEntity record(DateTime at, int output) => UsageRecordEntity(

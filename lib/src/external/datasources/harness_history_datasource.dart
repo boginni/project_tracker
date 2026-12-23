@@ -107,12 +107,6 @@ class HarnessHistoryDatasource {
         .firstOrNull;
   }
 
-  Future<List<FileDiffEntity>> versionDiff(String hash) async {
-    return const GitDiffFormat().parse(
-      await _runGit(['show', '--no-color', '--no-renames', '--format=', hash]),
-    );
-  }
-
   Future<int?> versionsSince(String oldVersion, List<String> paths) async {
     final result = await _tryGit([
       'rev-list',
@@ -127,17 +121,6 @@ class HarnessHistoryDatasource {
     }
 
     return int.tryParse((result.stdout as String).trim());
-  }
-
-  Future<bool> isAncestor(String ancestor, String descendant) async {
-    final result = await _tryGit([
-      'merge-base',
-      '--is-ancestor',
-      ancestor,
-      descendant,
-    ]);
-
-    return result.exitCode == 0;
   }
 
   Future<ProcessResult> _tryGit(List<String> arguments) async {

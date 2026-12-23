@@ -1,11 +1,10 @@
 import 'package:app_l10n/app_l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:project_tracker/src/domain/dto/entities/chat_block_entity.dart';
-import 'package:project_tracker/src/domain/dto/entities/chat_permission_request_entity.dart';
 import 'package:project_tracker/src/ui/agent_chat/components/agent_chat_component.dart';
 import 'package:project_tracker/src/ui/agent_chat/controllers/agent_chat_store.dart';
 import 'package:project_tracker/src/ui/agent_chat/entities/chat_entry_entity.dart';
+import 'package:feature_agent/feature_agent.dart';
 
 void main() {
   testWidgets(
@@ -44,6 +43,7 @@ void main() {
               store: store,
               onSend: () {},
               onSendAndStay: () {},
+              onLoadEarlier: () {},
               onAnswer:
                   (request, {required isAllowed, shouldRemember = false}) =>
                       answers.add((request.id, isAllowed, shouldRemember)),

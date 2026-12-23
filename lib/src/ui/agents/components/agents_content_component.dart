@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../controllers/open_in_target_enum.dart';
 import '../../../domain/dto/entities/agent_entity.dart';
 import '../../../domain/dto/entities/project_identity_entity.dart';
 import '../../../domain/dto/entities/project_session_entity.dart';
 import '../../agent_chat/controllers/agent_chat_store.dart';
 import '../controllers/agents_store.dart';
+import '../../../domain/dto/entities/run_option_entity.dart';
 import '../controllers/open_project_store.dart';
 import 'open_projects_component.dart';
 import 'other_agents_component.dart';
@@ -25,6 +27,13 @@ class AgentsContentComponent extends StatelessWidget {
     required this.onOpenMenu,
     required this.onResume,
     required this.onNewChat,
+    required this.onOpenRun,
+    required this.onRunOption,
+    required this.onRerunOption,
+    required this.onStopOption,
+    required this.isRunning,
+    required this.onEditRunOptions,
+    required this.onOpenIn,
     required this.onCloseProject,
   });
 
@@ -45,6 +54,16 @@ class AgentsContentComponent extends StatelessWidget {
   )
   onResume;
   final ValueSetter<ProjectIdentityEntity> onNewChat;
+  final ValueSetter<OpenProjectStore> onOpenRun;
+  final void Function(OpenProjectStore card, RunOptionEntity option)
+  onRunOption;
+  final void Function(OpenProjectStore card, RunOptionEntity option)
+  onRerunOption;
+  final void Function(OpenProjectStore card, RunOptionEntity option)
+  onStopOption;
+  final bool Function(OpenProjectStore card, RunOptionEntity option) isRunning;
+  final ValueSetter<OpenProjectStore> onEditRunOptions;
+  final void Function(OpenProjectStore card, OpenInTargetEnum target) onOpenIn;
   final ValueSetter<ProjectIdentityEntity> onCloseProject;
 
   @override
@@ -95,6 +114,13 @@ class AgentsContentComponent extends StatelessWidget {
               onOpenMenu: onOpenMenu,
               onResume: onResume,
               onNewChat: onNewChat,
+              onOpenRun: onOpenRun,
+              onRunOption: onRunOption,
+              onRerunOption: onRerunOption,
+              onStopOption: onStopOption,
+              isRunning: isRunning,
+              onEditRunOptions: onEditRunOptions,
+              onOpenIn: onOpenIn,
               onCloseProject: onCloseProject,
             ),
           ),

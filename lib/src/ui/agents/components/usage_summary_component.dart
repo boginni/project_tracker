@@ -1,11 +1,10 @@
 import 'package:app_l10n/app_l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:feature_agent/feature_agent.dart';
 
 import '../../../domain/dto/entities/agent_entity.dart';
-import '../../../domain/dto/entities/token_usage_entity.dart';
 import '../../../domain/dto/entities/usage_summary_entity.dart';
-import '../../../domain/dto/enums/claude_session_status_enum.dart';
 import 'usage_card.dart';
 
 class UsageSummaryComponent extends StatelessWidget {
@@ -26,7 +25,9 @@ class UsageSummaryComponent extends StatelessWidget {
     final count = NumberFormat.compact(locale: locale);
     final window = summary.currentWindow;
     final busy = agents
-        .where((agent) => agent.session.status == ClaudeSessionStatusEnum.busy)
+        .where(
+          (agent) => agent.session.status == LiveAgentSessionStatusEnum.busy,
+        )
         .length;
 
     UsageCard usageCard(

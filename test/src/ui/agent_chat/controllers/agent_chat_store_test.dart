@@ -1,9 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:project_tracker/src/domain/dto/entities/chat_block_entity.dart';
-import 'package:project_tracker/src/domain/dto/entities/chat_permission_request_entity.dart';
 import 'package:project_tracker/src/ui/agent_chat/controllers/agent_chat_store.dart';
 import 'package:project_tracker/src/ui/agent_chat/entities/chat_activity_enum.dart';
 import 'package:project_tracker/src/ui/agent_chat/entities/chat_entry_entity.dart';
+import 'package:feature_agent/feature_agent.dart';
 
 void main() {
   test(

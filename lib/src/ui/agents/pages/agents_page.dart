@@ -6,6 +6,8 @@ import '../components/agents_content_component.dart';
 import '../../agent_chat/controllers/agent_chat_store.dart';
 import '../components/broadcast_agents_dialog.dart';
 import '../components/outside_agents_dialog.dart';
+import '../components/run_options_dialog.dart';
+import '../controllers/open_project_store.dart';
 import '../controllers/agents_controller.dart';
 
 class AgentsPage extends StatefulWidget {
@@ -54,6 +56,37 @@ class _AgentsPageState extends State<AgentsPage> {
     );
   }
 
+  Future<void> showRunOptions(OpenProjectStore card) {
+    final editor = controller.runOptionsEditorOf(card);
+
+    editor.open();
+
+    return showDialog<void>(
+      context: context,
+      builder: (context) {
+        return RunOptionsDialog(
+          card: card,
+          onSelect: editor.select,
+          onAdd: (kind, defaultName) =>
+              editor.add(kind, defaultName: defaultName),
+          onDelete: editor.deleteSelected,
+          onDuplicate: (index, copyName) =>
+              editor.duplicate(index, copyName: copyName),
+          onReorder: (isGroup, oldIndex, newIndex) => editor.reorder(
+            isGroup: isGroup,
+            oldIndex: oldIndex,
+            newIndex: newIndex,
+          ),
+          onSave: editor.save,
+          onPickEntryPoint: editor.pickEntryPoint,
+          onPickEnvFile: editor.pickEnvFile,
+          onPickWorkingDirectory: editor.pickWorkingDirectory,
+          onToggleMember: editor.toggleMember,
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -66,7 +99,7 @@ class _AgentsPageState extends State<AgentsPage> {
         builder: (context, child) {
           return AgentsContentComponent(
             state: controller.store.state,
-            openProjects: controller.store.openProjects,
+            openProjects: controller.store.openCards,
             broadcastChats: controller.broadcastChats,
             dockIdOf: controller.dockIdOf,
             onShowOutsideAgents: showOutsideAgents,
@@ -77,8 +110,16 @@ class _AgentsPageState extends State<AgentsPage> {
             onResume: controller.resume,
             onNewChat: (project) => controller.openChat(
               project,
-              title: context.l10n.chat_with_claude,
+              title: context.l10n.chat_with_the_agent,
             ),
+            onOpenRun: controller.loadRunOptions,
+            onRunOption: controller.runOption,
+            onRerunOption: controller.rerunOption,
+            onStopOption: controller.stopOption,
+            isRunning: (card, option) =>
+                controller.runningSessionIdsOf(card, option).isNotEmpty,
+            onEditRunOptions: showRunOptions,
+            onOpenIn: controller.openIn,
             onCloseProject: controller.closeProject,
           );
         },

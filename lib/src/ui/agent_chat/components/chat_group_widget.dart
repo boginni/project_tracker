@@ -1,6 +1,6 @@
 import 'package:app_l10n/app_l10n.dart';
 import 'package:flutter/material.dart';
-import '../../../domain/dto/entities/chat_permission_request_entity.dart';
+import 'package:feature_agent/feature_agent.dart';
 import '../entities/chat_group_entity.dart';
 import 'chat_bubble_widget.dart';
 import 'chat_entry_widget.dart';

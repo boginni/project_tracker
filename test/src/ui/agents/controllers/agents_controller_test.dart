@@ -4,21 +4,24 @@ import 'package:feature_git/feature_git.dart';
 import 'package:feature_settings/feature_settings.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:project_tracker/src/domain/channels/agent_chat_channel.dart';
 import 'package:project_tracker/src/domain/dto/entities/agent_entity.dart';
-import 'package:project_tracker/src/domain/dto/entities/claude_session_entity.dart';
-import 'package:project_tracker/src/domain/dto/entities/token_usage_entity.dart';
-import 'package:project_tracker/src/domain/dto/enums/claude_session_status_enum.dart';
 import 'package:project_tracker/src/domain/dto/entities/project_identity_entity.dart';
+import 'package:project_tracker/src/domain/repositories/desktop_repository.dart';
 import 'package:project_tracker/src/domain/repositories/agent_repository.dart';
 import 'package:project_tracker/src/domain/repositories/project_activity_repository.dart';
+import 'package:project_tracker/src/domain/dto/entities/run_option_entity.dart';
+import 'package:project_tracker/src/domain/dto/entities/run_target_entity.dart';
+import 'package:project_tracker/src/domain/dto/enums/run_option_kind_enum.dart';
 import 'package:project_tracker/src/domain/repositories/project_repository.dart';
+import 'package:project_tracker/src/domain/repositories/project_run_repository.dart';
 import 'package:project_tracker/src/domain/settings/project_tracker_settings.dart';
 import 'package:project_tracker/src/ui/agent_chat/controllers/agent_chat_store.dart';
 import 'package:project_tracker/src/ui/agents/controllers/agents_controller.dart';
+import 'package:project_tracker/src/ui/agents/controllers/open_in_target_enum.dart';
 import 'package:project_tracker/src/ui/agents/controllers/agents_store.dart';
 import 'package:project_tracker/src/ui/agents/controllers/open_project_store.dart';
 import 'package:project_tracker/src/ui/terminal/controllers/terminal_controller.dart';
+import 'package:feature_agent/feature_agent.dart';
 
 import '../../terminal/fake_terminal_process.dart';
 
@@ -35,14 +38,18 @@ class _MockActivityRepository extends Mock
 
 class _MockGitRepository extends Mock implements GitOperationsRepository {}
 
+class _MockRunRepository extends Mock implements ProjectRunRepository {}
+
+class _MockDesktopRepository extends Mock implements DesktopRepository {}
+
 AgentEntity _agent({required int pid, int? parentPid}) => AgentEntity(
-  session: ClaudeSessionEntity(
+  session: LiveAgentSessionEntity(
     pid: pid,
     parentPid: parentPid,
     sessionId: 's$pid',
     name: 'agent',
     workingDirectory: '/tmp',
-    status: ClaudeSessionStatusEnum.idle,
+    status: LiveAgentSessionStatusEnum.idle,
   ),
   usage: TokenUsageEntity.zero,
 );
@@ -56,11 +63,15 @@ void main() {
   late AgentsController controller;
   late _MockProjectRepository projectRepository;
   late _MockGitRepository gitRepository;
+  late _MockRunRepository runRepository;
+  late _MockDesktopRepository desktopRepository;
+  late _MockTerminalController terminalController;
   late Settings settings;
   late AgentsStore store;
 
   setUp(() {
-    final terminalController = _MockTerminalController();
+    terminalController = _MockTerminalController();
+    runRepository = _MockRunRepository();
 
     dock = TerminalDockStore();
     projectRepository = _MockProjectRepository();
@@ -83,11 +94,14 @@ void main() {
     );
     store = AgentsStore();
     when(() => terminalController.store).thenReturn(dock);
+    desktopRepository = _MockDesktopRepository();
     controller = AgentsController(
       _MockAgentRepository(),
       projectRepository,
       _MockActivityRepository(),
       gitRepository,
+      runRepository,
+      desktopRepository,
       settings,
       store: store,
       terminalController: terminalController,
@@ -165,10 +179,39 @@ void main() {
       expect(
         (store.openProjects.last.state as OpenProjectGitSuccessState)
             .git
-            .workingTree
-            ?.behind,
+            .toPull,
         2,
       );
+    },
+  );
+
+  test(
+    'given an open group of two projects '
+    'when it loads '
+    "then its card sums both projects' git counts, and closing it forgets it",
+    () async {
+      const music = ProjectIdentityEntity(
+        name: 'Music',
+        path: '/t/groups/music',
+        memberPaths: ['/p/tuner', '/p/piano'],
+      );
+      when(
+        projectRepository.getGroupIdentities,
+      ).thenAnswer((_) async => const Result.success([music]));
+      settings.set(ProjectTrackerSettings.openGroups, ['music']);
+
+      await controller.loadOpenGroups(['music']);
+      await pumpEventQueue();
+
+      final card = store.openCards.single;
+      final git = (card.state as OpenProjectGitSuccessState).git;
+      expect(card.project.isGroup, isTrue);
+      expect(git.toPush, 2);
+      expect(git.toPull, 4);
+
+      controller.closeProject(music);
+
+      expect(settings.get(ProjectTrackerSettings.openGroups), isEmpty);
     },
   );
 
@@ -201,6 +244,141 @@ void main() {
       );
 
       expect(settings.get(ProjectTrackerSettings.openProjects), ['music_lib']);
+    },
+  );
+
+  test(
+    'given a saved run option '
+    'when it is run from the More menu '
+    'then it opens in the runs section, in the project folder',
+    () async {
+      const server = RunOptionEntity(
+        name: 'Server',
+        kind: RunOptionKindEnum.shell,
+        command: 'dart run',
+      );
+      final card = OpenProjectStore(
+        project: const ProjectIdentityEntity(name: 'app', path: '/p/app'),
+      );
+      when(() => runRepository.runTargetOf('app', server)).thenAnswer(
+        (invocation) async => const Result.success(
+          RunTargetEntity(
+            projectName: 'app',
+            path: '/p/app',
+            device: 'linux',
+            command: 'dart run',
+          ),
+        ),
+      );
+      when(
+        () => terminalController.openSession(
+          title: any(named: 'title'),
+          workingDirectory: any(named: 'workingDirectory'),
+          initialCommand: any(named: 'initialCommand'),
+          isFlutterRun: any(named: 'isFlutterRun'),
+        ),
+      ).thenAnswer((invocation) async {});
+
+      await controller.runOption(card, server);
+
+      verify(
+        () => terminalController.openSession(
+          title: 'app · Server',
+          workingDirectory: '/p/app',
+          initialCommand: 'dart run',
+          isFlutterRun: true,
+        ),
+      ).called(1);
+    },
+  );
+
+  test(
+    'given a group of two servers, one already running '
+    'when the group is run and then stopped '
+    'then only the other one starts, and stopping closes both',
+    () async {
+      const api = RunOptionEntity(
+        name: 'Api',
+        kind: RunOptionKindEnum.shell,
+        command: 'dart run api',
+      );
+      const worker = RunOptionEntity(
+        name: 'Worker',
+        kind: RunOptionKindEnum.shell,
+        command: 'dart run worker',
+      );
+      const servers = RunOptionEntity(
+        name: 'Servers',
+        kind: RunOptionKindEnum.group,
+        members: ['Api', 'Worker'],
+      );
+      final card = OpenProjectStore(
+        project: const ProjectIdentityEntity(name: 'app', path: '/p/app'),
+      )..runOptions = const [api, worker, servers];
+      dock.addSession(
+        TerminalSession(
+          id: 'api',
+          title: 'app · Api',
+          process: FakeTerminalProcess(),
+        ),
+        runCommand: 'dart run api',
+      );
+      when(() => runRepository.runTargetOf('app', worker)).thenAnswer(
+        (invocation) async => const Result.success(
+          RunTargetEntity(
+            projectName: 'app',
+            path: '/p/app',
+            device: 'linux',
+            command: 'dart run worker',
+          ),
+        ),
+      );
+      when(
+        () => terminalController.openSession(
+          title: any(named: 'title'),
+          workingDirectory: any(named: 'workingDirectory'),
+          initialCommand: any(named: 'initialCommand'),
+          isFlutterRun: any(named: 'isFlutterRun'),
+        ),
+      ).thenAnswer((invocation) async {});
+      when(
+        () => terminalController.closeSession(any()),
+      ).thenAnswer((invocation) async {});
+
+      await controller.runOption(card, servers);
+
+      verify(
+        () => terminalController.openSession(
+          title: 'app · Worker',
+          workingDirectory: '/p/app',
+          initialCommand: 'dart run worker',
+          isFlutterRun: true,
+        ),
+      ).called(1);
+      verifyNever(() => runRepository.runTargetOf('app', api));
+
+      await controller.stopOption(card, servers);
+
+      verify(() => terminalController.closeSession('api')).called(1);
+    },
+  );
+
+  test(
+    'given an open project '
+    'when it is opened in the terminal from the More menu '
+    "then the user's terminal starts in the project folder",
+    () async {
+      final card = OpenProjectStore(
+        project: const ProjectIdentityEntity(name: 'app', path: '/p/app'),
+      );
+      when(
+        () => desktopRepository.openInTerminal('/p/app'),
+      ).thenAnswer((invocation) async => const Result.success());
+
+      await controller.openIn(card, OpenInTargetEnum.terminal);
+
+      verify(() => desktopRepository.openInTerminal('/p/app')).called(1);
+      verifyNever(() => desktopRepository.openInFiles(any()));
     },
   );
 }

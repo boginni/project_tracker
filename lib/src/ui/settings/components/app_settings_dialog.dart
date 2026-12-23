@@ -2,11 +2,13 @@ import 'package:app_l10n/app_l10n.dart';
 import 'package:feature_auth_settings/feature_auth_settings.dart';
 import 'package:feature_settings/feature_settings.dart';
 import 'package:feature_settings_components/feature_settings_components.dart';
+import 'package:custom_go_router/custom_go_router.dart';
 import 'package:flutter/material.dart';
 
 import '../../../domain/settings/project_tracker_settings.dart';
 import '../../auth/app_account_settings_texts.dart';
 import '../../auth/app_auth_settings.dart';
+import '../../mcp/mcp_route.dart';
 import '../controllers/settings_controller.dart';
 import 'appearance_settings_component.dart';
 import 'chat_settings_component.dart';
@@ -79,6 +81,48 @@ class AppSettingsDialog extends StatelessWidget {
               ProjectTrackerSettings.chatPermissionMode,
             ),
             onPermissionModeChanged: controller.setChatPermissionMode,
+          ),
+        ],
+      ),
+      SettingsSectionEntity(
+        id: 'agents',
+        title: context.l10n.agents_mcp,
+        icon: Icons.smart_toy_outlined,
+        children: [
+          SettingsGroupComponent(
+            children: [
+              ActionSettingTile(
+                title: context.l10n.agents_mcp,
+                subtitle: context.l10n.what_the_mcp_server_tells_agents_message,
+                icon: Icons.smart_toy_outlined,
+                onTap: () {
+                  Navigator.of(context).pop();
+                  context.pushRoute(McpRoute());
+                },
+              ),
+            ],
+          ),
+        ],
+      ),
+      SettingsSectionEntity(
+        id: 'app',
+        title: context.l10n.app_title,
+        icon: Icons.system_update_alt,
+        children: [
+          SettingsGroupComponent(
+            children: [
+              ActionSettingTile(
+                title: context.l10n.reinstall_project_tracker,
+                subtitle: context.l10n.reinstall_project_tracker_message,
+                icon: Icons.system_update_alt,
+                onTap: () {
+                  Navigator.of(context).pop();
+                  controller.reinstall(
+                    title: context.l10n.reinstall_project_tracker,
+                  );
+                },
+              ),
+            ],
           ),
         ],
       ),

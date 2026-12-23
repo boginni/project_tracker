@@ -34,17 +34,6 @@ class HarnessDatasource {
 
   String projectName(String folder) => p.basename(folder);
 
-  Future<void> writeHarnessFile(
-    String projectPath,
-    String relativePath,
-    String content,
-  ) async {
-    final file = File(p.join(projectPath, relativePath));
-
-    await file.parent.create(recursive: true);
-    await file.writeAsString(content);
-  }
-
   Future<Map<String, String>> harnessFilesByRelativePath(
     String projectPath,
   ) async {

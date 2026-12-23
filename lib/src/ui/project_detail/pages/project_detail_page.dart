@@ -122,13 +122,15 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> {
                 ),
               ProjectToolsComponent(
                 onOpenChat: () => controller.openChat(
-                  title: context.l10n.chat_with_claude,
+                  title: context.l10n.chat_with_the_agent,
                 ),
                 onOpenClaude: () =>
-                    controller.openClaude(title: context.l10n.claude),
+                    controller.openAgentTerminal(title: context.l10n.agent),
                 onOpenTerminal: () =>
                     controller.openTerminal(title: context.l10n.shell),
+                onOpenInFiles: controller.openInFiles,
                 onOpenInAndroidStudio: controller.openInAndroidStudio,
+                onOpenInTerminalApp: controller.openInTerminalApp,
                 onRemove: onRemove,
               ),
             ],

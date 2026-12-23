@@ -236,7 +236,7 @@ class ProjectDetailController {
 
     final request = result.success;
 
-    await terminalController.openClaude(
+    await terminalController.openAgentTerminal(
       title: '$name · $title',
       workingDirectory: request.projectPath,
       prompt: previewPrompt(request),
@@ -313,9 +313,9 @@ class ProjectDetailController {
     }
   }
 
-  Future<void> openClaude({required String title}) async {
+  Future<void> openAgentTerminal({required String title}) async {
     if (store.state case ProjectDetailStoreSuccessState(:final detail)) {
-      await terminalController.openClaude(
+      await terminalController.openAgentTerminal(
         title: '${detail.project.name} · $title',
         workingDirectory: detail.project.path,
       );
@@ -355,6 +355,28 @@ class ProjectDetailController {
   Future<void> openInAndroidStudio() async {
     if (store.state case ProjectDetailStoreSuccessState(:final detail)) {
       final result = await desktopRepository.openInAndroidStudio(
+        detail.project.path,
+      );
+
+      if (result.isFailure) {
+        result.failure.throwError();
+      }
+    }
+  }
+
+  Future<void> openInFiles() async {
+    if (store.state case ProjectDetailStoreSuccessState(:final detail)) {
+      final result = await desktopRepository.openInFiles(detail.project.path);
+
+      if (result.isFailure) {
+        result.failure.throwError();
+      }
+    }
+  }
+
+  Future<void> openInTerminalApp() async {
+    if (store.state case ProjectDetailStoreSuccessState(:final detail)) {
+      final result = await desktopRepository.openInTerminal(
         detail.project.path,
       );
 

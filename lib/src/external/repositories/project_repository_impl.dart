@@ -1,6 +1,8 @@
 import 'package:error_handler_with_result/error_handler_with_result.dart';
+import 'package:feature_agent/feature_agent.dart';
 
 import '../../domain/dto/entities/project_detail_entity.dart';
+import '../../domain/dto/entities/project_group_detail_entity.dart';
 import '../../domain/dto/entities/project_identity_entity.dart';
 import '../../domain/dto/entities/project_overview_entity.dart';
 import '../../domain/dto/entities/tracked_project_entity.dart';
@@ -9,7 +11,6 @@ import '../../domain/dto/params/create_project_params_entity.dart';
 import '../../domain/dto/params/set_project_parent_params_entity.dart';
 import '../../domain/failures/tracker_failures.dart';
 import '../../domain/repositories/project_repository.dart';
-import '../datasources/claude_datasource.dart';
 import '../datasources/harness_datasource.dart';
 import '../datasources/harness_history_datasource.dart';
 import '../datasources/template_datasource.dart';
@@ -22,7 +23,7 @@ class ProjectRepositoryImpl implements ProjectRepository {
   final HarnessDatasource harnessDatasource;
   final TemplateDatasource templateDatasource;
   final HarnessHistoryDatasource historyDatasource;
-  final ClaudeDatasource claudeDatasource;
+  final AgentAdapter agent;
   final HarnessTreeDatasource treeDatasource;
   final ProjectOverviewDatasource overviewDatasource;
   final Duration pollInterval;
@@ -32,7 +33,7 @@ class ProjectRepositoryImpl implements ProjectRepository {
     this.harnessDatasource,
     this.templateDatasource,
     this.historyDatasource,
-    this.claudeDatasource,
+    this.agent,
     this.treeDatasource,
     this.overviewDatasource, {
     this.pollInterval = const Duration(seconds: 5),
@@ -49,8 +50,15 @@ class ProjectRepositoryImpl implements ProjectRepository {
   @override
   Future<Result<List<ProjectOverviewEntity>>> getProjectOverviews() async {
     try {
+      final liveResult = await agent.sessions?.liveSessions();
+
+      if (liveResult != null && liveResult.isFailure) {
+        liveResult.failure.throwError();
+      }
+
       final sessionDirectories = [
-        for (final session in await claudeDatasource.liveSessions())
+        for (final session
+            in liveResult?.success ?? const <LiveAgentSessionEntity>[])
           session.workingDirectory,
       ];
 
@@ -70,6 +78,66 @@ class ProjectRepositoryImpl implements ProjectRepository {
       return Result.failureFromCatch(e, s);
     }
   }
+
+  @override
+  Future<Result<List<ProjectIdentityEntity>>> getGroupIdentities() async {
+    try {
+      final groups = await trackerDatasource.getGroups();
+      final projects = await trackerDatasource.getProjects();
+
+      return Result.success([
+        for (final group in groups)
+          if (_memberPathsOf(group.id, projects) case final paths
+              when paths.isNotEmpty)
+            ProjectIdentityEntity(
+              name: group.name,
+              path: group.directory,
+              memberPaths: paths,
+            ),
+      ]);
+    } catch (e, s) {
+      return Result.failureFromCatch(e, s);
+    }
+  }
+
+  @override
+  Future<Result<ProjectGroupDetailEntity?>> getGroupDetail(
+    String groupId,
+  ) async {
+    try {
+      final group = (await trackerDatasource.getGroups())
+          .where((group) => group.id == groupId)
+          .firstOrNull;
+
+      if (group == null) {
+        return const Result.success(null);
+      }
+
+      final projects = await trackerDatasource.getProjects();
+      final memberPaths = _memberPathsOf(groupId, projects).toSet();
+      final identities = await overviewDatasource.getIdentities();
+
+      return Result.success(
+        ProjectGroupDetailEntity(
+          group: group,
+          members: [
+            for (final identity in identities)
+              if (memberPaths.contains(identity.path)) identity,
+          ],
+        ),
+      );
+    } catch (e, s) {
+      return Result.failureFromCatch(e, s);
+    }
+  }
+
+  List<String> _memberPathsOf(
+    String groupId,
+    List<TrackedProjectEntity> projects,
+  ) => [
+    for (final project in projects)
+      if (project.groupId == groupId) project.path,
+  ];
 
   @override
   Future<Result<ProjectDetailEntity>> getProjectDetail(String name) async {

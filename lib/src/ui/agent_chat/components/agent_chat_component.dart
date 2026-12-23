@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:feature_agent/feature_agent.dart';
 
-import '../../../domain/dto/entities/chat_permission_request_entity.dart';
 import '../controllers/agent_chat_store.dart';
 import '../entities/chat_group_entity.dart';
+import 'chat_earlier_button_widget.dart';
 import 'chat_group_widget.dart';
 import 'chat_input_bar.dart';
 import 'chat_project_tile_widget.dart';
@@ -18,6 +19,7 @@ class AgentChatComponent extends StatelessWidget {
     required this.onToggleTool,
     required this.onToggleGroup,
     required this.onCopy,
+    required this.onLoadEarlier,
     required this.onStop,
     required this.onToggleAutoMode,
   });
@@ -34,6 +36,7 @@ class AgentChatComponent extends StatelessWidget {
   final ValueSetter<String> onToggleTool;
   final ValueSetter<int> onToggleGroup;
   final ValueSetter<String> onCopy;
+  final VoidCallback onLoadEarlier;
   final VoidCallback onStop;
   final VoidCallback onToggleAutoMode;
 
@@ -43,6 +46,7 @@ class AgentChatComponent extends StatelessWidget {
       listenable: store,
       builder: (context, child) {
         final groups = ChatGroupEntity.groupsOf(store.entries);
+        final hasEarlier = store.earlierHistoryEnd != null;
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -53,8 +57,15 @@ class AgentChatComponent extends StatelessWidget {
                   controller: store.scrollController,
                   reverse: true,
                   padding: const EdgeInsets.all(12),
-                  itemCount: groups.length,
+                  itemCount: groups.length + (hasEarlier ? 1 : 0),
                   itemBuilder: (context, index) {
+                    if (index == groups.length) {
+                      return ChatEarlierButtonWidget(
+                        isLoading: store.isLoadingEarlier,
+                        onPressed: onLoadEarlier,
+                      );
+                    }
+
                     final group = groups[groups.length - 1 - index];
 
                     return ChatGroupWidget(

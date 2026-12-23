@@ -18,13 +18,7 @@ class ShellOthersBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     String labelOf(ShellTabEnum otherTab) => switch (otherTab) {
-      ShellTabEnum.workspaces => context.l10n.workspaces,
-      ShellTabEnum.harness => context.l10n.harness,
-      ShellTabEnum.features => context.l10n.features,
-      ShellTabEnum.principles => context.l10n.principles,
-      ShellTabEnum.proposals => context.l10n.proposals,
-      ShellTabEnum.syncs => context.l10n.sync,
-      ShellTabEnum.versions => context.l10n.versions,
+      ShellTabEnum.wakatime => context.l10n.wakatime,
       ShellTabEnum.projects => context.l10n.projects,
       ShellTabEnum.agents => context.l10n.agents,
     };

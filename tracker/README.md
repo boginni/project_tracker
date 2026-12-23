@@ -75,6 +75,7 @@ Claude started in `groups/<id>/` with `--add-dir` for every member is a **group 
 - `group` or `setup` (one of them, or neither): the layer the project follows. With `group`, the setup is the group's.
 - `harnessVersion`: the harness version (a commit hash in `harness_history/`) the project was last brought in line with. Set it only with `dart run tool/harness_history.dart mark-synced <project>` (or by applying a preview in the app); the app clears it when the parent changes. The app no longer shows it as a status: what a project lacks is judged from its diff with its base and a preview (below).
 - `runDevice` (optional): the `flutter run -d` device for this project, overriding `settings.json`.
+- `runOptions` (optional): run configurations saved in the app, like Android Studio's, each `{ "name": "Server", "kind": "dart", "workingDirectory": "server", "entryPoint": "bin/server.dart", "envFile": ".env", "arguments": "--port 8080" }`. `kind` is `flutter` (`flutter run -d <device> -t <entryPoint> --dart-define-from-file=<envFile>`), `dart` (`dart run`, the env lines set as environment variables), `python` (`python3`, the env file loaded into the environment) `shell` (`command` as written) or `group` (`{ "name": "Servers", "kind": "group", "members": ["Api", "Worker"] }`: runs the named options together, each in its own run); a missing or unknown `kind` reads as `shell`. `workingDirectory` is from the project's folder, and `entryPoint` / `envFile` from it (a path that only exists from the project's folder, as options saved before `workingDirectory` wrote them, is read from there). The command runs in `workingDirectory`, or, when it is empty, in the closest folder above the entry point holding a `pubspec.yaml` (Python: `pyproject.toml`, `requirements.txt`, `setup.py`), else the project's folder. Empty fields are left out. The agents page's Run menu runs, runs again and stops them. Without `runOptions` the project gets a predefined one, not saved until the user saves the list: `Flutter` for a Flutter app, `Dart` for a Dart-only package, on `lib/main.dart` / `bin/main.dart` (or the first entry point found) with `.env` if there is one; an empty list means the user removed them all.
 
 ## settings.json
 
@@ -83,10 +84,32 @@ Claude started in `groups/<id>/` with `--add-dir` for every member is a **group 
 - `runDevice`: the default device for **Run**.
 - `themeMode` (`system`, `light`, `dark`) and `language` (`en`, `pt`; missing follows the system): the app's look, set on the **Settings** page.
 - `chatPermissionMode`: `ask` (the default) or `auto`, how new chats and Claude terminals start (agents the app starts with a task always run in `auto`). Set on the **Settings** page, and saved whenever a chat switches auto mode or you answer **Always allow**.
+- `openProjects` and `openGroups`: the project names and group ids open on the agents page (the **Open** button on a project's or group's page). A group's card chats in its folder, `tracker/groups/<id>/`, with every member attached.
+- `lockedProjects`: project names that can't be selected on the projects page.
+
+## mcp/ (the MCP server's own files)
+
+Written by the MCP page (`ui/mcp/`, through `feature_mcp`) and read by `bin/project_tracker_mcp.dart` each time an agent connects. Each file is optional: without it the program's default is used.
+- `instructions.md`: what agents read when they connect, as edited in the app.
+- `guide.md`: what `get_guide` answers, as edited in the app.
+- `hidden_tools.json`: a JSON list of tool names agents aren't offered.
+- `activity.jsonl`: one JSON line per session start and per tool call, cut to the last 2000 lines; ignored by git.
+
+## color_schemes.json
+
+Written by the color schemes tab: `{ "schemes": [...], "recipes": [...] }`.
+- A scheme: `{ "id", "name", "seed": "#006D38", "recipeId", "light": { "<role>": "#RRGGBB" }, "dark": {...} }`; `light` / `dark` hold only the roles picked by hand, the rest grow from the seed by the recipe.
+- A recipe (the user's; the built-in `flutter-tonal-spot`, what `ColorScheme.fromSeed` does, isn't saved): `{ "id", "name", "palettes": { "<palette>": { "followsSeedHue": true, "hue": 0, "chroma": 36 } }, "roles": { "<role>": { "palette": "primary", "light": 40, "dark": 80 } } }`. Palettes are `primary`, `secondary`, `tertiary`, `neutral`, `neutralVariant`, `error`; with `followsSeedHue`, `hue` is added to the seed's hue. Tones go from 0 (black) to 100 (white). A missing palette or role falls back to the built-in recipe's.
 
 ## agent_sessions.json
 
-`{ "sessions": [{ "id": "<Claude session id>", "name": "music · Sync", "startedAt": "..." }] }`, appended by the app each time it starts an agent with a task. The project page lists these sessions under **Agent runs**, apart from the user's own conversations. Their names in Claude Code start with `[agent]`.
+`{ "sessions": [{ "id": "<the agent's session id>", "name": "music · Sync", "startedAt": "..." }] }`, appended by the app each time it starts an agent with a task. The project page lists these sessions under **Agent runs**, apart from the user's own conversations. Their names in Claude Code start with `[agent]`.
+
+## chats/ (the chats' own history)
+
+Written by the app through `feature_agent`'s `AgentChatHistoryRepository`, one pair per chat, keyed by its session id; ignored by git.
+- `<session id>.json`: the chat's record, `{ "sessionId", "providerId": "claude", "model", "name", "workingDirectory", "startedAt", "updatedAt" }`. `name` is what the user renamed it to, empty otherwise.
+- `<session id>.jsonl`: what the chat showed, one event per line (`started`, `user`, `text`, `tool_use`, `tool_result`, `turn_finished`); streaming text and permission prompts aren't kept. A resumed chat replays it a page at a time; a chat started before this existed replays the agent's own transcript once, which is then saved here.
 
 ## previews/<name>/ (a harness update preview)
 

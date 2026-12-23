@@ -17,6 +17,8 @@ class ProjectsStore extends ChangeNotifier
 
   ProjectsStoreState _state = ProjectsStoreState.initial();
   String? _currentProject;
+  String? _currentGroup;
+  Set<String> _collapsedSections = {};
   Set<String> _selection = {};
   bool _isBusy = false;
   List<GitActionResultEntity> _gitResults = [];
@@ -37,6 +39,30 @@ class ProjectsStore extends ChangeNotifier
 
   set showsOnlyOpenSessions(bool value) {
     _showsOnlyOpenSessions = value;
+    notifyListeners();
+  }
+
+  /// A group shown in the side panel instead of a project.
+  String? get currentGroup => _currentGroup;
+
+  set currentGroup(String? value) {
+    _currentGroup = value;
+    notifyListeners();
+  }
+
+  /// The key of [detailRoutes] shown in the side panel.
+  String? get currentDetailKey => switch (_currentGroup) {
+    final group? => groupDetailKeyOf(group),
+    null => _currentProject,
+  };
+
+  static String groupDetailKeyOf(String groupId) => 'group:$groupId';
+
+  /// Section titles whose projects are hidden.
+  Set<String> get collapsedSections => _collapsedSections;
+
+  set collapsedSections(Set<String> value) {
+    _collapsedSections = value;
     notifyListeners();
   }
 

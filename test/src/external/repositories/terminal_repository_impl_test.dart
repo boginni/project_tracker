@@ -1,20 +1,22 @@
+import 'package:feature_agent_claude/feature_agent_claude.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:project_tracker/src/domain/dto/params/start_agent_terminal_params_entity.dart';
 import 'package:project_tracker/src/domain/dto/params/start_terminal_params_entity.dart';
 import 'package:project_tracker/src/domain/failures/tracker_failures.dart';
-import 'package:project_tracker/src/external/datasources/agent_session_datasource.dart';
-import 'package:project_tracker/src/external/datasources/claude_cli_datasource.dart';
 import 'package:project_tracker/src/external/datasources/terminal_datasource.dart';
 import 'package:project_tracker/src/external/datasources/tracker_datasource.dart';
 import 'package:project_tracker/src/external/repositories/terminal_repository_impl.dart';
-import 'package:project_tracker/src/external/settings/claude_settings.dart';
+import 'package:feature_agent/feature_agent.dart';
 
 import '../../ui/terminal/fake_terminal_process.dart';
 
 class MockTerminalDatasource extends Mock implements TerminalDatasource {}
 
 class _MockTrackerDatasource extends Mock implements TrackerDatasource {}
+
+final _agent = const ClaudeAgentAdapterFactory(
+  ClaudeAgentSettingsEntity(promptVariable: 'PROJECT_TRACKER_AGENT_PROMPT'),
+).build();
 
 void main() {
   late MockTerminalDatasource datasource;
@@ -31,8 +33,8 @@ void main() {
     tracker = _MockTrackerDatasource();
     repository = TerminalRepositoryImpl(
       datasource,
-      const ClaudeCliDatasource(),
-      const AgentSessionDatasource(''),
+      _agent.command,
+      _agent.runs,
       tracker,
     );
     when(
@@ -91,9 +93,10 @@ void main() {
       expect(params.workingDirectory, '/p/app');
       expect(
         params.initialCommand,
-        const ClaudeCliDatasource().terminalCommand(
-          const StartAgentTerminalParamsEntity(name: 'app'),
-        ),
+        _agent.command
+            .commandOf(const StartAgentTerminalParamsEntity(name: 'app'))
+            .success
+            .command,
       );
       expect(params.environment, isEmpty);
       verifyNever(
@@ -121,7 +124,7 @@ void main() {
           verify(() => datasource.start(captureAny())).captured.single
               as StartTerminalParamsEntity;
       expect(params.environment, {
-        agentPromptVariable: 'audit',
+        'PROJECT_TRACKER_AGENT_PROMPT': 'audit',
       });
     },
   );

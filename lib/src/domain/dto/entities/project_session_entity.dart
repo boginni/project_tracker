@@ -20,4 +20,18 @@ class ProjectSessionEntity {
     this.parentPid,
     this.contextTokens,
   });
+
+  ProjectSessionEntity withTitle(String title) {
+    return ProjectSessionEntity(
+      sessionId: sessionId,
+      title: title,
+      name: name,
+      firstPrompt: firstPrompt,
+      lastActivityAt: lastActivityAt,
+      isLive: isLive,
+      isAgentRun: isAgentRun,
+      parentPid: parentPid,
+      contextTokens: contextTokens,
+    );
+  }
 }

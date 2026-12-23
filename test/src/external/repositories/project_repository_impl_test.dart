@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:error_handler_with_result/error_handler_with_result.dart';
+import 'package:feature_agent/feature_agent.dart';
 import 'package:feature_git/feature_git.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -13,7 +15,6 @@ import 'package:project_tracker/src/domain/dto/entities/project_group_entity.dar
 import 'package:project_tracker/src/domain/dto/params/create_project_params_entity.dart';
 import 'package:project_tracker/src/domain/dto/params/set_project_parent_params_entity.dart';
 import 'package:project_tracker/src/external/datasources/isolate_datasource.dart';
-import 'package:project_tracker/src/external/datasources/claude_datasource.dart';
 import 'package:project_tracker/src/external/datasources/flutter_datasource.dart';
 import 'package:project_tracker/src/external/datasources/harness_comparison_datasource.dart';
 import 'package:project_tracker/src/external/datasources/harness_datasource.dart';
@@ -38,7 +39,13 @@ class MockTemplateDatasource extends Mock implements TemplateDatasource {}
 
 class MockGitDatasource extends Mock implements GitDatasource {}
 
-class MockClaudeDatasource extends Mock implements ClaudeDatasource {}
+class MockAgentSessions extends Mock implements AgentSessionsRepository {}
+
+class MockAgentChat extends Mock implements AgentChatRepository {}
+
+class MockAgentCommand extends Mock implements AgentCommandRepository {}
+
+class MockAgentRuns extends Mock implements AgentRunsRepository {}
 
 class MockFlutterDatasource extends Mock implements FlutterDatasource {}
 
@@ -91,7 +98,7 @@ void main() {
     template = MockTemplateDatasource();
     history = MockHarnessHistoryDatasource();
     final git = MockGitDatasource();
-    final claude = MockClaudeDatasource();
+    final claude = MockAgentSessions();
     final flutter = MockFlutterDatasource();
     final preview = MockHarnessPreviewDatasource();
     icons = MockProjectIconDatasource();
@@ -100,7 +107,17 @@ void main() {
       harness,
       template,
       history,
-      claude,
+      AgentAdapter(
+        provider: const AgentProviderEntity(
+          id: 'claude',
+          name: 'Claude Code',
+          defaultModel: 'm',
+        ),
+        chat: MockAgentChat(),
+        command: MockAgentCommand(),
+        runs: MockAgentRuns(),
+        sessions: claude,
+      ),
       HarnessTreeDatasource(
         tracker,
         harness,
@@ -126,7 +143,9 @@ void main() {
       ),
     );
     when(() => git.workingTree(any())).thenAnswer((_) async => null);
-    when(claude.liveSessions).thenAnswer((_) async => []);
+    when(
+      claude.liveSessions,
+    ).thenAnswer((_) async => const Result.success([]));
     when(() => flutter.isFlutterProject(any())).thenAnswer((_) async => false);
     when(() => preview.status(any())).thenAnswer((_) async => null);
     when(() => icons.iconCandidates(any())).thenAnswer((_) async => []);

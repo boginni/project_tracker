@@ -7,13 +7,12 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:project_tracker/src/domain/dto/entities/chat_block_entity.dart';
-import 'package:project_tracker/src/domain/repositories/agent_chat_repository.dart';
 import 'package:project_tracker/src/domain/repositories/terminal_repository.dart';
 import 'package:project_tracker/src/ui/agent_chat/controllers/agent_chat_store.dart';
 import 'package:project_tracker/src/ui/agent_chat/entities/chat_entry_entity.dart';
 import 'package:project_tracker/src/ui/terminal/controllers/terminal_controller.dart';
 import 'package:project_tracker/src/ui/terminal/pages/terminal_dock_page.dart';
+import 'package:feature_agent/feature_agent.dart';
 
 class _T extends Mock implements TerminalRepository {}
 

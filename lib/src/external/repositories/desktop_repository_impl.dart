@@ -21,6 +21,26 @@ class DesktopRepositoryImpl implements DesktopRepository {
   }
 
   @override
+  Future<Result<void>> openInFiles(String folder) async {
+    try {
+      await datasource.openInFiles(folder);
+      return const Result.success();
+    } catch (e, s) {
+      return Result.failureFromCatch(e, s);
+    }
+  }
+
+  @override
+  Future<Result<void>> openInTerminal(String folder) async {
+    try {
+      await datasource.openInTerminal(folder);
+      return const Result.success();
+    } catch (e, s) {
+      return Result.failureFromCatch(e, s);
+    }
+  }
+
+  @override
   Future<Result<void>> openFile(String path) async {
     try {
       await datasource.openFile(path);

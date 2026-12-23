@@ -40,6 +40,10 @@ class FlutterDatasource {
         ).hasMatch(await pubspec.readAsString());
   }
 
+  Future<bool> isDartProject(String projectPath) {
+    return File(p.join(projectPath, 'pubspec.yaml')).exists();
+  }
+
   Future<bool> hasEnvFile(String projectPath) async {
     return File(p.join(projectPath, '.env')).exists();
   }

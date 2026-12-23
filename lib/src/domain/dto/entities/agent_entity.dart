@@ -1,10 +1,7 @@
-import '../enums/claude_session_status_enum.dart';
-import 'claude_session_entity.dart';
-import 'token_usage_entity.dart';
-import 'usage_record_entity.dart';
+import 'package:feature_agent/feature_agent.dart';
 
 class AgentEntity {
-  final ClaudeSessionEntity session;
+  final LiveAgentSessionEntity session;
   final TokenUsageEntity usage;
   final String? model;
   final DateTime? lastActivityAt;
@@ -20,7 +17,7 @@ class AgentEntity {
 
   /// [records] are the session's own.
   factory AgentEntity.fromUsage(
-    ClaudeSessionEntity session,
+    LiveAgentSessionEntity session,
     List<UsageRecordEntity> records,
   ) {
     final latest = _latestOf(records);
@@ -70,7 +67,9 @@ class AgentEntity {
   }
 
   bool get isIdle => switch (session.status) {
-    ClaudeSessionStatusEnum.busy || ClaudeSessionStatusEnum.waiting => false,
-    ClaudeSessionStatusEnum.idle || ClaudeSessionStatusEnum.unknown => true,
+    LiveAgentSessionStatusEnum.busy ||
+    LiveAgentSessionStatusEnum.waiting => false,
+    LiveAgentSessionStatusEnum.idle ||
+    LiveAgentSessionStatusEnum.unknown => true,
   };
 }

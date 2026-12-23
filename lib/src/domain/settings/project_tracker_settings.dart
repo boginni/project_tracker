@@ -1,6 +1,7 @@
 import 'package:feature_settings/feature_settings.dart';
+import 'package:feature_agent/feature_agent.dart';
 
-import '../dto/enums/chat_permission_mode_enum.dart';
+import 'chat_names_setting_entity.dart';
 import 'project_names_setting_entity.dart';
 
 class ProjectTrackerSettings extends SettingsPlugin {
@@ -18,10 +19,18 @@ class ProjectTrackerSettings extends SettingsPlugin {
   /// Never selectable on the projects page, so no bulk action reaches them.
   static const lockedProjects = ProjectNamesSettingEntity('lockedProjects');
 
+  /// The groups kept on the agents page, by id, as if each were a project.
+  static const openGroups = ProjectNamesSettingEntity('openGroups');
+
+  /// Only read to move old chat names into the chats' own records.
+  static const chatNames = ChatNamesSettingEntity('chatNames');
+
   @override
   List<SettingEntity<Object?>> get settings => const [
     chatPermissionMode,
     openProjects,
     lockedProjects,
+    openGroups,
+    chatNames,
   ];
 }

@@ -11,10 +11,28 @@ class AgentsStore extends ChangeNotifier
   AgentsStoreState _state = AgentsStoreState.initial();
   StreamSubscription<void>? subscription;
   StreamSubscription<List<String>>? openProjectsSubscription;
+  StreamSubscription<List<String>>? openGroupsSubscription;
   List<OpenProjectStore> _openProjects = const [];
+  List<OpenProjectStore> _openGroups = const [];
 
   /// Kept on the page whether or not an agent runs in them, one store each.
   List<OpenProjectStore> get openProjects => _openProjects;
+
+  /// The open projects, then the open groups.
+  List<OpenProjectStore> get openCards => [..._openProjects, ..._openGroups];
+
+  List<OpenProjectStore> get openGroups => _openGroups;
+
+  set openGroups(List<OpenProjectStore> value) {
+    for (final store in _openGroups) {
+      if (value.contains(store) == false) {
+        store.dispose();
+      }
+    }
+
+    _openGroups = value;
+    notifyListeners();
+  }
 
   set openProjects(List<OpenProjectStore> value) {
     for (final store in _openProjects) {
@@ -41,6 +59,11 @@ class AgentsStore extends ChangeNotifier
   void dispose() {
     unawaited(subscription?.cancel());
     unawaited(openProjectsSubscription?.cancel());
+    unawaited(openGroupsSubscription?.cancel());
+
+    for (final store in _openGroups) {
+      store.dispose();
+    }
 
     for (final store in _openProjects) {
       store.dispose();

@@ -12,7 +12,7 @@ class ShellStore extends ChangeNotifier
   }) : _tab = initialTab;
 
   ShellTabEnum _tab;
-  ShellTabEnum _lastOtherTab = ShellTabEnum.workspaces;
+  ShellTabEnum _lastOtherTab = ShellTabEnum.wakatime;
   final Set<ShellTabEnum> openedTabs = {};
 
   StreamSubscription<Result<void>>? changesSubscription;

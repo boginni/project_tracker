@@ -1,1 +1,0 @@
-enum ChatPermissionModeEnum { ask, auto }

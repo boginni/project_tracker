@@ -73,3 +73,5 @@ env.json
 
 # Harness history is its own git repository
 /harness_history/
+tracker/mcp/activity.jsonl
+tracker/chats/

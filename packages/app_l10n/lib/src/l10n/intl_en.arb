@@ -1,6 +1,4 @@
 {
-    "locale_name": "English",
-    "locale": "EN",
     "app_title": "Project Tracker",
     "projects": "Projects",
     "add_project": "Add project",
@@ -17,111 +15,40 @@
     "try_again": "Try again",
     "no_tracked_projects": "No tracked projects",
     "add_project_folder_to_monitor_harness": "Add a project folder to monitor its harness.",
-    "x_pending": "{x} pending",
-    "x_applied": "{x} applied",
-    "x_need_refactor": "{x} need refactor",
-    "x_failed": "{x} failed",
     "no_claude_md": "No CLAUDE.md",
-    "x_harness_files": "{x} harness files",
     "not_a_git_repository": "Not a git repository",
     "uncommitted": "Uncommitted",
     "harness_files": "Harness files",
     "no_harness_files": "No harness files",
     "modified_x": "Modified {x}",
-    "updated_x": "Updated {x}",
-    "created_x": "Created {x}",
-    "you_said": "You said",
-    "changes": "Changes",
-    "needs_refactor": "Needs refactor",
-    "x_files_affected": "{x} files affected",
-    "pending": "Pending",
-    "applied": "Applied",
-    "already_covered": "Already covered",
-    "not_applicable": "Not applicable",
-    "failed": "Failed",
-    "not_visited_yet_ask_claude_to_sync": "Not visited yet. Ask Claude to sync pending rules.",
     "project_not_found": "Project not found",
-    "terminals": "Terminals",
     "new_terminal": "New terminal",
-    "ask_claude": "Ask Claude",
-    "ask_claude_here": "Ask Claude here",
+    "ask_the_agent": "Ask the agent",
+    "ask_the_agent_here": "Ask the agent here",
     "open_terminal_here": "Open terminal here",
     "close_terminal": "Close terminal",
-    "hide_terminals": "Hide terminals",
     "no_terminals_open": "No terminals open",
     "exited_x": "Exited ({x})",
     "could_not_start_terminal_x": "Could not start the terminal: {x}",
     "shell": "Shell",
-    "claude": "Claude",
     "harness": "Harness",
     "new_project": "New project",
     "add_existing_project": "Add existing project",
     "project_name": "Project name",
     "based_on": "Based on",
     "no_setup": "No setup",
-    "outdated": "Outdated",
-    "layer_changed_since_sync_ask_claude": "A layer above changed since the last sync. Ask Claude to sync this project.",
-    "open_in_android_studio": "Open in Android Studio",
-    "open_claude_md": "Open CLAUDE.md",
-    "new_setup": "New setup",
-    "template_folder_path": "Template folder path",
-    "new_group": "New group",
-    "group_name": "Group name",
-    "setup": "Setup",
     "create": "Create",
-    "ask_claude_with_whole_group": "Ask Claude with the whole group",
-    "no_setups_yet": "No setups yet",
-    "add_template_project_as_setup": "Add a template project (like app_template) as a setup. Its CLAUDE.md becomes the main harness, and new projects are copied from it.",
-    "projects_without_setup": "Projects without a setup",
     "use_lowercase_letters_digits_underscore": "Use lowercase letters, digits and _ (e.g. my_app)",
     "name_cannot_be_empty": "Name cannot be empty",
     "x_already_exists": "{x} already exists",
     "template_folder_not_found": "Template folder not found",
     "choose_a_setup_or_group": "Choose a setup or group",
     "x_projects": "{x} projects",
-    "all_projects": "All projects",
-    "setup_x": "Setup {x}",
-    "group_x": "Group {x}",
-    "harness_layers": "Harness layers",
-    "versions": "Versions",
-    "pending_changes": "Pending changes",
-    "no_pending_changes": "No pending changes",
-    "version_message": "Version message",
     "commit": "Commit",
     "message_cannot_be_empty": "Message cannot be empty",
-    "no_versions_yet": "No versions yet",
-    "affected_projects": "Affected projects",
-    "up_to_date": "Up to date",
-    "behind": "Behind",
-    "changed_directly": "Changed directly",
-    "apply_to_x_projects_behind": "Apply to {x} projects behind",
-    "ask_claude_to_refactor": "Ask Claude to refactor",
-    "ask_claude_to_sync": "Ask Claude to sync",
-    "x_versions_behind": "{x} versions behind",
-    "never_synced": "Never synced",
-    "version_not_found": "Version not found",
     "refresh": "Refresh",
-    "harness_changes_wait_here_until_committed": "Every edit to a harness file of a setup, group or project shows up here until you commit it as a version.",
-    "proposals": "Proposals",
-    "add_proposal": "Add proposal",
-    "markdown_file_path": "Markdown file path",
     "open": "Open",
-    "rejected": "Rejected",
-    "proposal_not_found": "Proposal not found",
-    "open_file": "Open file",
-    "no_proposals_yet_message": "No proposals yet. A proposal is a document that explains a harness change: before, after and why. Add one from a .md file, or paste it to Claude and ask it to store it.",
-    "ask_claude_to_apply_to_its_layer": "Ask Claude to apply to its layer",
-    "apply_the_fix_to_projects": "Apply the fix to projects",
-    "start_x_agents": "Start {x} agents",
-    "in_scope": "In scope",
-    "harness_and_docs": "Harness + docs",
-    "full_refactor": "Full refactor",
-    "fix_x_running": "{x}: running",
-    "fix_x_done": "{x}: done",
-    "fix_x_failed": "{x}: failed",
     "agents": "Agents",
-    "list": "List",
-    "grid": "Grid",
     "no_active_window": "No active 5-hour window",
     "last_hour": "Last hour",
     "today": "Today",
@@ -137,13 +64,7 @@
     "unknown": "Unknown",
     "last_activity_x": "last activity {x}",
     "outside_the_app": "Outside the app",
-    "open_in_panel": "Open in panel",
-    "shown_in_the_panel": "Shown in the panel",
-    "no_live_claude_sessions": "No live Claude sessions",
-    "implement_the_rule_in_the_code": "Implement the rule in the code",
     "select_all": "Select all",
-    "select_none": "Select none",
-    "one_claude_agent_per_project_refactor_message": "Starts one Claude agent per selected project, in its folder, to refactor the code that breaks this rule. Each agent verifies with the analyzer and tests, updates its report and commits nothing. Watch them in Agents.",
     "uncommitted_work": "Uncommitted work",
     "x_commits_to_push": "{x} commits to push",
     "@x_commits_to_push": {
@@ -166,9 +87,9 @@
     "resume": "Resume",
     "apply": "Apply",
     "choose_device": "Choose device",
-    "claude_commits_each": "Claude commits each",
-    "claude_is_preparing_the_preview": "Claude is preparing the preview…",
-    "claude_sessions": "Claude sessions",
+    "the_agent_commits_each": "The agent commits each",
+    "the_agent_is_preparing_the_preview": "The agent is preparing the preview…",
+    "agent_sessions": "Agent sessions",
     "clear_selection": "Clear selection",
     "close": "Close",
     "commit_message": "Commit message",
@@ -181,7 +102,6 @@
     "looking_for_devices": "Looking for devices…",
     "no_devices_found": "No devices found",
     "nothing_would_change": "Nothing would change",
-    "one_agent_per_project_writes_messages": "One agent per project reads the diff and writes the messages",
     "one_message_for_all": "One message for all",
     "other_projects": "Other projects",
     "overview": "Overview",
@@ -305,9 +225,7 @@
     "deny": "Deny",
     "stop": "Stop",
     "new_chat": "New chat",
-    "chat_with_claude": "Chat with Claude",
-    "show_output": "Show output",
-    "hide_output": "Hide output",
+    "chat_with_the_agent": "Chat with the agent",
     "working": "Working…",
     "chat_ended_exit_code_x": "The chat ended (exit code {x})",
     "@chat_ended_exit_code_x": {
@@ -335,192 +253,18 @@
             }
         }
     },
-    "context_size_of_the_last_request": "Context size of the last request (input and cache tokens)",
-    "principles": "Principles",
-    "principle_not_found": "Principle not found",
-    "why_it_exists": "Why it exists",
-    "active": "Active",
-    "under_analysis": "Under analysis",
-    "no_principles_yet": "No principles yet",
-    "draft": "Draft",
-    "edit": "Edit",
-    "preview": "Preview",
     "save": "Save",
-    "unsaved_changes": "Unsaved changes",
-    "import_a_file": "Import a file",
-    "write_a_proposal": "Write a proposal",
-    "mark_as_ready": "Mark as ready",
-    "refine_with_claude": "Refine with Claude",
-    "title": "Title",
-    "title_cannot_be_empty": "Title cannot be empty",
-    "store_states_are_screens_not_variants": "Store states are screens, not variants",
-    "it_starts_as_a_draft": "It starts as a draft: write the idea, ask Claude to refine it, then mark it ready.",
-    "write_the_idea_in_your_own_words": "Write the idea in your own words: what the harness says today, what it should say, and why. Refine with Claude checks it, finds examples in the projects and expands it to the proposal template.",
-    "sync": "Sync",
-    "new_sync": "New sync",
-    "start_sync": "Start sync",
-    "sync_not_found": "Sync not found",
-    "mode": "Mode",
-    "a_sync_checks_projects_against_the_main_harness": "A sync checks projects against the main harness: one agent per project (or per group) looks over the code, notes where it departs from the guide and how much it matters, and suggests refactors. Results stay here, so you can start the refactors later.",
-    "without_a_group": "Without a group",
-    "one_agent_for_the_group": "One agent for the group",
-    "one_agent_about_x_min": "One agent, about {x} min",
-    "x_lines_about_y_min": "{x} lines · about {y} min",
-    "x_agents_roughly_y_min_in_parallel": "{x} agents, roughly {y} min in parallel (a rough estimate)",
-    "pick_the_projects_to_check": "Pick the projects to check",
     "running": "Running",
-    "x_running": "{x} running",
-    "done": "Done",
-    "in_line": "In line",
-    "drifting": "Drifting",
-    "out_of_line": "Out of line",
-    "x_in_line": "{x} in line",
-    "x_drifting": "{x} drifting",
-    "x_out_of_line": "{x} out of line",
-    "deviations": "Deviations",
-    "deviations_x_major_y_minor_z_fine": "Deviations: {x} major, {y} minor, {z} fine",
-    "fine": "Fine",
-    "minor": "Minor",
-    "major": "Major",
-    "suggested_refactor": "Suggested refactor",
-    "x_files_y": "{x} files: {y}",
-    "refactor": "Refactor",
-    "refactor_x_projects": "Refactor {x} projects",
-    "open_project": "Open project",
     "delete": "Delete",
-    "delete_principle": "Delete principle",
-    "delete_x_this_cannot_be_undone": "Delete \"{x}\"? This cannot be undone.",
-    "mark_as_active": "Mark as active",
-    "move_to_under_analysis": "Move to under analysis",
-    "markdown": "Markdown",
-    "new_principle": "New principle",
-    "quote_the_lines_that_follow_from_it": "Quote the CLAUDE.md lines that follow from it (markdown)",
-    "the_idea_in_your_own_words": "The idea in your own words",
-    "the_store_holds_the_state": "The store holds the state",
-    "where_claude_md_reflects_it": "Where CLAUDE.md reflects it",
-    "the_ideas_the_main_claude_md_is_built_on": "The ideas the main CLAUDE.md is built on. Create one with New principle.",
-    "report_only": "Report only",
-    "check_and_fix": "Check and fix",
-    "fixed": "Fixed",
-    "agents_check_the_code_and_write_a_report": "Agents check the code against its CLAUDE.md and write a report; nothing changes. Refactor later from the results, if they are worth it.",
-    "agents_check_and_fix_in_one_pass": "Agents check and fix in one pass, so the code is read once: cheaper than a report followed by a refactor. Changes are left uncommitted.",
-    "what_each_agent_gets": "What each agent gets",
-    "exactly_what_each_agent_is_sent": "Exactly what each agent is sent. Every agent follows the same procedure.",
-    "pick_projects_to_see_what_each_agent_gets": "Pick projects to see what each agent gets.",
-    "procedure_every_agent_follows": "Procedure every agent follows",
-    "starts_in": "Starts in",
-    "attached_folders": "Attached folders",
-    "loaded_at_start": "Loaded at start",
-    "told_to_read": "Told to read",
-    "instructions": "Instructions",
-    "nice_to_have": "Nice to have",
-    "helpful": "Helpful",
-    "important": "Important",
-    "very_important": "Very important",
-    "essential": "Essential",
-    "importance": "Importance",
-    "x_percent_y": "{x}% · {y}",
     "group": "Group",
-    "no_group": "No group",
     "description": "Description",
-    "edit_group": "Edit group",
-    "delete_group": "Delete group",
-    "delete_group_x": "Delete the group \"{x}\"? Its principles stay, without a group.",
-    "what_these_principles_have_in_common": "What these principles have in common",
-    "how_much_this_principle_matters": "How much this principle matters",
-    "@x_percent_y": {
-        "placeholders": {
-            "x": {
-                "type": "int"
-            },
-            "y": {
-                "type": "String"
-            }
-        }
-    },
-    "@delete_group_x": {
-        "placeholders": {
-            "x": {
-                "type": "String"
-            }
-        }
-    },
-    "coverage": "Coverage",
-    "x_of_y_sections_checked": "{x} of {y} sections checked",
-    "@x_of_y_sections_checked": {
-        "placeholders": {
-            "x": {
-                "type": "int"
-            },
-            "y": {
-                "type": "int"
-            }
-        }
-    },
-    "followed": "Followed",
-    "deviates": "Deviates",
-    "not_checked": "Not checked",
-    "suggested_claude_md": "Suggested CLAUDE.md",
-    "current": "Current",
-    "suggested": "Suggested",
-    "discarded": "Discarded",
-    "rendered": "Rendered",
-    "source": "Source",
-    "changes_only": "Changes only",
-    "identical": "Identical",
-    "empty_document": "Empty document",
-    "x_unchanged_lines": "⋯ {x} unchanged lines",
-    "@x_unchanged_lines": {
-        "placeholders": {
-            "x": {
-                "type": "int"
-            }
-        }
-    },
-    "claude_md_suggestion_ready": "CLAUDE.md suggestion",
     "choose_folder": "Choose folder",
-    "features": "Features",
-    "libraries": "Libraries",
-    "no_features": "No features",
-    "no_libraries_tracked_yet": "No libraries tracked yet. A tracked project with packages in packages/ and no app of its own is a library, and each of its packages is a feature. Projects that depend on them by path show up here.",
-    "exceptions": "Exceptions",
-    "when_it_is_fine_not_to_follow_it": "When it is fine not to follow it (markdown)",
-    "improve_writing": "Improve writing",
-    "exactly_what_the_agent_is_sent": "Exactly what the agent is sent. It runs unattended and writes a suggestion you can apply or discard; it never edits the principle itself.",
-    "writing_rules": "Writing rules",
-    "start_agent": "Start agent",
-    "suggested_writing": "Suggested writing",
-    "checking": "checking",
-    "aligned": "aligned",
-    "weak": "weak",
-    "missing": "missing",
-    "confusing": "confusing",
-    "misguided": "misguided",
-    "evidence": "Evidence",
-    "problems": "Problems",
-    "suggested_wording": "Suggested wording",
-    "open_principle": "Open principle",
-    "what_the_agent_gets": "What the agent gets",
-    "procedure_the_agent_follows": "Procedure the agent follows",
-    "alignment_check": "Alignment check",
-    "check_alignment": "Check alignment",
-    "claude_md_under_test_x": "CLAUDE.md under test: {x}",
-    "latest_alignment_check_x": "Latest alignment check · {x}",
-    "x_active_principles_are_checked": "The {x} active principles are checked, one result each. Principles under analysis are skipped.",
     "settings": "Settings",
     "chats": "Chats",
     "ask_before_acting": "Ask before acting",
-    "permissions_for_new_claude_sessions": "Permissions for new Claude sessions, in chats and terminals",
-    "new_sessions_ask_before_using_a_tool": "New chats and Claude terminals ask before using a tool. Switching auto mode in a chat, or answering Always allow, changes this for the next ones.",
-    "new_sessions_start_in_auto_mode": "New chats and Claude terminals start in auto mode and don't ask for permission. Switching it off in a chat changes this for the next ones.",
-    "agent_stopped": "Agent stopped",
-    "never_started": "Never started",
-    "not_running": "Not running",
-    "x_stopped": "{x} stopped",
-    "agent_ended_before_writing_its_results": "The agent ended before writing its results. Start it again.",
-    "agent_never_started_start_again": "The agent never started. Start it again.",
-    "no_agent_recorded_for_this_run": "No agent is recorded for this run, so it isn't running. Start it again.",
-    "agent_waiting_in_its_terminal": "The agent is waiting in its terminal and hasn't written its results yet.",
+    "permissions_for_new_agent_sessions": "Permissions for new agent sessions, in chats and terminals",
+    "new_sessions_ask_before_using_a_tool": "New chats and agent terminals ask before using a tool. Switching auto mode in a chat, or answering Always allow, changes this for the next ones.",
+    "new_sessions_start_in_auto_mode": "New chats and agent terminals start in auto mode and don't ask for permission. Switching it off in a chat changes this for the next ones.",
     "home_folder": "Home",
     "desktop": "Desktop",
     "documents": "Documents",
@@ -586,130 +330,6 @@
         }
     },
     "answer": "Answer",
-    "approve_plan": "Approve plan",
-    "approve_story": "Approve story",
-    "attached_x": "Attached: {x}",
-    "@attached_x": {
-        "placeholders": {
-            "x": {
-                "type": "String"
-            }
-        }
-    },
-    "backlog": "Backlog",
-    "building": "Building",
-    "constraints": "Constraints",
-    "developers_are_working_x_of_y_finished": "The developers are working: {x} of {y} tasks finished.",
-    "@developers_are_working_x_of_y_finished": {
-        "placeholders": {
-            "x": {
-                "type": "int"
-            },
-            "y": {
-                "type": "int"
-            }
-        }
-    },
-    "developer_stopped_without_reporting": "The developer stopped without reporting. Answer it to restore it.",
-    "every_task_is_ready_to_test_message": "Every task is ready to test. Test them, then mark the story done.",
-    "goals": "Goals",
-    "how_to_test_x": "How to test: {x}",
-    "@how_to_test_x": {
-        "placeholders": {
-            "x": {
-                "type": "String"
-            }
-        }
-    },
-    "mark_story_done": "Mark story done",
-    "needs_x": "Needs: {x}",
-    "@needs_x": {
-        "placeholders": {
-            "x": {
-                "type": "String"
-            }
-        }
-    },
-    "needs_you": "Needs you",
-    "new_story": "New story",
-    "no_workspaces_yet_message": "No workspaces yet. A workspace is a folder in tracker/workspaces with its projects, goals and constraints (see tracker/README.md).",
-    "open_folder": "Open folder",
-    "plan": "Plan",
-    "plan_to_review": "Plan to review",
-    "po_is_writing": "PO is writing",
-    "po_is_writing_the_story": "The PO is writing the story.",
-    "po_stopped_before_finishing": "The PO stopped before finishing the story.",
-    "reads_x": "Reads: {x}",
-    "@reads_x": {
-        "placeholders": {
-            "x": {
-                "type": "String"
-            }
-        }
-    },
-    "request_changes": "Request changes",
-    "restore_the_agent": "Restore the agent",
-    "review_the_plan_message": "The tech lead split the story into tasks. Approve the plan to start the developers, or say what should change.",
-    "review_the_story_message": "The PO wrote the story. Approve it to send it to the tech lead, or say what should change.",
-    "send_and_restore_the_developer": "Send and restore the developer",
-    "send_story_to_po_message": "The PO will turn this request into a user story with acceptance criteria, checked against the workspace goals and constraints.",
-    "send_to_the_po": "Send to the PO",
-    "starts_in_x": "Starts in {x}",
-    "@starts_in_x": {
-        "placeholders": {
-            "x": {
-                "type": "String"
-            }
-        }
-    },
-    "story": "Story",
-    "story_is_done": "This story is done.",
-    "story_not_found": "Story not found",
-    "story_to_review": "Story to review",
-    "tasks": "Tasks",
-    "tech_lead_is_planning": "Tech lead is planning",
-    "tech_lead_is_planning_the_tasks": "The tech lead is planning the tasks.",
-    "tech_lead_stopped_before_finishing": "The tech lead stopped before finishing the plan.",
-    "to_do": "To do",
-    "to_test": "To test",
-    "user_story": "User story",
-    "waiting_on_x": "Waiting on {x}",
-    "@waiting_on_x": {
-        "placeholders": {
-            "x": {
-                "type": "String"
-            }
-        }
-    },
-    "what_should_change": "What should change?",
-    "what_you_want": "What you want",
-    "what_you_want_hint": "Describe the improvement or feature as you see it. The PO turns it into a user story.",
-    "workspace": "Workspace",
-    "workspace_not_found": "Workspace not found",
-    "workspaces": "Workspaces",
-    "x_of_y_tasks": "{x} of {y} tasks",
-    "@x_of_y_tasks": {
-        "placeholders": {
-            "x": {
-                "type": "int"
-            },
-            "y": {
-                "type": "int"
-            }
-        }
-    },
-    "x_projects_y": "{x, plural, =1{1 project: {y}} other{{x} projects: {y}}}",
-    "@x_projects_y": {
-        "placeholders": {
-            "x": {
-                "type": "int"
-            },
-            "y": {
-                "type": "String"
-            }
-        }
-    },
-    "your_answer": "Your answer",
     "show_all_projects": "Show all projects",
     "show_only_projects_with_open_session": "Show only projects with an open session",
     "no_project_has_an_open_session": "No project has an open session",
@@ -881,5 +501,140 @@
     "lock_so_it_cannot_be_selected": "Lock, so it can't be selected on the projects page",
     "locked_unlock_it_on_its_page": "Locked: unlock it on its page to select it",
     "lock": "Lock",
-    "locked": "Locked"
+    "locked": "Locked",
+    "agents_mcp": "Agents (MCP)",
+    "could_not_load_the_agent_connection": "Could not load the agent connection",
+    "status": "Status",
+    "what_agents_read": "What agents read",
+    "tools": "Tools",
+    "activity": "Activity",
+    "program": "Program",
+    "built": "Built",
+    "not_built": "Not built",
+    "path": "Path",
+    "build_it_with": "Build it with",
+    "build_it_again_after_changes_with": "After changing its code, build it again with",
+    "build": "Build",
+    "claude_code": "Claude Code",
+    "registered_for_every_project": "Registered for every project",
+    "not_registered": "Not registered",
+    "x_starts": "{x} starts",
+    "@x_starts": {
+        "placeholders": {
+            "x": {
+                "type": "String"
+            }
+        }
+    },
+    "register_it_with": "Register it with",
+    "register": "Register",
+    "unregister": "Unregister",
+    "connection": "Connection",
+    "sessions_running_now_x": "Sessions running now: {x}",
+    "@sessions_running_now_x": {
+        "placeholders": {
+            "x": {
+                "type": "int"
+            }
+        }
+    },
+    "standard_input_and_output_no_port": "Standard input and output, no port",
+    "each_agent_session_starts_its_own_copy_message": "Each agent session starts its own copy of the program and ends it when the session ends. Nothing listens on a port, so there is nothing to start here.",
+    "files": "Files",
+    "activity_log": "Activity log",
+    "edited_texts_folder": "Edited texts and hidden tools",
+    "command_output": "What the command printed",
+    "the_command_failed": "The command failed",
+    "program_not_built_so_cannot_ask_it_message": "The program isn’t built yet, so the app can’t ask it what it tells agents. The Status tab has the command to build it.",
+    "the_program_did_not_answer_x": "The program didn’t answer: {x}",
+    "@the_program_did_not_answer_x": {
+        "placeholders": {
+            "x": {
+                "type": "String"
+            }
+        }
+    },
+    "x_version_y_protocol_z": "{x} {y} · protocol {z}",
+    "@x_version_y_protocol_z": {
+        "placeholders": {
+            "x": {
+                "type": "String"
+            },
+            "y": {
+                "type": "String"
+            },
+            "z": {
+                "type": "String"
+            }
+        }
+    },
+    "shown_when_an_agent_connects": "Shown when an agent connects",
+    "what_get_guide_answers": "What get_guide answers",
+    "reset_to_default": "Reset to default",
+    "edited": "Edited",
+    "agents_read_the_new_text_when_they_next_connect": "Agents read the new text the next time they connect; no rebuild needed",
+    "offered_to_agents": "Offered to agents",
+    "hidden_from_agents": "Hidden from agents",
+    "arguments": "Arguments",
+    "refused": "Refused",
+    "no_agent_has_connected_yet": "No agent has connected yet",
+    "choose_a_tool_call_message": "Choose a tool call to see what the agent sent and what it got back",
+    "unknown_client": "Unknown client",
+    "running_now": "Running now",
+    "what_the_mcp_server_tells_agents_message": "Whether coding agents can start the MCP server, what it tells them, and what they did",
+    "tracker_folder_the_tools_read": "The tracker folder the tools read",
+    "more": "More",
+    "run_options": "Run options",
+    "command": "Command",
+    "reinstall_project_tracker": "Reinstall Project Tracker",
+    "reinstall_project_tracker_message": "Builds this repository and installs it again with ./install.sh, in a run terminal. Restart the app when it says Installed.",
+    "flutter": "Flutter",
+    "dart": "Dart",
+    "python": "Python",
+    "shell_command": "Shell command",
+    "entry_point": "Entry point",
+    "env_file": "Env file",
+    "additional_run_arguments": "Additional run arguments",
+    "choose_a_run_option_or_add_one": "Choose a run option, or add one",
+    "flutter_runs_on_the_project_device_message": "Runs on the project's device, set on its page.",
+    "dart_env_file_becomes_environment_variables_message": "The env file's lines are set as environment variables (Platform.environment). For -D defines, add them to the arguments.",
+    "python_env_file_becomes_environment_message": "The env file is loaded into the environment first.",
+    "runs_in_the_project_folder_message": "Runs in the project's folder, in a shell.",
+    "wakatime": "WakaTime",
+    "categories": "Categories",
+    "agents_time_is_sent_to_wakatime_message": "The agents' working time is sent to WakaTime every 2 minutes, while the app is open.",
+    "wakatime_cli_not_found_at_x": "wakatime-cli wasn't found at {x}. Install a WakaTime editor plugin first.",
+    "@wakatime_cli_not_found_at_x": {
+        "placeholders": {
+            "x": {
+                "type": "String"
+            }
+        }
+    },
+    "rename": "Rename",
+    "chat_name": "Chat name",
+    "open_in": "Open in",
+    "android_studio": "Android Studio",
+    "terminal": "Terminal",
+    "choose_a_file": "Choose a file",
+    "working_directory": "Working directory",
+    "empty_uses_the_entry_points_package_folder": "Empty: the folder of the entry point's package",
+    "choose_a_folder": "Choose a folder",
+    "show_earlier_messages": "Show earlier messages",
+    "chat": "Chat",
+    "runs_these_together": "Runs these together",
+    "a_group_runs_its_options_message": "Run starts each option not running yet, Stop stops them all, and Run again restarts them all. Each one opens in the drawer's runs, as if run alone.",
+    "group_not_found": "This group no longer exists.",
+    "groups": "Groups",
+    "individual_runs": "Individual runs",
+    "x_copy": "{x} copy",
+    "@x_copy": {
+        "placeholders": {
+            "x": {
+                "type": "String"
+            }
+        }
+    },
+    "make_a_copy": "Make a copy",
+    "drag_to_reorder": "Drag to reorder"
 }

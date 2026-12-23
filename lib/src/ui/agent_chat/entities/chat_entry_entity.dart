@@ -1,5 +1,4 @@
-import '../../../domain/dto/entities/chat_block_entity.dart';
-import '../../../domain/dto/entities/chat_permission_request_entity.dart';
+import 'package:feature_agent/feature_agent.dart';
 
 sealed class ChatEntryEntity {
   const ChatEntryEntity();

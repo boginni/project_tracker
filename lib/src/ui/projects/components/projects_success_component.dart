@@ -15,7 +15,11 @@ class ProjectsSuccessComponent extends StatelessWidget {
     required this.projects,
     required this.showsOnlyOpenSessions,
     required this.currentProject,
+    required this.currentGroup,
+    required this.currentDetailKey,
     required this.currentDetail,
+    required this.collapsedSections,
+    required this.onToggleSection,
     required this.selection,
     required this.isBusy,
     required this.gitResults,
@@ -23,6 +27,7 @@ class ProjectsSuccessComponent extends StatelessWidget {
     required this.onTap,
     required this.onToggleSelected,
     required this.onToggleGroup,
+    required this.onOpenGroup,
     required this.onClearSelection,
     required this.onFetch,
     required this.onReviewCommits,
@@ -40,7 +45,11 @@ class ProjectsSuccessComponent extends StatelessWidget {
   final List<ProjectOverviewEntity> projects;
   final bool showsOnlyOpenSessions;
   final String? currentProject;
+  final String? currentGroup;
+  final String? currentDetailKey;
   final AppRoute? currentDetail;
+  final Set<String> collapsedSections;
+  final ValueSetter<String> onToggleSection;
   final Set<String> selection;
   final bool isBusy;
   final List<GitActionResultEntity> gitResults;
@@ -48,6 +57,7 @@ class ProjectsSuccessComponent extends StatelessWidget {
   final ValueSetter<ProjectOverviewEntity> onTap;
   final ValueSetter<String> onToggleSelected;
   final ValueSetter<List<String>> onToggleGroup;
+  final ValueSetter<String> onOpenGroup;
   final VoidCallback onClearSelection;
   final VoidCallback onFetch;
   final VoidCallback onReviewCommits;
@@ -89,11 +99,15 @@ class ProjectsSuccessComponent extends StatelessWidget {
                         projects: projects,
                         showsOnlyOpenSessions: showsOnlyOpenSessions,
                         currentProject: currentProject,
+                        currentGroup: currentGroup,
+                        collapsedSections: collapsedSections,
+                        onToggleSection: onToggleSection,
                         selection: selection,
                         lockedNames: lockedNames,
                         onTap: onTap,
                         onToggleSelected: onToggleSelected,
                         onToggleGroup: onToggleGroup,
+                        onOpenGroup: onOpenGroup,
                       ),
                     ),
                     if (selection.isNotEmpty)
@@ -132,7 +146,7 @@ class ProjectsSuccessComponent extends StatelessWidget {
           child: detail == null
               ? Center(child: Text(context.l10n.select_a_project))
               : KeyedSubtree(
-                  key: ValueKey(currentProject),
+                  key: ValueKey(currentDetailKey),
                   child: detail.toScreen(),
                 ),
         ),

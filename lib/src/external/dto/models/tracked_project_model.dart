@@ -1,3 +1,4 @@
+import 'run_option_model.dart';
 import '../../../domain/dto/entities/tracked_project_entity.dart';
 
 class TrackedProjectModel extends TrackedProjectEntity {
@@ -9,6 +10,7 @@ class TrackedProjectModel extends TrackedProjectEntity {
     super.groupId,
     super.harnessVersion,
     super.runDevice,
+    super.runOptions,
   });
 
   factory TrackedProjectModel.fromJson(Map<String, dynamic> json) {
@@ -20,6 +22,13 @@ class TrackedProjectModel extends TrackedProjectEntity {
       groupId: json['group'] as String?,
       harnessVersion: json['harnessVersion'] as String?,
       runDevice: json['runDevice'] as String?,
+      runOptions: switch (json['runOptions']) {
+        final List<dynamic> options => [
+          for (final option in options.whereType<Map<String, dynamic>>())
+            RunOptionModel.fromJson(option),
+        ],
+        _ => null,
+      },
     );
   }
 
@@ -32,6 +41,7 @@ class TrackedProjectModel extends TrackedProjectEntity {
       groupId: entity.groupId,
       harnessVersion: entity.harnessVersion,
       runDevice: entity.runDevice,
+      runOptions: entity.runOptions,
     );
   }
 
@@ -44,6 +54,11 @@ class TrackedProjectModel extends TrackedProjectEntity {
       'group': ?groupId,
       'harnessVersion': ?harnessVersion,
       'runDevice': ?runDevice,
+      if (runOptions case final runOptions?)
+        'runOptions': [
+          for (final option in runOptions)
+            RunOptionModel.fromEntity(option).toJson(),
+        ],
     };
   }
 }

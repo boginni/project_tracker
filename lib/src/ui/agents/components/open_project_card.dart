@@ -1,13 +1,17 @@
 import 'package:app_design_system/app_design_system.dart';
+import '../controllers/open_in_target_enum.dart';
 import 'package:app_l10n/app_l10n.dart';
 import 'package:flutter/material.dart';
 
 import '../../../domain/dto/entities/agent_entity.dart';
 import '../../../domain/dto/entities/project_session_entity.dart';
+import '../../../domain/dto/entities/run_option_entity.dart';
 import '../controllers/open_project_store.dart';
 import 'open_project_agent_row_widget.dart';
 import 'project_agents_menu_widget.dart';
 import 'project_git_state_widget.dart';
+import 'project_more_menu_widget.dart';
+import 'project_run_menu_widget.dart';
 
 /// Always the same size: two agents at most, the rest behind the menu.
 class OpenProjectCard extends StatelessWidget {
@@ -21,6 +25,13 @@ class OpenProjectCard extends StatelessWidget {
     required this.onOpenMenu,
     required this.onResume,
     required this.onNewChat,
+    required this.onOpenRun,
+    required this.onRunOption,
+    required this.onRerunOption,
+    required this.onStopOption,
+    required this.isRunning,
+    required this.onEditRunOptions,
+    required this.onOpenIn,
     required this.onClose,
   });
 
@@ -36,6 +47,13 @@ class OpenProjectCard extends StatelessWidget {
   final VoidCallback onOpenMenu;
   final ValueSetter<ProjectSessionEntity> onResume;
   final VoidCallback onNewChat;
+  final VoidCallback onOpenRun;
+  final ValueSetter<RunOptionEntity> onRunOption;
+  final ValueSetter<RunOptionEntity> onRerunOption;
+  final ValueSetter<RunOptionEntity> onStopOption;
+  final bool Function(RunOptionEntity option) isRunning;
+  final VoidCallback onEditRunOptions;
+  final ValueSetter<OpenInTargetEnum> onOpenIn;
   final VoidCallback onClose;
 
   @override
@@ -64,7 +82,11 @@ class OpenProjectCard extends StatelessWidget {
                     child: SizedBox.square(
                       dimension: 40,
                       child: icon == null
-                          ? const Icon(Icons.folder_outlined)
+                          ? Icon(
+                              project.isGroup
+                                  ? Icons.workspaces_outlined
+                                  : Icons.folder_outlined,
+                            )
                           : ClipRRect(
                               borderRadius: BorderRadius.circular(8),
                               child: Image(
@@ -87,7 +109,11 @@ class OpenProjectCard extends StatelessWidget {
                             style: textTheme.titleSmall,
                           ),
                           Text(
-                            project.description,
+                            project.isGroup
+                                ? context.l10n.x_projects(
+                                    project.memberPaths.length,
+                                  )
+                                : project.description,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: textTheme.bodySmall,
@@ -127,6 +153,20 @@ class OpenProjectCard extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
+                  ProjectMoreMenuWidget(card: card, onOpenIn: onOpenIn),
+                  if (project.isGroup == false) ...[
+                    const SizedBox(width: 8),
+                    ProjectRunMenuWidget(
+                      card: card,
+                      isRunning: isRunning,
+                      onOpen: onOpenRun,
+                      onRun: onRunOption,
+                      onRerun: onRerunOption,
+                      onStop: onStopOption,
+                      onEditRunOptions: onEditRunOptions,
+                    ),
+                  ],
+                  const SizedBox(width: 8),
                   ProjectAgentsMenuWidget(
                     card: card,
                     agents: agents,
@@ -134,12 +174,7 @@ class OpenProjectCard extends StatelessWidget {
                     onOpenAgent: onOpenAgent,
                     onOpen: onOpenMenu,
                     onResume: onResume,
-                  ),
-                  const SizedBox(width: 8),
-                  TextButton.icon(
-                    onPressed: onNewChat,
-                    icon: const Icon(Icons.forum_outlined),
-                    label: Text(context.l10n.new_chat),
+                    onNewChat: onNewChat,
                   ),
                 ],
               ),

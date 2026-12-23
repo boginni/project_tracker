@@ -1,5 +1,4 @@
-import '../../../domain/dto/entities/chat_block_entity.dart';
-import '../../../domain/dto/entities/chat_event_entity.dart';
+import 'package:feature_agent/feature_agent.dart';
 import '../entities/chat_entry_entity.dart';
 
 /// The transcript once something else happens in the chat.
