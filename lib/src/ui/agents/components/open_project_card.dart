@@ -8,8 +8,8 @@ import '../../../domain/dto/entities/project_session_entity.dart';
 import '../../../domain/dto/entities/run_option_entity.dart';
 import '../controllers/open_project_store.dart';
 import 'open_project_agent_row_widget.dart';
+import 'open_project_git_section_widget.dart';
 import 'project_agents_menu_widget.dart';
-import 'project_git_state_widget.dart';
 import 'project_more_menu_widget.dart';
 import 'project_run_menu_widget.dart';
 
@@ -32,11 +32,13 @@ class OpenProjectCard extends StatelessWidget {
     required this.isRunning,
     required this.onEditRunOptions,
     required this.onOpenIn,
+    required this.onInstall,
+    required this.onOpenRemotes,
     required this.onClose,
   });
 
-  static const width = 360.0;
-  static const height = 260.0;
+  static const width = 380.0;
+  static const height = 320.0;
   static const shownAgentCount = 2;
 
   final OpenProjectStore card;
@@ -54,6 +56,8 @@ class OpenProjectCard extends StatelessWidget {
   final bool Function(RunOptionEntity option) isRunning;
   final VoidCallback onEditRunOptions;
   final ValueSetter<OpenInTargetEnum> onOpenIn;
+  final VoidCallback onInstall;
+  final VoidCallback onOpenRemotes;
   final VoidCallback onClose;
 
   @override
@@ -133,10 +137,13 @@ class OpenProjectCard extends StatelessWidget {
               ValueListenableBuilder(
                 valueListenable: card,
                 builder: (context, gitState, child) {
-                  return ProjectGitStateWidget(state: gitState);
+                  return OpenProjectGitSectionWidget(
+                    state: gitState,
+                    isGroup: project.isGroup,
+                    onOpenRemotes: project.isGroup ? null : onOpenRemotes,
+                  );
                 },
               ),
-              const Divider(height: 8),
               ..._agentRows(context),
               if (hiddenCount > 0)
                 Align(
@@ -153,7 +160,12 @@ class OpenProjectCard extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  ProjectMoreMenuWidget(card: card, onOpenIn: onOpenIn),
+                  ProjectMoreMenuWidget(
+                    card: card,
+                    onOpenIn: onOpenIn,
+                    onInstall: project.isGroup ? null : onInstall,
+                    onOpenRemotes: project.isGroup ? null : onOpenRemotes,
+                  ),
                   if (project.isGroup == false) ...[
                     const SizedBox(width: 8),
                     ProjectRunMenuWidget(

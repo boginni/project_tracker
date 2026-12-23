@@ -34,6 +34,8 @@ class AgentsContentComponent extends StatelessWidget {
     required this.isRunning,
     required this.onEditRunOptions,
     required this.onOpenIn,
+    required this.onInstall,
+    required this.onOpenRemotes,
     required this.onCloseProject,
   });
 
@@ -64,6 +66,8 @@ class AgentsContentComponent extends StatelessWidget {
   final bool Function(OpenProjectStore card, RunOptionEntity option) isRunning;
   final ValueSetter<OpenProjectStore> onEditRunOptions;
   final void Function(OpenProjectStore card, OpenInTargetEnum target) onOpenIn;
+  final ValueSetter<OpenProjectStore> onInstall;
+  final ValueSetter<OpenProjectStore> onOpenRemotes;
   final ValueSetter<ProjectIdentityEntity> onCloseProject;
 
   @override
@@ -121,6 +125,8 @@ class AgentsContentComponent extends StatelessWidget {
               isRunning: isRunning,
               onEditRunOptions: onEditRunOptions,
               onOpenIn: onOpenIn,
+              onInstall: onInstall,
+              onOpenRemotes: onOpenRemotes,
               onCloseProject: onCloseProject,
             ),
           ),

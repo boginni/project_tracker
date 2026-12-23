@@ -4,21 +4,33 @@ import 'package:flutter/material.dart';
 
 import '../controllers/open_project_store.dart';
 
-/// A card's More menu: where to open the project.
+/// The More menu of [card]: where to open the project, and Install.
 class ProjectMoreMenuWidget extends StatelessWidget {
   const ProjectMoreMenuWidget({
     super.key,
     required this.card,
     required this.onOpenIn,
+    required this.onInstall,
+    required this.onOpenRemotes,
   });
 
   final OpenProjectStore card;
   final ValueSetter<OpenInTargetEnum> onOpenIn;
 
+  /// The Install action, null for a group of [card]'s kind.
+  final VoidCallback? onInstall;
+
+  /// The Git remotes action, null for a group of [card]'s kind.
+  final VoidCallback? onOpenRemotes;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final textTheme = Theme.of(context).textTheme;
+    final onInstall = this.onInstall;
+    final canInstall = onInstall != null;
+    final onOpenRemotes = this.onOpenRemotes;
+    final canManageRemotes = onOpenRemotes != null;
 
     return MenuAnchor(
       controller: card.moreMenuController,
@@ -42,6 +54,20 @@ class ProjectMoreMenuWidget extends StatelessWidget {
           onPressed: () => onOpenIn(OpenInTargetEnum.terminal),
           child: Text(l10n.terminal),
         ),
+        if (canInstall || canManageRemotes) const Divider(),
+        if (canManageRemotes)
+          MenuItemButton(
+            leadingIcon: const Icon(Icons.cloud_outlined),
+            onPressed: onOpenRemotes,
+            child: Text(l10n.git_remotes),
+          ),
+        if (canInstall) ...[
+          MenuItemButton(
+            leadingIcon: const Icon(Icons.install_desktop),
+            onPressed: onInstall,
+            child: Text(l10n.install),
+          ),
+        ],
       ],
       builder: (context, menu, child) {
         return TextButton.icon(

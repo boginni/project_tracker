@@ -1,4 +1,6 @@
 import 'package:feature_auth/feature_auth.dart';
+import 'package:dio/dio.dart';
+import 'package:feature_auth_firebase/feature_auth_firebase.dart';
 import 'package:feature_auth_sandbox/feature_auth_sandbox.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:feature_git/feature_git.dart';
@@ -59,6 +61,16 @@ import '../../external/repositories/project_activity_repository_impl.dart';
 import '../../external/repositories/project_repository_impl.dart';
 import '../../external/repositories/terminal_repository_impl.dart';
 import '../../external/repositories/tracker_watch_repository_impl.dart';
+import '../../domain/repositories/account_project_repository.dart';
+import '../../domain/repositories/git_remote_repository.dart';
+import '../../domain/repositories/project_install_repository.dart';
+import '../../external/repositories/git_remote_repository_impl.dart';
+import '../../external/datasources/project_install_datasource.dart';
+import '../../external/repositories/project_install_repository_impl.dart';
+import '../../external/datasources/firestore_datasource.dart';
+import '../../external/datasources/git_remote_datasource.dart';
+import '../../external/datasources/local_project_remotes_datasource.dart';
+import '../../external/repositories/account_project_repository_impl.dart';
 import 'app_routes.dart';
 import 'extensions/picker_texts_extensions.dart';
 import 'flutter_project_icon_plugin.dart';
@@ -79,7 +91,23 @@ class AppDependencies {
     _registerAll(_app);
   }
 
-  // TODO: replace the sandbox with the remote-access server, through feature_auth_custom.
+  /// Creates an [AuthAdapter] over Firebase's REST API.
+  ///
+  /// QUIRK: `firebase_auth` doesn't run on Linux.
+  static AuthAdapter _createFirebaseAuth(EnvironmentSettings environment) {
+    return createFirebaseAuthAdapter(
+      Dio(),
+      PreferencesAuthSessionDatasource(
+        SharedPreferencesAsync(),
+        storageKey: 'firebase_auth_session',
+      ),
+      settings: FirebaseAuthSettingsEntity(
+        apiKey: environment.firebaseApiKey,
+        emulatorHost: environment.authEmulatorHost,
+      ),
+    );
+  }
+
   static AuthAdapter _createSandboxAuth() {
     final preferences = SharedPreferencesAsync();
 
@@ -106,7 +134,22 @@ class AppDependencies {
 
     i.registerSingleton(environment);
 
-    i.registerLazySingleton<AuthAdapter>(_createSandboxAuth);
+    i.registerLazySingleton<AuthAdapter>(
+      () => environment.usesFirebase
+          ? _createFirebaseAuth(environment)
+          : _createSandboxAuth(),
+    );
+
+    i.registerFactory(
+      () => FirestoreDatasource(
+        Dio(),
+        i.get<AuthAdapter>().session,
+        projectId: environment.usesFirebase
+            ? environment.firebaseProjectId
+            : '',
+        emulatorHost: environment.firestoreEmulatorHost,
+      ),
+    );
 
     i.registerFactory(
       () => const ProjectTrackerMcpSettingsFactory().build(
@@ -259,8 +302,29 @@ class AppDependencies {
       () => HarnessTreeDatasource(i.get(), i.get(), i.get()),
     );
 
+    i.registerFactory(() => const GitRemoteDatasource());
+
+    i.registerFactory<GitRemoteRepository>(
+      () => GitRemoteRepositoryImpl(i.get()),
+    );
+
+    i.registerFactory(
+      () => LocalProjectRemotesDatasource(i.get(), i.get(), i.get()),
+    );
+
+    i.registerFactory<AccountProjectRepository>(
+      () => AccountProjectRepositoryImpl(
+        i.get(),
+        i.get(),
+        i.get(),
+        i.get(),
+        projectsDirectory: projectsDirectory,
+      ),
+    );
+
     i.registerFactory(
       () => ProjectOverviewDatasource(
+        i.get(),
         i.get(),
         i.get(),
         i.get(),
@@ -331,6 +395,20 @@ class AppDependencies {
 
     i.registerFactory<AppInstallRepository>(
       () => AppInstallRepositoryImpl(i.get()),
+    );
+
+    i.registerFactory(
+      () => ProjectInstallDatasource(
+        p.join(
+          p.dirname(p.absolute(environment.trackerDirectory)),
+          'tool',
+          'install_linux_app.sh',
+        ),
+      ),
+    );
+
+    i.registerFactory<ProjectInstallRepository>(
+      () => ProjectInstallRepositoryImpl(i.get()),
     );
 
     i.registerFactory<WakaTimeDatasource>(WakaTimeDatasource.new);

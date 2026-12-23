@@ -11,6 +11,8 @@ class ProjectOverviewEntity {
   final ProjectHarnessEntity harness;
   final ProjectLineageEntity lineage;
   final WorkingTreeEntity? workingTree;
+
+  final String? remoteUrl;
   final int liveAgents;
   final bool isFlutterProject;
   final Uint8List? icon;
@@ -20,6 +22,7 @@ class ProjectOverviewEntity {
     required this.harness,
     this.lineage = ProjectLineageEntity.none,
     this.workingTree,
+    this.remoteUrl,
     this.liveAgents = 0,
     this.isFlutterProject = false,
     this.icon,

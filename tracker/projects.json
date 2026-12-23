@@ -62,8 +62,8 @@
       "harnessVersion": "cfb5f0d4f7586d8c4c4038e6c6a29b191276fdc2"
     },
     {
-      "name": "feature_support_lib",
-      "path": "/home/bfranca/StudioProjects/feature_support_lib",
+      "name": "support_lib",
+      "path": "/home/bfranca/StudioProjects/support_lib",
       "addedAt": "2026-12-09T01:06:24.252773"
     },
     {
@@ -105,6 +105,21 @@
       "group": "gestao_salao",
       "runOptions": [
         {
+          "name": "Run Servers",
+          "kind": "group",
+          "members": [
+            "Invoice Gatway",
+            "Bucket",
+            "Server"
+          ]
+        },
+        {
+          "name": "App",
+          "kind": "flutter",
+          "entryPoint": "lib/main.dart",
+          "envFile": ".env"
+        },
+        {
           "name": "Server",
           "kind": "dart",
           "workingDirectory": "server/gestao-salao-server",
@@ -119,26 +134,11 @@
           "envFile": ".env"
         },
         {
-          "name": "App",
-          "kind": "flutter",
-          "entryPoint": "lib/main.dart",
-          "envFile": ".env"
-        },
-        {
           "name": "Bucket",
           "kind": "dart",
           "workingDirectory": "server/file-bucket-server",
           "entryPoint": "bin/server.dart",
           "envFile": ".env"
-        },
-        {
-          "name": "Run Servers",
-          "kind": "group",
-          "members": [
-            "Invoice Gatway",
-            "Bucket",
-            "Server"
-          ]
         }
       ]
     },
@@ -193,6 +193,16 @@
       "addedAt": "2026-12-23T01:57:02.562047",
       "setup": "app_template",
       "harnessVersion": "534d9978f1d8ebbccc5e2a3622bac12e62c3cf06"
+    },
+    {
+      "name": "design_lib",
+      "path": "/home/bfranca/StudioProjects/design_lib",
+      "addedAt": "2026-12-23T02:56:37.071397"
+    },
+    {
+      "name": "safe_browsing",
+      "path": "/home/bfranca/src/chrome_extensions/safe_browsing",
+      "addedAt": "2026-12-23T04:04:42.920845"
     }
   ]
 }

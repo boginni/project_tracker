@@ -1,4 +1,4 @@
-package com.example.app_template
+package dev.branca.project_tracker
 
 import io.flutter.embedding.android.FlutterActivity
 

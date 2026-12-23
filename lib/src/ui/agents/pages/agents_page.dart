@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:app_l10n/app_l10n.dart';
 import 'package:flutter/material.dart';
 
+import '../../git_remotes/components/git_remotes_dialog.dart';
 import '../../../domain/dto/entities/agent_entity.dart';
 import '../components/agents_content_component.dart';
 import '../../agent_chat/controllers/agent_chat_store.dart';
@@ -87,6 +90,28 @@ class _AgentsPageState extends State<AgentsPage> {
     );
   }
 
+  Future<void> showGitRemotes(OpenProjectStore card) async {
+    final gitRemotes = controller.gitRemotesController;
+
+    unawaited(
+      gitRemotes.open(name: card.project.name, path: card.project.path),
+    );
+
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return GitRemotesDialog(
+          store: gitRemotes.store,
+          onEdit: gitRemotes.startEditing,
+          onRemove: gitRemotes.remove,
+          onSubmit: gitRemotes.submit,
+          onCancelEditing: gitRemotes.cancelEditing,
+        );
+      },
+    );
+    await controller.refreshGitOf(card);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -120,6 +145,11 @@ class _AgentsPageState extends State<AgentsPage> {
                 controller.runningSessionIdsOf(card, option).isNotEmpty,
             onEditRunOptions: showRunOptions,
             onOpenIn: controller.openIn,
+            onInstall: (card) => controller.install(
+              card,
+              title: context.l10n.install_x(card.project.name),
+            ),
+            onOpenRemotes: showGitRemotes,
             onCloseProject: controller.closeProject,
           );
         },

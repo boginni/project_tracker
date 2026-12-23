@@ -1,0 +1,13 @@
+{
+  "schemes": [
+    {
+      "id": "scheme-3-1798009086650",
+      "name": "Test",
+      "seed": "#6750A4",
+      "recipeId": "calm-feed",
+      "light": {},
+      "dark": {}
+    }
+  ],
+  "recipes": []
+}

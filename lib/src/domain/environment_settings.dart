@@ -18,6 +18,14 @@ class EnvironmentSettings {
       defaultValue: 'android-studio',
     ),
     this.isProduction = const bool.fromEnvironment('IS_PRODUCTION'),
+    this.firebaseApiKey = const String.fromEnvironment('FIREBASE_API_KEY'),
+    this.firebaseProjectId = const String.fromEnvironment(
+      'FIREBASE_PROJECT_ID',
+    ),
+    this.authEmulatorHost = const String.fromEnvironment('AUTH_EMULATOR_HOST'),
+    this.firestoreEmulatorHost = const String.fromEnvironment(
+      'FIRESTORE_EMULATOR_HOST',
+    ),
   });
 
   final String trackerDirectory;
@@ -31,4 +39,16 @@ class EnvironmentSettings {
   final String androidStudioCommand;
 
   final bool isProduction;
+
+  final String firebaseApiKey;
+
+  final String firebaseProjectId;
+
+  final String authEmulatorHost;
+
+  final String firestoreEmulatorHost;
+
+  /// Whether [firebaseApiKey] and [firebaseProjectId] are both set.
+  bool get usesFirebase =>
+      firebaseApiKey.isNotEmpty && firebaseProjectId.isNotEmpty;
 }

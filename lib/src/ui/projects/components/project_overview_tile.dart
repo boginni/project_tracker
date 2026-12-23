@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../domain/dto/entities/project_overview_entity.dart';
 import 'project_fact_widget.dart';
+import 'project_git_facts_widget.dart';
 
 class ProjectOverviewTile extends StatelessWidget {
   const ProjectOverviewTile({
@@ -93,26 +94,8 @@ class ProjectOverviewTile extends StatelessWidget {
               text: warning,
               color: colorScheme.error,
             ),
-          if (tree != null) ...[
-            ProjectFactWidget(icon: Icons.commit, text: tree.branch),
-            if (tree.files.isNotEmpty)
-              ProjectFactWidget(
-                icon: Icons.edit_note,
-                text: context.l10n.x_changed(tree.files.length),
-                color: colorScheme.tertiary,
-              ),
-            if (tree.ahead > 0)
-              ProjectFactWidget(
-                icon: Icons.arrow_upward,
-                text: '${tree.ahead}',
-              ),
-            if (tree.behind > 0)
-              ProjectFactWidget(
-                icon: Icons.arrow_downward,
-                text: '${tree.behind}',
-                color: colorScheme.error,
-              ),
-          ],
+          if (tree != null)
+            ProjectGitFactsWidget(tree: tree, remoteUrl: overview.remoteUrl),
           if (overview.liveAgents > 0)
             ProjectFactWidget(
               icon: Icons.smart_toy_outlined,

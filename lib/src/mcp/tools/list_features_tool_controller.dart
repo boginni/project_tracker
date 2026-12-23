@@ -18,7 +18,7 @@ class ListFeaturesToolController extends McpToolController {
 
   @override
   String get description =>
-      'Every library of shared packages (feature_lib, feature_support_lib, music_lib…): each '
+      'Every library of shared packages (feature_lib, support_lib, music_lib…): each '
       'package with its version, description, folder and the projects using it by path. Look '
       'here before writing something reusable.';
 

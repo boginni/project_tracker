@@ -4,6 +4,9 @@ import 'package:feature_git/feature_git.dart';
 import 'package:feature_git_components/feature_git_components.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:project_tracker/src/domain/repositories/account_project_repository.dart';
+import 'package:project_tracker/src/ui/account_projects/controllers/account_projects_controller.dart';
+import 'package:project_tracker/src/ui/account_projects/controllers/account_projects_store.dart';
 import 'package:project_tracker/src/domain/settings/project_tracker_settings.dart';
 import 'package:project_tracker/src/domain/dto/entities/project_harness_entity.dart';
 import 'package:project_tracker/src/domain/dto/entities/project_overview_entity.dart';
@@ -33,6 +36,9 @@ class _MockTerminalController extends Mock implements TerminalController {}
 class _MockDesktopRepository extends Mock implements DesktopRepository {}
 
 class _MockBroadcastController extends Mock implements BroadcastController {}
+
+class _MockAccountProjectRepository extends Mock
+    implements AccountProjectRepository {}
 
 void main() {
   late _MockProjectRepository repository;
@@ -78,6 +84,10 @@ void main() {
       ),
       terminalController: _MockTerminalController(),
       broadcastController: _MockBroadcastController(),
+      accountProjectsController: AccountProjectsController(
+        _MockAccountProjectRepository(),
+        store: AccountProjectsStore(),
+      ),
     );
     when(
       repository.getProjectOverviews,

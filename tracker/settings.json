@@ -2,19 +2,16 @@
   "runDevice": "linux",
   "chatPermissionMode": "auto",
   "openProjects": [
+    "gestao_salao",
     "project_tracker",
-    "music_lib",
-    "music_transcriber",
-    "vaibe_piano",
-    "gestao_salao"
+    "sandbox",
+    "linux_gaming"
   ],
   "lockedProjects": [
     "smartpad",
     "smartpad_api_flutter",
     "human_activity_tracker",
     "calm_feed",
-    "network_midi_setup",
-    "violin_app",
     "gestao_salao_landing"
   ],
   "openGroups": [

@@ -14,6 +14,7 @@ import 'package:project_tracker/src/domain/dto/entities/harness_setup_entity.dar
 import 'package:project_tracker/src/domain/dto/entities/project_group_entity.dart';
 import 'package:project_tracker/src/domain/dto/params/create_project_params_entity.dart';
 import 'package:project_tracker/src/domain/dto/params/set_project_parent_params_entity.dart';
+import 'package:project_tracker/src/external/datasources/git_remote_datasource.dart';
 import 'package:project_tracker/src/external/datasources/isolate_datasource.dart';
 import 'package:project_tracker/src/external/datasources/flutter_datasource.dart';
 import 'package:project_tracker/src/external/datasources/harness_comparison_datasource.dart';
@@ -139,6 +140,7 @@ void main() {
           git,
         ),
         const PubspecDatasource(),
+        const GitRemoteDatasource(),
         const _InlineIsolateDatasource(),
       ),
     );

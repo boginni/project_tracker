@@ -12,6 +12,7 @@ import 'isolate_datasource.dart';
 import 'flutter_datasource.dart';
 import 'harness_datasource.dart';
 import 'harness_preview_datasource.dart';
+import 'git_remote_datasource.dart';
 import 'project_icon_datasource.dart';
 import 'pubspec_datasource.dart';
 import 'tracker_datasource.dart';
@@ -30,6 +31,7 @@ class ProjectOverviewDatasource {
     this.treeDatasource,
     this.comparisonDatasource,
     this.pubspecDatasource,
+    this.remoteDatasource,
     this.isolateDatasource,
   );
 
@@ -42,6 +44,7 @@ class ProjectOverviewDatasource {
   final HarnessTreeDatasource treeDatasource;
   final HarnessComparisonDatasource comparisonDatasource;
   final PubspecDatasource pubspecDatasource;
+  final GitRemoteDatasource remoteDatasource;
   final IsolateDatasource isolateDatasource;
 
   /// How many of [sessionDirectories], where Claude is working, are in each
@@ -137,6 +140,7 @@ class ProjectOverviewDatasource {
       harness: await harnessDatasource.getHarness(project.path),
       lineage: lineage,
       workingTree: await gitDatasource.workingTree(project.path),
+      remoteUrl: await remoteDatasource.remoteUrl(project.path),
       liveAgents: sessionDirectories
           .where(
             (directory) =>

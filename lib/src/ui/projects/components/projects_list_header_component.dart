@@ -7,6 +7,7 @@ class ProjectsListHeaderComponent extends StatelessWidget {
     required this.deviceMenu,
     required this.showsOnlyOpenSessions,
     required this.onToggleOpenSessions,
+    required this.onOpenAccountProjects,
     required this.onAddProject,
     required this.onNewProject,
   });
@@ -14,6 +15,7 @@ class ProjectsListHeaderComponent extends StatelessWidget {
   final Widget deviceMenu;
   final bool showsOnlyOpenSessions;
   final VoidCallback onToggleOpenSessions;
+  final VoidCallback onOpenAccountProjects;
   final VoidCallback onAddProject;
   final VoidCallback onNewProject;
 
@@ -40,6 +42,11 @@ class ProjectsListHeaderComponent extends StatelessWidget {
             selectedIcon: const Icon(Icons.smart_toy),
           ),
           deviceMenu,
+          IconButton(
+            tooltip: context.l10n.account_projects,
+            onPressed: onOpenAccountProjects,
+            icon: const Icon(Icons.cloud_sync_outlined),
+          ),
           IconButton(
             tooltip: context.l10n.add_existing_project,
             onPressed: onAddProject,

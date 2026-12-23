@@ -1,3 +1,7 @@
+import '../git_remotes/controllers/git_remotes_controller.dart';
+import '../git_remotes/controllers/git_remotes_store.dart';
+import '../account_projects/controllers/account_projects_controller.dart';
+import '../account_projects/controllers/account_projects_store.dart';
 import 'package:feature_auth_settings/feature_auth_settings.dart';
 import 'package:custom_go_router/custom_go_router.dart';
 import 'package:feature_git_components/feature_git_components.dart';
@@ -54,6 +58,8 @@ class ShellRoute extends AppRoute {
   late final agentsStore = AgentsStore();
   late final projectsStore = ProjectsStore();
   late final addProjectStore = AddProjectStore();
+  late final accountProjectsStore = AccountProjectsStore();
+  late final gitRemotesStore = GitRemotesStore();
   late final newProjectStore = NewProjectStore();
   late final quickCommitStore = QuickCommitStore();
   late final commitReviewStore = CommitReviewStore();
@@ -75,8 +81,13 @@ class ShellRoute extends AppRoute {
       AppDependencies.get(),
       AppDependencies.get(),
       AppDependencies.get(),
+      AppDependencies.get(),
       store: agentsStore,
       terminalController: terminalController,
+      gitRemotesController: GitRemotesController(
+        AppDependencies.get(),
+        store: gitRemotesStore,
+      ),
     ),
     projectsController: ProjectsController(
       AppDependencies.get(),
@@ -106,6 +117,10 @@ class ShellRoute extends AppRoute {
       terminalController: terminalController,
       broadcastController:
           AppDependencies.get<AppController>().broadcastController,
+      accountProjectsController: AccountProjectsController(
+        AppDependencies.get(),
+        store: accountProjectsStore,
+      ),
       initialProject: project,
     ),
     wakaTimeController: WakaTimeController(

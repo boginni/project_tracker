@@ -636,5 +636,111 @@
         }
     },
     "make_a_copy": "Make a copy",
-    "drag_to_reorder": "Drag to reorder"
+    "drag_to_reorder": "Drag to reorder",
+    "no_remote": "No remote",
+    "x_without_remote": "{x} without remote",
+    "@x_without_remote": {
+        "placeholders": {
+            "x": {
+                "type": "int"
+            }
+        }
+    },
+    "no_remote_it_cant_be_cloned_on_another_machine": "No remote: it can't be cloned on another machine",
+    "branch_not_published": "Branch not published",
+    "x_not_published": "{x} not published",
+    "@x_not_published": {
+        "placeholders": {
+            "x": {
+                "type": "int"
+            }
+        }
+    },
+    "the_branch_was_never_pushed_to_its_remote": "The branch was never pushed to its remote",
+    "out_of_sync": "Out of sync",
+    "the_remote_has_x_commits_this_machine_doesnt": "The remote has {x} commits this machine doesn't have (as of the last fetch)",
+    "@the_remote_has_x_commits_this_machine_doesnt": {
+        "placeholders": {
+            "x": {
+                "type": "int"
+            }
+        }
+    },
+    "out_of_sync_x_behind": "Out of sync, {x} behind",
+    "@out_of_sync_x_behind": {
+        "placeholders": {
+            "x": {
+                "type": "int"
+            }
+        }
+    },
+    "x_branches": "{x} branches",
+    "@x_branches": {
+        "placeholders": {
+            "x": {
+                "type": "int"
+            }
+        }
+    },
+    "account_projects": "Account projects",
+    "keep_your_projects_in_your_account_message": "Your account keeps each project's name and remote, so another machine can clone them.",
+    "save_this_machines_projects": "Save this machine's projects",
+    "not_on_this_machine": "Not on this machine",
+    "on_this_machine": "On this machine",
+    "clone_x": "Clone {x}",
+    "@clone_x": {
+        "placeholders": {
+            "x": {
+                "type": "int"
+            }
+        }
+    },
+    "not_saved_yet": "Not saved yet",
+    "saved_in_the_account": "Saved in the account",
+    "no_remote_cant_be_cloned": "No remote: can't be cloned",
+    "sign_in_to_keep_your_projects_in_your_account": "Sign in to keep your projects in your account",
+    "no_firebase_project_set_up_message": "No Firebase project is set up. Set FIREBASE_API_KEY and FIREBASE_PROJECT_ID in .env, then reinstall.",
+    "could_not_load_the_accounts_projects": "Could not load the account's projects",
+    "the_account_has_no_projects_yet": "The account has no projects yet",
+    "cloned_into_x": "Cloned into {x}",
+    "@cloned_into_x": {
+        "placeholders": {
+            "x": {
+                "type": "String"
+            }
+        }
+    },
+    "clone_failed": "Clone failed",
+    "install": "Install",
+    "install_x": "Install {x}",
+    "@install_x": {
+        "placeholders": {
+            "x": {
+                "type": "String"
+            }
+        }
+    },
+    "git_remotes": "Git remotes",
+    "git_remotes_of_x": "Git remotes of {x}",
+    "@git_remotes_of_x": {
+        "placeholders": {
+            "x": {
+                "type": "String"
+            }
+        }
+    },
+    "edit_remote": "Edit remote",
+    "add_remote": "Add remote",
+    "url": "URL",
+    "url_cannot_be_empty": "URL cannot be empty",
+    "no_spaces_in_the_name": "No spaces in the name",
+    "remove_the_remote_x": "Remove the remote {x}?",
+    "@remove_the_remote_x": {
+        "placeholders": {
+            "x": {
+                "type": "String"
+            }
+        }
+    },
+    "could_not_read_the_remotes": "Could not read the remotes"
 }

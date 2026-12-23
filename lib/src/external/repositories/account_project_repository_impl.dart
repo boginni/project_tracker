@@ -1,0 +1,177 @@
+import 'package:error_handler_with_result/error_handler_with_result.dart';
+import 'package:feature_git/feature_git.dart';
+import 'package:path/path.dart' as p;
+
+import '../../domain/dto/entities/account_project_entity.dart';
+import '../../domain/dto/entities/tracked_project_entity.dart';
+import '../../domain/repositories/account_project_repository.dart';
+import '../datasources/firestore_datasource.dart';
+import '../datasources/git_remote_datasource.dart';
+import '../datasources/local_project_remotes_datasource.dart';
+import '../datasources/tracker_datasource.dart';
+import '../dto/models/account_project_model.dart';
+
+class AccountProjectRepositoryImpl implements AccountProjectRepository {
+  const AccountProjectRepositoryImpl(
+    this.firestoreDatasource,
+    this.localDatasource,
+    this.remoteDatasource,
+    this.trackerDatasource, {
+    required this.projectsDirectory,
+  });
+
+  final FirestoreDatasource firestoreDatasource;
+  final LocalProjectRemotesDatasource localDatasource;
+  final GitRemoteDatasource remoteDatasource;
+  final TrackerDatasource trackerDatasource;
+  final String projectsDirectory;
+
+  @override
+  Future<Result<List<AccountProjectEntity>>> getProjects() async {
+    try {
+      final userId = await firestoreDatasource.currentUserId();
+      final documents = await firestoreDatasource.listDocuments(
+        'users/$userId/projects',
+      );
+      final savedProjects = documents
+          .map(AccountProjectModel.fromFirestore)
+          .toList();
+      final savedNames = {for (final model in savedProjects) model.name};
+      final locals = await localDatasource.getProjects();
+      final localPathByName = {
+        for (final local in locals) local.project.name: local.project.path,
+      };
+
+      final unsavedLocals = locals.where(
+        (local) => savedNames.contains(local.project.name) == false,
+      );
+
+      final projects = [
+        for (final model in savedProjects)
+          model.toEntity(localPath: localPathByName[model.name]),
+
+        for (final local in unsavedLocals)
+          AccountProjectEntity(
+            name: local.project.name,
+            remoteUrl: local.remoteUrl,
+            setupId: local.project.setupId,
+            groupId: local.project.groupId,
+            localPath: local.project.path,
+          ),
+      ]..sort((a, b) => a.name.compareTo(b.name));
+
+      return Result.success(projects);
+    } catch (e, s) {
+      return Result.failureFromCatch(e, s);
+    }
+  }
+
+  @override
+  Future<Result<void>> saveLocalProjects() async {
+    try {
+      final userId = await firestoreDatasource.currentUserId();
+      final locals = await localDatasource.getProjects();
+      final now = DateTime.now();
+
+      for (final local in locals) {
+        final project = local.project;
+        final model = AccountProjectModel(
+          name: project.name,
+          remoteUrl: local.remoteUrl,
+          setupId: project.setupId,
+          groupId: project.groupId,
+          savedAt: now,
+        );
+
+        await firestoreDatasource.setDocument(
+          'users/$userId/projects/${Uri.encodeComponent(project.name)}',
+          model.toFirestore(),
+        );
+      }
+
+      return const Result.success(null);
+    } catch (e, s) {
+      return Result.failureFromCatch(e, s);
+    }
+  }
+
+  @override
+  Future<Result<List<GitActionResultEntity>>> cloneProjects(
+    List<AccountProjectEntity> projects,
+  ) async {
+    try {
+      final setupIds = {
+        for (final setup in await trackerDatasource.getSetups()) setup.id,
+      };
+
+      final groupIds = {
+        for (final group in await trackerDatasource.getGroups()) group.id,
+      };
+
+      final results = <GitActionResultEntity>[];
+
+      for (final project in projects) {
+        final destination = p.join(projectsDirectory, project.name);
+        final repository = GitRepositoryEntity(
+          name: project.name,
+          path: destination,
+        );
+        final remoteUrl = project.remoteUrl;
+
+        if (remoteUrl == null || project.isOnThisMachine) {
+          results.add(
+            GitActionResultEntity(repository: repository, isSuccess: false),
+          );
+
+          continue;
+        }
+
+        try {
+          await remoteDatasource.clone(remoteUrl, destination);
+        } catch (error) {
+          results.add(
+            GitActionResultEntity(
+              repository: repository,
+              isSuccess: false,
+              output: '$error',
+            ),
+          );
+
+          continue;
+        }
+
+        final trackedProjects = await trackerDatasource.getProjects();
+        final isTracked = trackedProjects.any(
+          (tracked) => tracked.name == project.name,
+        );
+
+        if (isTracked == false) {
+          final clonedProject = TrackedProjectEntity(
+            name: project.name,
+            path: destination,
+            addedAt: DateTime.now(),
+            setupId: setupIds.contains(project.setupId)
+                ? project.setupId
+                : null,
+            groupId: groupIds.contains(project.groupId)
+                ? project.groupId
+                : null,
+          );
+
+          await trackerDatasource.saveProjects([
+            ...trackedProjects,
+            clonedProject,
+          ]);
+        }
+
+        results.add(
+          GitActionResultEntity(repository: repository, isSuccess: true),
+        );
+      }
+
+      return Result.success(results);
+    } catch (e, s) {
+      return Result.failureFromCatch(e, s);
+    }
+  }
+}

@@ -63,7 +63,7 @@ fi
 if [[ $BUILD -eq 1 ]]; then
   command -v flutter >/dev/null || { echo "flutter not found on PATH (or use --no-build)." >&2; exit 1; }
   [[ -f "$ROOT/.env" ]] || { echo "No .env: run 'cp example.env .env' and fill it in first." >&2; exit 1; }
-  [[ -d "$ROOT/../feature_support_lib" ]] || { echo "../feature_support_lib is missing (a path dependency)." >&2; exit 1; }
+  [[ -d "$ROOT/../support_lib" ]] || { echo "../support_lib is missing (a path dependency)." >&2; exit 1; }
   info "Building release bundle"
   (cd "$ROOT" && flutter pub get >/dev/null &&
     flutter build linux --release --dart-define-from-file=.env)

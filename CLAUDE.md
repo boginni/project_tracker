@@ -85,7 +85,7 @@ Each package is built to be **exported to another project as is**.
 
 - A package never imports the app (`package:app_template/...`, renamed per project) or another package's `lib/src`. Edges only along the table; keep the graph shallow and acyclic and justify new edges.
 - Each package is complete: own `pubspec.yaml` (`resolution: workspace`), `README.md`, `CHANGELOG.md`, barrel file `lib/<package>.dart`, and code generation run from inside it. Only `app_terminal` and `markdown_diff` have a `CHANGELOG.md` so far; add one when touching the others.
-- Packages shared across projects live in `../feature_support_lib` and `../feature_lib` and are used by path (the list is in `docs/code-map.md`). Don't change them from here: each repository has its own `CLAUDE.md`. Account sign-in routes in `ui/auth/` are copied from `../feature_lib/lib/src/ui/auth/`.
+- Packages shared across projects live in `../support_lib` and `../feature_lib` and are used by path (the list is in `docs/code-map.md`). Don't change them from here: each repository has its own `CLAUDE.md`. Account sign-in routes in `ui/auth/` are copied from `../feature_lib/lib/src/ui/auth/`.
 - Reusable-outside-the-app things (strings, assets, generic widgets, infrastructure) belong in packages; app business logic stays in `lib/`.
 - Use the packages: UI text goes in **both** `packages/app_l10n/lib/src/l10n/intl_en.arb` and `intl_pt.arb` via `context.l10n.<key>` (no hard-coded strings); assets go in `app_assets`, not the app `pubspec.yaml`; prefer design-system components and theme values over inline ones.
 - **Strings (l10n):**
@@ -159,13 +159,13 @@ Every screen must open from a URL alone, like a web app.
 - Settings open in a dialog, not a route: the app's own `AppSettingsDialog` (`ui/settings`), shown by the shell and built from `feature_settings_components`: rows, groups and layouts that take values and callbacks and know nothing about `feature_settings`. Use its rows before writing one; when one is missing, suggest adding it there.
 
 ### Git
-- Git on the projects goes through `feature_git` (`../feature_lib/packages/`, see its `README.md`): `GitOperationsRepository` for many projects at once, `GitDatasource` inside this app's own datasources, and its entities (`FileDiffEntity`, `WorkingTreeEntity`…) everywhere. Don't run `git` by hand for what it covers. Only the harness's own history and file states (`HarnessHistoryDatasource`, `HarnessDatasource`), the template's `git init` and the upstream's commits not pulled yet (`IncomingCommitsDatasource`, until `feature_git` has them) stay here.
+- Git on the projects goes through `feature_git` (`../feature_lib/packages/`, see its `README.md`): `GitOperationsRepository` for many projects at once, `GitDatasource` inside this app's own datasources, and its entities (`FileDiffEntity`, `WorkingTreeEntity`…) everywhere. Don't run `git` by hand for what it covers. Only the harness's own history and file states (`HarnessHistoryDatasource`, `HarnessDatasource`), the template's `git init`, the upstream's commits not pulled yet (`IncomingCommitsDatasource`) and remote URLs and clones (`GitRemoteDatasource`), until `feature_git` has them, stay here.
 - It is pure Dart, so `tool/harness_history.dart` can use it. Never import `feature_git_components` (Flutter) outside `ui`.
 - The projects page and its selection bar are the app's own, built from `feature_git_components` with the app's strings (`ui/git/app_git_texts.dart`); the package's ready page `GitRepositoriesView` isn't used.
 
 ### Configuration
 - Compile-time only, via `EnvironmentSettings` (`lib/src/domain/environment_settings.dart`, `String/bool.fromEnvironment`) fed by `--dart-define-from-file=.env`. New keys go in `.env` and `example.env`.
-- Keys: `TRACKER_DIRECTORY` (absolute path of `tracker/`; defaults to `tracker`, relative to the working directory), `PROJECTS_DIRECTORY` (where new projects are created; defaults to the folder holding this repo), `ANDROID_STUDIO_COMMAND` (default `android-studio`), `HARNESS_HISTORY_DIRECTORY` (defaults to `harness_history` next to `tracker/`), `CLAUDE_DIRECTORY` (defaults to `~/.claude`), `IS_PRODUCTION`.
+- Keys: `TRACKER_DIRECTORY` (absolute path of `tracker/`; defaults to `tracker`, relative to the working directory), `PROJECTS_DIRECTORY` (where new projects are created; defaults to the folder holding this repo), `ANDROID_STUDIO_COMMAND` (default `android-studio`), `HARNESS_HISTORY_DIRECTORY` (defaults to `harness_history` next to `tracker/`), `CLAUDE_DIRECTORY` (defaults to `~/.claude`), `IS_PRODUCTION`, and for the account `FIREBASE_API_KEY` and `FIREBASE_PROJECT_ID` (both empty: the offline sandbox sign-in), `AUTH_EMULATOR_HOST`, `FIRESTORE_EMULATOR_HOST`.
 
 ### Tests
 - Mirror `lib/` under `test/src/`. Name tests `given ... when ... then ...`.
@@ -174,7 +174,7 @@ Every screen must open from a URL alone, like a web app.
 
 ## Code style
 
-- `dart analyze` also runs `architecture_lints` (`../feature_support_lib`, its README lists every rule); new code follows them. Known leftovers: the copied files in `packages/app_terminal/lib/src/view/xterm/`, and class names the lints have no suffix for (`TerminalSession`, `TerminalProcess`, `DockTab`, `AgentChatChannel`…).
+- `dart analyze` also runs `architecture_lints` (`../support_lib`, its README lists every rule); new code follows them. Known leftovers: the copied files in `packages/app_terminal/lib/src/view/xterm/`, and class names the lints have no suffix for (`TerminalSession`, `TerminalProcess`, `DockTab`, `AgentChatChannel`…).
 - Follow `analysis_options.yaml` (relative imports, single quotes, trailing commas, `prefer_final_locals`, `unawaited_futures`, no `print`).
 - **No comments**, except `// BUG:`, `// TODO:` and `// REFACTOR:`, and `///` before a declaration for something truly non-obvious (a quirk, a measured threshold, a workaround).
 - Enum types end with `Enum` and live in a file named after them: `RunOptionKindEnum` in `run_option_kind_enum.dart` (values stay plain: `RunOptionKindEnum.flutter`). Generated code is exempt.
@@ -190,7 +190,7 @@ A guide, not a rule: don't duplicate or extract by reflex. Validated code (a pag
 
 ## Domain-specific rules
 
-- The app edits a tracked project's files only when the user asks, from its UI: **Apply** on a harness preview Claude wrote, and **Fetch** / **Commit** / **Push** (after a review of what is sent, never by force). Otherwise only Claude edits them, through the skills, and Claude never commits there unless the user starts a commit agent.
+- The app edits a tracked project's files only when the user asks, from its UI: **Apply** on a harness preview Claude wrote, **Fetch** / **Commit** / **Push** (after a review of what is sent, never by force), and its **Git remotes** (added, edited or removed in their dialog). Otherwise only Claude edits them, through the skills, and Claude never commits there unless the user starts a commit agent.
 - What agents write in `tracker/` (previews, agent sessions, chat records) is read leniently: unknown values read as a safe default, missing fields as empty, so a half-written file never crashes the app.
 
 ## Don't touch without asking

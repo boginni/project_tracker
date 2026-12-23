@@ -1,10 +1,13 @@
 import 'dart:async';
 
 import 'package:app_l10n/app_l10n.dart';
+import 'package:custom_go_router/custom_go_router.dart';
 import 'package:feature_git_components/feature_git_components.dart';
 import 'package:flutter/material.dart';
 
 import '../../../domain/dto/entities/project_overview_entity.dart';
+import '../../account_projects/components/account_projects_dialog.dart';
+import '../../auth/routes/sign_in_route.dart';
 import '../../git/app_git_texts.dart';
 import '../components/add_project_dialog.dart';
 import '../components/default_device_menu_widget.dart';
@@ -63,6 +66,31 @@ class _ProjectsPageState extends State<ProjectsPage> {
           store: controller.creationController.addProjectStore,
           onSubmit: controller.creationController.addProject,
           onBrowse: controller.creationController.pickProjectFolder,
+        );
+      },
+    );
+    await controller.refresh();
+  }
+
+  Future<void> onOpenAccountProjects() async {
+    final accountProjects = controller.accountProjectsController;
+
+    unawaited(accountProjects.init());
+
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return AccountProjectsDialog(
+          store: accountProjects.store,
+          onToggle: accountProjects.toggle,
+          onToggleAll: accountProjects.toggleAll,
+          onSave: accountProjects.saveLocalProjects,
+          onClone: accountProjects.cloneSelected,
+          onSignIn: () {
+            Navigator.of(dialogContext).pop();
+            context.pushRoute(SignInRoute());
+          },
+          onRetry: accountProjects.init,
         );
       },
     );
@@ -155,6 +183,7 @@ class _ProjectsPageState extends State<ProjectsPage> {
                   ),
                   showsOnlyOpenSessions: store.showsOnlyOpenSessions,
                   onToggleOpenSessions: controller.toggleOpenSessionsFilter,
+                  onOpenAccountProjects: onOpenAccountProjects,
                   onAddProject: onAddProject,
                   onNewProject: onNewProject,
                 ),

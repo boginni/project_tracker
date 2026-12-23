@@ -1,7 +1,7 @@
 /// What every agent reads when it connects: the server's purpose and when to call it.
 const agentInstructionsText = '''
 Knows the user's projects and what they share: the harness layers each project's CLAUDE.md
-comes from, the libraries of shared packages (feature_lib, feature_support_lib, music_lib…)
+comes from, the libraries of shared packages (feature_lib, support_lib, music_lib…)
 and which projects use each package. Call get_guide once before writing anything that could
 be shared, adding a dependency on a shared package, or changing one.
 ''';

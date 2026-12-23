@@ -1,6 +1,8 @@
 import 'package:app_terminal/app_terminal.dart';
 import 'dart:async';
 
+import '../../git_remotes/controllers/git_remotes_controller.dart';
+import '../../../domain/repositories/project_install_repository.dart';
 import '../../../domain/repositories/desktop_repository.dart';
 import 'open_in_target_enum.dart';
 import 'package:feature_git/feature_git.dart';
@@ -29,9 +31,11 @@ class AgentsController {
   final GitOperationsRepository gitRepository;
   final ProjectRunRepository runRepository;
   final DesktopRepository desktopRepository;
+  final ProjectInstallRepository installRepository;
   final Settings settings;
   final AgentsStore store;
   final TerminalController terminalController;
+  final GitRemotesController gitRemotesController;
 
   /// How old a card's git counts may get before the next poll reads them again.
   final Duration gitRefreshInterval;
@@ -43,9 +47,11 @@ class AgentsController {
     this.gitRepository,
     this.runRepository,
     this.desktopRepository,
+    this.installRepository,
     this.settings, {
     required this.store,
     required this.terminalController,
+    required this.gitRemotesController,
     this.gitRefreshInterval = const Duration(seconds: 30),
   });
 
@@ -380,5 +386,21 @@ class AgentsController {
     if (result.isFailure) {
       result.failure.throwError();
     }
+  }
+
+  /// Installs the project of [card] in a session titled [title].
+  Future<void> install(OpenProjectStore card, {required String title}) async {
+    final result = await installRepository.getInstallCommand(card.project.path);
+
+    if (result.isFailure) {
+      result.failure.throwError();
+    }
+
+    await terminalController.openSession(
+      title: title,
+      workingDirectory: result.success.workingDirectory,
+      initialCommand: result.success.initialCommand,
+      isFlutterRun: true,
+    );
   }
 }

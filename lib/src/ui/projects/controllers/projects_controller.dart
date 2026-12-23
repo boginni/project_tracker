@@ -1,3 +1,4 @@
+import '../../account_projects/controllers/account_projects_controller.dart';
 import 'dart:async';
 
 import 'package:error_handler_with_result/error_handler_with_result.dart';
@@ -36,6 +37,7 @@ class ProjectsController {
   final PushReviewController pushReviewController;
   final TerminalController terminalController;
   final BroadcastController broadcastController;
+  final AccountProjectsController accountProjectsController;
   final String? initialProject;
 
   const ProjectsController(
@@ -50,6 +52,7 @@ class ProjectsController {
     required this.pushReviewController,
     required this.terminalController,
     required this.broadcastController,
+    required this.accountProjectsController,
     this.initialProject,
   });
 

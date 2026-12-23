@@ -17,7 +17,7 @@ The worktree already had uncommitted changes (lock button, CLAUDE.md, tracker/) 
 | `name_what_it_is` | every report except setters and the copied xterm files: `entry` → `chatEntry` / `syncProject` / `proposalProject`, `key`/`value` → what they hold, bools → `isAllowed`, `shouldRemember`, `isEnabled`, `isOlder`, `isEmphasized`, `shouldUseCustomFont`, `shouldCheckSession(s)`… (including the public `AgentChatChannel.answerPermission` / `setAutoMode`, `TerminalSession.recallInput` and their tests) |
 | `plain_collection_elements`, `max_two_plain_checks` | only where touched anyway (feature map, pubspec model, workspace task, projects list) |
 
-## Lint problems found (worth fixing in `feature_support_lib`)
+## Lint problems found (worth fixing in `support_lib`)
 
 1. **`avoid_negated_if` suggests a wrong fix.** For `!(a ?? false)` the message says to write `a ?? false == false`,
    which Dart reads as `a ?? (false == false)`, so `a ?? true`: the opposite for null. The suggestion drops the

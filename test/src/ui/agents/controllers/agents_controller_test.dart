@@ -4,6 +4,11 @@ import 'package:feature_git/feature_git.dart';
 import 'package:feature_settings/feature_settings.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:project_tracker/src/domain/repositories/git_remote_repository.dart';
+import 'package:project_tracker/src/ui/git_remotes/controllers/git_remotes_controller.dart';
+import 'package:project_tracker/src/ui/git_remotes/controllers/git_remotes_store.dart';
+import 'package:project_tracker/src/domain/dto/params/start_terminal_params_entity.dart';
+import 'package:project_tracker/src/domain/repositories/project_install_repository.dart';
 import 'package:project_tracker/src/domain/dto/entities/agent_entity.dart';
 import 'package:project_tracker/src/domain/dto/entities/project_identity_entity.dart';
 import 'package:project_tracker/src/domain/repositories/desktop_repository.dart';
@@ -40,6 +45,10 @@ class _MockGitRepository extends Mock implements GitOperationsRepository {}
 
 class _MockRunRepository extends Mock implements ProjectRunRepository {}
 
+class _MockGitRemoteRepository extends Mock implements GitRemoteRepository {}
+
+class _MockInstallRepository extends Mock implements ProjectInstallRepository {}
+
 class _MockDesktopRepository extends Mock implements DesktopRepository {}
 
 AgentEntity _agent({required int pid, int? parentPid}) => AgentEntity(
@@ -65,6 +74,7 @@ void main() {
   late _MockGitRepository gitRepository;
   late _MockRunRepository runRepository;
   late _MockDesktopRepository desktopRepository;
+  late _MockInstallRepository installRepository;
   late _MockTerminalController terminalController;
   late Settings settings;
   late AgentsStore store;
@@ -95,6 +105,7 @@ void main() {
     store = AgentsStore();
     when(() => terminalController.store).thenReturn(dock);
     desktopRepository = _MockDesktopRepository();
+    installRepository = _MockInstallRepository();
     controller = AgentsController(
       _MockAgentRepository(),
       projectRepository,
@@ -102,9 +113,14 @@ void main() {
       gitRepository,
       runRepository,
       desktopRepository,
+      installRepository,
       settings,
       store: store,
       terminalController: terminalController,
+      gitRemotesController: GitRemotesController(
+        _MockGitRemoteRepository(),
+        store: GitRemotesStore(),
+      ),
     );
   });
 
@@ -379,6 +395,43 @@ void main() {
 
       verify(() => desktopRepository.openInTerminal('/p/app')).called(1);
       verifyNever(() => desktopRepository.openInFiles(any()));
+    },
+  );
+
+  test(
+    'given a project when Install is chosen from the More menu '
+    'then its install command opens in the drawer, in the project folder',
+    () async {
+      final card = OpenProjectStore(
+        project: const ProjectIdentityEntity(name: 'app', path: '/p/app'),
+      );
+      when(() => installRepository.getInstallCommand('/p/app')).thenAnswer(
+        (invocation) async => const Result.success(
+          StartTerminalParamsEntity(
+            workingDirectory: '/p/app',
+            initialCommand: "bash 'install.sh'",
+          ),
+        ),
+      );
+      when(
+        () => terminalController.openSession(
+          title: any(named: 'title'),
+          workingDirectory: any(named: 'workingDirectory'),
+          initialCommand: any(named: 'initialCommand'),
+          isFlutterRun: any(named: 'isFlutterRun'),
+        ),
+      ).thenAnswer((invocation) async {});
+
+      await controller.install(card, title: 'Install app');
+
+      verify(
+        () => terminalController.openSession(
+          title: 'Install app',
+          workingDirectory: '/p/app',
+          initialCommand: "bash 'install.sh'",
+          isFlutterRun: true,
+        ),
+      ).called(1);
     },
   );
 }
