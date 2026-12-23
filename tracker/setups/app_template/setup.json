@@ -1,6 +1,6 @@
 {
   "id": "app_template",
   "name": "app_template",
-  "template": "/home/bfranca/StudioProjects/app_template",
+  "template": "~/StudioProjects/app_template",
   "createdAt": "2026-12-05T19:30:00.000"
 }

@@ -2,105 +2,104 @@
   "projects": [
     {
       "name": "music_lib",
-      "path": "/home/bfranca/StudioProjects/music_lib",
+      "path": "~/StudioProjects/music_lib",
       "addedAt": "2026-12-05T00:00:00.000",
       "group": "music"
     },
     {
       "name": "music_transcriber",
-      "path": "/home/bfranca/StudioProjects/music_transcriber",
+      "path": "~/StudioProjects/music_transcriber",
       "addedAt": "2026-12-05T00:00:00.000",
       "group": "music"
     },
     {
       "name": "vaibe_piano",
-      "path": "/home/bfranca/StudioProjects/vaibe_piano",
+      "path": "~/StudioProjects/vaibe_piano",
       "addedAt": "2026-12-05T00:00:00.000",
       "group": "music"
     },
     {
       "name": "vaibe_roles",
-      "path": "/home/bfranca/StudioProjects/vaibe_roles",
+      "path": "~/StudioProjects/vaibe_roles",
       "addedAt": "2026-12-05T00:00:00.000",
       "setup": "app_template"
     },
     {
       "name": "violin_app",
-      "path": "/home/bfranca/StudioProjects/violin_app",
+      "path": "~/StudioProjects/violin_app",
       "addedAt": "2026-12-05T00:00:00.000",
       "group": "music"
     },
     {
       "name": "project_tracker",
-      "path": "/home/bfranca/StudioProjects/project_tracker",
+      "path": "~/StudioProjects/project_tracker",
       "addedAt": "2026-12-05T19:27:02.265550",
       "setup": "app_template"
     },
     {
       "name": "smartpad",
-      "path": "/home/bfranca/Desktop/app_data/android_studio/fapp/projects/smartpad",
+      "path": "~/Desktop/app_data/android_studio/fapp/projects/smartpad",
       "addedAt": "2026-12-05T20:04:15.906785",
       "group": "smartpad"
     },
     {
       "name": "network_midi_setup",
-      "path": "/home/bfranca/StudioProjects/network_midi_setup",
+      "path": "~/StudioProjects/network_midi_setup",
       "addedAt": "2026-12-07T21:38:00.676779",
       "group": "music"
     },
     {
       "name": "resource_monitor",
-      "path": "/home/bfranca/StudioProjects/resource_monitor",
+      "path": "~/StudioProjects/resource_monitor",
       "addedAt": "2026-12-09T00:21:25.137375",
       "setup": "app_template"
     },
     {
       "name": "human_activity_tracker",
-      "path": "/home/bfranca/StudioProjects/human_activity_tracker",
+      "path": "~/StudioProjects/human_activity_tracker",
       "addedAt": "2026-12-09T01:04:16.659968",
       "setup": "app_template",
       "harnessVersion": "cfb5f0d4f7586d8c4c4038e6c6a29b191276fdc2"
     },
     {
       "name": "support_lib",
-      "path": "/home/bfranca/StudioProjects/support_lib",
+      "path": "~/StudioProjects/support_lib",
       "addedAt": "2026-12-09T01:06:24.252773"
     },
     {
       "name": "smartpad_api_flutter",
-      "path": "/home/bfranca/StudioProjects/smartpad_api_flutter",
+      "path": "~/StudioProjects/smartpad_api_flutter",
       "addedAt": "2026-12-09T17:39:51.830872",
-      "setup": "app_template",
-      "harnessVersion": "cfb5f0d4f7586d8c4c4038e6c6a29b191276fdc2"
+      "group": "smartpad"
     },
     {
       "name": "feature_lib",
-      "path": "/home/bfranca/StudioProjects/feature_lib",
+      "path": "~/StudioProjects/feature_lib",
       "addedAt": "2026-12-12T18:10:51.287077"
     },
     {
       "name": "vaibe_piano_landing",
-      "path": "/home/bfranca/StudioProjects/vaibe_piano_landing",
+      "path": "~/StudioProjects/vaibe_piano_landing",
       "addedAt": "2026-12-14T01:09:42.615472",
       "group": "music",
       "harnessVersion": "d90ee1f34773f5deaae067dc8082e0ed7295590b"
     },
     {
       "name": "calm_feed",
-      "path": "/home/bfranca/StudioProjects/calm_feed",
+      "path": "~/StudioProjects/calm_feed",
       "addedAt": "2026-12-15T12:00:32.235710",
       "setup": "app_template",
       "harnessVersion": "d90ee1f34773f5deaae067dc8082e0ed7295590b"
     },
     {
       "name": "calm_feed_landing",
-      "path": "/home/bfranca/StudioProjects/calm_feed_landing",
+      "path": "~/StudioProjects/calm_feed_landing",
       "addedAt": "2026-12-15T12:00:52.756082",
       "group": "calm_feed"
     },
     {
       "name": "gestao_salao",
-      "path": "/home/bfranca/StudioProjects/gestao_salao",
+      "path": "~/StudioProjects/gestao_salao",
       "addedAt": "2026-12-15T12:15:06.926753",
       "group": "gestao_salao",
       "runOptions": [
@@ -144,64 +143,64 @@
     },
     {
       "name": "calm_feed_dashboard",
-      "path": "/home/bfranca/StudioProjects/calm_feed_dashboard",
+      "path": "~/StudioProjects/calm_feed_dashboard",
       "addedAt": "2026-12-15T16:12:04.019956",
       "group": "calm_feed"
     },
     {
       "name": "gestao_salao_landing",
-      "path": "/home/bfranca/StudioProjects/gestao_salao_landing",
+      "path": "~/StudioProjects/gestao_salao_landing",
       "addedAt": "2026-12-15T17:51:50.161308",
       "group": "gestao_salao"
     },
     {
       "name": "ec2_manager",
-      "path": "/home/bfranca/StudioProjects/ec2_manager",
+      "path": "~/StudioProjects/ec2_manager",
       "addedAt": "2026-12-17T17:04:53.890709",
       "setup": "app_template",
       "harnessVersion": "d90ee1f34773f5deaae067dc8082e0ed7295590b"
     },
     {
       "name": "linux_gaming",
-      "path": "/home/bfranca/StudioProjects/linux_gaming",
+      "path": "~/StudioProjects/linux_gaming",
       "addedAt": "2026-12-18T19:28:47.667814",
       "setup": "app_template",
       "harnessVersion": "d90ee1f34773f5deaae067dc8082e0ed7295590b"
     },
     {
       "name": "app_template",
-      "path": "/home/bfranca/StudioProjects/app_template",
+      "path": "~/StudioProjects/app_template",
       "addedAt": "2026-12-20T00:11:06.306482"
     },
     {
       "name": "vaibe_real_estate",
-      "path": "/home/bfranca/StudioProjects/vaibe_real_estate",
+      "path": "~/StudioProjects/vaibe_real_estate",
       "addedAt": "2026-12-20T01:56:23.522550",
       "setup": "app_template",
       "harnessVersion": "d90ee1f34773f5deaae067dc8082e0ed7295590b"
     },
     {
       "name": "gestao_salao_client",
-      "path": "/home/bfranca/StudioProjects/gestao_salao_client",
+      "path": "~/StudioProjects/gestao_salao_client",
       "addedAt": "2026-12-23T01:46:30.158006",
       "group": "gestao_salao",
       "harnessVersion": "d90ee1f34773f5deaae067dc8082e0ed7295590b"
     },
     {
       "name": "sandbox",
-      "path": "/home/bfranca/StudioProjects/sandbox",
+      "path": "~/StudioProjects/sandbox",
       "addedAt": "2026-12-23T01:57:02.562047",
       "setup": "app_template",
       "harnessVersion": "534d9978f1d8ebbccc5e2a3622bac12e62c3cf06"
     },
     {
       "name": "design_lib",
-      "path": "/home/bfranca/StudioProjects/design_lib",
+      "path": "~/StudioProjects/design_lib",
       "addedAt": "2026-12-23T02:56:37.071397"
     },
     {
       "name": "safe_browsing",
-      "path": "/home/bfranca/src/chrome_extensions/safe_browsing",
+      "path": "~/src/chrome_extensions/safe_browsing",
       "addedAt": "2026-12-23T04:04:42.920845"
     }
   ]

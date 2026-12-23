@@ -31,4 +31,14 @@ void main() {
     expect(environment.firebaseProjectId, 'p');
     expect(datasource.expand('~user/x'), '~user/x');
   });
+
+  test('given a path under the home folder when shortened then it starts '
+      'with ~/ and expands back to itself', () {
+    const datasource = HomePathDatasource();
+    final path = '$home/StudioProjects/app';
+
+    expect(datasource.shorten(path), '~/StudioProjects/app');
+    expect(datasource.expand(datasource.shorten(path)), path);
+    expect(datasource.shorten('/srv/app'), '/srv/app');
+  });
 }

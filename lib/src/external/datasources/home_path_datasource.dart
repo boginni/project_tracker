@@ -13,6 +13,14 @@ class HomePathDatasource {
     return isHomePath && home.isNotEmpty ? '$home${path.substring(1)}' : path;
   }
 
+  /// Writes [path] under the home folder as `~/…`, the same on every machine.
+  String shorten(String path) {
+    final home = Platform.environment['HOME'] ?? '';
+    final isUnderHome = home.isNotEmpty && path.startsWith('$home/');
+
+    return isUnderHome ? '~${path.substring(home.length)}' : path;
+  }
+
   EnvironmentSettings expandFoldersOf(EnvironmentSettings environment) {
     return EnvironmentSettings(
       trackerDirectory: expand(environment.trackerDirectory),

@@ -1,6 +1,6 @@
 {
   "id": "super_app_template",
   "name": "super_app_template",
-  "template": "/home/bfranca/StudioProjects/super_app_template",
+  "template": "~/StudioProjects/super_app_template",
   "createdAt": "2026-12-05T19:30:00.000"
 }

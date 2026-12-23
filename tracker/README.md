@@ -62,11 +62,13 @@ Claude started in `groups/<id>/` with `--add-dir` for every member is a **group 
 
 ## projects.json
 
+A `path` (and a setup's `template`) under the home folder is written as `~/…`, so the same file works on every computer; read it as the home folder.
+
 ```json
 {
   "projects": [
-    { "name": "music_lib", "path": "/home/me/StudioProjects/music_lib", "addedAt": "...", "group": "music", "harnessVersion": "05c0ff5da605406e27fb392856835513c05ed4b9" },
-    { "name": "gamerpg", "path": "/home/me/StudioProjects/gamerpg", "addedAt": "...", "setup": "app_template" }
+    { "name": "music_lib", "path": "~/StudioProjects/music_lib", "addedAt": "...", "group": "music", "harnessVersion": "05c0ff5da605406e27fb392856835513c05ed4b9" },
+    { "name": "gamerpg", "path": "~/StudioProjects/gamerpg", "addedAt": "...", "setup": "app_template" }
   ]
 }
 ```

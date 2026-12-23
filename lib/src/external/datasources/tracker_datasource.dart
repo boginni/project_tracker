@@ -7,14 +7,19 @@ import '../../domain/dto/entities/harness_setup_entity.dart';
 import '../../domain/dto/entities/project_group_entity.dart';
 import '../../domain/dto/entities/run_settings_entity.dart';
 import '../../domain/dto/entities/tracked_project_entity.dart';
+import 'home_path_datasource.dart';
 import '../dto/models/harness_setup_model.dart';
 import '../dto/models/project_group_model.dart';
 import '../dto/models/tracked_project_model.dart';
 
 class TrackerDatasource {
   final String trackerDirectory;
+  final HomePathDatasource homePath;
 
-  const TrackerDatasource(this.trackerDirectory);
+  const TrackerDatasource(
+    this.trackerDirectory, {
+    this.homePath = const HomePathDatasource(),
+  });
 
   File get _projectsFile => File(p.join(trackerDirectory, 'projects.json'));
 
@@ -30,7 +35,10 @@ class TrackerDatasource {
 
     return [
       for (final project in projects.whereType<Map<String, dynamic>>())
-        TrackedProjectModel.fromJson(project),
+        TrackedProjectModel.fromJson({
+          ...project,
+          'path': homePath.expand(project['path'] as String? ?? ''),
+        }),
     ];
   }
 
@@ -47,7 +55,10 @@ class TrackerDatasource {
     final json = {
       'projects': [
         for (final project in projects)
-          TrackedProjectModel.fromEntity(project).toJson(),
+          {
+            ...TrackedProjectModel.fromEntity(project).toJson(),
+            'path': homePath.shorten(project.path),
+          },
       ],
     };
 
@@ -125,7 +136,10 @@ class TrackerDatasource {
         if (await _readJson(p.join(directory.path, 'setup.json'))
             case final json?)
           HarnessSetupModel.fromJson(
-            json,
+            {
+              ...json,
+              'template': homePath.expand(json['template'] as String? ?? ''),
+            },
             fallbackId: p.basename(directory.path),
           ),
     ];
@@ -134,7 +148,10 @@ class TrackerDatasource {
   Future<void> saveSetup(HarnessSetupEntity setup) async {
     await _writeJson(
       p.join(trackerDirectory, 'setups', setup.id, 'setup.json'),
-      HarnessSetupModel.fromEntity(setup).toJson(),
+      {
+        ...HarnessSetupModel.fromEntity(setup).toJson(),
+        'template': homePath.shorten(setup.templateDirectory),
+      },
     );
   }
 
