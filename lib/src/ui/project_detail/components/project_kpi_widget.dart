@@ -8,6 +8,7 @@ class ProjectKpiWidget extends StatelessWidget {
     required this.icon,
     required this.onTap,
     this.isWarning = false,
+    this.isDisabledWhenZero = false,
   });
 
   final int count;
@@ -16,18 +17,25 @@ class ProjectKpiWidget extends StatelessWidget {
   final VoidCallback onTap;
   final bool isWarning;
 
+  /// Whether a zero [count] greys it out and stops its tap.
+  final bool isDisabledWhenZero;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final countColor = isWarning
         ? theme.colorScheme.error
         : theme.colorScheme.primary;
-    final color = count == 0 ? theme.colorScheme.onSurfaceVariant : countColor;
+    final isDisabled = isDisabledWhenZero && count == 0;
+    final zeroColor = isDisabled
+        ? theme.disabledColor
+        : theme.colorScheme.onSurfaceVariant;
+    final color = count == 0 ? zeroColor : countColor;
 
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: onTap,
+        onTap: isDisabled ? null : onTap,
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -39,7 +47,12 @@ class ProjectKpiWidget extends StatelessWidget {
                 '$count',
                 style: theme.textTheme.displaySmall?.copyWith(color: color),
               ),
-              Text(label, style: theme.textTheme.labelLarge),
+              Text(
+                label,
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: isDisabled ? theme.disabledColor : null,
+                ),
+              ),
             ],
           ),
         ),

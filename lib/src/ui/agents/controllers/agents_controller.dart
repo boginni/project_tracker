@@ -1,4 +1,5 @@
 import 'package:app_terminal/app_terminal.dart';
+import '../../../domain/repositories/secrets_repository.dart';
 import '../../secrets/controllers/secrets_direction_enum.dart';
 import '../../secrets/controllers/secrets_controller.dart';
 import 'dart:async';
@@ -35,6 +36,7 @@ class AgentsController {
   final ProjectRunRepository runRepository;
   final DesktopRepository desktopRepository;
   final ProjectInstallRepository installRepository;
+  final SecretsRepository secretsRepository;
   final Settings settings;
   final AgentsStore store;
   final TerminalController terminalController;
@@ -53,6 +55,7 @@ class AgentsController {
     this.runRepository,
     this.desktopRepository,
     this.installRepository,
+    this.secretsRepository,
     this.settings, {
     required this.store,
     required this.terminalController,
@@ -195,6 +198,8 @@ class AgentsController {
       for (final path in paths) GitRepositoryEntity(name: path, path: path),
     ]);
 
+    await refreshSecretCountOf(card, paths);
+
     if (result.isFailure) {
       card.state = OpenProjectGitState.failure(result.failure);
       result.failure.throwError();
@@ -208,6 +213,25 @@ class AgentsController {
         return sum + counts;
       }),
     );
+  }
+
+  Future<void> refreshSecretCountOf(
+    OpenProjectStore card,
+    List<String> paths,
+  ) async {
+    var count = 0;
+
+    for (final path in paths) {
+      final result = await secretsRepository.getSecretPaths(path);
+
+      if (result.isFailure) {
+        result.failure.throwError();
+      }
+
+      count += result.success.length;
+    }
+
+    card.secretCount = count;
   }
 
   Future<void> loadConversations(OpenProjectStore card) async {

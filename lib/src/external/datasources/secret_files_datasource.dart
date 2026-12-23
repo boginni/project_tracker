@@ -12,6 +12,24 @@ class SecretFilesDatasource {
 
   final String folderName;
 
+  Future<List<String>> listPaths(String projectPath) async {
+    final folder = Directory('$projectPath/$folderName');
+
+    if (await folder.exists() == false) {
+      return const [];
+    }
+
+    final paths = <String>[];
+
+    await for (final entity in folder.list(recursive: true)) {
+      if (entity is File) {
+        paths.add(entity.path.substring(folder.path.length + 1));
+      }
+    }
+
+    return paths..sort();
+  }
+
   /// Throws [NoSecretsFolderFailure] when the folder is missing or empty.
   Future<List<SecretFileRecord>> read(String projectPath) async {
     final folder = Directory('$projectPath/$folderName');

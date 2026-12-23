@@ -6,6 +6,7 @@ import 'package:feature_agent/feature_agent.dart';
 import 'package:feature_git/feature_git.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:project_tracker/src/external/datasources/secret_files_datasource.dart';
 import 'package:project_tracker/src/domain/dto/entities/project_task_entity.dart';
 import 'package:project_tracker/src/domain/dto/entities/tracked_project_entity.dart';
 import 'package:project_tracker/src/domain/dto/enums/task_status_enum.dart';
@@ -64,6 +65,7 @@ void main() {
         workspace,
         git,
         const IncomingCommitsDatasource(),
+        const SecretFilesDatasource(),
         const _InlineIsolateDatasource(),
       ),
       ProjectSessionsDatasource(

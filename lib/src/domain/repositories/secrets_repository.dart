@@ -14,6 +14,8 @@ abstract interface class SecretsRepository {
     required String? keyPath,
   });
 
+  Future<Result<List<String>>> getSecretPaths(String projectPath);
+
   Future<Result<String?>> pickKeyFile();
 
   Future<Result<String?>> createKeyFile();

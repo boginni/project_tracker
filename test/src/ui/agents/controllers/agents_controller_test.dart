@@ -82,6 +82,7 @@ void main() {
   late _MockRunRepository runRepository;
   late _MockDesktopRepository desktopRepository;
   late _MockInstallRepository installRepository;
+  late _MockSecretsRepository secretsRepository;
   late _MockTerminalController terminalController;
   late Settings settings;
   late AgentsStore store;
@@ -113,6 +114,10 @@ void main() {
     when(() => terminalController.store).thenReturn(dock);
     desktopRepository = _MockDesktopRepository();
     installRepository = _MockInstallRepository();
+    secretsRepository = _MockSecretsRepository();
+    when(
+      () => secretsRepository.getSecretPaths(any()),
+    ).thenAnswer((_) async => const Result.success([]));
     controller = AgentsController(
       _MockAgentRepository(),
       projectRepository,
@@ -121,6 +126,7 @@ void main() {
       runRepository,
       desktopRepository,
       installRepository,
+      secretsRepository,
       settings,
       store: store,
       terminalController: terminalController,
@@ -256,6 +262,33 @@ void main() {
       controller.closeProject(music);
 
       expect(settings.get(ProjectTrackerSettings.openGroups), isEmpty);
+    },
+  );
+
+  test(
+    'given a group whose members keep secrets when its card loads then it '
+    'counts the secret files of every member',
+    () async {
+      const music = ProjectIdentityEntity(
+        name: 'Music',
+        path: '/t/groups/music',
+        memberPaths: ['/p/tuner', '/p/piano'],
+      );
+      when(
+        () => secretsRepository.getSecretPaths('/p/tuner'),
+      ).thenAnswer((_) async => const Result.success(['.env']));
+      when(() => secretsRepository.getSecretPaths('/p/piano')).thenAnswer(
+        (_) async =>
+            const Result.success(['.env', 'lib/firebase_options.dart']),
+      );
+      when(
+        projectRepository.getGroupIdentities,
+      ).thenAnswer((_) async => const Result.success([music]));
+
+      await controller.loadOpenGroups(['music']);
+      await pumpEventQueue();
+
+      expect(store.openCards.single.secretCount, 3);
     },
   );
 

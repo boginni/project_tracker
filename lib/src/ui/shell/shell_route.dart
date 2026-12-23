@@ -94,6 +94,7 @@ class ShellRoute extends AppRoute {
       AppDependencies.get(),
       AppDependencies.get(),
       AppDependencies.get(),
+      AppDependencies.get(),
       store: agentsStore,
       terminalController: terminalController,
       gitRemotesController: GitRemotesController(

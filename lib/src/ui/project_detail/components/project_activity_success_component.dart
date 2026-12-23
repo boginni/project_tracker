@@ -14,6 +14,7 @@ class ProjectActivitySuccessComponent extends StatelessWidget {
     required this.onShowUncommitted,
     required this.onShowLocalCommits,
     required this.onShowRemoteCommits,
+    required this.onShowSecrets,
     required this.onToggleShowsAgentRuns,
     required this.onShowSession,
     required this.onResumeSession,
@@ -25,6 +26,7 @@ class ProjectActivitySuccessComponent extends StatelessWidget {
   final VoidCallback onShowUncommitted;
   final VoidCallback onShowLocalCommits;
   final VoidCallback onShowRemoteCommits;
+  final VoidCallback onShowSecrets;
   final VoidCallback onToggleShowsAgentRuns;
   final ValueSetter<ProjectSessionEntity> onShowSession;
   final ValueSetter<ProjectSessionEntity> onResumeSession;
@@ -39,6 +41,7 @@ class ProjectActivitySuccessComponent extends StatelessWidget {
           onShowUncommitted: onShowUncommitted,
           onShowLocalCommits: onShowLocalCommits,
           onShowRemoteCommits: onShowRemoteCommits,
+          onShowSecrets: onShowSecrets,
         ),
         const SizedBox(height: 16),
         ProjectSessionsComponent(

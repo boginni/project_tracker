@@ -30,12 +30,20 @@ class OpenProjectStore extends ChangeNotifier
   OpenProjectGitState _state = OpenProjectGitState.initial();
   List<RunOptionEntity>? _runOptions;
   List<ProjectSessionEntity>? _conversations;
+  int _secretCount = 0;
   DateTime? gitCheckedAt;
 
   OpenProjectGitState get state => _state;
 
   set state(OpenProjectGitState value) {
     _state = value;
+    notifyListeners();
+  }
+
+  int get secretCount => _secretCount;
+
+  set secretCount(int count) {
+    _secretCount = count;
     notifyListeners();
   }
 

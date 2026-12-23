@@ -131,6 +131,15 @@ class SecretsRepositoryImpl implements SecretsRepository {
   }
 
   @override
+  Future<Result<List<String>>> getSecretPaths(String projectPath) async {
+    try {
+      return Result.success(await filesDatasource.listPaths(projectPath));
+    } catch (e, s) {
+      return Result.failureFromCatch(e, s);
+    }
+  }
+
+  @override
   Future<Result<String?>> pickKeyFile() async {
     try {
       return Result.success(await keyDatasource.pick());

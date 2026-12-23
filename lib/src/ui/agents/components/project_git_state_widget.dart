@@ -5,9 +5,14 @@ import '../controllers/open_project_store.dart';
 import 'project_git_counts_widget.dart';
 
 class ProjectGitStateWidget extends StatelessWidget {
-  const ProjectGitStateWidget({super.key, required this.state});
+  const ProjectGitStateWidget({
+    super.key,
+    required this.state,
+    required this.secretCount,
+  });
 
   final OpenProjectGitState state;
+  final int secretCount;
 
   static const height = 28.0;
 
@@ -40,6 +45,7 @@ class ProjectGitStateWidget extends StatelessWidget {
           ),
           OpenProjectGitSuccessState(:final git) => ProjectGitCountsWidget(
             git: git,
+            secretCount: secretCount,
           ),
         },
       ),

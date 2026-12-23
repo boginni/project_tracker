@@ -23,6 +23,9 @@ class ProjectActivityEntity {
   /// On the upstream, not pulled yet, as of the last fetch.
   final List<CommitEntity> remoteCommits;
 
+  /// The files under the project's `secrets/`, by path, never read.
+  final List<String> secretPaths;
+
   const ProjectActivityEntity({
     required this.project,
     this.goals = '',
@@ -35,6 +38,7 @@ class ProjectActivityEntity {
     this.localCommits = const [],
     this.localCommitCount = 0,
     this.remoteCommits = const [],
+    this.secretPaths = const [],
   });
 
   int get uncommittedCount => workingTree?.files.length ?? 0;

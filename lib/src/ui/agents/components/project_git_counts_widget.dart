@@ -7,9 +7,14 @@ import 'git_count_widget.dart';
 /// Uncommitted files, commits to push and commits to pull, as icons and
 /// numbers.
 class ProjectGitCountsWidget extends StatelessWidget {
-  const ProjectGitCountsWidget({super.key, required this.git});
+  const ProjectGitCountsWidget({
+    super.key,
+    required this.git,
+    required this.secretCount,
+  });
 
   final GitCountsEntity git;
+  final int secretCount;
 
   @override
   Widget build(BuildContext context) {
@@ -39,6 +44,12 @@ class ProjectGitCountsWidget extends StatelessWidget {
           count: git.toPull,
           tooltip: context.l10n.remote_commits,
           color: colorScheme.error,
+        ),
+        GitCountWidget(
+          icon: Icons.key_outlined,
+          count: secretCount,
+          tooltip: context.l10n.secrets,
+          color: colorScheme.tertiary,
         ),
       ],
     );

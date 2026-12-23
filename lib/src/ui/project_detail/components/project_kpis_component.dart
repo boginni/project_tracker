@@ -11,12 +11,14 @@ class ProjectKpisComponent extends StatelessWidget {
     required this.onShowUncommitted,
     required this.onShowLocalCommits,
     required this.onShowRemoteCommits,
+    required this.onShowSecrets,
   });
 
   final ProjectActivityEntity workspace;
   final VoidCallback onShowUncommitted;
   final VoidCallback onShowLocalCommits;
   final VoidCallback onShowRemoteCommits;
+  final VoidCallback onShowSecrets;
 
   @override
   Widget build(BuildContext context) {
@@ -46,6 +48,15 @@ class ProjectKpisComponent extends StatelessWidget {
             icon: Icons.arrow_downward,
             isWarning: true,
             onTap: onShowRemoteCommits,
+          ),
+        ),
+        Expanded(
+          child: ProjectKpiWidget(
+            count: workspace.secretPaths.length,
+            label: context.l10n.secrets,
+            icon: Icons.key_outlined,
+            isDisabledWhenZero: true,
+            onTap: onShowSecrets,
           ),
         ),
       ],

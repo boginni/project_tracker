@@ -43,7 +43,12 @@ class OpenProjectGitSectionWidget extends StatelessWidget {
       children: [
         Row(
           children: [
-            Expanded(child: ProjectGitStateWidget(state: state)),
+            Expanded(
+              child: ProjectGitStateWidget(
+                state: state,
+                secretCount: card.secretCount,
+              ),
+            ),
             ProjectGitMenuWidget(
               card: card,
               onAction: onGitAction,

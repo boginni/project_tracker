@@ -1,4 +1,5 @@
 import 'package:app_l10n/app_l10n.dart';
+import '../components/secrets_list_dialog.dart';
 import 'package:flutter/material.dart';
 
 import '../components/commits_dialog.dart';
@@ -60,6 +61,18 @@ class ProjectActivityPage extends StatelessWidget {
     );
   }
 
+  Future<void> onShowSecrets(
+    BuildContext context,
+    ProjectActivityEntity workspace,
+  ) {
+    return showDialog<void>(
+      context: context,
+      builder: (context) {
+        return SecretsListDialog(paths: workspace.secretPaths);
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final store = controller.store;
@@ -88,6 +101,7 @@ class ProjectActivityPage extends StatelessWidget {
               onShowLocalCommits: () => onShowLocalCommits(context, workspace),
               onShowRemoteCommits: () =>
                   onShowRemoteCommits(context, workspace),
+              onShowSecrets: () => onShowSecrets(context, workspace),
               onToggleShowsAgentRuns: controller.toggleShowsAgentRuns,
               onShowSession: controller.showSession,
               onResumeSession: controller.resumeSession,

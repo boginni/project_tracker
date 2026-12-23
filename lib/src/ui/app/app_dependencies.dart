@@ -365,6 +365,7 @@ class AppDependencies {
         i.get(),
         i.get(),
         i.get(),
+        i.get(),
       ),
     );
 
