@@ -16,7 +16,7 @@ Principles, alignment checks, proposals, syncs and workspaces are described in `
 ## Datasources
 
 All in `external/datasources/`.
-- `TrackerDatasource`: the `tracker/` JSON ledger. `TrackerSettingsDatasource`: `tracker/settings.json` for `feature_settings`; `AppSettingsDatasource` keeps this machine's settings (the folders) in its preferences instead. `AppFoldersDatasource`: finds the `tracker/` and projects folders.
+- `TrackerDatasource`: the `tracker/` JSON ledger. `TrackerSettingsDatasource`: `tracker/settings.json` for `feature_settings`; `AppSettingsDatasource` keeps this machine's settings (the folders and the secrets key file) in its preferences instead. `AppFoldersDatasource`: finds the `tracker/` and projects folders.
 - `HarnessDatasource`: a project's harness files and their git state. `HarnessHistoryDatasource`: the `harness_history/` git repo (mirror, diff, commit, log). `HarnessPreviewDatasource`: `tracker/previews/<name>/`.
 - `TemplateDatasource`: copies a setup's template into a new project, renaming its package name in contents and paths, then `git init`.
 - `DesktopDatasource`: Android Studio, `xdg-open`, a terminal emulator.

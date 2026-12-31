@@ -35,7 +35,7 @@ class ProjectTrackerSettings extends SettingsPlugin {
   static const projectsFolder = OptionalTextSettingEntity('projectsFolder');
 
   /// Saved on this machine, never in the shared `tracker/`.
-  static const machineSettings = [trackerFolder, projectsFolder];
+  static const machineSettings = [trackerFolder, projectsFolder, secretsKeyPath];
 
   @override
   List<SettingEntity<Object?>> get settings => const [

@@ -157,7 +157,7 @@ Every screen must open from a URL alone, like a web app.
 ### Settings
 - Saved settings (theme, language and the app's own) go through `feature_settings` (`../feature_lib/packages/`, see its `README.md`): typed values, defaults, saving and changes as streams. Don't write a settings store, repository or storage by hand.
 - The app declares its own in one `SettingsPlugin` (`ProjectTrackerSettings`, in `domain/settings/`). To add one, declare it there and list it in `settings`; read it with `settings.get(...)`, change it with `settings.set(...)`, and react to it with `settings.watch(...)`.
-- Settings are saved in `tracker/settings.json`, shared between machines; those in `ProjectTrackerSettings.machineSettings` stay on this machine (`AppSettingsDatasource`).
+- Settings are saved in `tracker/settings.json`, shared between machines; those in `ProjectTrackerSettings.machineSettings` (the folders and the secrets key file) stay on this machine (`AppSettingsDatasource`).
 - There is one `Settings`, a singleton in `AppDependencies`, loaded in `main.dart` before the first frame. `AppWidget` saves what waits before the app closes.
 - Settings open in a dialog, not a route: the app's own `AppSettingsDialog` (`ui/settings`), shown by the shell and built from `feature_settings_components`: rows, groups and layouts that take values and callbacks and know nothing about `feature_settings`. Use its rows before writing one; when one is missing, suggest adding it there.
 
