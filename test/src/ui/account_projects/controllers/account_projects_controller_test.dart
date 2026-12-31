@@ -99,4 +99,31 @@ void main() {
       verify(() => repository.cloneProjects([_elsewhere])).called(1);
     },
   );
+
+  test(
+    'given one picked project already added when adding then only the other is added and nothing is cloned',
+    () async {
+      const added = AccountProjectEntity(
+        name: 'violin_app',
+        remoteUrl: 'url-d',
+        isSaved: true,
+        isTracked: true,
+      );
+      when(
+        () => repository.getProjects(),
+      ).thenAnswer((_) async => const Result.success([_elsewhere, added]));
+      when(
+        () => repository.addProjects(any()),
+      ).thenAnswer((_) async => const Result.success(null));
+      await controller.init();
+      controller.toggleAll();
+
+      await controller.addSelected();
+
+      verify(() => repository.addProjects([_elsewhere])).called(1);
+      verifyNever(() => repository.cloneProjects(any()));
+      expect(store.isAdding, isFalse);
+      expect(store.selectedNames, isEmpty);
+    },
+  );
 }

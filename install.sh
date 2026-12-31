@@ -8,7 +8,7 @@
 #
 # The build reads .env (--dart-define-from-file), so settings are baked in:
 # rerun this script after changing .env. The launcher starts the app from this
-# repository, so relative paths (the default TRACKER_DIRECTORY) still resolve.
+# repository, so it finds tracker/ here.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

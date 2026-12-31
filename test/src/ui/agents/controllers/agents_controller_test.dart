@@ -5,6 +5,8 @@ import 'package:feature_settings/feature_settings.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:feature_git_components/feature_git_components.dart';
+import 'package:project_tracker/src/domain/repositories/project_setup_repository.dart';
+import 'package:project_tracker/src/ui/agents/controllers/project_setup_controller.dart';
 import 'package:project_tracker/src/ui/secrets/controllers/secrets_store.dart';
 import 'package:project_tracker/src/ui/secrets/controllers/secrets_controller.dart';
 import 'package:project_tracker/src/domain/repositories/secrets_repository.dart';
@@ -70,6 +72,8 @@ AgentEntity _agent({required int pid, int? parentPid}) => AgentEntity(
 
 class _MockSecretsRepository extends Mock implements SecretsRepository {}
 
+class _MockSetupRepository extends Mock implements ProjectSetupRepository {}
+
 void main() {
   setUpAll(() {
     registerFallbackValue(<GitRepositoryEntity>[]);
@@ -133,6 +137,10 @@ void main() {
       gitRemotesController: GitRemotesController(
         _MockGitRemoteRepository(),
         store: GitRemotesStore(),
+      ),
+      setupController: ProjectSetupController(
+        _MockSetupRepository(),
+        terminalController: terminalController,
       ),
       gitController: OpenProjectGitController(
         gitRepository,

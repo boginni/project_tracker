@@ -8,6 +8,7 @@ import '../../../domain/dto/entities/project_identity_entity.dart';
 import '../../../domain/dto/entities/project_session_entity.dart';
 import '../../../domain/dto/entities/run_option_entity.dart';
 import 'run_options_editor_store.dart';
+import 'setup_steps_editor_store.dart';
 
 /// One open project's card: its git counts load on their own, so a slow
 /// repository never holds the other cards back.
@@ -27,6 +28,8 @@ class OpenProjectStore extends ChangeNotifier
   final gitMenuController = MenuController();
 
   final runOptionsEditor = RunOptionsEditorStore();
+
+  final setupStepsEditor = SetupStepsEditorStore();
 
   OpenProjectGitState _state = OpenProjectGitState.initial();
   List<RunOptionEntity>? _runOptions;
@@ -87,6 +90,7 @@ class OpenProjectStore extends ChangeNotifier
   @override
   void dispose() {
     runOptionsEditor.dispose();
+    setupStepsEditor.dispose();
     super.dispose();
   }
 }

@@ -7,6 +7,7 @@ import 'package:project_tracker/src/external/dto/models/account_setup_model.dart
 import 'package:project_tracker/src/domain/dto/entities/account_project_entity.dart';
 import 'package:project_tracker/src/domain/dto/entities/tracked_project_entity.dart';
 import 'package:project_tracker/src/domain/failures/tracker_failures.dart';
+import 'package:project_tracker/src/external/datasources/account_layers_datasource.dart';
 import 'package:project_tracker/src/external/datasources/firestore_datasource.dart';
 import 'package:project_tracker/src/external/datasources/git_remote_datasource.dart';
 import 'package:project_tracker/src/external/datasources/local_project_remotes_datasource.dart';
@@ -56,6 +57,11 @@ void main() {
       locals,
       remote,
       tracker,
+      AccountLayersDatasource(
+        firestore,
+        tracker,
+        projectsDirectory: '/projects',
+      ),
       projectsDirectory: '/projects',
     );
     when(() => firestore.currentUserId()).thenAnswer((_) async => 'u');
@@ -331,11 +337,22 @@ void main() {
         () => remote.clone('url-a', '/mac/music_lib'),
       ).thenAnswer((_) async {});
 
-      final results = (await repository.cloneTrackedProjects([
+      final events = await repository.cloneTrackedProjects([
         'music_lib',
         'smartpad',
         'here',
-      ])).success;
+      ]).toList();
+      final results = events.last.success.results;
+
+      expect(
+        [for (final event in events) event.success.currentProjectName],
+        ['music_lib', 'smartpad', null],
+      );
+      expect(
+        [for (final event in events) event.success.results.length],
+        [0, 1, 2],
+      );
+      expect(events.first.success.total, 2);
 
       expect(
         {
@@ -374,6 +391,54 @@ void main() {
       final projects = (await repository.getProjects()).success;
 
       expect(projects.single.canBeCloned, isTrue);
+      expect(projects.single.canBeAdded, isFalse);
+    },
+  );
+
+  test(
+    'given account projects, one already tracked, when adding them then only the new one is tracked and nothing is cloned',
+    () async {
+      const tracked = TrackedProjectEntity(name: 'here', path: '/mac/here');
+      when(() => tracker.getSetups()).thenAnswer((_) async => []);
+      when(() => tracker.getGroups()).thenAnswer(
+        (_) async => const [
+          ProjectGroupEntity(
+            id: 'music',
+            name: 'music',
+            setupId: '',
+            directory: '/tracker/groups/music',
+          ),
+        ],
+      );
+      when(() => tracker.getProjects()).thenAnswer((_) async => [tracked]);
+      when(() => tracker.saveProjects(any())).thenAnswer((_) async {});
+
+      final result = await repository.addProjects(const [
+        AccountProjectEntity(
+          name: 'music_lib',
+          remoteUrl: 'url-a',
+          groupId: 'music',
+        ),
+        AccountProjectEntity(name: 'here', remoteUrl: 'url-b'),
+      ]);
+
+      expect(result.isSuccess, isTrue);
+
+      final saved =
+          verify(() => tracker.saveProjects(captureAny())).captured.single
+              as List<TrackedProjectEntity>;
+
+      expect(
+        [for (final project in saved) project.name],
+        [
+          'here',
+          'music_lib',
+        ],
+      );
+      expect(saved.first, same(tracked));
+      expect(saved.last.path, '/projects/music_lib');
+      expect(saved.last.groupId, 'music');
+      verifyNever(() => remote.clone(any(), any()));
     },
   );
 }

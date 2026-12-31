@@ -25,6 +25,7 @@ import '../../terminal/controllers/terminal_controller.dart';
 import 'agents_store.dart';
 import 'open_project_git_controller.dart';
 import 'open_project_store.dart';
+import 'project_setup_controller.dart';
 import 'run_options_editor_controller.dart';
 
 class AgentsController {
@@ -41,6 +42,7 @@ class AgentsController {
   final TerminalController terminalController;
   final GitRemotesController gitRemotesController;
   final OpenProjectGitController gitController;
+  final ProjectSetupController setupController;
   final SecretsController secretsController;
 
   /// How old a card's git counts may get before the next poll reads them again.
@@ -60,6 +62,7 @@ class AgentsController {
     required this.terminalController,
     required this.gitRemotesController,
     required this.gitController,
+    required this.setupController,
     required this.secretsController,
     this.gitRefreshInterval = const Duration(seconds: 30),
   });

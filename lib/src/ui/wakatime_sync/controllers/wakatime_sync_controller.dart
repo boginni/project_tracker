@@ -34,6 +34,10 @@ class WakaTimeSyncController {
 
     store.isSyncing = false;
 
+    if (result.isFailure && result.failure is WakaTimeKeyMissingFailure) {
+      return;
+    }
+
     if (result.isFailure) {
       if (result.failure is WakaTimeNotInstalledFailure) {
         stop();

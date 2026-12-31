@@ -5,6 +5,7 @@ class AccountProjectEntity {
     this.setupId,
     this.groupId,
     this.localPath,
+    this.isTracked = false,
     this.isSaved = false,
     this.savedAt,
   });
@@ -14,10 +15,13 @@ class AccountProjectEntity {
   final String? setupId;
   final String? groupId;
   final String? localPath;
+  final bool isTracked;
   final bool isSaved;
   final DateTime? savedAt;
 
   bool get isOnThisMachine => localPath != null;
 
   bool get canBeCloned => remoteUrl != null && isOnThisMachine == false;
+
+  bool get canBeAdded => canBeCloned && isTracked == false;
 }

@@ -16,6 +16,8 @@ Future<void> main() async {
 
   AppDependencies.init();
 
+  await AppDependencies.loadFolders();
+
   final settings = AppDependencies.get<Settings>();
 
   final loadResult = await settings.load();

@@ -50,13 +50,17 @@ class FirestoreDatasource {
     String? pageToken;
 
     do {
-      final response = await dio.get<Map<String, dynamic>>(
-        '$_documentsUrl/$collectionPath',
-        queryParameters: {
-          'pageSize': pageSize,
-          'pageToken': ?pageToken,
-        },
-        options: await _authorizedOptions(),
+      final options = await _authorizedOptions();
+      final queryParameters = {
+        'pageSize': pageSize,
+        'pageToken': ?pageToken,
+      };
+      final response = await _checkingPermission(
+        () => dio.get<Map<String, dynamic>>(
+          '$_documentsUrl/$collectionPath',
+          queryParameters: queryParameters,
+          options: options,
+        ),
       );
       final page = response.data ?? const {};
 
@@ -71,11 +75,30 @@ class FirestoreDatasource {
   }
 
   Future<void> setDocument(String path, Map<String, dynamic> fields) async {
-    await dio.patch<void>(
-      '$_documentsUrl/$path',
-      data: {'fields': fields},
-      options: await _authorizedOptions(),
+    final options = await _authorizedOptions();
+
+    await _checkingPermission(
+      () => dio.patch<void>(
+        '$_documentsUrl/$path',
+        data: {'fields': fields},
+        options: options,
+      ),
     );
+  }
+
+  Future<T> _checkingPermission<T>(Future<T> Function() sendRequest) async {
+    try {
+      return await sendRequest();
+    } on DioException catch (error, stackTrace) {
+      if (error.response?.statusCode == 403) {
+        throw AccountPermissionDeniedFailure(
+          stackTrace,
+          '${error.requestOptions.uri.path} ${error.response?.data}',
+        );
+      }
+
+      rethrow;
+    }
   }
 
   void _checkConfigured() {

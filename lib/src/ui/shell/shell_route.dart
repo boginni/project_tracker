@@ -12,6 +12,7 @@ import 'package:flutter/material.dart';
 import '../app/app_dependencies.dart';
 import '../agents/controllers/agents_controller.dart';
 import '../agents/controllers/open_project_git_controller.dart';
+import '../agents/controllers/project_setup_controller.dart';
 import '../agents/controllers/agents_store.dart';
 import '../app/controllers/app_controller.dart';
 import '../projects/controllers/add_project_store.dart';
@@ -101,6 +102,10 @@ class ShellRoute extends AppRoute {
         AppDependencies.get(),
         store: gitRemotesStore,
       ),
+      setupController: ProjectSetupController(
+        AppDependencies.get(),
+        terminalController: terminalController,
+      ),
       gitController: OpenProjectGitController(
         AppDependencies.get(),
         terminalController: terminalController,
@@ -160,6 +165,8 @@ class ShellRoute extends AppRoute {
       store: wakaTimeStore,
     ),
     settingsController: SettingsController(
+      AppDependencies.get(),
+      AppDependencies.get(),
       AppDependencies.get(),
       AppDependencies.get(),
       store: settingsStore,

@@ -11,9 +11,11 @@ import 'package:project_tracker/src/domain/repositories/account_project_reposito
 import 'package:project_tracker/src/ui/account_projects/controllers/account_projects_controller.dart';
 import 'package:project_tracker/src/ui/account_projects/controllers/account_projects_store.dart';
 import 'package:project_tracker/src/domain/settings/project_tracker_settings.dart';
+import 'package:project_tracker/src/domain/dto/entities/clone_progress_entity.dart';
 import 'package:project_tracker/src/domain/dto/entities/project_harness_entity.dart';
 import 'package:project_tracker/src/domain/dto/entities/project_overview_entity.dart';
 import 'package:project_tracker/src/domain/dto/entities/tracked_project_entity.dart';
+import 'package:project_tracker/src/domain/failures/tracker_failures.dart';
 import 'package:project_tracker/src/domain/repositories/desktop_repository.dart';
 import 'package:project_tracker/src/domain/repositories/harness_layer_repository.dart';
 import 'package:project_tracker/src/domain/repositories/project_repository.dart';
@@ -48,6 +50,7 @@ class _MockSecretsRepository extends Mock implements SecretsRepository {}
 void main() {
   late _MockProjectRepository repository;
   late _MockGitRepository gitRepository;
+  late _MockAccountProjectRepository accountRepository;
   late ProjectsStore store;
   late PushReviewStore pushReviewStore;
   late ProjectsController controller;
@@ -60,6 +63,7 @@ void main() {
     );
     repository = _MockProjectRepository();
     gitRepository = _MockGitRepository();
+    accountRepository = _MockAccountProjectRepository();
     store = ProjectsStore();
     pushReviewStore = PushReviewStore();
     controller = ProjectsController(
@@ -67,7 +71,7 @@ void main() {
       gitRepository,
       _MockRunRepository(),
       settings,
-      _MockAccountProjectRepository(),
+      accountRepository,
       store: store,
       creationController: ProjectCreationController(
         repository,
@@ -235,6 +239,84 @@ void main() {
         'app',
         'music_lib',
       ]);
+    },
+  );
+
+  test(
+    'given missing projects when cloning then each step is shown and the results replace the progress',
+    () async {
+      const cloned = GitActionResultEntity(
+        repository: GitRepositoryEntity(name: 'a', path: '/code/a'),
+        isSuccess: true,
+      );
+      const withoutRemote = GitActionResultEntity(
+        repository: GitRepositoryEntity(name: 'b', path: '/code/b'),
+        isSuccess: false,
+      );
+      when(() => accountRepository.cloneTrackedProjects(any())).thenAnswer(
+        (_) => Stream.fromIterable(const [
+          Result.success(
+            CloneProgressEntity(total: 2, currentProjectName: 'a'),
+          ),
+          Result.success(
+            CloneProgressEntity(
+              total: 2,
+              currentProjectName: 'b',
+              results: [cloned],
+            ),
+          ),
+          Result.success(
+            CloneProgressEntity(total: 2, results: [cloned, withoutRemote]),
+          ),
+        ]),
+      );
+      final shownNames = <String?>{};
+      store.addListener(
+        () => shownNames.add(store.cloneProgress?.currentProjectName),
+      );
+
+      await controller.cloneSelected(noRemoteMessage: 'no remote');
+
+      expect(shownNames, containsAll(['a', 'b']));
+      expect(store.cloneProgress, isNull);
+      expect(store.isBusy, isFalse);
+      expect(store.gitResults, hasLength(2));
+      expect(store.gitResults.last.output, 'no remote');
+    },
+  );
+
+  test(
+    'given no account set up when cloning then the failure is kept for the page to show',
+    () async {
+      when(() => accountRepository.cloneTrackedProjects(any())).thenAnswer(
+        (_) => Stream.value(
+          const Result.failure(AccountNotConfiguredFailure()),
+        ),
+      );
+
+      await controller.cloneSelected(noRemoteMessage: 'no remote');
+
+      expect(store.cloneFailure, isA<AccountNotConfiguredFailure>());
+      expect(store.cloneProgress, isNull);
+      expect(store.isBusy, isFalse);
+    },
+  );
+
+  test(
+    'given nothing missing when cloning then the page can say so until dismissed',
+    () async {
+      when(() => accountRepository.cloneTrackedProjects(any())).thenAnswer(
+        (_) => Stream.value(
+          const Result.success(CloneProgressEntity(total: 0)),
+        ),
+      );
+
+      await controller.cloneSelected(noRemoteMessage: 'no remote');
+      expect(store.cloneProgress?.hasNothingToClone, isTrue);
+      expect(store.isBusy, isFalse);
+
+      controller.dismissClone();
+      expect(store.cloneProgress, isNull);
     },
   );
 }

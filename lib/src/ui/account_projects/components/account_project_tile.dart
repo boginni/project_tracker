@@ -27,6 +27,8 @@ class AccountProjectTile extends StatelessWidget {
     final remoteUrl = project.remoteUrl;
     final cloneResult = this.cloneResult;
     final status = switch (project) {
+      AccountProjectEntity(isOnThisMachine: false, isTracked: true) =>
+        l10n.added_not_cloned,
       AccountProjectEntity(isOnThisMachine: false) => null,
       AccountProjectEntity(isSaved: true) => l10n.saved_in_the_account,
       _ => l10n.not_saved_yet,

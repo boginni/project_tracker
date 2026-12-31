@@ -56,4 +56,22 @@ void main() {
       expect(store.isSyncing, isFalse);
     },
   );
+
+  test(
+    'given no API key '
+    'when the sync starts '
+    'then nothing is thrown and the timer keeps running',
+    () async {
+      when(repository.syncAgentActivity).thenAnswer(
+        (_) async =>
+            Result.failure(WakaTimeKeyMissingFailure(StackTrace.current)),
+      );
+
+      controller.start();
+      await pumpEventQueue();
+
+      expect(store.timer?.isActive, isTrue);
+      expect(store.isSyncing, isFalse);
+    },
+  );
 }

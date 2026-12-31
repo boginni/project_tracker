@@ -6,6 +6,14 @@ import '../../domain/environment_settings.dart';
 class HomePathDatasource {
   const HomePathDatasource();
 
+  /// Where the app was started and where its program is.
+  ///
+  /// `flutter run` builds inside the repository, so one of them is in it.
+  List<String> get runningFolders => [
+    Directory.current.path,
+    File(Platform.resolvedExecutable).parent.path,
+  ];
+
   String expand(String path) {
     final home = Platform.environment['HOME'] ?? '';
     final isHomePath = path == '~' || path.startsWith('~/');
@@ -23,8 +31,6 @@ class HomePathDatasource {
 
   EnvironmentSettings expandFoldersOf(EnvironmentSettings environment) {
     return EnvironmentSettings(
-      trackerDirectory: expand(environment.trackerDirectory),
-      projectsDirectory: expand(environment.projectsDirectory),
       harnessHistoryDirectory: expand(environment.harnessHistoryDirectory),
       claudeDirectory: expand(environment.claudeDirectory),
       androidStudioCommand: environment.androidStudioCommand,

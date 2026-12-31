@@ -8,7 +8,9 @@ import 'package:feature_git/feature_git.dart';
 import 'package:feature_git_components/feature_git_components.dart';
 import 'package:feature_settings/feature_settings.dart';
 
+import '../../../domain/dto/entities/clone_progress_entity.dart';
 import '../../../domain/dto/entities/project_overview_entity.dart';
+import '../../../domain/failures/tracker_failures.dart';
 import '../../../domain/repositories/account_project_repository.dart';
 import '../../../domain/repositories/project_repository.dart';
 import '../../../domain/repositories/project_run_repository.dart';
@@ -186,28 +188,69 @@ class ProjectsController {
   }
 
   Future<void> cloneSelected({required String noRemoteMessage}) async {
-    store.isBusy = true;
-    final result = await accountRepository.cloneTrackedProjects(
+    store
+      ..isBusy = true
+      ..gitResults = []
+      ..cloneFailure = null
+      ..cloneProgress = const CloneProgressEntity();
+
+    final progressStream = accountRepository.cloneTrackedProjects(
       store.selection.toList(),
     );
 
-    store.isBusy = false;
+    await for (final result in progressStream) {
+      if (result.isFailure) {
+        _showCloneFailure(result.failure);
 
-    if (result.isFailure) {
-      result.failure.throwError();
+        return;
+      }
+
+      store.cloneProgress = result.success;
     }
 
-    store.gitResults = [
-      for (final cloneResult in result.success)
-        cloneResult.isSuccess || cloneResult.output.isNotEmpty
-            ? cloneResult
-            : GitActionResultEntity(
-                repository: cloneResult.repository,
-                isSuccess: false,
-                output: noRemoteMessage,
-              ),
-    ];
+    final progress = store.cloneProgress;
+
+    store.isBusy = false;
+
+    if (progress == null || progress.hasNothingToClone) {
+      return;
+    }
+
+    store
+      ..cloneProgress = null
+      ..gitResults = [
+        for (final cloneResult in progress.results)
+          cloneResult.isSuccess || cloneResult.output.isNotEmpty
+              ? cloneResult
+              : GitActionResultEntity(
+                  repository: cloneResult.repository,
+                  isSuccess: false,
+                  output: noRemoteMessage,
+                ),
+      ];
     await refresh();
+  }
+
+  void dismissClone() {
+    store
+      ..cloneProgress = null
+      ..cloneFailure = null;
+  }
+
+  /// Being signed out or having no account set up is explained on the page,
+  /// not reported.
+  void _showCloneFailure(Failure failure) {
+    store
+      ..isBusy = false
+      ..cloneProgress = null
+      ..cloneFailure = failure;
+
+    final isExpected =
+        failure is SignedOutFailure || failure is AccountNotConfiguredFailure;
+
+    if (isExpected == false) {
+      failure.throwError();
+    }
   }
 
   Future<void> commitSelectedWithClaude({required String title}) async {

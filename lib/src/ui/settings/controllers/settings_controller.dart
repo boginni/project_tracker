@@ -5,12 +5,16 @@ import 'package:feature_agent/feature_agent.dart';
 
 import '../../../domain/settings/project_tracker_settings.dart';
 import 'settings_store.dart';
+import '../../../domain/dto/entities/app_folders_entity.dart';
+import '../../../domain/repositories/app_folders_repository.dart';
 import '../../../domain/repositories/app_install_repository.dart';
 import '../../terminal/controllers/terminal_controller.dart';
 
 class SettingsController {
   final Settings settings;
   final AppInstallRepository installRepository;
+  final AppFoldersRepository foldersRepository;
+  final AppFoldersEntity folders;
   final SettingsStore store;
   final AccountSettingsController accountController;
   final TerminalController terminalController;
@@ -18,7 +22,9 @@ class SettingsController {
 
   const SettingsController(
     this.settings,
-    this.installRepository, {
+    this.installRepository,
+    this.foldersRepository,
+    this.folders, {
     required this.store,
     required this.accountController,
     required this.terminalController,
@@ -47,6 +53,36 @@ class SettingsController {
 
   void selectSection(String section) {
     store.selectedSection = section;
+  }
+
+  Future<void> pickTrackerFolder() async {
+    final result = await foldersRepository.pickTrackerFolder();
+
+    if (result.isFailure) {
+      result.failure.throwError();
+    }
+
+    if (result.success case final folder?) {
+      settings.set(ProjectTrackerSettings.trackerFolder, folder);
+    }
+  }
+
+  Future<void> pickProjectsFolder() async {
+    final result = await foldersRepository.pickProjectsFolder();
+
+    if (result.isFailure) {
+      result.failure.throwError();
+    }
+
+    if (result.success case final folder?) {
+      settings.set(ProjectTrackerSettings.projectsFolder, folder);
+    }
+  }
+
+  void useDefaultFolders() {
+    settings
+      ..reset(ProjectTrackerSettings.trackerFolder)
+      ..reset(ProjectTrackerSettings.projectsFolder);
   }
 
   void setThemeMode(ThemeModeEnum themeMode) =>

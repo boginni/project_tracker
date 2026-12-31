@@ -11,6 +11,7 @@ class AccountProjectsStore extends ChangeNotifier
   Set<String> _selectedNames = const {};
   bool _isSaving = false;
   bool _isCloning = false;
+  bool _isAdding = false;
   Map<String, GitActionResultEntity> _cloneResults = const {};
 
   AccountProjectsStoreState get state => _state;
@@ -41,6 +42,13 @@ class AccountProjectsStore extends ChangeNotifier
     notifyListeners();
   }
 
+  bool get isAdding => _isAdding;
+
+  set isAdding(bool isNowAdding) {
+    _isAdding = isNowAdding;
+    notifyListeners();
+  }
+
   Map<String, GitActionResultEntity> get cloneResults => _cloneResults;
 
   set cloneResults(Map<String, GitActionResultEntity> resultsByName) {
@@ -48,7 +56,18 @@ class AccountProjectsStore extends ChangeNotifier
     notifyListeners();
   }
 
-  bool get isBusy => _isSaving || _isCloning;
+  bool get isBusy => _isSaving || _isCloning || _isAdding;
+
+  List<AccountProjectEntity> get projectsToAdd => switch (_state) {
+    AccountProjectsStoreSuccessState(:final projects) => projects.where((
+      project,
+    ) {
+      final isSelected = _selectedNames.contains(project.name);
+
+      return isSelected && project.canBeAdded;
+    }).toList(),
+    _ => const [],
+  };
 
   @override
   AccountProjectsStoreState get value => _state;

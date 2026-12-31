@@ -13,20 +13,13 @@ void main() {
 
     final environment = datasource.expandFoldersOf(
       const EnvironmentSettings(
-        trackerDirectory: '~/StudioProjects/project_tracker/tracker',
-        projectsDirectory: '/srv/projects',
-        harnessHistoryDirectory: '',
+        harnessHistoryDirectory: '/srv/history',
         claudeDirectory: '~',
         firebaseProjectId: 'p',
       ),
     );
 
-    expect(
-      environment.trackerDirectory,
-      '$home/StudioProjects/project_tracker/tracker',
-    );
-    expect(environment.projectsDirectory, '/srv/projects');
-    expect(environment.harnessHistoryDirectory, '');
+    expect(environment.harnessHistoryDirectory, '/srv/history');
     expect(environment.claudeDirectory, home);
     expect(environment.firebaseProjectId, 'p');
     expect(datasource.expand('~user/x'), '~user/x');

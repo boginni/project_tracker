@@ -22,12 +22,15 @@ class AccountProjectsFailureComponent extends StatelessWidget {
     final icon = switch (failure) {
       SignedOutFailure() => Icons.account_circle_outlined,
       AccountNotConfiguredFailure() => Icons.cloud_off_outlined,
+      AccountPermissionDeniedFailure() => Icons.lock_outline,
       _ => Icons.error_outline,
     };
 
     final message = switch (failure) {
       SignedOutFailure() => l10n.sign_in_to_keep_your_projects_in_your_account,
       AccountNotConfiguredFailure() => l10n.no_firebase_project_set_up_message,
+      AccountPermissionDeniedFailure() =>
+        l10n.firestore_refused_access_publish_the_rules_message,
       _ => l10n.could_not_load_the_accounts_projects,
     };
 

@@ -2,10 +2,7 @@
   "runDevice": "linux",
   "chatPermissionMode": "auto",
   "openProjects": [
-    "gestao_salao",
-    "project_tracker",
-    "sandbox",
-    "linux_gaming"
+    "gestao_salao"
   ],
   "lockedProjects": [
     "smartpad",
@@ -14,7 +11,6 @@
     "calm_feed",
     "gestao_salao_landing"
   ],
-  "openGroups": [
-    "music"
-  ]
+  "openGroups": [],
+  "secretsKeyPath": "/Users/brunnomarquesfranca/Downloads/project_tracker_secrets.key"
 }

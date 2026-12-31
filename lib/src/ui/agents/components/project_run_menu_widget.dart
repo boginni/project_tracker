@@ -18,6 +18,10 @@ class ProjectRunMenuWidget extends StatelessWidget {
     required this.onRerun,
     required this.onStop,
     required this.onEditRunOptions,
+    required this.onSetUp,
+    required this.onStopSetup,
+    required this.isSettingUp,
+    required this.onEditSetupSteps,
     required this.onOpenDevices,
     required this.onSelectDevice,
   });
@@ -29,6 +33,10 @@ class ProjectRunMenuWidget extends StatelessWidget {
   final ValueSetter<RunOptionEntity> onRerun;
   final ValueSetter<RunOptionEntity> onStop;
   final VoidCallback onEditRunOptions;
+  final VoidCallback onSetUp;
+  final VoidCallback onStopSetup;
+  final bool isSettingUp;
+  final VoidCallback onEditSetupSteps;
   final VoidCallback onOpenDevices;
   final ValueSetter<String> onSelectDevice;
 
@@ -87,9 +95,30 @@ class ProjectRunMenuWidget extends StatelessWidget {
 
             const Divider(height: 1),
             MenuItemButton(
+              leadingIcon: const Icon(Icons.construction),
+              trailingIcon: isSettingUp
+                  ? IconButton(
+                      tooltip: l10n.stop,
+                      onPressed: onStopSetup,
+                      icon: Icon(
+                        Icons.stop,
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    )
+                  : null,
+              onPressed: onSetUp,
+              child: Text(l10n.set_up_project),
+            ),
+            const Divider(height: 1),
+            MenuItemButton(
               leadingIcon: const Icon(Icons.tune),
               onPressed: onEditRunOptions,
               child: Text(l10n.run_options),
+            ),
+            MenuItemButton(
+              leadingIcon: const Icon(Icons.checklist),
+              onPressed: onEditSetupSteps,
+              child: Text(l10n.setup_steps),
             ),
           ],
           builder: (context, menu, child) {

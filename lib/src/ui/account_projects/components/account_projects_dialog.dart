@@ -14,6 +14,7 @@ class AccountProjectsDialog extends StatelessWidget {
     required this.onToggle,
     required this.onToggleAll,
     required this.onSave,
+    required this.onAdd,
     required this.onClone,
     required this.onSignIn,
     required this.onRetry,
@@ -23,6 +24,7 @@ class AccountProjectsDialog extends StatelessWidget {
   final ValueSetter<AccountProjectEntity> onToggle;
   final VoidCallback onToggleAll;
   final VoidCallback onSave;
+  final VoidCallback onAdd;
   final VoidCallback onClone;
   final VoidCallback onSignIn;
   final VoidCallback onRetry;
@@ -40,11 +42,12 @@ class AccountProjectsDialog extends StatelessWidget {
             (state is AccountProjectsStoreSuccessState ||
                 state is AccountProjectsStoreEmptyState);
         final selectedCount = store.selectedNames.length;
+        final addCount = store.projectsToAdd.length;
 
         return AlertDialog(
           title: Text(l10n.account_projects),
           content: SizedBox(
-            width: 560,
+            width: 640,
             height: 480,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -96,6 +99,14 @@ class AccountProjectsDialog extends StatelessWidget {
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
               child: Text(l10n.close),
+            ),
+            Tooltip(
+              message: l10n.add_without_cloning,
+              child: FilledButton.tonalIcon(
+                onPressed: addCount > 0 && store.isBusy == false ? onAdd : null,
+                icon: const Icon(Icons.playlist_add),
+                label: Text(l10n.add_x(addCount)),
+              ),
             ),
             FilledButton.icon(
               onPressed: selectedCount > 0 && store.isBusy == false

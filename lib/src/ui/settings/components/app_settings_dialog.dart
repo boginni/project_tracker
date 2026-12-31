@@ -13,6 +13,7 @@ import '../../mcp/mcp_route.dart';
 import '../controllers/settings_controller.dart';
 import 'appearance_settings_component.dart';
 import 'chat_settings_component.dart';
+import 'folders_settings_component.dart';
 import 'settings_failure_component.dart';
 
 class AppSettingsDialog extends StatelessWidget {
@@ -82,6 +83,21 @@ class AppSettingsDialog extends StatelessWidget {
               ProjectTrackerSettings.chatPermissionMode,
             ),
             onPermissionModeChanged: controller.setChatPermissionMode,
+          ),
+        ],
+      ),
+      SettingsSectionEntity(
+        id: 'folders',
+        title: context.l10n.folders,
+        icon: Icons.folder_outlined,
+        children: [
+          FoldersSettingsComponent(
+            folders: controller.folders,
+            trackerFolder: settings.get(ProjectTrackerSettings.trackerFolder),
+            projectsFolder: settings.get(ProjectTrackerSettings.projectsFolder),
+            onPickTracker: controller.pickTrackerFolder,
+            onPickProjects: controller.pickProjectsFolder,
+            onUseDefaults: controller.useDefaultFolders,
           ),
         ],
       ),

@@ -321,6 +321,17 @@ class WakaTimeNotInstalledFailure extends Failure {
   String toString() => 'WakaTimeNotInstalledFailure: $path';
 }
 
+/// WakaTime has no API key on this computer, or refused the one it has.
+class WakaTimeKeyMissingFailure extends Failure {
+  const WakaTimeKeyMissingFailure(super.stackTrace);
+
+  @override
+  bool get isFatal => false;
+
+  @override
+  String toString() => 'WakaTimeKeyMissingFailure';
+}
+
 class WakaTimeCommandFailure extends Failure {
   const WakaTimeCommandFailure(this.exitCode, this.output, super.stackTrace);
 
@@ -355,6 +366,22 @@ class AccountNotConfiguredFailure extends Failure {
 
   @override
   String toString() => 'AccountNotConfiguredFailure';
+}
+
+/// The account's database refused the request: its security rules don't allow it.
+class AccountPermissionDeniedFailure extends Failure {
+  const AccountPermissionDeniedFailure([
+    super.stackTrace = StackTrace.empty,
+    this.cause,
+  ]);
+
+  final Object? cause;
+
+  @override
+  bool get isFatal => false;
+
+  @override
+  String toString() => 'AccountPermissionDeniedFailure: $cause';
 }
 
 /// A git command refused to run; [output] is git's own message.

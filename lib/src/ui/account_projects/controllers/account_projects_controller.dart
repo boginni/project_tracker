@@ -81,6 +81,30 @@ class AccountProjectsController {
     await refresh();
   }
 
+  Future<void> addSelected() async {
+    final projects = store.projectsToAdd;
+
+    if (projects.isEmpty) {
+      return;
+    }
+
+    store.isAdding = true;
+
+    final result = await repository.addProjects(projects);
+
+    store.isAdding = false;
+
+    if (result.isFailure) {
+      _showFailure(result.failure);
+
+      return;
+    }
+
+    store.selectedNames = const {};
+
+    await refresh();
+  }
+
   Future<void> cloneSelected() async {
     final state = store.state;
 

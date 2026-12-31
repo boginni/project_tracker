@@ -11,6 +11,7 @@ import '../../agent_chat/controllers/agent_chat_store.dart';
 import '../components/broadcast_agents_dialog.dart';
 import '../components/outside_agents_dialog.dart';
 import '../components/run_options_dialog.dart';
+import '../components/setup_steps_dialog.dart';
 import '../controllers/open_project_store.dart';
 import '../controllers/project_git_action_enum.dart';
 import '../../git/app_git_dialogs_extension.dart';
@@ -88,6 +89,38 @@ class _AgentsPageState extends State<AgentsPage> {
           onPickEnvFile: editor.pickEnvFile,
           onPickWorkingDirectory: editor.pickWorkingDirectory,
           onToggleMember: editor.toggleMember,
+        );
+      },
+    );
+  }
+
+  /// Asks for the steps when the project has none yet.
+  Future<void> onSetUp(OpenProjectStore card) async {
+    final hasSteps = await controller.setupController.setUp(
+      card,
+      title: context.l10n.setup,
+    );
+
+    if (hasSteps == false && mounted) {
+      await showSetupSteps(card);
+    }
+  }
+
+  Future<void> showSetupSteps(OpenProjectStore card) {
+    final editor = controller.setupController.editorOf(card);
+
+    unawaited(editor.open());
+
+    return showDialog<void>(
+      context: context,
+      builder: (context) {
+        return SetupStepsDialog(
+          card: card,
+          onAdd: editor.add,
+          onRemove: editor.remove,
+          onReorder: editor.reorder,
+          onUseDefaults: editor.useDefaults,
+          onSave: editor.save,
         );
       },
     );
@@ -199,6 +232,18 @@ class _AgentsPageState extends State<AgentsPage> {
             isRunning: (card, option) =>
                 controller.runningSessionIdsOf(card, option).isNotEmpty,
             onEditRunOptions: showRunOptions,
+            onSetUp: onSetUp,
+            onStopSetup: (card) => controller.setupController.stop(
+              card,
+              title: context.l10n.setup,
+            ),
+            isSettingUp: (card) =>
+                controller.setupController.runningSessionIdOf(
+                  card,
+                  title: context.l10n.setup,
+                ) !=
+                null,
+            onEditSetupSteps: showSetupSteps,
             onOpenDevices: controller.loadDevicesOf,
             onSelectDevice: controller.setRunDeviceOf,
             onOpenIn: controller.openIn,

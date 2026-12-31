@@ -1,10 +1,13 @@
 import 'package:app_l10n/app_l10n.dart';
 import 'package:custom_go_router/custom_go_router.dart';
+import 'package:error_handler_with_result/error_handler_with_result.dart';
 import 'package:feature_git/feature_git.dart';
 import 'package:feature_git_components/feature_git_components.dart';
 import 'package:flutter/material.dart';
 
+import '../../../domain/dto/entities/clone_progress_entity.dart';
 import '../../../domain/dto/entities/project_overview_entity.dart';
+import 'projects_clone_banner_widget.dart';
 import 'projects_list_widget.dart';
 import 'projects_selection_bar_widget.dart';
 
@@ -23,6 +26,8 @@ class ProjectsSuccessComponent extends StatelessWidget {
     required this.selection,
     required this.isBusy,
     required this.gitResults,
+    required this.cloneProgress,
+    required this.cloneFailure,
     required this.gitTexts,
     required this.onTap,
     required this.onToggleSelected,
@@ -42,6 +47,8 @@ class ProjectsSuccessComponent extends StatelessWidget {
     required this.onBroadcast,
     required this.lockedNames,
     required this.onDismissResults,
+    required this.onSignIn,
+    required this.onDismissClone,
   });
 
   final Widget header;
@@ -56,6 +63,8 @@ class ProjectsSuccessComponent extends StatelessWidget {
   final Set<String> selection;
   final bool isBusy;
   final List<GitActionResultEntity> gitResults;
+  final CloneProgressEntity? cloneProgress;
+  final Failure? cloneFailure;
   final GitTextsEntity gitTexts;
   final ValueSetter<ProjectOverviewEntity> onTap;
   final ValueSetter<String> onToggleSelected;
@@ -75,6 +84,8 @@ class ProjectsSuccessComponent extends StatelessWidget {
   final VoidCallback onBroadcast;
   final Set<String> lockedNames;
   final VoidCallback onDismissResults;
+  final VoidCallback onSignIn;
+  final VoidCallback onDismissClone;
 
   static const listWidth = 360.0;
 
@@ -91,6 +102,13 @@ class ProjectsSuccessComponent extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               header,
+              if (cloneProgress != null || cloneFailure != null)
+                ProjectsCloneBannerWidget(
+                  progress: cloneProgress,
+                  failure: cloneFailure,
+                  onSignIn: onSignIn,
+                  onDismiss: onDismissClone,
+                ),
               if (gitResults.isNotEmpty)
                 GitResultsBannerWidget(
                   results: gitResults,

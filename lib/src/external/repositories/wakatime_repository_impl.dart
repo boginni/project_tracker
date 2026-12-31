@@ -29,4 +29,13 @@ class WakaTimeRepositoryImpl implements WakaTimeRepository {
       return Result.failureFromCatch(e, s);
     }
   }
+
+  @override
+  Future<Result<void>> saveApiKey(String apiKey) async {
+    try {
+      return Result.success(await datasource.saveApiKey(apiKey));
+    } catch (e, s) {
+      return Result.failureFromCatch(e, s);
+    }
+  }
 }

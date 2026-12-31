@@ -28,8 +28,19 @@ class ProjectTrackerSettings extends SettingsPlugin {
   /// The key file that encrypts the projects' secrets in the account.
   static const secretsKeyPath = OptionalTextSettingEntity('secretsKeyPath');
 
+  /// The `tracker/` ledger in use; null for the one the app finds.
+  static const trackerFolder = OptionalTextSettingEntity('trackerFolder');
+
+  /// Where projects are created and cloned; null for beside the tracker's repo.
+  static const projectsFolder = OptionalTextSettingEntity('projectsFolder');
+
+  /// Saved on this machine, never in the shared `tracker/`.
+  static const machineSettings = [trackerFolder, projectsFolder];
+
   @override
   List<SettingEntity<Object?>> get settings => const [
+    trackerFolder,
+    projectsFolder,
     secretsKeyPath,
     chatPermissionMode,
     openProjects,

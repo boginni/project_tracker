@@ -28,6 +28,10 @@ class OpenProjectsComponent extends StatelessWidget {
     required this.onStopOption,
     required this.isRunning,
     required this.onEditRunOptions,
+    required this.onSetUp,
+    required this.onStopSetup,
+    required this.isSettingUp,
+    required this.onEditSetupSteps,
     required this.onOpenDevices,
     required this.onSelectDevice,
     required this.onOpenIn,
@@ -59,6 +63,10 @@ class OpenProjectsComponent extends StatelessWidget {
   onStopOption;
   final bool Function(OpenProjectStore card, RunOptionEntity option) isRunning;
   final ValueSetter<OpenProjectStore> onEditRunOptions;
+  final ValueSetter<OpenProjectStore> onSetUp;
+  final ValueSetter<OpenProjectStore> onStopSetup;
+  final bool Function(OpenProjectStore card) isSettingUp;
+  final ValueSetter<OpenProjectStore> onEditSetupSteps;
   final ValueSetter<OpenProjectStore> onOpenDevices;
   final void Function(OpenProjectStore card, String device) onSelectDevice;
   final void Function(OpenProjectStore card, OpenInTargetEnum target) onOpenIn;
@@ -109,6 +117,10 @@ class OpenProjectsComponent extends StatelessWidget {
                   onStopOption: (option) => onStopOption(card, option),
                   isRunning: (option) => isRunning(card, option),
                   onEditRunOptions: () => onEditRunOptions(card),
+                  onSetUp: () => onSetUp(card),
+                  onStopSetup: () => onStopSetup(card),
+                  isSettingUp: isSettingUp(card),
+                  onEditSetupSteps: () => onEditSetupSteps(card),
                   onOpenDevices: () => onOpenDevices(card),
                   onSelectDevice: (device) => onSelectDevice(card, device),
                   onOpenIn: (target) => onOpenIn(card, target),

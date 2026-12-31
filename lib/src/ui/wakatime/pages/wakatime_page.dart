@@ -2,6 +2,7 @@ import 'package:app_l10n/app_l10n.dart';
 import 'package:flutter/material.dart';
 
 import '../components/wakatime_failure_component.dart';
+import '../components/wakatime_key_missing_component.dart';
 import '../components/wakatime_success_component.dart';
 import '../controllers/wakatime_controller.dart';
 import '../controllers/wakatime_store.dart';
@@ -59,6 +60,10 @@ class _WakaTimePageState extends State<WakaTimePage> {
                 failure: failure,
                 onRetry: controller.retry,
               ),
+            WakaTimeStoreKeyMissingState() => WakaTimeKeyMissingComponent(
+              store: controller.store,
+              onSave: controller.saveKey,
+            ),
             WakaTimeStoreSuccessState(:final today) => WakaTimeSuccessComponent(
               today: today,
             ),

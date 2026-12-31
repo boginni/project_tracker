@@ -6,13 +6,13 @@ import '../../domain/dto/entities/git_remote_entity.dart';
 class GitRemoteDatasource {
   const GitRemoteDatasource();
 
-  /// Returns the URL of [repositoryPath]'s `origin`, or of its first remote.
-  ///
-  /// Null when [repositoryPath] isn't a repository or has no remote.
   Future<bool> isCloned(String repositoryPath) {
     return Directory(repositoryPath).exists();
   }
 
+  /// Returns the URL of [repositoryPath]'s `origin`, or of its first remote.
+  ///
+  /// Null when [repositoryPath] isn't a repository or has no remote.
   Future<String?> remoteUrl(String repositoryPath) async {
     if (await Directory(repositoryPath).exists() == false) {
       return null;
@@ -42,13 +42,17 @@ class GitRemoteDatasource {
   }
 
   /// Clones [remoteUrl] into [destinationPath], throwing git's own message
-  /// when it fails.
+  /// when it fails, also when it would wait for a password in a terminal.
   Future<void> clone(String remoteUrl, String destinationPath) async {
-    final result = await Process.run('git', [
-      'clone',
-      remoteUrl,
-      destinationPath,
-    ]);
+    final result = await Process.run(
+      'git',
+      [
+        'clone',
+        remoteUrl,
+        destinationPath,
+      ],
+      environment: const {'GIT_TERMINAL_PROMPT': '0'},
+    );
 
     if (result.exitCode != 0) {
       throw ProcessException(

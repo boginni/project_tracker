@@ -6,4 +6,6 @@ abstract interface class WakaTimeRepository {
   Future<Result<WakaTimeTodayEntity>> getToday();
 
   Future<Result<void>> syncAgentActivity();
+
+  Future<Result<void>> saveApiKey(String apiKey);
 }

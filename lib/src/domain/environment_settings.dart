@@ -1,12 +1,5 @@
 class EnvironmentSettings {
   const EnvironmentSettings({
-    this.trackerDirectory = const String.fromEnvironment(
-      'TRACKER_DIRECTORY',
-      defaultValue: 'tracker',
-    ),
-    this.projectsDirectory = const String.fromEnvironment(
-      'PROJECTS_DIRECTORY',
-    ),
     this.harnessHistoryDirectory = const String.fromEnvironment(
       'HARNESS_HISTORY_DIRECTORY',
     ),
@@ -27,10 +20,6 @@ class EnvironmentSettings {
       'FIRESTORE_EMULATOR_HOST',
     ),
   });
-
-  final String trackerDirectory;
-
-  final String projectsDirectory;
 
   final String harnessHistoryDirectory;
 

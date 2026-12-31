@@ -61,12 +61,16 @@ class AccountProjectModel {
     };
   }
 
-  AccountProjectEntity toEntity({String? localPath}) => AccountProjectEntity(
+  AccountProjectEntity toEntity({
+    String? localPath,
+    bool isTracked = false,
+  }) => AccountProjectEntity(
     name: name,
     remoteUrl: remoteUrl,
     setupId: setupId,
     groupId: groupId,
     localPath: localPath,
+    isTracked: isTracked,
     isSaved: true,
     savedAt: savedAt,
   );

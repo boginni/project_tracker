@@ -5,6 +5,7 @@ import 'package:error_handler_with_result/error_handler_with_result.dart';
 import 'package:feature_git/feature_git.dart';
 import 'package:flutter/foundation.dart';
 
+import '../../../domain/dto/entities/clone_progress_entity.dart';
 import '../../../domain/dto/entities/device_entity.dart';
 import '../../../domain/dto/entities/project_overview_entity.dart';
 
@@ -22,6 +23,8 @@ class ProjectsStore extends ChangeNotifier
   Set<String> _selection = {};
   bool _isBusy = false;
   List<GitActionResultEntity> _gitResults = [];
+  CloneProgressEntity? _cloneProgress;
+  Failure? _cloneFailure;
   String _defaultDevice = '';
   List<DeviceEntity>? _devices;
   bool _showsOnlyOpenSessions = false;
@@ -91,6 +94,22 @@ class ProjectsStore extends ChangeNotifier
 
   set gitResults(List<GitActionResultEntity> value) {
     _gitResults = value;
+    notifyListeners();
+  }
+
+  /// Null when no clone is running, unless it found nothing to clone.
+  CloneProgressEntity? get cloneProgress => _cloneProgress;
+
+  set cloneProgress(CloneProgressEntity? value) {
+    _cloneProgress = value;
+    notifyListeners();
+  }
+
+  /// Why the last clone stopped before going through the projects.
+  Failure? get cloneFailure => _cloneFailure;
+
+  set cloneFailure(Failure? value) {
+    _cloneFailure = value;
     notifyListeners();
   }
 

@@ -542,5 +542,69 @@
     "commit_and_push": "Commit e push",
     "clone_the_missing_ones": "Clonar os que faltam",
     "not_cloned": "Não clonado",
-    "no_remote_saved_in_the_account": "Nenhum remoto salvo na conta"
+    "no_remote_saved_in_the_account": "Nenhum remoto salvo na conta",
+    "looking_for_the_missing_projects": "Procurando os projetos que faltam…",
+    "cloning_x_y_of_z": "Clonando {x} ({y} de {z})",
+    "@cloning_x_y_of_z": {
+        "placeholders": {
+            "x": {
+                "type": "String"
+            },
+            "y": {
+                "type": "int"
+            },
+            "z": {
+                "type": "int"
+            }
+        }
+    },
+    "the_selected_projects_are_already_on_this_computer": "Os projetos selecionados já estão neste computador",
+    "sign_in_to_clone_your_projects": "Entre para clonar seus projetos: os remotos ficam salvos na sua conta",
+    "could_not_clone_the_projects": "Não foi possível clonar os projetos",
+    "add_x": "Adicionar {x}",
+    "@add_x": {
+        "placeholders": {
+            "x": {
+                "type": "int"
+            }
+        }
+    },
+    "add_without_cloning": "Adicionar a esta máquina agora e clonar depois",
+    "added_not_cloned": "Adicionado, não clonado",
+    "firestore_refused_access_publish_the_rules_message": "O Firestore recusou o acesso. Adicione as regras do firestore.rules deste repositório às do console do Firebase, publique e tente de novo.",
+    "folders": "Pastas",
+    "tracker_folder": "Pasta do tracker",
+    "projects_folder": "Pasta dos projetos",
+    "default_folder": "Pasta padrão",
+    "default_x": "Padrão: {x}",
+    "@default_x": {
+        "placeholders": {
+            "x": {
+                "type": "String"
+            }
+        }
+    },
+    "use_the_default_folders": "Usar as pastas padrão",
+    "these_folders_are_saved_only_on_this_computer": "Estas pastas ficam salvas só neste computador",
+    "restart_the_app_to_use_the_new_folders": "Reinicie o app para usar as novas pastas",
+    "setup": "Preparação",
+    "set_up_project": "Preparar projeto",
+    "setup_steps": "Passos de preparação",
+    "setup_steps_run_in_order_message": "Rodam em ordem em um terminal e param no primeiro que falhar. Diretório de trabalho vazio é a pasta do projeto.",
+    "no_setup_steps_yet": "Nenhum passo de preparação ainda",
+    "add_step": "Adicionar passo",
+    "use_the_default_steps": "Usar os passos padrão",
+    "add_your_wakatime_api_key": "Adicione sua chave de API do WakaTime",
+    "sign_in_and_copy_your_key_from_x": "1. Entre e copie sua chave em {x}",
+    "@sign_in_and_copy_your_key_from_x": {
+        "placeholders": {
+            "x": {
+                "type": "String"
+            }
+        }
+    },
+    "paste_the_key_here_and_save_it": "2. Cole a chave aqui e salve. Ela fica em ~/.wakatime.cfg, que seus editores também usam.",
+    "api_key": "Chave de API",
+    "this_is_not_a_wakatime_key": "Isto não é uma chave do WakaTime",
+    "wakatime_refused_this_key": "O WakaTime recusou esta chave"
 }

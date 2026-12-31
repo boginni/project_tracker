@@ -1,4 +1,5 @@
 import 'run_option_model.dart';
+import 'setup_step_model.dart';
 import '../../../domain/dto/entities/tracked_project_entity.dart';
 
 class TrackedProjectModel extends TrackedProjectEntity {
@@ -11,6 +12,7 @@ class TrackedProjectModel extends TrackedProjectEntity {
     super.harnessVersion,
     super.runDevice,
     super.runOptions,
+    super.setupSteps,
   });
 
   factory TrackedProjectModel.fromJson(Map<String, dynamic> json) {
@@ -29,6 +31,15 @@ class TrackedProjectModel extends TrackedProjectEntity {
         ],
         _ => null,
       },
+      setupSteps: switch (json['setupSteps']) {
+        final List<dynamic> steps =>
+          steps
+              .whereType<Map<String, dynamic>>()
+              .map(SetupStepModel.fromJson)
+              .where((step) => step.command.isNotEmpty)
+              .toList(),
+        _ => null,
+      },
     );
   }
 
@@ -42,6 +53,7 @@ class TrackedProjectModel extends TrackedProjectEntity {
       harnessVersion: entity.harnessVersion,
       runDevice: entity.runDevice,
       runOptions: entity.runOptions,
+      setupSteps: entity.setupSteps,
     );
   }
 
@@ -58,6 +70,11 @@ class TrackedProjectModel extends TrackedProjectEntity {
         'runOptions': [
           for (final option in runOptions)
             RunOptionModel.fromEntity(option).toJson(),
+        ],
+      if (setupSteps case final setupSteps?)
+        'setupSteps': [
+          for (final step in setupSteps)
+            SetupStepModel.fromEntity(step).toJson(),
         ],
     };
   }

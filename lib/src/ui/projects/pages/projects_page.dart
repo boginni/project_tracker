@@ -86,6 +86,7 @@ class _ProjectsPageState extends State<ProjectsPage> {
           onToggle: accountProjects.toggle,
           onToggleAll: accountProjects.toggleAll,
           onSave: accountProjects.saveLocalProjects,
+          onAdd: accountProjects.addSelected,
           onClone: accountProjects.cloneSelected,
           onSignIn: () {
             Navigator.of(dialogContext).pop();
@@ -96,6 +97,11 @@ class _ProjectsPageState extends State<ProjectsPage> {
       },
     );
     await controller.refresh();
+  }
+
+  void onSignInToClone() {
+    controller.dismissClone();
+    context.pushRoute(SignInRoute());
   }
 
   Future<void> onNewProject() async {
@@ -212,6 +218,8 @@ class _ProjectsPageState extends State<ProjectsPage> {
                 selection: store.selection,
                 isBusy: store.isBusy,
                 gitResults: store.gitResults,
+                cloneProgress: store.cloneProgress,
+                cloneFailure: store.cloneFailure,
                 gitTexts: getAppGitTexts(context),
                 onTap: onTapProject,
                 onToggleSelected: controller.toggleSelection,
@@ -233,6 +241,8 @@ class _ProjectsPageState extends State<ProjectsPage> {
                 onBroadcast: controller.broadcastToSelected,
                 lockedNames: controller.store.lockedNames,
                 onDismissResults: controller.dismissGitResults,
+                onSignIn: onSignInToClone,
+                onDismissClone: controller.dismissClone,
               ),
           };
         },

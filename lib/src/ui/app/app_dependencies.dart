@@ -17,6 +17,10 @@ import 'package:feature_agent_claude/feature_agent_claude.dart';
 
 import 'package:cryptography/cryptography.dart';
 import '../../domain/repositories/secrets_repository.dart';
+import '../../external/datasources/account_layers_datasource.dart';
+import '../../external/datasources/app_folders_datasource.dart';
+import '../../external/datasources/app_settings_datasource.dart';
+import '../../external/repositories/app_folders_repository_impl.dart';
 import '../../external/datasources/home_path_datasource.dart';
 import '../../external/datasources/secret_files_datasource.dart';
 import '../../external/datasources/secret_candidates_datasource.dart';
@@ -24,7 +28,9 @@ import '../../external/datasources/secrets_check_datasource.dart';
 import '../../external/datasources/secrets_cipher_datasource.dart';
 import '../../external/datasources/secrets_key_datasource.dart';
 import '../../external/repositories/secrets_repository_impl.dart';
+import '../../domain/dto/entities/app_folders_entity.dart';
 import '../../domain/environment_settings.dart';
+import '../../domain/repositories/app_folders_repository.dart';
 import '../../domain/repositories/desktop_repository.dart';
 import '../../domain/repositories/feature_repository.dart';
 import '../../domain/repositories/agent_repository.dart';
@@ -92,12 +98,38 @@ import '../../external/datasources/wakatime_datasource.dart';
 import '../../external/datasources/project_file_picker_datasource.dart';
 import '../../domain/repositories/wakatime_repository.dart';
 import '../../external/datasources/run_option_files_datasource.dart';
+import '../../domain/repositories/project_setup_repository.dart';
+import '../../external/datasources/setup_defaults_datasource.dart';
+import '../../external/repositories/project_setup_repository_impl.dart';
 
 class AppDependencies {
   static final GetIt _app = GetIt.asNewInstance();
 
   static void init() {
     _registerAll(_app);
+  }
+
+  /// Registers the [AppFoldersEntity] that everything over `tracker/` needs.
+  ///
+  /// Runs once, before [Settings] loads: most settings are in `tracker/`.
+  static Future<void> loadFolders() async {
+    final machineSettings = Settings(
+      get<JsonTextSettingsDatasource>(),
+      plugins: const [ProjectTrackerSettings()],
+    );
+
+    await machineSettings.load();
+
+    final folders = await get<AppFoldersDatasource>().resolve(
+      chosenTrackerDirectory: machineSettings.get(
+        ProjectTrackerSettings.trackerFolder,
+      ),
+      chosenProjectsDirectory: machineSettings.get(
+        ProjectTrackerSettings.projectsFolder,
+      ),
+    );
+
+    registerSingleton(folders);
   }
 
   /// Creates an [AuthAdapter] over Firebase's REST API.
@@ -145,6 +177,24 @@ class AppDependencies {
 
     i.registerSingleton(environment);
 
+    i.registerFactory(
+      () => AppFoldersDatasource(
+        startFolders: const HomePathDatasource().runningFolders,
+        fallbackTrackerDirectory: const HomePathDatasource().expand(
+          '~/StudioProjects/project_tracker/tracker',
+        ),
+      ),
+    );
+
+    i.registerFactory(() {
+      final preferences = SharedPreferencesAsync();
+
+      return JsonTextSettingsDatasource(
+        readText: () => preferences.getString('machine_settings'),
+        writeText: (text) => preferences.setString('machine_settings', text),
+      );
+    });
+
     i.registerLazySingleton<AuthAdapter>(
       () => environment.usesFirebase
           ? _createFirebaseAuth(environment)
@@ -164,7 +214,9 @@ class AppDependencies {
 
     i.registerFactory(
       () => const ProjectTrackerMcpSettingsFactory().build(
-        trackerDirectory: p.normalize(p.absolute(environment.trackerDirectory)),
+        trackerDirectory: p.normalize(
+          p.absolute(i.get<AppFoldersEntity>().trackerDirectory),
+        ),
       ),
     );
 
@@ -199,7 +251,7 @@ class AppDependencies {
     );
 
     i.registerFactory(
-      () => TrackerDatasource(environment.trackerDirectory),
+      () => TrackerDatasource(i.get<AppFoldersEntity>().trackerDirectory),
     );
 
     i.registerFactory(
@@ -207,7 +259,8 @@ class AppDependencies {
     );
 
     i.registerFactory(
-      () => ProjectActivityDatasource(environment.trackerDirectory),
+      () =>
+          ProjectActivityDatasource(i.get<AppFoldersEntity>().trackerDirectory),
     );
 
     i.registerFactory(
@@ -223,21 +276,20 @@ class AppDependencies {
     );
 
     i.registerFactory(
-      () => HarnessPreviewDatasource(environment.trackerDirectory),
+      () =>
+          HarnessPreviewDatasource(i.get<AppFoldersEntity>().trackerDirectory),
     );
 
     i.registerFactory(
       () => TerminalDatasource(
         const PtyDatasource(),
-        environment.trackerDirectory,
+        i.get<AppFoldersEntity>().trackerDirectory,
       ),
     );
 
-    final projectsDirectory = environment.projectsDirectory.isNotEmpty
-        ? environment.projectsDirectory
-        : p.dirname(p.dirname(p.absolute(environment.trackerDirectory)));
-
-    i.registerFactory(() => TemplateDatasource(projectsDirectory));
+    i.registerFactory(
+      () => TemplateDatasource(i.get<AppFoldersEntity>().projectsDirectory),
+    );
 
     i.registerLazySingleton(AppRoutes.new);
 
@@ -257,7 +309,12 @@ class AppDependencies {
       ),
     );
 
-    i.registerFactory(() => FolderPickerDatasource(i.get(), projectsDirectory));
+    i.registerFactory(
+      () => FolderPickerDatasource(
+        i.get(),
+        i.get<AppFoldersEntity>().projectsDirectory,
+      ),
+    );
 
     i.registerFactory(() => ProjectFilePickerDatasource(i.get()));
 
@@ -274,7 +331,7 @@ class AppDependencies {
         ClaudeAgentSettingsEntity(
           claudeDirectory: environment.claudeDirectory,
           defaultWorkingDirectory: p.dirname(
-            p.absolute(environment.trackerDirectory),
+            p.absolute(i.get<AppFoldersEntity>().trackerDirectory),
           ),
           promptVariable: 'PROJECT_TRACKER_AGENT_PROMPT',
           runNamePrefix: AgentRunFormat.namePrefix,
@@ -293,7 +350,7 @@ class AppDependencies {
     i.registerFactory<AgentChatHistoryRepository>(
       () => AgentChatHistoryRepositoryImpl(
         AgentChatHistoryDatasource(
-          p.join(environment.trackerDirectory, 'chats'),
+          p.join(i.get<AppFoldersEntity>().trackerDirectory, 'chats'),
         ),
       ),
     );
@@ -303,7 +360,9 @@ class AppDependencies {
         environment.harnessHistoryDirectory.isNotEmpty
             ? environment.harnessHistoryDirectory
             : p.join(
-                p.dirname(p.absolute(environment.trackerDirectory)),
+                p.dirname(
+                  p.absolute(i.get<AppFoldersEntity>().trackerDirectory),
+                ),
                 'harness_history',
               ),
       ),
@@ -337,13 +396,22 @@ class AppDependencies {
       () => SecretsRepositoryImpl(i.get(), i.get(), i.get(), i.get(), i.get()),
     );
 
+    i.registerFactory(
+      () => AccountLayersDatasource(
+        i.get(),
+        i.get(),
+        projectsDirectory: i.get<AppFoldersEntity>().projectsDirectory,
+      ),
+    );
+
     i.registerFactory<AccountProjectRepository>(
       () => AccountProjectRepositoryImpl(
         i.get(),
         i.get(),
         i.get(),
         i.get(),
-        projectsDirectory: projectsDirectory,
+        i.get(),
+        projectsDirectory: i.get<AppFoldersEntity>().projectsDirectory,
       ),
     );
 
@@ -416,7 +484,7 @@ class AppDependencies {
     );
 
     i.registerFactory(
-      () => AppInstallDatasource(environment.trackerDirectory),
+      () => AppInstallDatasource(i.get<AppFoldersEntity>().trackerDirectory),
     );
 
     i.registerFactory<AppInstallRepository>(
@@ -425,7 +493,10 @@ class AppDependencies {
 
     i.registerFactory(
       () => ProjectInstallDatasource(
-        p.join(p.dirname(p.absolute(environment.trackerDirectory)), 'tool'),
+        p.join(
+          p.dirname(p.absolute(i.get<AppFoldersEntity>().trackerDirectory)),
+          'tool',
+        ),
       ),
     );
 
@@ -440,6 +511,12 @@ class AppDependencies {
     );
 
     i.registerFactory(() => const RunOptionFilesDatasource());
+
+    i.registerFactory(() => SetupDefaultsDatasource(i.get()));
+
+    i.registerFactory<ProjectSetupRepository>(
+      () => ProjectSetupRepositoryImpl(i.get(), i.get()),
+    );
 
     i.registerFactory<ProjectRunRepository>(
       () => ProjectRunRepositoryImpl(i.get(), i.get(), i.get(), i.get()),
@@ -481,7 +558,14 @@ class AppDependencies {
     );
 
     i.registerFactory<SettingsDatasource>(
-      () => TrackerSettingsDatasource(i.get()),
+      () => AppSettingsDatasource(
+        sharedDatasource: TrackerSettingsDatasource(i.get()),
+        machineDatasource: i.get<JsonTextSettingsDatasource>(),
+        machineKeys: {
+          for (final setting in ProjectTrackerSettings.machineSettings)
+            setting.storageKey,
+        },
+      ),
     );
 
     i.registerLazySingleton(
@@ -495,6 +579,10 @@ class AppDependencies {
       () => FeatureRepositoryImpl(
         i.get(),
       ),
+    );
+
+    i.registerFactory<AppFoldersRepository>(
+      () => AppFoldersRepositoryImpl(i.get(), i.get()),
     );
 
     i.registerFactory<DesktopRepository>(
